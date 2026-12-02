@@ -28,6 +28,8 @@ export const LIMITS = {
   withdraw_resend: { points: 3, windowSec: 60, failMode: "open" },
   /** 20 chat messages per 10 seconds per user. */
   chat: { points: 20, windowSec: 10, failMode: "open" },
+  /** 5 support tickets per hour per user. */
+  support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
   /** 10 image uploads per minute per user. */
   upload: { points: 10, windowSec: 60, failMode: "open" },
   /** 20 AI requests per day per user and feature. */
