@@ -8,6 +8,7 @@ export const DISPUTE_WINDOW_JOB = "dispute-window";
 export const SWEEP_JOB = "sweep";
 export const PROOF_HASH_JOB = "proof-hash";
 export const AI_PROOF_CHECK_JOB = "ai-proof-check";
+export const EMBED_TASK_JOB = "embed-task";
 /** Wait a moment after the submission so the image host has the file. */
 export const PROOF_HASH_DELAY_MS = 2000;
 export const OUTBOX_DRAIN_JOB = "outbox-drain";
@@ -130,6 +131,20 @@ export async function scheduleProofHash(submissionId: string): Promise<boolean> 
     return true;
   } catch (err) {
     logger.warn({ err, submissionId }, "could not schedule proof hashing; the sweep will cover it");
+    return false;
+  }
+}
+
+/** Schedules the embedding of a new or edited task (semantic search). Never throws; the sweep backfills a miss. */
+export async function scheduleEmbedTask(taskId: string): Promise<boolean> {
+  const queue = getProducer();
+  if (!queue) return false;
+  try {
+    // A new job ID per call, so an edit after an earlier embed is embedded again.
+    await withTimeout(queue.add(EMBED_TASK_JOB, { taskId }, { jobId: `embed-task-${taskId}-${Date.now()}`, delay: 1000 }));
+    return true;
+  } catch (err) {
+    logger.warn({ err, taskId }, "could not schedule task embedding; the sweep will cover it");
     return false;
   }
 }
