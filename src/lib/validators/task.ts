@@ -11,6 +11,8 @@ export const taskSchema = z.object({
   completionDate: z.string().min(1, "Completion date is required"),
   submissionInfo: z.string().min(10, "Submission instructions required"),
   imageUrl: z.string().url().optional().or(z.literal("")),
+  /** Set when the buyer started from an AI draft (they still reviewed and posted it). */
+  draftedWithAI: z.boolean().optional(),
 });
 
 export type TaskFormData = z.infer<typeof taskSchema>;

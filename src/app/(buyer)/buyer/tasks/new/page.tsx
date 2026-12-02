@@ -129,6 +129,38 @@ export default function NewTaskPage() {
     }
   }
 
+  const [idea, setIdea] = useState("");
+  const [drafting, setDrafting] = useState(false);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+
+  /** Fills the form with an AI draft. Nothing is posted; the buyer edits and submits as usual. */
+  async function writeWithAi() {
+    setDrafting(true);
+    setAiNote(null);
+    try {
+      const { data } = await axios.post("/api/v1/tasks/draft", { idea });
+      if (data.policyIssue) {
+        setAiNote(`This idea cannot be posted: ${data.policyIssue}`);
+        return;
+      }
+      const d = data.draft;
+      const opts = { shouldValidate: true, shouldDirty: true } as const;
+      setValue("title", d.title, opts);
+      if (d.category) setValue("category", d.category, opts);
+      setValue("details", d.steps.map((st: string, n: number) => `${n + 1}. ${st}`).join("\n"), opts);
+      setValue("submissionInfo", d.proofRequirements.map((r: string) => `- ${r}`).join("\n"), opts);
+      setValue("payableAmount", d.suggestedRewardCoins, opts);
+      setValue("requiredWorkers", d.suggestedWorkers, opts);
+      setValue("minLevel", d.minLevel, opts);
+      setValue("draftedWithAI", true);
+      setAiNote(`Draft ready. Suggested reward: ${d.suggestedRewardCoins} coins. ${d.rewardReason} About ${d.estimatedMinutes} minutes of work. Please check everything before posting.`);
+    } catch (err) {
+      toast.error(axios.isAxiosError(err) ? (err.response?.data?.error ?? "Could not write a draft") : "Could not write a draft");
+    } finally {
+      setDrafting(false);
+    }
+  }
+
   return (
 <div
   className="max-w-2xl mx-auto space-y-6"
@@ -159,6 +191,25 @@ export default function NewTaskPage() {
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
         
+        <section className="rounded-xl border border-secondary/30 bg-secondary/5 p-4 space-y-2 mb-5" aria-label="Write with AI">
+          <label className="block text-sm font-medium text-primary">Write with AI (optional)</label>
+          <textarea
+            value={idea}
+            maxLength={500}
+            onChange={(e) => setIdea(e.target.value)}
+            rows={3}
+            placeholder="Describe the job in a sentence or two, for example: I want 50 people to subscribe to my YouTube channel and send a screenshot."
+            className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
+          />
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="text-xs text-primary/50">{idea.length}/500. The AI only fills in the form. You review and edit everything before you post.</span>
+            <button type="button" onClick={writeWithAi} disabled={drafting || idea.trim().length < 10} className="px-4 py-2 rounded-lg bg-secondary text-white text-sm font-semibold disabled:opacity-40">
+              {drafting ? "Writing…" : "Write with AI"}
+            </button>
+          </div>
+          {aiNote && <p className="text-xs text-primary/70">{aiNote}</p>}
+        </section>
+
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">

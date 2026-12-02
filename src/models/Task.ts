@@ -16,6 +16,8 @@ export interface ITaskDoc extends Document {
   completionDate: Date;
   submissionInfo: string;
   imageUrl?: string;
+  /** The buyer started from an AI-written draft (internal; the buyer still reviewed and posted it). */
+  draftedWithAI?: boolean;
   status: "open" | "closed" | "blocked" | "archived";
   /**
    * Set when the buyer deleted the task and the coins for its unfilled slots
@@ -45,6 +47,7 @@ const TaskSchema = new Schema<ITaskDoc>(
     completionDate: { type: Date, required: true },
     submissionInfo: { type: String, required: true },
     imageUrl: { type: String },
+    draftedWithAI: { type: Boolean },
     status: {
       type: String,
       enum: ["open", "closed", "blocked", "archived"],
