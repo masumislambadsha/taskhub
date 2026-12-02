@@ -18,6 +18,7 @@ import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/shared/StatCard";
 import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
 import TrustCard from "@/components/worker/TrustCard";
+import RecommendedTasks from "@/components/worker/RecommendedTasks";
 
 export default async function WorkerDashboard() {
   const session = await auth();
@@ -120,6 +121,7 @@ export default async function WorkerDashboard() {
       </div>
 
       <TrustCard />
+      <RecommendedTasks />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Submissions" value={total} icon="assignment" />

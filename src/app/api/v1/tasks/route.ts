@@ -1,3 +1,4 @@
+import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -75,6 +76,8 @@ export const POST = withRequestLogging("/api/v1/tasks", async function POST(req:
       return NextResponse.json({ error: "Insufficient coins" }, { status: 400 });
     }
     const task = created.task;
+    // Embed it for semantic search in the worker; the sweep covers a lost job.
+    await scheduleEmbedTask(String(task._id));
 
     return NextResponse.json(task, { status: 201 });
   });

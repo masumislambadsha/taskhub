@@ -18,6 +18,10 @@ export interface ITaskDoc extends Document {
   imageUrl?: string;
   /** The buyer started from an AI-written draft (internal; the buyer still reviewed and posted it). */
   draftedWithAI?: boolean;
+  /** Semantic search (roadmap 4.1): the vector, the model that made it, and when. */
+  embedding?: number[];
+  embeddingModel?: string;
+  embeddedAt?: Date;
   status: "open" | "closed" | "blocked" | "archived";
   /**
    * Set when the buyer deleted the task and the coins for its unfilled slots
@@ -48,6 +52,9 @@ const TaskSchema = new Schema<ITaskDoc>(
     submissionInfo: { type: String, required: true },
     imageUrl: { type: String },
     draftedWithAI: { type: Boolean },
+    embedding: { type: [Number], select: false },
+    embeddingModel: { type: String },
+    embeddedAt: { type: Date },
     status: {
       type: String,
       enum: ["open", "closed", "blocked", "archived"],
