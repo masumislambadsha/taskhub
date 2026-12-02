@@ -46,6 +46,7 @@ const workerNav: NavItem[] = [
   { href: "/worker/earnings", label: "Earnings", icon: MdToll },
   { href: "/worker/withdrawals", label: "Withdrawals", icon: MdPayments },
   { href: "/worker/messages", label: "Messages", icon: MdMail },
+  { href: "/worker/verification", label: "Verification", icon: MdAccountCircle },
   { href: "/worker/profile", label: "My Profile", icon: MdAccountCircle },
   { href: "/worker/settings", label: "Settings", icon: MdSettings },
 ];
@@ -77,6 +78,7 @@ const adminNav: NavItem[] = [
   },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: MdAccountBalance },
   { href: "/admin/disputes", label: "Disputes", icon: MdRateReview },
+  { href: "/admin/worker-applications", label: "Worker applications", icon: MdAssignmentTurnedIn },
   { href: "/admin/fraud", label: "Fraud flags", icon: MdRateReview },
   { href: "/admin/payments", label: "Payments", icon: MdPayments },
   { href: "/admin/payment-events", label: "Payment Events", icon: MdReceiptLong },
