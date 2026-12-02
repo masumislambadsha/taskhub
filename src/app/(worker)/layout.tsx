@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/layout/DashboardShell";
+import VerificationBanner from "@/components/worker/VerificationBanner";
 
 export default async function WorkerLayout({
   children,
@@ -10,5 +11,10 @@ export default async function WorkerLayout({
   const session = await auth();
   if (!session) redirect("/login");
   if (session.user.role !== "worker") redirect("/login");
-  return <DashboardShell role="worker">{children}</DashboardShell>;
+  return (
+    <DashboardShell role="worker">
+      <VerificationBanner />
+      {children}
+    </DashboardShell>
+  );
 }
