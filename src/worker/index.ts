@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/db";
 import { createLogger } from "@/lib/logger";
 import { startAutoApproveWorker, type AutoApproveRuntime } from "./auto-approve";
 import { createWorkerMetrics } from "./metrics";
+import { ingestHelp } from "@/lib/help/ingest";
 
 const log = createLogger("worker");
 
@@ -139,6 +140,10 @@ server.listen(HEALTH_PORT, () => {
 
 async function start(): Promise<void> {
   await connectMongoWithRetry();
+  // The help articles are part of the deploy: embed what changed (nothing happens when they are the same).
+  ingestHelp()
+    .then((r) => log.info(r, "help articles ingested"))
+    .catch((err) => log.warn({ err }, "help ingestion failed"));
   if (!redis || shuttingDown) return;
   try {
     autoApprove = await startAutoApproveWorker(redis);
