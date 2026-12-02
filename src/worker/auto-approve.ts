@@ -3,6 +3,8 @@ import type Redis from "ioredis";
 import { drainOutbox, drainOutboxQuietly } from "@/lib/outbox";
 import { expireUnconfirmedWithdrawals } from "@/lib/ledger/flows/withdrawals";
 import { createLogger } from "@/lib/logger";
+import { backfillEmbeddings, embedTask } from "@/lib/search/vector";
+import { refreshProfiles } from "@/lib/search/hybrid";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { runProofCheck } from "@/lib/ai/proof-check";
 import { recomputeStaleTrust } from "@/lib/trust-data";
@@ -22,6 +24,7 @@ import {
   OUTBOX_EVERY_MS,
   PROOF_HASH_JOB,
   AI_PROOF_CHECK_JOB,
+  EMBED_TASK_JOB,
   AUTO_APPROVE_QUEUE,
   SWEEP_EVERY_MS,
   SWEEP_JOB,
@@ -90,6 +93,11 @@ export async function processAutoApproveJob(job: Job): Promise<unknown> {
     const res = await settleAndNotify(id, "window");
     return { ok: res.ok };
   }
+  if (job.name === EMBED_TASK_JOB) {
+    const id = (job.data as { taskId?: string }).taskId;
+    if (!id) return { skipped: "no taskId" };
+    return { embedded: await embedTask(id) }; // a failure throws, and BullMQ retries
+  }
   if (job.name === AI_PROOF_CHECK_JOB) {
     const id = (job.data as { submissionId?: string }).submissionId;
     if (!id) return { skipped: "no submissionId" };
@@ -109,6 +117,10 @@ export async function processAutoApproveJob(job: Job): Promise<unknown> {
     // Trust scores are recomputed for everyone about once a day, a batch per sweep.
     const trusted = await recomputeStaleTrust();
     if (trusted) log.info({ recomputed: trusted }, "trust scores recomputed");
+    // Semantic search: embed new or re-modelled tasks, and refresh the taste profile of workers with new approvals.
+    const embeds = await backfillEmbeddings();
+    if (embeds.embedded || embeds.failed) log.info(embeds, "task embeddings backfilled");
+    await refreshProfiles();
     const purged = await purgeRejectedDocuments();
     if (purged) log.info({ purged }, "rejected application documents deleted");
     const hashed = await sweepUnhashedProofs();
