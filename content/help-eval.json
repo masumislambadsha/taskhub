@@ -1,0 +1,162 @@
+[
+ {
+  "question": "How much does 10 coins cost?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "What is the cheapest coin package?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "How many coins is 1 US dollar when I withdraw?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "What coins does a new worker start with?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "What happens to coins for task slots nobody filled?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "What is the minimum withdrawal?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "How many coins can I withdraw in a day?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "Why do I have to confirm a withdrawal by email?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "How long is the withdrawal confirmation link valid?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "How does the money reach me after a withdrawal is approved?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "What does the status paid mean for a withdrawal?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "How long until my submission is approved automatically?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "What can I do if my work was rejected?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "How many days do I have to appeal a rejection?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "How many appeals can I have open at once?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "What is the daily earning limit for a new worker?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "When does the daily limit reset?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "What is the Trusted level threshold?",
+  "expectedDoc": "levels"
+ },
+ {
+  "question": "How is my trust score calculated?",
+  "expectedDoc": "levels"
+ },
+ {
+  "question": "What does a confirmed fraud flag do to my score?",
+  "expectedDoc": "levels"
+ },
+ {
+  "question": "Why must new workers be verified?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "What documents do I upload for verification?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "How many times can I apply for verification again?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "Who can see my ID document?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "How do I set the minimum worker level on my task?",
+  "expectedDoc": "buyers"
+ },
+ {
+  "question": "What does the AI check badge mean?",
+  "expectedDoc": "buyers"
+ },
+ {
+  "question": "What happens to my coins if I delete a task?",
+  "expectedDoc": "buyers"
+ },
+ {
+  "question": "What does the Possible duplicate proof badge mean?",
+  "expectedDoc": "buyers"
+ },
+ {
+  "question": "Can I use two accounts?",
+  "expectedDoc": "safety"
+ },
+ {
+  "question": "Which payment methods can buyers use?",
+  "expectedDoc": "faq"
+ },
+ {
+  "question": "How do I hide my last seen?",
+  "expectedDoc": "faq"
+ },
+ {
+  "question": "What do the blue ticks in chat mean?",
+  "expectedDoc": "faq"
+ },
+ {
+  "question": "Can I change my email address?",
+  "expectedDoc": "faq"
+ },
+ {
+  "question": "What is the weather in Dhaka today?",
+  "expectedDoc": null
+ },
+ {
+  "question": "Can you refund my last purchase right now?",
+  "expectedDoc": null
+ },
+ {
+  "question": "Who is the CEO of TaskHub?",
+  "expectedDoc": null
+ },
+ {
+  "question": "Do you support cryptocurrency withdrawals?",
+  "expectedDoc": null
+ },
+ {
+  "question": "What is your office phone number?",
+  "expectedDoc": null
+ },
+ {
+  "question": "Can I get a discount code for buying coins?",
+  "expectedDoc": null
+ },
+ {
+  "question": "Does TaskHub pay a bonus for referring friends?",
+  "expectedDoc": null
+ }
+]
