@@ -1,0 +1,23 @@
+import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
+import { z } from "zod";
+import { auth } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import RecoEvent from "@/models/RecoEvent";
+
+const body = z.object({
+  list: z.enum(["recommended", "latest"]),
+  type: z.enum(["impression", "click"]),
+  taskIds: z.array(z.string().refine((s) => mongoose.isValidObjectId(s))).min(1).max(20),
+});
+
+/** Logs which list a task was shown in and clicked from, so "Recommended" can be compared with "Latest". */
+export async function POST(req: NextRequest) {
+  const session = await auth();
+  if (!session || session.user.role !== "worker") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const parsed = body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid event" }, { status: 400 });
+  await connectDB();
+  await RecoEvent.insertMany(parsed.data.taskIds.map((taskId) => ({ userId: session.user.id, list: parsed.data.list, type: parsed.data.type, taskId })), { ordered: false });
+  return NextResponse.json({ ok: true });
+}
