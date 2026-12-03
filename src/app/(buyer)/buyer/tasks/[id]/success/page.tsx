@@ -6,8 +6,14 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ITask } from "@/types";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default function TaskSuccessPage() {
+  const t = useTranslations("taskSuccess");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const { id } = useParams<{ id: string }>();
 
   const { data: task } = useQuery<ITask>({
@@ -26,11 +32,10 @@ export default function TaskSuccessPage() {
           </div>
         </div>
         <h1 className="font-headline text-4xl md:text-5xl font-extrabold text-primary mb-3 tracking-tight">
-          Your task is live!
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-base max-w-xl leading-relaxed">
-          Workers have been notified. You&apos;ve successfully posted a new
-          opportunity on TaskHub.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -41,7 +46,7 @@ export default function TaskSuccessPage() {
           <div className="absolute top-0 right-0 w-28 h-28 bg-secondary/5 rounded-bl-full -mr-6 -mt-6" />
           <div className="relative z-10">
             <span className="text-xs uppercase tracking-widest text-secondary font-bold mb-4 block">
-              Task Identification
+              {t("identification")}
             </span>
             <h2 className="font-headline text-2xl font-bold text-primary mb-5">
               {task?.title ?? "—"}
@@ -49,19 +54,19 @@ export default function TaskSuccessPage() {
             <div className="grid grid-cols-2 gap-6">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-primary/40 mb-1">
-                  Status
+                  {t("status")}
                 </p>
                 <div className="flex items-center gap-2 text-secondary font-semibold text-sm">
                   <span className="w-2 h-2 bg-secondary rounded-full" />
-                  Active &amp; Visible
+                  {t("active")}
                 </div>
               </div>
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-primary/40 mb-1">
-                  Category
+                  {t("category")}
                 </p>
                 <p className="text-primary font-semibold text-sm">
-                  {task?.category || "General"}
+                  {task?.category || t("general")}
                 </p>
               </div>
             </div>
@@ -72,22 +77,22 @@ export default function TaskSuccessPage() {
         <div className="bg-primary text-white p-8 rounded-xl flex flex-col justify-between shadow-xl">
           <div>
             <span className="text-xs uppercase tracking-widest text-white/50 font-medium mb-6 block">
-              Project Budget
+              {t("budget")}
             </span>
             <div className="mb-1">
               <span className="text-4xl font-headline font-extrabold">
-                {task?.payableAmount ?? "—"}
+                {task ? n(task.payableAmount) : "—"}
               </span>
-              <span className="text-white/60 text-sm ml-1">coins / worker</span>
+              <span className="text-white/60 text-sm ml-1">{t("perWorker")}</span>
             </div>
           </div>
           <div className="pt-6 border-t border-white/10">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-white/70">
-                Desired Workers
+                {t("desired")}
               </span>
               <span className="text-xl font-bold">
-                {String(task?.requiredWorkers ?? "—").padStart(2, "0")}
+                {task ? n(task.requiredWorkers) : "—"}
               </span>
             </div>
           </div>
@@ -99,19 +104,19 @@ export default function TaskSuccessPage() {
         
         <div className="lg:col-span-3 bg-white p-8 rounded-xl border border-primary/5 shadow-sm">
           <h3 className="font-headline text-lg font-bold text-primary mb-6">
-            Next Milestones
+            {t("milestones")}
           </h3>
           <div className="space-y-6">
             <div className="flex gap-4">
-              <div className="shrink-0 w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">`n                    <MdGroup className="text-lg text-secondary" />
+              <div className="shrink-0 w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                <MdGroup className="text-lg text-secondary" />
               </div>
               <div>
                 <p className="font-bold text-primary text-sm">
-                  Review Submissions
+                  {t("reviewTitle")}
                 </p>
                 <p className="text-xs text-primary/50 mt-0.5">
-                  Workers will start submitting soon. Review them from your
-                  submissions page.
+                  {t("reviewBody")}
                 </p>
               </div>
             </div>
@@ -120,11 +125,10 @@ export default function TaskSuccessPage() {
               </div>
               <div>
                 <p className="font-bold text-primary text-sm">
-                  Approve or Reject
+                  {t("approveTitle")}
                 </p>
                 <p className="text-xs text-primary/50 mt-0.5">
-                  Approve quality work to release coins, or reject with a reason
-                  to maintain standards.
+                  {t("approveBody")}
                 </p>
               </div>
             </div>
@@ -137,7 +141,7 @@ export default function TaskSuccessPage() {
             href={`/buyer/tasks/${id}`}
             className="group w-full bg-secondary text-white h-14 rounded-xl flex items-center justify-center gap-3 font-headline font-bold text-base hover:bg-secondary/90 hover:shadow-lg hover:shadow-secondary/20 transition-all"
           >
-            View Live Task
+            {t("viewLive")}
             <MdArrowForward className="text-sm transition-transform group-hover:translate-x-1" />
           </Link>
           <Link
@@ -145,7 +149,7 @@ export default function TaskSuccessPage() {
             className="w-full bg-primary/5 text-primary h-14 rounded-xl flex items-center justify-center gap-3 font-headline font-bold text-base hover:bg-primary/10 transition-all"
           >
             <MdAddTask className="text-sm" />
-            Create Another Task
+            {t("another")}
           </Link>
           <button
             onClick={() => {
@@ -156,7 +160,7 @@ export default function TaskSuccessPage() {
             className="w-full text-secondary font-semibold py-3 flex items-center justify-center gap-2 hover:bg-secondary/5 rounded-xl transition-colors text-sm"
           >
             <MdShare className="text-lg" />
-            Copy Task Link
+            {t("copy")}
           </button>
         </div>
       </div>
@@ -164,13 +168,13 @@ export default function TaskSuccessPage() {
       
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-amber-50 border border-amber-200/60 px-6 py-2 rounded-full shadow-lg flex items-center gap-4 z-40">
         <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800">
-          Task Mode: Live
+          {t("mode")}
         </span>
         <div className="h-4 w-px bg-amber-300" />
         <div className="flex items-center gap-1.5">
           <MdBolt className="text-sm text-amber-700" />
           <span className="text-xs font-semibold text-amber-800">
-            Workers Notified
+            {t("notified")}
           </span>
         </div>
       </div>
