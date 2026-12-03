@@ -14,36 +14,29 @@ import {
   MdSchedule,
 } from "react-icons/md";
 import axios from "axios";
+import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
+import { useApiError } from "@/lib/use-api-error";
 
 const CONTACT_CARDS = [
-  {
-    icon: MdEmail,
-    label: "Email us",
-    value: "hello@taskhub.dev",
-    hint: "For general questions and partnerships",
-  },
-  {
-    icon: MdForum,
-    label: "Support hub",
-    value: "Support center",
-    hint: "Browse FAQs and support categories",
-    href: "/support",
-  },
-  {
-    icon: MdSchedule,
-    label: "Response time",
-    value: "Within 24 hours",
-    hint: "On business days, usually much faster",
-  },
-  {
-    icon: MdLocationOn,
-    label: "Office",
-    value: "Dhaka, Bangladesh",
-    hint: "Fully remote team worldwide",
-  },
+  { icon: MdEmail, key: "email", value: "hello@taskhub.dev" },
+  { icon: MdForum, key: "support", href: "/support" },
+  { icon: MdSchedule, key: "response" },
+  { icon: MdLocationOn, key: "office" },
 ];
 
+// The shared Zod schema carries English sentences; these are the ones this form can show.
+const VALIDATION: Record<string, string> = {
+  "Name must be at least 2 characters": "name",
+  "Invalid email address": "email",
+  "Subject must be at least 3 characters": "subject",
+  "Message must be at least 10 characters": "message",
+};
+
 function ContactForm() {
+  const t = useTranslations("contact");
+  const errorText = useApiError();
+  const v = (m?: string) => (m && VALIDATION[m] ? t(`validation.${VALIDATION[m]}`) : m);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -62,8 +55,9 @@ function ContactForm() {
       await axios.post("/api/v1/contact", data);
       setSent(true);
       reset();
-    } catch {
+    } catch (err) {
       setSent(false);
+      toast.error(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -76,17 +70,16 @@ function ContactForm() {
           <MdCheckCircle className="text-3xl" />
         </div>
         <h2 className="font-headline text-2xl font-bold text-primary mb-2">
-          Message sent!
+          {t("sentTitle")}
         </h2>
         <p className="text-primary/60 text-sm mb-6 max-w-sm mx-auto">
-          Thank you for reaching out. Our team will get back to you within 24
-          hours on business days.
+          {t("sentBody")}
         </p>
         <button
           onClick={() => setSent(false)}
           className="text-sm font-semibold text-secondary hover:underline"
         >
-          Send another message
+          {t("another")}
         </button>
       </div>
     );
@@ -104,7 +97,7 @@ function ContactForm() {
             htmlFor="contact-name"
             className="block text-sm font-semibold text-primary mb-2"
           >
-            Full Name
+            {t("name")}
           </label>
           <input
             id="contact-name"
@@ -112,10 +105,10 @@ function ContactForm() {
             type="text"
             autoComplete="name"
             className="w-full px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary"
-            placeholder="Jane Cooper"
+            placeholder={t("namePlaceholder")}
           />
           {errors.name && (
-            <p className="text-red-500 text-xs mt-1.5">{errors.name.message}</p>
+            <p className="text-red-500 text-xs mt-1.5">{v(errors.name.message)}</p>
           )}
         </div>
         <div>
@@ -123,7 +116,7 @@ function ContactForm() {
             htmlFor="contact-email"
             className="block text-sm font-semibold text-primary mb-2"
           >
-            Email Address
+            {t("emailLabel")}
           </label>
           <input
             id="contact-email"
@@ -134,7 +127,7 @@ function ContactForm() {
             placeholder="jane@example.com"
           />
           {errors.email && (
-            <p className="text-red-500 text-xs mt-1.5">{errors.email.message}</p>
+            <p className="text-red-500 text-xs mt-1.5">{v(errors.email.message)}</p>
           )}
         </div>
       </div>
@@ -144,18 +137,18 @@ function ContactForm() {
           htmlFor="contact-subject"
           className="block text-sm font-semibold text-primary mb-2"
         >
-          Subject
+          {t("subject")}
         </label>
         <input
           id="contact-subject"
           {...register("subject")}
           type="text"
           className="w-full px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary"
-          placeholder="What can we help you with?"
+          placeholder={t("subjectPlaceholder")}
         />
         {errors.subject && (
           <p className="text-red-500 text-xs mt-1.5">
-            {errors.subject.message}
+            {v(errors.subject.message)}
           </p>
         )}
       </div>
@@ -165,18 +158,18 @@ function ContactForm() {
           htmlFor="contact-message"
           className="block text-sm font-semibold text-primary mb-2"
         >
-          Message
+          {t("message")}
         </label>
         <textarea
           id="contact-message"
           {...register("message")}
           rows={6}
           className="w-full px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary resize-none"
-          placeholder="Tell us a little more about your question or issue…"
+          placeholder={t("messagePlaceholder")}
         />
         {errors.message && (
           <p className="text-red-500 text-xs mt-1.5">
-            {errors.message.message}
+            {v(errors.message.message)}
           </p>
         )}
       </div>
@@ -187,25 +180,25 @@ function ContactForm() {
         className="w-full bg-primary text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors disabled:opacity-60"
       >
         <MdSend className="text-base" />
-        {loading ? "Sending…" : "Send Message"}
+        {loading ? t("sending") : t("send")}
       </button>
     </form>
   );
 }
 
 export default function ContactPage() {
+  const t = useTranslations("contact");
   return (
     <div className="py-15 md:py-20">
       <section className="max-w-4xl mx-auto px-4 text-center mb-14 md:mb-20">
         <span className="inline-block bg-secondary/10 text-secondary px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded mb-5">
-          Contact Us
+          {t("eyebrow")}
         </span>
         <h1 className="font-headline text-4xl sm:text-5xl font-extrabold text-primary tracking-tight leading-tight">
-          Let&apos;s talk about your project
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-base sm:text-lg font-light max-w-2xl mx-auto mt-4">
-          Whether you have a question about earning, posting tasks, payments, or
-          something completely different — we&apos;re here to help.
+          {t("subtitle")}
         </p>
       </section>
 
@@ -219,18 +212,18 @@ export default function ContactPage() {
                   <Icon className="text-xl" />
                 </div>
                 <p className="text-xs font-bold uppercase tracking-widest text-primary/40 mb-1.5">
-                  {card.label}
+                  {t(`cards.${card.key}.label`)}
                 </p>
-                <p className="font-bold text-primary">{card.value}</p>
-                <p className="text-xs text-primary/40 mt-1">{card.hint}</p>
+                <p className="font-bold text-primary">{card.value ?? t(`cards.${card.key}.value`)}</p>
+                <p className="text-xs text-primary/40 mt-1">{t(`cards.${card.key}.hint`)}</p>
               </div>
             );
             return card.href ? (
-              <Link key={card.label} href={card.href} className="h-full block">
+              <Link key={card.key} href={card.href} className="h-full block">
                 {inner}
               </Link>
             ) : (
-              <div key={card.label}>{inner}</div>
+              <div key={card.key}>{inner}</div>
             );
           })}
         </div>
@@ -239,10 +232,10 @@ export default function ContactPage() {
           <div className="lg:col-span-3">
             <div className="mb-6">
               <h2 className="font-headline text-2xl font-extrabold text-primary tracking-tight">
-                Send us a message
+                {t("formTitle")}
               </h2>
               <p className="text-primary/60 text-sm mt-1">
-                We typically respond within 24 hours on business days.
+                {t("formBody")}
               </p>
             </div>
             <Suspense>
@@ -255,11 +248,10 @@ export default function ContactPage() {
               <MdSchedule className="text-secondary text-3xl" />
               <div>
                 <p className="font-headline font-bold text-lg mb-1">
-                  Prefer self-service?
+                  {t("selfTitle")}
                 </p>
                 <p className="text-white/60 text-sm leading-relaxed">
-                  Most common questions are already answered in our support hub
-                  and FAQ pages — no waiting required.
+                  {t("selfBody")}
                 </p>
               </div>
               <div className="flex flex-col gap-3">
@@ -267,13 +259,13 @@ export default function ContactPage() {
                   href="/support"
                   className="bg-white text-primary text-sm font-bold px-5 py-3 rounded-xl text-center hover:bg-secondary hover:text-white transition-colors"
                 >
-                  Visit Support Hub
+                  {t("visit")}
                 </Link>
                 <Link
                   href="/faq"
                   className="bg-white/10 text-white text-sm font-bold px-5 py-3 rounded-xl text-center hover:bg-white/20 transition-colors"
                 >
-                  Browse FAQ
+                  {t("faq")}
                 </Link>
               </div>
             </div>
