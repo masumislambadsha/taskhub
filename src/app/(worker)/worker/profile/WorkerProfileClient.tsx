@@ -11,6 +11,7 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface Props {
   name: string;
@@ -27,6 +28,7 @@ export default function WorkerProfileClient({
   level,
   isTop,
 }: Props) {
+  const t = useTranslations("workerProfile");
   const { update } = useSession();
   const router = useRouter();
 
@@ -64,7 +66,7 @@ export default function WorkerProfileClient({
           method: "POST",
           body: fd,
         });
-        if (!uploadRes.ok) throw new Error("Image upload failed");
+        if (!uploadRes.ok) throw new Error(t("uploadFailed"));
         uploadedUrl = (await uploadRes.json()).url;
       }
       const newName = nameRef.current?.value ?? name;
@@ -76,7 +78,7 @@ export default function WorkerProfileClient({
           ...(uploadedUrl && { image: uploadedUrl }),
         }),
       });
-      if (!res.ok) throw new Error("Failed to save profile");
+      if (!res.ok) throw new Error(t("saveFailed"));
 
       await update({ name: newName, image: uploadedUrl ?? image });
       router.refresh();
@@ -85,7 +87,7 @@ export default function WorkerProfileClient({
       setEditing(false);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("wrong"));
     } finally {
       setSaving(false);
     }
@@ -100,7 +102,7 @@ export default function WorkerProfileClient({
           {previewUrl ? (
             <img
               src={previewUrl}
-              alt="Profile"
+              alt={t("photoAlt")}
               width={96}
               height={96}
               className="w-24 h-24 rounded-full object-cover ring-4 ring-white/20"
@@ -123,11 +125,11 @@ export default function WorkerProfileClient({
         <p className="text-white/50 text-xs mt-1 z-10">{email}</p>
         <div className="flex gap-2 flex-wrap justify-center mt-3 z-10">
           <span className="bg-secondary/20 text-secondary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
-            {level}
+            {t(`levels.${level}`)}
           </span>
           {isTop && (
             <span className="bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
-              Top 1%
+              {t("top")}
             </span>
           )}
         </div>
@@ -137,7 +139,7 @@ export default function WorkerProfileClient({
             className="mt-5 z-10 flex items-center gap-1.5 text-xs font-semibold text-white/60 hover:text-white transition-colors"
           >
             <MdEdit className="text-sm" />
-            Edit Profile
+            {t("edit")}
           </button>
         )}
       </div>
@@ -145,11 +147,11 @@ export default function WorkerProfileClient({
       {editing && (
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-5">
           {error && <p className="text-red-500 text-xs mb-3">{error}</p>}
-          <h3 className="font-bold text-primary text-sm mb-4">Edit Profile</h3>
+          <h3 className="font-bold text-primary text-sm mb-4">{t("edit")}</h3>
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-primary/60 mb-1">
-                Full Name
+                {t("fullName")}
               </label>
               <input
                 ref={nameRef}
@@ -160,7 +162,7 @@ export default function WorkerProfileClient({
             </div>
             <div>
               <label className="block text-xs font-semibold text-primary/60 mb-1">
-                Email
+                {t("email")}
               </label>
               <input
                 type="email"
@@ -171,12 +173,12 @@ export default function WorkerProfileClient({
             </div>
             <div>
               <label className="block text-xs font-semibold text-primary/60 mb-1">
-                Photo
+                {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-lg px-3 py-2.5 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-sm text-secondary" />
                 <span className="text-primary/50 text-xs truncate">
-                  {selectedFile ? selectedFile.name : "Upload image"}
+                  {selectedFile ? selectedFile.name : t("upload")}
                 </span>
                 <input
                   type="file"
@@ -195,15 +197,15 @@ export default function WorkerProfileClient({
                 {saving ? (
                   <>
                     <MdRefresh className="text-sm animate-spin" />
-                    Saving…
+                    {t("saving")}
                   </>
                 ) : saved ? (
                   <>
                     <MdCheck className="text-sm" />
-                    Saved
+                    {t("saved")}
                   </>
                 ) : (
-                  "Save Changes"
+                  t("saveChanges")
                 )}
               </button>
               <button
@@ -215,7 +217,7 @@ export default function WorkerProfileClient({
                 }}
                 className="px-4 py-2.5 rounded-lg font-semibold text-sm text-primary/60 hover:bg-primary/5 transition-colors border border-primary/10"
               >
-                Cancel
+                {t("cancel")}
               </button>
             </div>
           </div>
