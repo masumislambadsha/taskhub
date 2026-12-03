@@ -46,6 +46,19 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/worker-applications` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/worker-documents/[fileId]` | GET | admin (read-only demo admin refused) |  |
 | `/api/openapi` | GET | public by design | The API description (OpenAPI 3.1), generated from the code. Describes public operations only; no data. |
+| `/api/v1/api-keys` | GET,POST | buyer session | Lists the buyer's own keys without the key or its hash; creating returns the full key once (only a SHA-256 hash is stored), at most 5 active keys. Tests: `public-api.test.ts`. |
+| `/api/v1/api-keys/[id]` | DELETE | buyer session (owner) | Revokes the buyer's own key; someone else's key is a 404. A revoked key stops working at once. |
+| `/api/v1/webhooks` | GET,POST | buyer session | Lists the buyer's own endpoints without secrets. Creating refuses non-https and private or internal addresses (checked again when connecting) and returns the signing secret once, stored encrypted. |
+| `/api/v1/webhooks/[id]` | DELETE | buyer session (owner) | Removes the buyer's own endpoint; queued deliveries for it are dropped. |
+| `/api/v1/webhook-deliveries` | GET | buyer session | The buyer's own delivery log. |
+| `/api/v1/webhook-deliveries/[id]/redeliver` | POST | buyer session (owner) | Re-sends the buyer's own delivery. |
+| `/api/v1/external/tasks` | GET,POST | API key (tasks:read / tasks:write) | Own tasks only. POST funds the task through the ledger, idempotent. Per-key rate limit of 60 a minute. Errors are RFC 9457 problems. |
+| `/api/v1/external/tasks/[id]` | GET | API key (tasks:read) | Own task only; another buyer's task is a 404, not a 403. |
+| `/api/v1/external/tasks/[id]/close` | POST | API key (tasks:write) | Own open task only; refunds the unfilled slots through the ledger, idempotent. |
+| `/api/v1/external/submissions` | GET | API key (submissions:read) | Submissions on the key owner's tasks only. Worker emails are not returned. |
+| `/api/v1/external/submissions/[id]` | GET | API key (submissions:read) | Own tasks' submissions only; otherwise 404. |
+| `/api/v1/external/submissions/[id]/approve` | POST | API key (submissions:review) | Same function as the buyer's screen (`decideSubmission`); pays once even for simultaneous calls. |
+| `/api/v1/external/submissions/[id]/reject` | POST | API key (submissions:review) | Same function as the buyer's screen; the reward is held for the dispute window. |
 | `/api/v1/auth/forgot-password` | POST | public by design | Same answer for known and unknown addresses; 3 emails an hour per address and 10 per IP; the token is stored as a hash. Test: `auth-routes.test.ts`. |
 | `/api/v1/auth/google/mobile-token` | GET | session |  |
 | `/api/v1/auth/login` | POST | public by design | Mobile token sign-in through the same limiter as the web form (5 per account and 30 per IP in 15 minutes). Test: `auth-routes.test.ts`. |

@@ -103,14 +103,10 @@ export const defaultHandlers: OutboxHandlers = {
     const p = payload as { to: string; subject: string; html: string };
     await sendRawEmail(p, key);
   },
-  async webhook(payload, key) {
-    const p = payload as { url: string; body: unknown };
-    const res = await fetch(p.url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "Idempotency-Key": key },
-      body: JSON.stringify(p.body),
-    });
-    if (!res.ok) throw new Error(`webhook answered ${res.status}`);
+  async webhook(payload) {
+    // A signed delivery to a buyer's endpoint, with every protection against reaching our own network (see webhooks.ts).
+    const { deliverWebhook } = await import("@/lib/webhooks");
+    await deliverWebhook(String((payload as { deliveryId?: string }).deliveryId));
   },
 };
 
@@ -130,7 +126,7 @@ export interface DrainResult {
  * taken over once the claim is older than 5 minutes.
  */
 export async function drainOutbox(
-  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers> } = {},
+  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[] } = {},
 ): Promise<DrainResult> {
   const now = opts.now ?? new Date();
   const limit = opts.limit ?? 100;
@@ -141,6 +137,7 @@ export async function drainOutbox(
     const row = await Outbox.findOneAndUpdate(
       {
         status: "pending",
+        ...(opts.types ? { type: { $in: opts.types } } : {}),
         nextAttemptAt: { $lte: now },
         $or: [{ claimedAt: { $exists: false } }, { claimedAt: { $lt: new Date(now.getTime() - CLAIM_LOCK_MS) } }],
       },
@@ -190,7 +187,9 @@ export async function drainOutbox(
 export async function drainOutboxQuietly(): Promise<void> {
   try {
     await connectDB();
-    await drainOutbox({ limit: 25 });
+    // Notices and emails only. A webhook goes to a customer's server, which may be slow or down, and the
+    // request that caused it must not wait: the worker delivers webhooks every 30 seconds.
+    await drainOutbox({ limit: 25, types: ["notification", "email"] });
   } catch (err) {
     logger.warn({ err }, "immediate outbox drain failed; the worker will send it");
   }
