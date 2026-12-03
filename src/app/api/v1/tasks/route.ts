@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
+import User from "@/models/User";
+import { deviceFromUserAgent } from "@/lib/device-type";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { taskSchema } from "@/lib/validators/task";
 import { redactEmailFields } from "@/lib/privacy";
@@ -27,6 +29,15 @@ export async function GET(req: NextRequest) {
     query.buyerId = session.user.id;
   } else {
     query.status = "open";
+  }
+  // Targeting: a worker is only shown tasks they could actually submit to (the submission route checks again).
+  if (session?.user?.role === "worker" && !buyerOnly) {
+    const device = deviceFromUserAgent(req.headers.get("user-agent"));
+    const me = await User.findById(session.user.id).select("trust.level").lean();
+    query.$and = [
+      { $or: [{ devices: { $exists: false } }, { devices: { $size: 0 } }, { devices: device }] },
+      { $or: [{ minLevel: { $exists: false } }, { minLevel: { $lte: me?.trust?.level ?? 0 } }] },
+    ];
   }
   if (search) query.title = { $regex: search, $options: "i" };
   if (category) query.category = category;

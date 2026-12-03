@@ -16,7 +16,7 @@ import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TASK_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
 import Swal from "sweetalert2";
@@ -39,6 +39,12 @@ const confirmTheme = {
   cancelButtonColor: "#004030",
 };
 
+interface TemplateItem {
+  id: string;
+  name: string;
+  data: { title: string; details: string; submissionInfo: string; category?: string; payableAmount?: number; requiredWorkers?: number; minLevel?: number; devices?: Array<"mobile" | "desktop"> };
+}
+
 const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
 
 export default function NewTaskPage() {
@@ -57,6 +63,7 @@ export default function NewTaskPage() {
     handleSubmit,
     watch,
     setValue,
+    getValues,
     formState: { errors },
     
   } = useForm<TaskFormData>({
@@ -160,6 +167,41 @@ export default function NewTaskPage() {
     }
   }
 
+  const [templates, setTemplates] = useState<{ platform: TemplateItem[]; own: TemplateItem[] }>({ platform: [], own: [] });
+  useEffect(() => {
+    axios.get("/api/v1/task-templates").then((r) => setTemplates(r.data)).catch(() => undefined);
+  }, []);
+
+  function applyTemplate(id: string) {
+    const t = [...templates.platform, ...templates.own].find((x) => x.id === id);
+    if (!t) return;
+    const opts = { shouldValidate: true, shouldDirty: true } as const;
+    setValue("title", t.data.title, opts);
+    setValue("details", t.data.details, opts);
+    setValue("submissionInfo", t.data.submissionInfo, opts);
+    if (t.data.category) setValue("category", t.data.category, opts);
+    if (t.data.payableAmount) setValue("payableAmount", t.data.payableAmount, opts);
+    if (t.data.requiredWorkers) setValue("requiredWorkers", t.data.requiredWorkers, opts);
+    if (t.data.minLevel !== undefined) setValue("minLevel", t.data.minLevel, opts);
+    setValue("devices", t.data.devices ?? [], opts);
+  }
+
+  async function saveAsTemplate() {
+    const v = getValues();
+    const ask = await Swal.fire({ title: "Save as a template", input: "text", inputLabel: "Name", inputValue: v.title?.slice(0, 60) ?? "", showCancelButton: true, ...confirmTheme });
+    if (!ask.isConfirmed || !ask.value) return;
+    try {
+      const { data } = await axios.post("/api/v1/task-templates", {
+        name: ask.value,
+        data: { title: v.title, details: v.details, submissionInfo: v.submissionInfo, category: v.category || undefined, payableAmount: Number(v.payableAmount) || undefined, requiredWorkers: Number(v.requiredWorkers) || undefined, minLevel: v.minLevel, devices: v.devices?.length ? v.devices : undefined },
+      });
+      setTemplates((t) => ({ ...t, own: [data, ...t.own] }));
+      toast.success("Template saved");
+    } catch {
+      toast.error("Fill in the title, details and submission instructions first.");
+    }
+  }
+
   return (
 <div
   className="max-w-2xl mx-auto space-y-6"
@@ -209,7 +251,31 @@ export default function NewTaskPage() {
           {aiNote && <p className="text-xs text-primary/70">{aiNote}</p>}
         </section>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/10 bg-white p-3">
+        <label className="text-sm font-medium text-primary" htmlFor="template-picker">Start from a template</label>
+        <select
+          id="template-picker"
+          defaultValue=""
+          onChange={(e) => { applyTemplate(e.target.value); e.target.value = ""; }}
+          className="flex-1 min-w-40 px-3 py-2 rounded-lg border border-primary/20 bg-background text-sm text-primary"
+        >
+          <option value="">Choose…</option>
+          {templates.platform.length > 0 && (
+            <optgroup label="TaskHub templates">
+              {templates.platform.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </optgroup>
+          )}
+          {templates.own.length > 0 && (
+            <optgroup label="Your templates">
+              {templates.own.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </optgroup>
+          )}
+        </select>
+        <button type="button" onClick={saveAsTemplate} className="text-sm font-semibold text-secondary hover:underline">Save this as a template</button>
+        <Link href="/buyer/tasks/bulk" className="text-sm font-semibold text-secondary hover:underline">Post many from a CSV</Link>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
               Task Title
@@ -415,6 +481,15 @@ export default function NewTaskPage() {
             </select>
             <p className="text-xs text-primary/50 mt-1">Higher levels mean a longer record of approved work. Fewer workers can take the task.</p>
           </div>
+
+          <fieldset>
+            <legend className="block text-sm font-medium text-primary mb-1.5">Devices allowed</legend>
+            <div className="flex gap-4 text-sm text-primary">
+              <label className="flex items-center gap-2"><input type="checkbox" value="mobile" {...register("devices")} /> Phone or tablet</label>
+              <label className="flex items-center gap-2"><input type="checkbox" value="desktop" {...register("devices")} /> Computer</label>
+            </div>
+            <p className="text-xs text-primary/50 mt-1">Leave both unticked to allow any device. Workers on other devices will not see the task.</p>
+          </fieldset>
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
