@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { approveWorker, register, signedIn } from "./helpers";
+import { approveWorker, register, signedIn, unique } from "./helpers";
 
 /** Roadmap 5.1: switching language keeps you on the same page and is remembered. */
 test("the login page switches to Bangla in place and remembers it", async ({ page }) => {
@@ -68,5 +68,37 @@ test("the worker submissions page follows the chosen language", async ({ browser
   await expect(page.getByRole("heading", { name: "আমার সাবমিশন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "অপেক্ষমাণ" })).toBeVisible();
   await expect(page.getByText("এখনও কোনো সাবমিশন নেই")).toBeVisible();
+  await context.close();
+});
+
+test("the worker task list and task page follow the chosen language", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const b = await signedIn(browser, buyer);
+  const title = unique("Bangla task");
+  const created = await b.page.request.post("/api/v1/tasks", {
+    data: {
+      title,
+      details: "A task for the language test, long enough to pass validation.",
+      category: "Other",
+      requiredWorkers: 2,
+      payableAmount: 5,
+      completionDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+      submissionInfo: "A screenshot please.",
+    },
+    headers: { "idempotency-key": unique("task") },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const task = await created.json();
+  await b.context.close();
+
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/tasks");
+  await expect(page.getByText("আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন")).toBeVisible();
+  await page.goto(`/worker/tasks/${task._id}`);
+  await expect(page.getByRole("heading", { name: "আপনার কাজ জমা দিন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "কাজ জমা দিন" })).toBeVisible();
   await context.close();
 });
