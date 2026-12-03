@@ -1,3 +1,4 @@
+import { runNightlyReconcile } from "@/lib/ledger/nightly-reconcile";
 import { runJobInTrace } from "@/lib/tracing";
 import { runWorkerPrereview } from "@/lib/ai/worker-prereview";
 import { Worker, Queue, type Job } from "bullmq";
@@ -151,6 +152,8 @@ async function runAutoApproveJob(job: Job): Promise<unknown> {
     if (hashed.checked) log.info(hashed, "proof hash sweep finished");
     const holds = await sweepDueHolds({ settle: (id) => settleAndNotify(id, "window") });
     // The workers' notices are queued with each cancellation.
+    // The ledger check runs about once a day; a failure here must not stop the rest of the sweep.
+    await runNightlyReconcile().catch((err) => log.error({ err }, "nightly reconciliation could not run"));
     const expired = await expireUnconfirmedWithdrawals();
     if (expired.length) log.info({ count: expired.length }, "unconfirmed withdrawals cancelled");
     const overdueDisputes = await notifyOverdueDisputes();
