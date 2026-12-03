@@ -1,0 +1,117 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { MdArrowBack } from "react-icons/md";
+import { useApiError } from "@/lib/use-api-error";
+import type { BulkPreview } from "@/lib/bulk-tasks";
+
+type Preview = BulkPreview & { maxRows: number };
+
+/** Post many tasks from a CSV: choose a file, check the preview, confirm. All of them are posted, or none. */
+export default function BulkTasksPage() {
+  const errorText = useApiError();
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [csv, setCsv] = useState("");
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [busy, setBusy] = useState(false);
+  // One value per page visit, so pressing Confirm twice posts once.
+  const [batchId] = useState(() => crypto.randomUUID());
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    const text = await file.text();
+    setCsv(text);
+    setPreview(null);
+    setBusy(true);
+    try {
+      const { data } = await axios.post("/api/v1/tasks/bulk", { csv: text, mode: "preview" });
+      setPreview(data);
+    } catch (err) {
+      toast.error(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      const { data } = await axios.post("/api/v1/tasks/bulk", { csv, mode: "confirm", batchId });
+      toast.success(`${data.created} tasks posted for ${data.totalCost} coins`);
+      router.push("/buyer/tasks");
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.data?.preview) setPreview({ ...err.response.data.preview, maxRows: preview?.maxRows ?? 500 });
+      toast.error(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const bad = preview?.rows.filter((r) => !r.ok) ?? [];
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <Link href="/buyer/tasks" className="p-2 pl-0 rounded-lg hover:bg-primary/5 text-primary" aria-label="Back">
+          <MdArrowBack className="text-sm" />
+        </Link>
+        <div>
+          <h1 className="font-headline text-2xl font-bold text-primary">Post many tasks</h1>
+          <p className="text-primary/60 text-sm">Up to 500 rows. Every row is checked first. If one row has an error, nothing is posted.</p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-primary/10 bg-white p-5 space-y-3">
+        <a href="/api/v1/tasks/bulk" download="taskhub-bulk-template.csv" className="text-sm font-semibold text-secondary hover:underline">Download the CSV template</a>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="block text-sm" />
+      </div>
+
+      {preview && (
+        <div className="rounded-xl border border-primary/10 bg-white p-5 space-y-4">
+          {preview.fileErrors.length > 0 && (
+            <ul className="text-sm text-red-700 bg-red-50 rounded-lg p-3 list-disc pl-6">
+              {preview.fileErrors.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          )}
+          {preview.rows.length > 0 && (
+            <>
+              <p className="text-sm text-primary">
+                {preview.rows.length} rows, {bad.length} with errors. Total cost: <strong>{preview.totalCost} coins</strong>.
+              </p>
+              <div className="overflow-x-auto max-h-96 overflow-y-auto border border-primary/10 rounded-lg">
+                <table className="w-full text-sm">
+                  <thead className="bg-primary/5 text-left sticky top-0">
+                    <tr><th className="p-2">Line</th><th className="p-2">Title</th><th className="p-2">Reward × workers</th><th className="p-2">Problems</th></tr>
+                  </thead>
+                  <tbody>
+                    {preview.rows.map((r) => (
+                      <tr key={r.line} className={r.ok ? "" : "bg-red-50"}>
+                        <td className="p-2">{r.line}</td>
+                        <td className="p-2">{r.task?.title ?? "—"}</td>
+                        <td className="p-2">{r.task ? `${r.task.payableAmount} × ${r.task.requiredWorkers}` : "—"}</td>
+                        <td className="p-2 text-red-700">{r.errors.join("; ")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          <button
+            type="button"
+            disabled={busy || !preview.valid}
+            onClick={confirm}
+            className="bg-primary text-white px-5 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
+          >
+            {busy ? "Working…" : preview.valid ? `Post ${preview.rows.length} tasks for ${preview.totalCost} coins` : "Fix the errors and upload again"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

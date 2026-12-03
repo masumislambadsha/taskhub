@@ -11,6 +11,9 @@ export const ERROR_CODES = [
   "RATE_LIMITED",
   "VALIDATION_FAILED",
   "DAILY_LIMIT_REACHED",
+  "DEVICE_NOT_ALLOWED",
+  "LEVEL_TOO_LOW",
+  "BATCH_INVALID",
   "UNKNOWN",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];

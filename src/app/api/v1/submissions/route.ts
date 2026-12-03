@@ -1,3 +1,4 @@
+import { deviceFromUserAgent } from "@/lib/device-type";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -110,7 +111,16 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
 
     // Level gate, checked on the server: some tasks only open to trusted workers.
     if (typeof body.taskId === "string" && /^[0-9a-fA-F]{24}$/.test(body.taskId)) {
-      const gate = await Task.findById(body.taskId).select("minLevel").lean();
+      const gate = await Task.findById(body.taskId).select("minLevel devices").lean();
+      if (gate?.devices?.length) {
+        const device = deviceFromUserAgent(req.headers.get("user-agent"));
+        if (!gate.devices.includes(device)) {
+          return NextResponse.json(
+            { error: "DEVICE_NOT_ALLOWED", code: "DEVICE_NOT_ALLOWED", allowed: gate.devices },
+            { status: 403 },
+          );
+        }
+      }
       if (gate?.minLevel) {
         if (workerLevel < gate.minLevel) {
           return NextResponse.json(
