@@ -7,6 +7,8 @@ import { connectDB } from "@/lib/db";
 import { createLogger } from "@/lib/logger";
 import { startAutoApproveWorker, type AutoApproveRuntime } from "./auto-approve";
 import { createWorkerMetrics } from "./metrics";
+import { startQueueBoard } from "./queue-board";
+import type { Server } from "node:http";
 import { ingestHelp } from "@/lib/help/ingest";
 
 const log = createLogger("worker");
@@ -18,6 +20,7 @@ const SHUTDOWN_TIMEOUT_MS = 10000;
 
 let shuttingDown = false;
 let autoApprove: AutoApproveRuntime | null = null;
+let queueBoard: Server | null = null;
 
 const redis = REDIS_URL
   ? new Redis(REDIS_URL, {
@@ -109,6 +112,8 @@ async function shutdown(signal: string): Promise<void> {
       server.closeAllConnections();
     });
     // Stop taking jobs before the connections go away.
+    queueBoard?.close();
+    queueBoard?.closeAllConnections();
     await autoApprove?.close();
     if (redis) {
       if (redis.status === "ready") await redis.quit();
@@ -148,6 +153,8 @@ async function start(): Promise<void> {
   try {
     autoApprove = await startAutoApproveWorker(redis);
     log.info("auto-approve worker started");
+    queueBoard = startQueueBoard([autoApprove.queue]);
+    if (queueBoard) log.info("queue board listening (read-only, internal port)");
   } catch (err) {
     log.error({ err }, "auto-approve worker failed to start");
     Sentry.captureException(err);
