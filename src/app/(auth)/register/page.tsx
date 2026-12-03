@@ -11,6 +11,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { getDeviceId } from "@/lib/device-id";
+import { useTranslations } from "next-intl";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -45,6 +46,7 @@ const Divider = ({ label = "or" }: { label?: string }) => (
 );
 
 function RegisterForm() {
+  const t = useTranslations("auth.register");
   const router = useRouter();
   const params = useSearchParams();
   const [step, setStep] = useState(params.get("role") ? 2 : 1);
@@ -86,15 +88,15 @@ function RegisterForm() {
         redirect: false,
       });
       if (res?.error) throw new Error("Login failed after registration");
-      toast.success("Welcome to TaskHub!");
+      toast.success(t("welcome"));
       router.push(
         data.role === "buyer" ? "/buyer/dashboard" : "/worker/dashboard",
       );
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err)
         ? err.response?.data?.error
-        : "Registration failed";
-      toast.error(typeof msg === "string" ? msg : "Registration failed");
+        : t("failed");
+      toast.error(typeof msg === "string" ? msg : t("failed"));
     } finally {
       setLoading(false);
     }
@@ -105,10 +107,10 @@ function RegisterForm() {
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl shadow-xl border border-primary/5 p-8">
           <h1 className="font-headline text-2xl font-bold text-primary mb-2">
-            Join TaskHub
+            {t("join")}
           </h1>
           <p className="text-primary/60 text-sm mb-8">
-            How would you like to use TaskHub?
+            {t("howUse")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             {(["worker", "buyer"] as const).map((r) => (
@@ -122,17 +124,15 @@ function RegisterForm() {
                 className={`p-6 rounded-xl border-2 text-center transition-all flex items-center justify-center flex-col ${role === r ? "border-secondary bg-secondary/5" : "border-primary/10 hover:border-secondary/50"}`}
               >
                 <MdCategory className="text-secondary text-xl" />
-                <div className="font-bold text-primary capitalize">{r}</div>
+                <div className="font-bold text-primary">{t(r)}</div>
                 <div className="text-xs text-primary/50 mt-1">
-                  {r === "worker"
-                    ? "Complete tasks & earn"
-                    : "Post tasks & get work done"}
+                  {r === "worker" ? t("workerDesc") : t("buyerDesc")}
                 </div>
               </button>
             ))}
           </div>
 
-          <Divider label="or sign up with" />
+          <Divider label={t("orSignUpWith")} />
 
           <button
             type="button"
@@ -140,16 +140,16 @@ function RegisterForm() {
             className="w-full flex items-center justify-center gap-3 border border-primary/20 py-3 rounded-lg font-medium text-primary hover:bg-primary/5 transition-colors"
           >
             <GoogleIcon />
-            Continue with Google
+            {t("google")}
           </button>
 
           <p className="text-center text-sm text-primary/60 mt-5">
-            Already have an account?{" "}
+            {t("haveAccount")}{" "}
             <Link
               href="/login"
               className="text-secondary font-semibold hover:underline"
             >
-              Sign in
+              {t("signIn")}
             </Link>
           </p>
         </div>
@@ -165,15 +165,15 @@ function RegisterForm() {
           onClick={() => setStep(1)}
           className="flex items-center gap-1 text-sm text-primary/50 hover:text-primary mb-6"
         >
-          <MdArrowBack className="text-xl" /> Back
+          <MdArrowBack className="text-xl" /> {t("back")}
         </button>
         <h1 className="font-headline text-2xl font-bold text-primary mb-1">
-          Create your account
+          {t("create")}
         </h1>
         <p className="text-primary/60 text-sm mb-6">
-          Signing up as a{" "}
-          <span className="font-semibold text-secondary capitalize">
-            {role}
+          {t("signingUpAs")}{" "}
+          <span className="font-semibold text-secondary">
+            {t(role === "buyer" ? "buyer" : "worker")}
           </span>
         </p>
 
@@ -183,15 +183,15 @@ function RegisterForm() {
           className="w-full flex items-center justify-center gap-3 border border-primary/20 py-3 rounded-lg font-medium text-primary hover:bg-primary/5 transition-colors mb-2"
         >
           <GoogleIcon />
-          Continue with Google
+          {t("google")}
         </button>
 
-        <Divider label="or fill in your details" />
+        <Divider label={t("orFill")} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-primary mb-2">
-              Profile Photo <span className="text-primary/40">(optional)</span>
+              {t("photo")} <span className="text-primary/40">({t("optional")})</span>
             </label>
             <div className="flex items-center gap-4">
               <div className="relative w-20 h-20 rounded-full border-2 border-dashed border-primary/20 bg-background flex items-center justify-center overflow-hidden shrink-0">
@@ -199,7 +199,7 @@ function RegisterForm() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={preview}
-                    alt="preview"
+                    alt={t("preview")}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -207,8 +207,7 @@ function RegisterForm() {
                 )}
               </div>
               <p className="flex-1 text-xs text-primary/50">
-                Paste an image URL, or upload a photo from your profile after you
-                sign up.
+                {t("photoHint")}
               </p>
             </div>
             <input
@@ -225,12 +224,12 @@ function RegisterForm() {
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Full Name
+              {t("fullName")}
             </label>
             <input
               {...register("name")}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
-              placeholder="Your name"
+              placeholder={t("namePlaceholder")}
             />
             {errors.name && (
               <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
@@ -239,7 +238,7 @@ function RegisterForm() {
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Email
+              {t("email")}
             </label>
             <input
               {...register("email")}
@@ -256,14 +255,14 @@ function RegisterForm() {
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Password
+              {t("password")}
             </label>
             <div className="relative">
               <input
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary pr-12"
-                placeholder="Min 6 characters"
+                placeholder={t("passwordPlaceholder")}
               />
               <button
                 type="button"
@@ -286,14 +285,14 @@ function RegisterForm() {
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Confirm Password
+              {t("confirmPassword")}
             </label>
             <div className="relative">
               <input
                 {...register("confirmPassword")}
                 type={showConfirmPassword ? "text" : "password"}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary pr-12"
-                placeholder="Repeat password"
+                placeholder={t("repeatPlaceholder")}
               />
               <button
                 type="button"
@@ -319,17 +318,17 @@ function RegisterForm() {
             disabled={loading}
             className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60 mt-2"
           >
-            {loading ? "Creating account…" : "Create Account"}
+            {loading ? t("creating") : t("createAccount")}
           </button>
         </form>
 
         <p className="text-center text-sm text-primary/60 mt-5">
-          Already have an account?{" "}
+          {t("haveAccount")}{" "}
           <Link
             href="/login"
             className="text-secondary font-semibold hover:underline"
           >
-            Sign in
+            {t("signIn")}
           </Link>
         </p>
       </div>

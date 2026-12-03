@@ -4,9 +4,11 @@ import { MdCheckCircle, MdError, MdVisibility, MdVisibilityOff } from 'react-ico
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 function ResetPasswordForm() {
+  const t = useTranslations("auth.reset");
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token");
@@ -21,11 +23,11 @@ function ResetPasswordForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+      toast.error(t("tooShort"));
       return;
     }
     if (password !== confirm) {
-      toast.error("Passwords do not match");
+      toast.error(t("mismatch"));
       return;
     }
     setLoading(true);
@@ -40,7 +42,7 @@ function ResetPasswordForm() {
       setDone(true);
       setTimeout(() => router.push("/login"), 2500);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? err.message : t("error"));
     } finally {
       setLoading(false);
     }
@@ -53,16 +55,16 @@ function ResetPasswordForm() {
           <MdError className="text-red-500 text-3xl" />
         </div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Invalid link
+          {t("invalidTitle")}
         </h1>
         <p className="text-primary/60 text-sm">
-          This reset link is missing or malformed.
+          {t("invalidBody")}
         </p>
         <Link
           href="/forgot-password"
           className="inline-block mt-2 text-secondary font-semibold text-sm hover:underline"
         >
-          Request a new link
+          {t("requestNew")}
         </Link>
       </div>
     );
@@ -75,10 +77,10 @@ function ResetPasswordForm() {
           <MdCheckCircle className="text-secondary text-3xl" />
         </div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Password updated
+          {t("doneTitle")}
         </h1>
         <p className="text-primary/60 text-sm">
-          Your password has been reset. Redirecting you to sign in…
+          {t("doneBody")}
         </p>
       </div>
     );
@@ -88,17 +90,17 @@ function ResetPasswordForm() {
     <>
       <div className="mb-8">
         <h1 className="font-headline text-2xl font-bold text-primary mb-2">
-          Set a new password
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm">
-          Choose a strong password for your account.
+          {t("subtitle")}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-primary mb-1.5">
-            New password
+            {t("newPassword")}
           </label>
           <div className="relative">
             <input
@@ -124,7 +126,7 @@ function ResetPasswordForm() {
         </div>
         <div>
           <label className="block text-sm font-medium text-primary mb-1.5">
-            Confirm password
+            {t("confirm")}
           </label>
           <div className="relative">
             <input
@@ -153,7 +155,7 @@ function ResetPasswordForm() {
           disabled={loading}
           className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
         >
-          {loading ? "Updating…" : "Reset password"}
+          {loading ? t("updating") : t("reset")}
         </button>
       </form>
     </>

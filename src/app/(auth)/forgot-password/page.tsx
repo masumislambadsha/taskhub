@@ -3,9 +3,11 @@ import { MdMarkEmailRead } from 'react-icons/md';
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("auth.forgot");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -23,7 +25,7 @@ export default function ForgotPasswordPage() {
       if (!res.ok) throw new Error();
       setSent(true);
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("error"));
     } finally {
       setLoading(false);
     }
@@ -38,35 +40,33 @@ export default function ForgotPasswordPage() {
               <MdMarkEmailRead className="text-secondary text-3xl" />
             </div>
             <h1 className="font-headline text-2xl font-bold text-primary">
-              Check your inbox
+              {t("checkInbox")}
             </h1>
             <p className="text-primary/60 text-sm leading-relaxed">
-              If an account exists for{" "}
-              <span className="font-semibold text-primary">{email}</span>, we
-              sent a password reset link. It expires in 1 hour.
+              {t.rich("sentTo", { email, b: (c) => <span className="font-semibold text-primary">{c}</span> })}
             </p>
             <Link
               href="/login"
               className="inline-block mt-4 text-secondary font-semibold text-sm hover:underline"
             >
-              Back to sign in
+              {t("backToSignIn")}
             </Link>
           </div>
         ) : (
           <>
             <div className="mb-8">
               <h1 className="font-headline text-2xl font-bold text-primary mb-2">
-                Forgot your password?
+                {t("title")}
               </h1>
               <p className="text-primary/60 text-sm">
-                Enter your email and we&apos;ll send you a reset link.
+                {t("subtitle")}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
-                  Email address
+                  {t("email")}
                 </label>
                 <input
                   type="email"
@@ -82,17 +82,17 @@ export default function ForgotPasswordPage() {
                 disabled={loading}
                 className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
-                {loading ? "Sending…" : "Send reset link"}
+                {loading ? t("sending") : t("send")}
               </button>
             </form>
 
             <p className="text-center text-sm text-primary/60 mt-6">
-              Remember your password?{" "}
+              {t("remember")}{" "}
               <Link
                 href="/login"
                 className="text-secondary font-semibold hover:underline"
               >
-                Sign in
+                {t("signIn")}
               </Link>
             </p>
           </>

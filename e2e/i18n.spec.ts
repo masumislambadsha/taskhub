@@ -25,3 +25,13 @@ test("the browser's language is used when there is no cookie", async ({ browser 
   await expect(page.getByRole("heading", { name: "আবার স্বাগতম" })).toBeVisible();
   await ctx.close();
 });
+
+test("the registration and password-reset pages follow the chosen language", async ({ page, context }) => {
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/register");
+  await expect(page.getByRole("heading", { name: "টাস্কহাবে যোগ দিন" })).toBeVisible();
+  await page.goto("/forgot-password");
+  await expect(page.getByRole("heading", { name: "পাসওয়ার্ড ভুলে গেছেন?" })).toBeVisible();
+  await page.goto("/reset-password");
+  await expect(page.getByRole("heading", { name: "লিংকটি সঠিক নয়" })).toBeVisible();
+});
