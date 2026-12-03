@@ -6,6 +6,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { MdArrowBack } from "react-icons/md";
+import { useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 import type { BulkPreview } from "@/lib/bulk-tasks";
 
@@ -13,6 +14,7 @@ type Preview = BulkPreview & { maxRows: number };
 
 /** Post many tasks from a CSV: choose a file, check the preview, confirm. All of them are posted, or none. */
 export default function BulkTasksPage() {
+  const t = useTranslations("bulkTasks");
   const errorText = useApiError();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -42,7 +44,7 @@ export default function BulkTasksPage() {
     setBusy(true);
     try {
       const { data } = await axios.post("/api/v1/tasks/bulk", { csv, mode: "confirm", batchId });
-      toast.success(`${data.created} tasks posted for ${data.totalCost} coins`);
+      toast.success(t("posted", { created: data.created, cost: data.totalCost }));
       router.push("/buyer/tasks");
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.data?.preview) setPreview({ ...err.response.data.preview, maxRows: preview?.maxRows ?? 500 });
@@ -57,17 +59,17 @@ export default function BulkTasksPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/buyer/tasks" className="p-2 pl-0 rounded-lg hover:bg-primary/5 text-primary" aria-label="Back">
+        <Link href="/buyer/tasks" className="p-2 pl-0 rounded-lg hover:bg-primary/5 text-primary" aria-label={t("back")}>
           <MdArrowBack className="text-sm" />
         </Link>
         <div>
-          <h1 className="font-headline text-2xl font-bold text-primary">Post many tasks</h1>
-          <p className="text-primary/60 text-sm">Up to 500 rows. Every row is checked first. If one row has an error, nothing is posted.</p>
+          <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
+          <p className="text-primary/60 text-sm">{t("subtitle")}</p>
         </div>
       </div>
 
       <div className="rounded-xl border border-primary/10 bg-white p-5 space-y-3">
-        <a href="/api/v1/tasks/bulk" download="taskhub-bulk-template.csv" className="text-sm font-semibold text-secondary hover:underline">Download the CSV template</a>
+        <a href="/api/v1/tasks/bulk" download="taskhub-bulk-template.csv" className="text-sm font-semibold text-secondary hover:underline">{t("template")}</a>
         <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="block text-sm" />
       </div>
 
@@ -81,12 +83,12 @@ export default function BulkTasksPage() {
           {preview.rows.length > 0 && (
             <>
               <p className="text-sm text-primary">
-                {preview.rows.length} rows, {bad.length} with errors. Total cost: <strong>{preview.totalCost} coins</strong>.
+                {t.rich("summary", { rows: preview.rows.length, bad: bad.length, cost: preview.totalCost, b: (c) => <strong>{c}</strong> })}
               </p>
               <div className="overflow-x-auto max-h-96 overflow-y-auto border border-primary/10 rounded-lg">
                 <table className="w-full text-sm">
                   <thead className="bg-primary/5 text-left sticky top-0">
-                    <tr><th className="p-2">Line</th><th className="p-2">Title</th><th className="p-2">Reward × workers</th><th className="p-2">Problems</th></tr>
+                    <tr><th className="p-2">{t("line")}</th><th className="p-2">{t("rowTitle")}</th><th className="p-2">{t("reward")}</th><th className="p-2">{t("problems")}</th></tr>
                   </thead>
                   <tbody>
                     {preview.rows.map((r) => (
@@ -108,7 +110,7 @@ export default function BulkTasksPage() {
             onClick={confirm}
             className="bg-primary text-white px-5 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50"
           >
-            {busy ? "Working…" : preview.valid ? `Post ${preview.rows.length} tasks for ${preview.totalCost} coins` : "Fix the errors and upload again"}
+            {busy ? t("working") : preview.valid ? t("post", { count: preview.rows.length, cost: preview.totalCost }) : t("fix")}
           </button>
         </div>
       )}

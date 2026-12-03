@@ -12,6 +12,9 @@ import { useEffect, useState } from "react";
 import { TASK_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
 import { ITask } from "@/types";
+import { useTranslations } from "next-intl";
+import { useApiError } from "@/lib/use-api-error";
+import { useTaskText } from "@/lib/use-task-text";
 import Swal from "sweetalert2";
 import type { Selection } from "@heroui/react";
 import {
@@ -33,6 +36,9 @@ const confirmTheme = {
 };
 
 export default function EditTaskPage() {
+  const t = useTranslations("editTask");
+  const tx = useTaskText();
+  const errorText = useApiError();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -72,22 +78,22 @@ export default function EditTaskPage() {
 
   async function onSubmit(data: TaskFormData) {
     const result = await Swal.fire({
-      title: "Save changes?",
-      text: "Your task will be updated with the new details.",
+      title: t("saveTitle"),
+      text: t("saveText"),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "Yes, save",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("saveYes"),
+      cancelButtonText: t("cancel"),
       ...confirmTheme,
     });
     if (!result.isConfirmed) return;
     setLoading(true);
     try {
       await axios.put(`/api/v1/tasks/${id}`, data);
-      toast.success("Task updated!");
+      toast.success(t("updated"));
       router.push("/buyer/tasks");
-    } catch {
-      toast.error("Failed to update task");
+    } catch (err) {
+      toast.error(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -104,7 +110,7 @@ export default function EditTaskPage() {
           <MdArrowBack className="text-sm" />
         </Link>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Edit Task
+          {t("title")}
         </h1>
       </div>
 
@@ -112,7 +118,7 @@ export default function EditTaskPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Task Title
+              {t("taskTitle")}
             </label>
             <input
               {...register("title")}
@@ -120,13 +126,13 @@ export default function EditTaskPage() {
             />
             {errors.title && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.title.message}
+                {tx.validation(errors.title.message)}
               </p>
             )}
           </div>
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Description
+              {t("description")}
             </label>
             <textarea
               {...register("details")}
@@ -135,13 +141,13 @@ export default function EditTaskPage() {
             />
             {errors.details && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.details.message}
+                {tx.validation(errors.details.message)}
               </p>
             )}
           </div>
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Submission Instructions
+              {t("instructions")}
             </label>
             <textarea
               {...register("submissionInfo")}
@@ -150,21 +156,21 @@ export default function EditTaskPage() {
             />
             {errors.submissionInfo && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.submissionInfo.message}
+                {tx.validation(errors.submissionInfo.message)}
               </p>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Category
+                {t("category")}
               </label>
               <Dropdown>
                 <Button
                   variant="secondary"
                   className="w-full h-11 px-4 py-3 rounded-lg border border-primary/20 bg-background text-sm text-primary justify-between font-normal"
                 >
-                  {category || "Select category"}
+                  {category ? tx.category(category) : t("selectCategory")}
                   <MdExpandMore className="text-lg opacity-40" />
                 </Button>
                 <DropdownPopover className="min-w-[240px] bg-transparent backdrop-blur-sm border border-primary/10 shadow-xl rounded-xl">
@@ -182,10 +188,10 @@ export default function EditTaskPage() {
                         <DropdownItem
                           key={c}
                           id={c}
-                          textValue={c}
+                          textValue={tx.category(c)}
                           className={`rounded-lg transition-colors ${category === c ? "bg-primary text-white" : "hover:bg-primary/5 text-primary/70"}`}
                         >
-                          {c}
+                          {tx.category(c)}
                         </DropdownItem>
                       ))}
                     </DropdownSection>
@@ -195,7 +201,7 @@ export default function EditTaskPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Completion Deadline
+                {t("deadline")}
               </label>
               <DatePicker
                 className="w-full"
@@ -225,7 +231,7 @@ export default function EditTaskPage() {
                   </DateField.Suffix>
                 </DateField.Group>
                 <DatePicker.Popover className="bg-transparent backdrop-blur-sm border border-primary/10 shadow-2xl rounded-2xl p-6 min-w-[290px] md:min-w-[320px]">
-                  <Calendar aria-label="Completion deadline" className="w-full">
+                  <Calendar aria-label={t("deadline")} className="w-full">
                     <Calendar.Header className="flex items-center justify-between gap-2 mb-2">
                       <Calendar.YearPickerTrigger className="flex-1 flex justify-start text-base font-extrabold text-primary px-3 py-2 rounded-xl hover:bg-primary/5 transition-colors group">
                         <Calendar.YearPickerTriggerHeading />
@@ -274,7 +280,7 @@ export default function EditTaskPage() {
               </DatePicker>
               {errors.completionDate && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.completionDate.message}
+                  {tx.validation(errors.completionDate.message)}
                 </p>
               )}
             </div>
@@ -282,7 +288,7 @@ export default function EditTaskPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Required Workers
+                {t("workers")}
               </label>
               <input
                 {...register("requiredWorkers", { valueAsNumber: true })}
@@ -293,7 +299,7 @@ export default function EditTaskPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Payout per Worker
+                {t("payout")}
               </label>
               <input
                 {...register("payableAmount", { valueAsNumber: true })}
@@ -305,7 +311,7 @@ export default function EditTaskPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Task Image URL
+              {t("imageUrl")}
             </label>
             <input
               {...register("imageUrl")}
@@ -319,7 +325,7 @@ export default function EditTaskPage() {
             disabled={loading}
             className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60 text-xs sm:text-sm"
           >
-            {loading ? "Saving…" : "Save Changes"}
+            {loading ? t("saving") : t("save")}
           </button>
         </form>
       </div>
