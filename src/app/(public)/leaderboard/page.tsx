@@ -85,7 +85,7 @@ export default async function LeaderboardPage() {
 
       
       {topWorkers.length >= 3 && (
-        <section className="max-w-3xl mx-auto px-4 md:px-8 -mt-6 relative z-10 overflow-hidden">
+        <section id="top-ten" className="max-w-3xl mx-auto px-4 md:px-8 -mt-6 relative z-10 overflow-hidden">
           <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end">
             
             <div className="bg-white rounded-2xl border border-primary/5 shadow-md p-3 sm:p-6 text-center min-w-0">
@@ -184,7 +184,7 @@ export default async function LeaderboardPage() {
       )}
 
       
-      <section className="max-w-3xl mx-auto px-4 md:px-8 mt-12">
+      <section id="full-rankings" className="max-w-3xl mx-auto px-4 md:px-8 mt-12">
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-headline font-bold text-primary">
             Full Rankings
