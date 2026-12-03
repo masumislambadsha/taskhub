@@ -4,9 +4,11 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDateTime } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import type { ISubmission } from "@/types";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useApiError } from "@/lib/use-api-error";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 
@@ -19,6 +21,9 @@ const small =
  * button to appeal. While an appeal is open it shows that and a way to withdraw.
  */
 export default function RejectionHold({ submission }: { submission: ISubmission }) {
+  const t = useTranslations("rejection");
+  const locale = useLocale() as Locale;
+  const errorText = useApiError();
   const qc = useQueryClient();
   const { readOnly, readOnlyTitle } = useReadOnly();
   const idem = useIdempotencyKeys();
@@ -28,10 +33,10 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   const accept = useMutation({
     mutationFn: () => axios.post(`/api/v1/submissions/${submission._id}/accept-rejection`),
     onSuccess: () => {
-      toast.success("Rejection accepted");
+      toast.success(t("accepted"));
       refresh();
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Could not accept the rejection")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const appeal = useMutation({
@@ -39,37 +44,38 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
       axios.post("/api/v1/disputes", { submissionId: submission._id, ...v }, idem.config(submission._id)),
     onSuccess: () => {
       idem.done(submission._id);
-      toast.success("Appeal sent. An admin will review it.");
+      toast.success(t("appealSent"));
       refresh();
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Could not send the appeal")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const withdraw = useMutation({
     mutationFn: () =>
       axios.post(`/api/v1/disputes/${hold?.disputeId}/withdraw`),
     onSuccess: () => {
-      toast.success("Appeal withdrawn");
+      toast.success(t("withdrawn"));
       refresh();
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Could not withdraw the appeal")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   async function startAppeal() {
     const { value, isConfirmed } = await Swal.fire({
-      title: "Appeal this rejection",
+      title: t("appealTitle"),
       html:
-        '<textarea id="appeal-statement" class="swal2-textarea" placeholder="Explain why the rejection is unfair (at least 30 characters)"></textarea>' +
-        '<input id="appeal-evidence" class="swal2-input" placeholder="Optional: link to an extra screenshot (https://…)">',
+        '<textarea id="appeal-statement" class="swal2-textarea" placeholder="' + t("statementPlaceholder") + '"></textarea>' +
+        '<input id="appeal-evidence" class="swal2-input" placeholder="' + t("evidencePlaceholder") + '">',
       focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: "Send appeal",
+      confirmButtonText: t("sendAppeal"),
+      cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
       preConfirm: () => {
         const statement = (document.getElementById("appeal-statement") as HTMLTextAreaElement).value.trim();
         const link = (document.getElementById("appeal-evidence") as HTMLInputElement).value.trim();
         if (statement.length < 30) {
-          Swal.showValidationMessage("Write at least 30 characters");
+          Swal.showValidationMessage(t("minChars"));
           return false;
         }
         return { statement, evidence: link ? [link] : [] };
@@ -83,14 +89,14 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   if (hold.disputeId) {
     return (
       <div className="mt-1 space-y-1">
-        <p className="text-[11px] text-amber-700">Appeal under review</p>
+        <p className="text-[11px] text-amber-700">{t("underReview")}</p>
         <button
           onClick={() => withdraw.mutate()}
           disabled={readOnly || withdraw.isPending}
-          title={readOnly ? readOnlyTitle : "Drop the appeal and accept the rejection"}
+          title={readOnly ? readOnlyTitle : t("withdrawHint")}
           className={small}
         >
-          Withdraw appeal
+          {t("withdraw")}
         </button>
       </div>
     );
@@ -98,24 +104,24 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   return (
     <div className="mt-1 space-y-1">
       <p className="text-[11px] text-primary/50">
-        Final on {format(new Date(hold.windowEndsAt), "MMM d, HH:mm")}
+        {t("finalOn", { when: formatDateTime(hold.windowEndsAt, locale) })}
       </p>
       <div className="flex gap-1 flex-wrap">
         <button
           onClick={startAppeal}
           disabled={readOnly || appeal.isPending}
-          title={readOnly ? readOnlyTitle : "Ask an admin to review this rejection"}
+          title={readOnly ? readOnlyTitle : t("appealHint")}
           className={small}
         >
-          Appeal
+          {t("appeal")}
         </button>
         <button
           onClick={() => accept.mutate()}
           disabled={readOnly || accept.isPending}
-          title={readOnly ? readOnlyTitle : "Accept this rejection now"}
+          title={readOnly ? readOnlyTitle : t("acceptHint")}
           className={small}
         >
-          Accept rejection
+          {t("accept")}
         </button>
       </div>
     </div>
