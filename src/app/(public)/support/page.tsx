@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactSchema, ContactFormData } from "@/lib/validators/contact";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 
 const CATEGORIES = [
   {
@@ -101,6 +102,7 @@ const USEFUL_LINKS = [
 ];
 
 export default function SupportPage() {
+  const errorText = useApiError();
   const [open, setOpen] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -124,12 +126,7 @@ export default function SupportPage() {
       setSent(true);
       reset();
     } catch (err) {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : "Something went wrong";
-      setSubmitError(
-        typeof msg === "string" ? msg : "Unable to send message. Try again.",
-      );
+      setSubmitError(errorText(err));
     } finally {
       setLoading(false);
     }
