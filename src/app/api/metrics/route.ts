@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { refreshAiMetrics } from "@/lib/ai/metrics";
+import { refreshReconcileMetrics } from "@/lib/ledger/nightly-reconcile";
 import { metrics, metricsAuthorized } from "@/lib/metrics";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
   // A database hiccup must not hide the other metrics.
-  await connectDB().then(() => refreshAiMetrics()).catch(() => undefined);
+  await connectDB().then(() => Promise.allSettled([refreshAiMetrics(), refreshReconcileMetrics()])).catch(() => undefined);
   const { registry } = metrics();
   return new NextResponse(await registry.metrics(), {
     headers: { "Content-Type": registry.contentType, "Cache-Control": "no-store" },
