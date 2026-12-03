@@ -36,15 +36,17 @@ export async function createApiKey(userId: string, name: string, scopes: string[
 export interface ApiContext {
   userId: string;
   keyId: string;
+  /** The start of the key ("th_live_ab12"), for the audit log. */
+  prefix: string;
   scopes: ApiScope[];
 }
 
 /**
  * Authenticates an API request with `Authorization: Bearer th_live_...`, checks the scope, and
- * rate-limits per key (60 a minute). Returns the caller, or the problem response to send.
+ * rate-limits per key (60 a minute). `scope` null skips the scope check (the MCP endpoint checks each tool's scope itself). Returns the caller, or the problem response to send.
  * A revoked key, a suspended user and a non-buyer are all refused.
  */
-export async function authenticateApiKey(req: NextRequest, scope: ApiScope): Promise<{ ok: true; ctx: ApiContext } | { ok: false; response: NextResponse }> {
+export async function authenticateApiKey(req: NextRequest, scope: ApiScope | null): Promise<{ ok: true; ctx: ApiContext } | { ok: false; response: NextResponse }> {
   const header = req.headers.get("authorization") ?? "";
   const key = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!key.startsWith(KEY_PREFIX) || key.length > 200) {
@@ -58,7 +60,7 @@ export async function authenticateApiKey(req: NextRequest, scope: ApiScope): Pro
   if (!user || user.status !== "active" || user.role !== "buyer") {
     return { ok: false, response: problem(403, "forbidden", "Forbidden", "This key's account cannot use the API.") };
   }
-  if (!record.scopes.includes(scope)) {
+  if (scope && !record.scopes.includes(scope)) {
     return { ok: false, response: problem(403, "insufficient_scope", "Insufficient scope", `This key does not have the "${scope}" scope.`, { requiredScope: scope }) };
   }
   const limit = await consumeApiKey(String(record._id), "free");
@@ -69,5 +71,5 @@ export async function authenticateApiKey(req: NextRequest, scope: ApiScope): Pro
   if (!record.lastUsedAt || Date.now() - record.lastUsedAt.getTime() > LAST_USED_EVERY_MS) {
     await ApiKey.updateOne({ _id: record._id }, { $set: { lastUsedAt: new Date() } });
   }
-  return { ok: true, ctx: { userId: String(record.userId), keyId: String(record._id), scopes: record.scopes } };
+  return { ok: true, ctx: { userId: String(record.userId), keyId: String(record._id), prefix: record.prefix, scopes: record.scopes } };
 }
