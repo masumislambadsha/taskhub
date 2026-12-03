@@ -223,7 +223,7 @@ test("the buyer new-task, edit and bulk-upload pages follow the chosen language"
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
   await page.goto("/buyer/tasks/new");
   await expect(page.getByRole("heading", { name: "নতুন টাস্ক পোস্ট করুন" })).toBeVisible();
-  await expect(page.getByText("এআই দিয়ে লিখুন (ঐচ্ছিক)")).toBeVisible();
+  await expect(page.getByText("এআই দিয়ে লিখুন (ঐচ্ছিক)").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /টাস্ক পোস্ট করুন \(/ })).toBeVisible();
   await page.goto(`/buyer/tasks/${task._id}/edit`);
   await expect(page.getByRole("heading", { name: "টাস্ক সম্পাদনা" })).toBeVisible();
