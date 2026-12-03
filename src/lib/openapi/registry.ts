@@ -1,0 +1,136 @@
+import { z } from "zod";
+import { contactSchema } from "@/lib/validators/contact";
+import { loginSchema, registerSchema } from "@/lib/validators/auth";
+import { submissionSchema } from "@/lib/validators/submission";
+import { taskSchema } from "@/lib/validators/task";
+import { withdrawalSchema } from "@/lib/validators/withdrawal";
+import { payoutSchema, profileSchema, skillsSchema } from "@/lib/worker-verification";
+
+/** Who may call an operation. Mirrors docs/security-routes.md. */
+export type Auth = "public" | "session" | "worker" | "buyer" | "staff" | "bearer";
+
+export interface Operation {
+  tag: string;
+  summary: string;
+  auth: Auth;
+  /** The JSON request body. Schemas imported from the validators are the very ones the routes use. */
+  body?: z.ZodType;
+  /** Query parameters: name -> description. */
+  query?: Record<string, string>;
+  /** Set when the request needs an Idempotency-Key header (money-moving calls). */
+  idempotent?: boolean;
+  /** Extra notes shown in the docs. */
+  notes?: string;
+  /** Multipart upload instead of JSON. */
+  upload?: boolean;
+}
+
+const idea = z.object({ idea: z.string().trim().min(10).max(500) });
+const ask = z.object({ question: z.string().trim().min(3).max(500) });
+const feedback = z.object({ question: z.string().max(600), answer: z.string().max(4000), helpful: z.boolean() });
+const ticket = z.object({ message: z.string().min(5).max(2000), conversation: z.array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) })).max(20).optional() });
+const forgot = z.object({ email: z.string().max(254) });
+const reset = z.object({ token: z.string(), password: z.string().min(6).max(128) });
+const recoEvent = z.object({ list: z.enum(["recommended", "latest"]), type: z.enum(["impression", "click"]), taskIds: z.array(z.string()).min(1).max(20) });
+const privacy = z.object({ hideLastSeen: z.boolean() });
+const statusChange = z.object({ action: z.enum(["approve", "reject"]), reason: z.string().optional() });
+const confirmPayment = z.object({ paymentId: z.string() });
+const dispute = z.object({ submissionId: z.string(), statement: z.string().min(30), evidence: z.array(z.string().url()).max(5).optional() });
+const createSession = z.object({ packageId: z.string(), gateway: z.enum(["stripe", "bkash", "sslcommerz"]) });
+const changePassword = z.object({ currentPassword: z.string(), newPassword: z.string().min(6) });
+const profilePatch = z.object({ name: z.string(), image: z.string().optional(), about: z.string().optional() });
+
+/**
+ * Every operation of the public API: all of /api/v1 except /api/v1/admin (internal) and the provider
+ * callbacks, plus the health probes. A test fails when a route exists without an entry here, and when
+ * the committed docs/openapi.json differs from what this registry generates.
+ */
+export const OPERATIONS: Record<string, Operation> = {
+  // ---- account
+  "POST /api/v1/auth/register": { tag: "Account", summary: "Create an account", auth: "public", body: registerSchema, notes: "Limited per IP and device. A second account for the same inbox (Gmail dots and +tags) is refused with 409." },
+  "POST /api/v1/auth/login": { tag: "Account", summary: "Sign in for the mobile app and get a bearer token", auth: "public", body: loginSchema, notes: "Same limits as the web form: 5 attempts per account and 30 per IP in 15 minutes (429 with Retry-After)." },
+  "GET /api/v1/auth/me": { tag: "Account", summary: "The signed-in user's claims, from a bearer token", auth: "bearer" },
+  "GET /api/v1/auth/google/mobile-token": { tag: "Account", summary: "Exchange a Google sign-in for a bearer token (mobile)", auth: "public" },
+  "POST /api/v1/auth/forgot-password": { tag: "Account", summary: "Email a password-reset link", auth: "public", body: forgot, notes: "Always answers ok, whether or not the address has an account. 3 per address and 10 per IP per hour." },
+  "POST /api/v1/auth/reset-password": { tag: "Account", summary: "Set a new password with an emailed token", auth: "public", body: reset, notes: "A token works once and expires after an hour." },
+  "POST /api/v1/user/change-password": { tag: "Account", summary: "Change your password", auth: "session", body: changePassword },
+  "GET /api/v1/user/profile": { tag: "Account", summary: "Your profile", auth: "session" },
+  "PATCH /api/v1/user/profile": { tag: "Account", summary: "Update your profile", auth: "session", body: profilePatch },
+  "GET /api/v1/user/privacy": { tag: "Account", summary: "Your chat privacy setting", auth: "session" },
+  "PATCH /api/v1/user/privacy": { tag: "Account", summary: "Hide or show your last-seen time", auth: "session", body: privacy },
+  "GET /api/v1/socket-token": { tag: "Account", summary: "A 10-minute token for the realtime chat server", auth: "session" },
+  "POST /api/v1/contact": { tag: "Support", summary: "Send a message to the team", auth: "public", body: contactSchema, notes: "5 per IP per hour." },
+  // ---- tasks
+  "GET /api/v1/tasks": { tag: "Tasks", summary: "List open tasks", auth: "public", query: { page: "Page number, from 1", limit: "Page size (default 12)", search: "Words in the title", category: "One category", minPayout: "Smallest reward in coins", sort: "Sort field, default -createdAt", buyerOnly: "With a buyer session, list only your own tasks" } },
+  "POST /api/v1/tasks": { tag: "Tasks", summary: "Post a task and fund it", auth: "buyer", body: taskSchema, idempotent: true, notes: "The reward for every slot is held in escrow. 400 when the buyer cannot afford it." },
+  "GET /api/v1/tasks/{id}": { tag: "Tasks", summary: "One task", auth: "public", notes: "The buyer's email is redacted for everyone but the buyer." },
+  "PUT /api/v1/tasks/{id}": { tag: "Tasks", summary: "Edit your task", auth: "buyer", body: taskSchema },
+  "DELETE /api/v1/tasks/{id}": { tag: "Tasks", summary: "Delete your task and get back the coins of unfilled slots", auth: "buyer" },
+  "POST /api/v1/tasks/{id}/view": { tag: "Tasks", summary: "Record that a worker opened the task (starts the minimum-time clock)", auth: "worker" },
+  "POST /api/v1/tasks/draft": { tag: "Tasks", summary: "Draft a task from a rough idea with AI", auth: "buyer", body: idea, notes: "Returns a draft or a policy problem; nothing is created. 20 per buyer per day." },
+  "GET /api/v1/tasks/search": { tag: "Tasks", summary: "Search by meaning and by words", auth: "worker", query: { q: "The search text, at least 2 characters" } },
+  "GET /api/v1/tasks/recommended": { tag: "Tasks", summary: "Recommended for you", auth: "worker" },
+  "POST /api/v1/tasks/reco-events": { tag: "Tasks", summary: "Log impressions and clicks on recommendation lists", auth: "worker", body: recoEvent },
+  // ---- submissions
+  "GET /api/v1/submissions": { tag: "Submissions", summary: "Your submissions (a worker's own, or those on a buyer's tasks)", auth: "session", query: { status: "pending, approved, rejected or all", page: "Page number", limit: "Page size" } },
+  "POST /api/v1/submissions": { tag: "Submissions", summary: "Submit proof for a task", auth: "worker", body: submissionSchema, idempotent: true, notes: "Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit." },
+  "PATCH /api/v1/submissions/{id}/status": { tag: "Submissions", summary: "Approve or reject a submission", auth: "buyer", body: statusChange, notes: "Approving pays the worker once. Rejecting holds the reward for the dispute window." },
+  "POST /api/v1/submissions/{id}/accept-rejection": { tag: "Submissions", summary: "Accept a rejection and release the held reward back", auth: "worker" },
+  // ---- disputes
+  "GET /api/v1/disputes": { tag: "Disputes", summary: "Your disputes", auth: "session" },
+  "POST /api/v1/disputes": { tag: "Disputes", summary: "Appeal a rejection", auth: "worker", body: dispute },
+  "POST /api/v1/disputes/{id}/buyer-statement": { tag: "Disputes", summary: "The buyer's reply (once, within 48 hours)", auth: "buyer", body: z.object({ statement: z.string().min(10) }) },
+  "POST /api/v1/disputes/{id}/withdraw": { tag: "Disputes", summary: "Withdraw your appeal", auth: "worker" },
+  // ---- money
+  "GET /api/v1/payments/packages": { tag: "Money", summary: "Coin packages for sale", auth: "public" },
+  "POST /api/v1/payments/create-session": { tag: "Money", summary: "Start buying coins", auth: "buyer", body: createSession, idempotent: true },
+  "POST /api/v1/payments/confirm": { tag: "Money", summary: "Confirm a payment after returning from the gateway", auth: "buyer", body: confirmPayment, notes: "The payment is verified with the provider before any coin is credited." },
+  "GET /api/v1/payments/history": { tag: "Money", summary: "Your payments", auth: "buyer" },
+  "POST /api/v1/payments/stripe/webhook": { tag: "Money", summary: "Stripe webhook", auth: "public", notes: "Signature-verified. For Stripe only, not for clients." },
+  "POST /api/v1/payments/admin-confirm": { tag: "Staff", summary: "Confirm a payment by hand", auth: "staff", notes: "Admin only, needs two-factor step-up." },
+  "GET /api/v1/wallet/transactions": { tag: "Money", summary: "Your coin history (ledger entries)", auth: "session", query: { cursor: "From the previous page", limit: "Page size" } },
+  "GET /api/v1/withdrawals": { tag: "Withdrawals", summary: "Your withdrawal requests", auth: "worker" },
+  "POST /api/v1/withdrawals": { tag: "Withdrawals", summary: "Request a withdrawal", auth: "worker", body: withdrawalSchema, idempotent: true, notes: "Needs an approved worker. Coins are set aside at once; confirm by the emailed link within 30 minutes." },
+  "POST /api/v1/withdrawals/{id}/confirm": { tag: "Withdrawals", summary: "Confirm a withdrawal with the emailed token", auth: "worker", body: z.object({ token: z.string() }) },
+  "POST /api/v1/withdrawals/{id}/resend": { tag: "Withdrawals", summary: "Send the confirmation email again", auth: "worker" },
+  "POST /api/v1/withdrawals/{id}/cancel": { tag: "Withdrawals", summary: "Cancel a request and get the coins back", auth: "worker" },
+  "PATCH /api/v1/withdrawals/{id}/approve": { tag: "Staff", summary: "Approve a withdrawal", auth: "staff", notes: "Admin only, two-factor step-up, audited." },
+  "POST /api/v1/withdrawals/{id}/pay": { tag: "Staff", summary: "Mark a withdrawal paid with its transaction ID", auth: "staff", notes: "Admin only, two-factor step-up, audited." },
+  // ---- trust, limits and verification
+  "GET /api/v1/user/trust": { tag: "Workers", summary: "Your trust score and level, explained", auth: "worker" },
+  "GET /api/v1/user/earning-limits": { tag: "Workers", summary: "What you may still earn today", auth: "worker" },
+  "GET /api/v1/worker/application": { tag: "Workers", summary: "Your verification application", auth: "worker" },
+  "PUT /api/v1/worker/application/step/{step}": { tag: "Workers", summary: "Save one step of the application (profile, payout or skills)", auth: "worker", body: z.union([profileSchema, payoutSchema, skillsSchema]), notes: "The body depends on the step: profile, payout or skills." },
+  "POST /api/v1/worker/application/document": { tag: "Workers", summary: "Upload the ID document or selfie to private storage", auth: "worker", upload: true, query: { kind: "id or selfie" }, notes: "JPG, PNG, WebP (or PDF for the ID), at most 5 MB, checked by content." },
+  "POST /api/v1/worker/application/submit": { tag: "Workers", summary: "Send the application for review", auth: "worker" },
+  // ---- messages and notifications
+  "GET /api/v1/messages": { tag: "Messages", summary: "Your conversations", auth: "session" },
+  "GET /api/v1/messages/{conversationId}": { tag: "Messages", summary: "The messages of one conversation you are in", auth: "session" },
+  "GET /api/v1/notifications": { tag: "Messages", summary: "Your notifications", auth: "session" },
+  "POST /api/v1/notifications/read-all": { tag: "Messages", summary: "Mark all notifications read", auth: "session" },
+  // ---- help
+  "POST /api/v1/help/ask": { tag: "Help", summary: "Ask the help assistant", auth: "session", body: ask, notes: "Answers only from the help articles, with citations, or says it does not know. 20 per user per day." },
+  "POST /api/v1/help/feedback": { tag: "Help", summary: "Thumbs up or down on an answer", auth: "session", body: feedback },
+  "POST /api/v1/help/ticket": { tag: "Help", summary: "Contact support with your chat attached", auth: "session", body: ticket },
+  // ---- misc
+  "GET /api/v1/categories": { tag: "Tasks", summary: "Task categories", auth: "public" },
+  "GET /api/v1/leaderboard": { tag: "Workers", summary: "Top 100 active workers", auth: "public" },
+  "POST /api/v1/uploads/imgbb": { tag: "Support", summary: "Upload an image (checked by content, 5 MB)", auth: "session", upload: true },
+  "GET /api/openapi": { tag: "Operations", summary: "This API as an OpenAPI 3.1 document", auth: "public" },
+  "GET /api/health": { tag: "Operations", summary: "Liveness: uptime and version", auth: "public" },
+  "GET /api/health/ready": { tag: "Operations", summary: "Readiness: whether MongoDB and Redis answer", auth: "public" },
+};
+
+/** Routes that exist but are deliberately not in the public spec, with the reason. */
+export const EXCLUDED: Record<string, string> = {
+  "/api/auth/[...nextauth]": "Auth.js handler, documented by Auth.js",
+  "/api/auth/me": "Legacy path of /api/v1/auth/me",
+  "/api/bkash/callback": "Payment provider redirect, not for clients",
+  "/api/sslcommerz/cancel": "Payment provider redirect, not for clients",
+  "/api/sslcommerz/fail": "Payment provider redirect, not for clients",
+  "/api/sslcommerz/ipn": "Payment provider notification, not for clients",
+  "/api/sslcommerz/success": "Payment provider redirect, not for clients",
+  "/api/metrics": "Internal Prometheus endpoint, token-protected and not served through Nginx",
+};
+/** Everything under these prefixes is internal (admin screens) and not part of the public API. */
+export const INTERNAL_PREFIXES = ["/api/v1/admin/"];
