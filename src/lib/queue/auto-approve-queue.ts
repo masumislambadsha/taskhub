@@ -1,3 +1,4 @@
+import { withTraceContext } from "@/lib/tracing";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { logger } from "@/lib/logger";
@@ -48,10 +49,11 @@ function getProducer(): Queue | null {
       retryStrategy: (times) => Math.min(times * 500, 5000),
     });
     connection.on("error", () => {});
-    producer = {
-      connection,
-      queue: new Queue(AUTO_APPROVE_QUEUE, { connection, defaultJobOptions }),
-    };
+    const queue = new Queue(AUTO_APPROVE_QUEUE, { connection, defaultJobOptions });
+    // Every job carries the trace context of the request that queued it, so the worker continues the same trace.
+    const add = queue.add.bind(queue);
+    queue.add = ((name: string, data: unknown, opts?: unknown) => add(name, withTraceContext(data), opts as never)) as typeof queue.add;
+    producer = { connection, queue };
   }
   return producer.queue;
 }

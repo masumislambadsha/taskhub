@@ -1,4 +1,5 @@
 import pino from "pino";
+import { traceFields } from "@/lib/tracing";
 
 /**
  * Structured JSON logger. Logs go to stdout; no transports or worker threads
@@ -23,6 +24,8 @@ export function createLogger(service: string) {
   return pino({
     level: process.env.LOG_LEVEL || "info",
     base: { service },
+    // The active trace, so one request can be followed from the web app through the worker.
+    mixin: () => traceFields() ?? {},
     timestamp: pino.stdTimeFunctions.isoTime,
     serializers: { err: serializeError },
     formatters: {
