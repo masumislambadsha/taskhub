@@ -36,7 +36,10 @@ function build() {
   const aiSpendToday = new client.Gauge({ name: "taskhub_ai_spend_usd_today", help: "Estimated AI spend today (UTC), in US dollars, by feature", labelNames: ["feature"] as const, registers: [registry] });
   const aiRequestsToday = new client.Gauge({ name: "taskhub_ai_requests_today", help: "AI calls logged today (UTC), by feature", labelNames: ["feature"] as const, registers: [registry] });
   const aiBudget = new client.Gauge({ name: "taskhub_ai_budget_usd", help: "The daily AI budget in US dollars (0 means AI is off)", registers: [registry] });
-  return { registry, httpRequests, httpDuration, ledgerTransactions, aiSpendToday, aiRequestsToday, aiBudget };
+  // Nightly ledger reconciliation (roadmap 1.3), set from the latest stored run on each scrape.
+  const reconcileMismatches = new client.Gauge({ name: "taskhub_ledger_reconcile_mismatches", help: "Mismatches found by the latest nightly ledger reconciliation (0 means it balanced)", registers: [registry] });
+  const reconcileLastRun = new client.Gauge({ name: "taskhub_ledger_reconcile_last_run_timestamp_seconds", help: "When the latest nightly ledger reconciliation ran (0 means it has never run)", registers: [registry] });
+  return { registry, httpRequests, httpDuration, ledgerTransactions, aiSpendToday, aiRequestsToday, aiBudget, reconcileMismatches, reconcileLastRun };
 }
 
 export function metrics() {
