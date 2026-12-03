@@ -1407,5 +1407,141 @@
     },
     "responseTitle": "Response time",
     "responseBody": "We typically respond within 24 hours on business days. Urgent payment issues are prioritized."
+  },
+  "faqPage": {
+    "eyebrow": "Help Center",
+    "titleA": "Got questions?",
+    "titleB": "We have answers.",
+    "subtitle": "Everything you need to know about TaskHub. Can't find what you're looking for?",
+    "contactSupport": "Contact support.",
+    "questions": "{count, plural, one {{n} question} other {{n} questions}}",
+    "stillTitle": "Still have questions?",
+    "stillBody": "Our support team is ready to help. You can also check the How It Works page for a full walkthrough of the platform.",
+    "contact": "Contact Support",
+    "how": "How It Works",
+    "categories": {
+      "started": {
+        "label": "Getting Started",
+        "desc": "New here? Start with the basics."
+      },
+      "workers": {
+        "label": "For Workers",
+        "desc": "Everything about completing tasks and earning."
+      },
+      "buyers": {
+        "label": "For Buyers",
+        "desc": "Posting tasks and managing submissions."
+      },
+      "payments": {
+        "label": "Payments & Security",
+        "desc": "Coins, withdrawals, and keeping your account safe."
+      }
+    },
+    "items": {
+      "started": {
+        "account": {
+          "q": "How do I create an account?",
+          "a": "Click 'Sign up' in the top navigation, choose your role (Worker or Buyer), fill in your details, and you're in. Workers start with {worker} free coins; buyers start with {buyer} coins to try the platform."
+        },
+        "roles": {
+          "q": "What is the difference between a Worker and a Buyer?",
+          "a": "Buyers post tasks and fund them with coins. Workers browse available tasks, complete them, and earn coins that can be withdrawn as real cash. You can only hold one role per account."
+        },
+        "free": {
+          "q": "Is TaskHub free to join?",
+          "a": "Yes, registration is completely free for both workers and buyers. Buyers purchase coins to fund tasks; workers earn coins by completing them. There are no monthly fees or subscriptions."
+        },
+        "countries": {
+          "q": "What countries are supported?",
+          "a": "You can sign up from anywhere you can reach the site. Payment methods vary by region — Stripe takes international card payments, while bKash and SSLCommerz serve Bangladesh specifically."
+        },
+        "role": {
+          "q": "Can I change my role after signing up?",
+          "a": "No, your role is set at registration. If you need a different role, you will need to create a separate account with a different email address."
+        }
+      },
+      "workers": {
+        "find": {
+          "q": "How do I find and complete tasks?",
+          "a": "Go to Worker Dashboard and click Browse Tasks. Filter by category, payout, or deadline. Click a task to read the full instructions, then submit your proof of completion before the deadline."
+        },
+        "withdraw": {
+          "q": "How do I withdraw my earnings?",
+          "a": "You need at least {min} coins to request a withdrawal. Go to Worker → Withdrawals, enter the amount, choose your payment method (bKash or SSLCommerz), and submit. We email you a confirmation link that works for {minutes} minutes; once you confirm, our admin team reviews the request and pays it out."
+        },
+        "rate": {
+          "q": "What is the coin withdrawal rate?",
+          "a": "Workers withdraw at a rate of {withdrawRate} coins = $1 USD, so the {min}-coin minimum is ${minUsd}. There are no additional withdrawal fees."
+        },
+        "limits": {
+          "q": "Is there a limit on withdrawals?",
+          "a": "Yes. At the lowest level you can withdraw up to {daily} coins in 24 hours and {weekly} coins in 7 days. The limits grow as your level rises."
+        },
+        "rejected": {
+          "q": "What happens if my submission is rejected?",
+          "a": "You will not earn coins for rejected submissions. The buyer may leave feedback explaining why. Review it carefully and apply those learnings to future tasks. Repeated rejections lower your approval rate, which is part of your level."
+        },
+        "earn": {
+          "q": "Is there a limit to how much I can earn?",
+          "a": "There is a daily limit that depends on your level (it resets at midnight, Dhaka time): New {cap0}, Regular {cap1}, Skilled {cap2} and Trusted {cap3} coins a day. Work waiting for review counts. Your level rises with a high approval rate, more approved work and an older account; see the level card on your dashboard."
+        },
+        "once": {
+          "q": "Can I submit to the same task multiple times?",
+          "a": "No. Each worker can only submit once per task. Make sure your submission is complete, accurate, and follows the instructions exactly before hitting submit — you cannot revise it afterward."
+        },
+        "improve": {
+          "q": "How do I improve my approval rate?",
+          "a": "Read task instructions thoroughly before starting. Submit exactly what is asked — no more, no less. Include clear screenshots or evidence. If instructions are unclear, check if the buyer has added notes in the task details."
+        }
+      },
+      "buyers": {
+        "post": {
+          "q": "How do I post a task?",
+          "a": "Go to Buyer Dashboard and click Post Task. Fill in the title, description, payout per worker, number of workers needed, deadline, and submission instructions. The whole budget is set aside from your balance when you post, so make sure you have enough coins first."
+        },
+        "buy": {
+          "q": "How do I buy coins?",
+          "a": "Go to Buyer → Buy Coins. Choose a package ranging from ${lowPrice} ({lowCoins} coins) to ${highPrice} ({highCoins} coins) and pay via Stripe, bKash, or SSLCommerz. Coins are credited to your account once the payment is confirmed."
+        },
+        "rate": {
+          "q": "What is the coin purchase rate?",
+          "a": "Buyers purchase at {buyRate} coins = $1 USD. Packages range from ${lowPrice} ({lowCoins} coins) to ${highPrice} ({highCoins} coins). Larger packages offer better value per coin."
+        },
+        "review": {
+          "q": "How do I review and approve submissions?",
+          "a": "Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve or reject it with optional feedback. By default you have {days} days to respond before the coins are released automatically."
+        },
+        "reject": {
+          "q": "What happens to my coins if I reject a submission?",
+          "a": "Your budget is held aside when you post a task, and approving a submission pays the worker from that hold. A rejected submission pays nothing: the reward stays held while the worker can appeal, and then either the slot opens again for another worker or the coins come back to your balance."
+        },
+        "edit": {
+          "q": "Can I edit or close a task after posting?",
+          "a": "Yes. Go to Buyer → My Tasks and click Edit on any active task. You can update the description, deadline, or status. Set the status to Closed to stop accepting new submissions while keeping existing ones for review. A task also closes by itself after its deadline, and the coins for slots nobody took return to your balance."
+        }
+      },
+      "payments": {
+        "secure": {
+          "q": "Is my payment information secure?",
+          "a": "Payments are processed through established gateways (Stripe, bKash, SSLCommerz), and we do not handle your card details ourselves. Data between your browser and TaskHub is sent over HTTPS/TLS."
+        },
+        "long": {
+          "q": "How long do withdrawals take?",
+          "a": "After you confirm a withdrawal by email, our admin team reviews it on business days and pays it out through bKash or SSLCommerz. You will receive a notification when it has been approved and sent."
+        },
+        "fees": {
+          "q": "Are there any hidden fees?",
+          "a": "No hidden fees. The platform fee is built into the coin exchange rate spread — buyers buy at {buyRate} coins/$1, workers withdraw at {withdrawRate} coins/$1. What you see is what you get."
+        },
+        "dispute": {
+          "q": "What if I have a payment dispute?",
+          "a": "Contact our support team through the Support Hub with your transaction reference number and a description of the issue. We look into every payment dispute and aim to resolve it fairly."
+        },
+        "refund": {
+          "q": "Can I get a refund on purchased coins?",
+          "a": "All coin purchases are final and non-refundable as stated in our Terms of Service. If you believe a charge was made in error, contact support immediately with your payment receipt."
+        }
+      }
+    }
   }
 }
