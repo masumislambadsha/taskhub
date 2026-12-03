@@ -58,3 +58,15 @@ test("the landing page follows the chosen language, including the FAQ", async ({
   await expect(page.getByRole("link", { name: "এখনই শুরু করুন" })).toBeVisible();
   await expect(page.getByText("Precision Engineering")).toHaveCount(0);
 });
+
+test("the worker submissions page follows the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "worker");
+  await approveWorker(user.email);
+  const { context, page } = await signedIn(browser, user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/submissions");
+  await expect(page.getByRole("heading", { name: "আমার সাবমিশন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "অপেক্ষমাণ" })).toBeVisible();
+  await expect(page.getByText("এখনও কোনো সাবমিশন নেই")).toBeVisible();
+  await context.close();
+});

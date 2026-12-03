@@ -4,6 +4,7 @@ import {
   TaskStatus,
   PaymentStatus,
 } from "@/types";
+import { useTranslations } from "next-intl";
 import { ROLE_LABELS } from "@/lib/roles";
 
 const statusColors: Record<string, string> = {
@@ -36,12 +37,13 @@ interface BadgeProps {
 }
 
 export default function Badge({ status, className = "" }: BadgeProps) {
+  const t = useTranslations("status");
   const color = statusColors[status] ?? "bg-gray-100 text-gray-700";
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${color} ${className}`}
     >
-      {ROLE_LABELS[status] ?? status.replace(/_/g, " ")}
+      {t.has(status) ? t(status) : (ROLE_LABELS[status] ?? status.replace(/_/g, " "))}
     </span>
   );
 }

@@ -8,13 +8,18 @@ import { ISubmission } from "@/types";
 import Badge from "@/components/ui/Badge";
 import RejectionHold from "@/components/submissions/RejectionHold";
 import EmptyState from "@/components/shared/EmptyState";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 import { Button } from '@heroui/react';
 
 export default function WorkerSubmissionsPage() {
+  const t = useTranslations("workerSubmissions");
+  const ts = useTranslations("status");
+  const locale = useLocale() as Locale;
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
 
@@ -33,10 +38,10 @@ export default function WorkerSubmissionsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          My Submissions
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Track the status of all your submitted work
+          {t("subtitle")}
         </p>
       </div>
 
@@ -55,7 +60,7 @@ export default function WorkerSubmissionsPage() {
                 : "bg-white border-primary/10 text-primary/60 hover:border-primary/20"
             }`}
           >
-            {s}
+            {ts(s)}
           </Button>
         ))}
       </div>
@@ -64,19 +69,19 @@ export default function WorkerSubmissionsPage() {
         <SkeletonTable
         rows={6}
           cols={5}
-          headers={["Task", "Buyer", "Payout", "Status", "Date"]}
+          headers={[t("task"), t("buyer"), t("payout"), t("status"), t("date")]}
         />
       ) : submissions.length === 0 ? (
         <EmptyState
           icon="assignment"
-          title="No submissions yet"
-          description="Browse tasks and submit your work to start earning coins."
+          title={t("emptyTitle")}
+          description={t("emptyBody")}
           action={
             <Link
               href="/worker/tasks"
               className="bg-primary text-white px-6 py-2.5 rounded-lg text-sm font-semibold"
             >
-              Browse Tasks
+              {t("browse")}
             </Link>
           }
         />
@@ -96,20 +101,20 @@ export default function WorkerSubmissionsPage() {
                   <div className="flex flex-col items-end gap-1">
                     <Badge status={s.status} />
                     {s.decidedBy === "system" && (
-                      <span className="text-[10px] text-primary/50">Approved automatically</span>
+                      <span className="text-[10px] text-primary/50">{t("approvedAuto")}</span>
                     )}
                     <RejectionHold submission={s} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-xs text-primary/50">
                   <span>{s.taskBuyerName}</span>
-                  <span>{format(new Date(s.createdAt), "MMM d, yyyy")}</span>
+                  <span>{formatDate(s.createdAt, locale)}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-1 font-semibold text-secondary text-sm">
                   <MdToll className="text-xs text-amber-500" />
                   <CountUp value={s.payableAmount} />
                   <span className="text-xs font-normal text-primary/40 ml-0.5">
-                    coins
+                    {t("coins")}
                   </span>
                 </div>
               </div>
@@ -122,7 +127,7 @@ export default function WorkerSubmissionsPage() {
               <table className="w-full text-sm">
                 <thead className="bg-background border-b border-primary/5">
                   <tr>
-                    {["Task", "Buyer", "Payout", "Status", "Date"].map((h) => (
+                    {[t("task"), t("buyer"), t("payout"), t("status"), t("date")].map((h) => (
                       <th
                         key={h}
                         className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
@@ -153,12 +158,12 @@ export default function WorkerSubmissionsPage() {
                       <td className="px-6 py-4">
                         <Badge status={s.status} />
                         {s.decidedBy === "system" && (
-                          <p className="mt-1 text-[11px] text-primary/50">Approved automatically</p>
+                          <p className="mt-1 text-[11px] text-primary/50">{t("approvedAuto")}</p>
                         )}
                         <RejectionHold submission={s} />
                       </td>
                       <td className="px-6 py-4 text-primary/50">
-                        {format(new Date(s.createdAt), "MMM d, yyyy")}
+                        {formatDate(s.createdAt, locale)}
                       </td>
                     </tr>
                   ))}
@@ -177,7 +182,7 @@ export default function WorkerSubmissionsPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {formatNumber(p, locale)}
             </button>
           ))}
         </div>
