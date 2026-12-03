@@ -6,6 +6,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
+import { useApiError } from "@/lib/use-api-error";
 import toast from "react-hot-toast";
 import { COIN_PACKAGES, PAYMENT_GATEWAYS } from "@/lib/constants";
 import { CoinPackage } from "@/types";
@@ -21,6 +25,10 @@ const GATEWAY_COLORS: Record<string, string> = {
 };
 
 export default function BuyCoinsPage() {
+  const t = useTranslations("buyerCoins");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const { data: session, update } = useSession();
   const params = useSearchParams();
@@ -37,7 +45,7 @@ export default function BuyCoinsPage() {
       handled.current = true;
       if (confirmed) {
         update().then(() => {
-          toast.success("Payment successful! Coins added.");
+          toast.success(t("paid"));
           router.replace("/buyer/coins");
         });
       } else {
@@ -49,7 +57,7 @@ export default function BuyCoinsPage() {
             .post("/api/v1/payments/confirm", { paymentId })
             .then((r) => {
               if (r.data.status === "success") {
-                toast.success(`${r.data.coins} coins added to your account!`);
+                toast.success(t("added", { coins: n(r.data.coins) }));
                 update();
                 router.replace("/buyer/coins");
               } else if (attempt < 5) {
@@ -57,20 +65,20 @@ export default function BuyCoinsPage() {
                   setTimeout(resolve, 2000),
                 ).then(() => check(attempt + 1));
               } else {
-                toast("Payment is still being confirmed. Your coins will appear shortly.");
+                toast(t("confirming"));
                 update();
                 router.replace("/buyer/coins");
               }
             })
             .catch(() => {
-              toast.error("Could not confirm your payment. Check your payment history.");
+              toast.error(t("confirmFailed"));
               router.replace("/buyer/coins");
             });
         check(0);
       }
     } else if (params.get("cancelled")) {
       handled.current = true;
-      toast.error("Payment cancelled.");
+      toast.error(t("cancelled"));
       router.replace("/buyer/coins");
     }
   }, []);
@@ -94,25 +102,25 @@ export default function BuyCoinsPage() {
       idem.done(`${vars.packageId}:${vars.gateway}`);
       if (data.url) window.location.href = data.url;
     },
-    onError: () => toast.error("Failed to initiate payment"),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   return (
     <div className="space-y-8 max-w-3xl">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Purchase Coins
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Current balance:{" "}
+          {t("balance")}{" "}
           <span className="font-semibold text-secondary">
-            {session?.user?.coins ?? 0} coins
+            {t("coinsValue", { n: n(session?.user?.coins ?? 0) })}
           </span>
         </p>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-5">
-        <p className="text-sm font-medium text-primary mb-3">Payment Method</p>
+        <p className="text-sm font-medium text-primary mb-3">{t("method")}</p>
         <div className="flex gap-3 flex-wrap">
           {PAYMENT_GATEWAYS.map((g) => (
             <button
@@ -143,16 +151,16 @@ export default function BuyCoinsPage() {
             className="bg-white rounded-xl border-2 border-primary/5 shadow-sm p-2 sm:p-5 text-center flex flex-col gap-3 transition-all"
           >
             <div className="text-[10.5px] font-bold uppercase tracking-wider text-primary/40">
-              {pkg.label}
+              {t.has(`packages.${pkg.id}`) ? t(`packages.${pkg.id}`) : pkg.label}
             </div>
             <div className="flex items-center justify-center gap-1">
               <PiCoinFill className="text-amber-500 text-2xl" />
               <span className="text-2xl sm:text-3xl font-bold font-headline text-primary">
-                {pkg.coins}
+                {n(pkg.coins)}
               </span>
             </div>
-            <div className="text-xs text-primary/50">coins</div>
-            <div className="text-xl font-bold text-secondary">${pkg.price}</div>
+            <div className="text-xs text-primary/50">{t("coins")}</div>
+            <div className="text-xl font-bold text-secondary">${n(pkg.price)}</div>
             <button
               onClick={() =>
                 buyMutation.mutate({
@@ -163,7 +171,7 @@ export default function BuyCoinsPage() {
               disabled={buyMutation.isPending}
               className="w-full py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors disabled:opacity-60 bg-primary text-white hover:bg-primary/90"
             >
-              {buyMutation.isPending ? "…" : "Buy Now"}
+              {buyMutation.isPending ? "…" : t("buy")}
             </button>
           </div>
         ))}
@@ -171,8 +179,7 @@ export default function BuyCoinsPage() {
 
       <div className="bg-background rounded-xl border border-primary/10 p-4 text-sm text-primary/60">
         <p>
-          <strong className="text-primary">Note:</strong> 10 coins = $1 USD.
-          Coins are non-refundable once used to post tasks.
+          <strong className="text-primary">{t("noteLabel")}</strong> {t("note")}
         </p>
       </div>
 

@@ -7,11 +7,15 @@ import axios from "axios";
 import { IPayment } from "@/types";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/shared/EmptyState";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 
 export default function BuyerPaymentsPage() {
+  const t = useTranslations("buyerPayments");
+  const locale = useLocale() as Locale;
   const [page, setPage] = useState(1);
 
   const { data, isLoading } = useQuery({
@@ -29,10 +33,10 @@ export default function BuyerPaymentsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Payment History
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          All your coin purchase transactions
+          {t("subtitle")}
         </p>
       </div>
 
@@ -41,13 +45,13 @@ export default function BuyerPaymentsPage() {
           <SkeletonTable
             rows={5}
             cols={5}
-            headers={["Date", "Coins", "Amount", "Gateway", "Status"]}
+            headers={[t("date"), t("coins"), t("amount"), t("gateway"), t("status")]}
           />
         ) : payments.length === 0 ? (
           <EmptyState
             icon="receipt_long"
-            title="No payments yet"
-            description="Purchase coins to get started."
+            title={t("emptyTitle")}
+            description={t("emptyBody")}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -55,19 +59,19 @@ export default function BuyerPaymentsPage() {
               <thead className="bg-background border-b border-primary/5">
                 <tr>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Date
+                    {t("date")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Coins
+                    {t("coins")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Amount
+                    {t("amount")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Gateway
+                    {t("gateway")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Status
+                    {t("status")}
                   </th>
                 </tr>
               </thead>
@@ -78,7 +82,7 @@ export default function BuyerPaymentsPage() {
                     className="hover:bg-background/50 transition-colors"
                   >
                     <td className="px-6 py-4 text-primary/60">
-                      {format(new Date(p.createdAt), "MMM d, yyyy")}
+                      {formatDate(p.createdAt, locale)}
                     </td>
                     <td className="px-6 py-4">
                       <span className="flex items-center gap-1 font-semibold text-primary">
@@ -111,7 +115,7 @@ export default function BuyerPaymentsPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {formatNumber(p, locale)}
             </button>
           ))}
         </div>
