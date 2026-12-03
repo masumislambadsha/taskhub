@@ -50,6 +50,8 @@ export async function submitWork(args: {
       {
         _id: taskId,
         status: "open",
+        // After the deadline no new work is taken, even before the close job has run.
+        completionDate: { $gt: new Date() },
         $expr: { $lt: ["$filledWorkers", "$requiredWorkers"] },
       },
       { $inc: { filledWorkers: 1 } },
@@ -58,7 +60,9 @@ export async function submitWork(args: {
 
     if (!task) {
       const current = await Task.findById(taskId).session(session).lean();
-      if (!current || current.status !== "open") return { ok: false, reason: "not_available" };
+      if (!current || current.status !== "open" || current.completionDate <= new Date()) {
+        return { ok: false, reason: "not_available" };
+      }
       // Same precedence as before: a worker with a pending submission hears that first.
       const pending = await Submission.exists({
         taskId: current._id,
