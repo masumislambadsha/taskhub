@@ -20,6 +20,8 @@ export interface IWorkerApplicationDoc {
   rejectionReason?: string;
   /** Rejected documents are deleted after this date. */
   purgeAfter?: Date;
+  /** A draft written by the AI pre-review for the admin. It never decides anything. */
+  aiReview?: { summary: string; nameMatches: "yes" | "no" | "unclear"; readable: boolean; problems: string[]; model: string; reviewedAt: Date };
   createdAt: Date;
 }
 
@@ -38,6 +40,12 @@ const WorkerApplicationSchema = new Schema<IWorkerApplicationDoc>(
     decidedBy: { type: String },
     rejectionReason: { type: String },
     purgeAfter: { type: Date },
+    aiReview: {
+      type: new Schema(
+        { summary: String, nameMatches: { type: String, enum: ["yes", "no", "unclear"] }, readable: Boolean, problems: [String], model: String, reviewedAt: Date },
+        { _id: false },
+      ),
+    },
     createdAt: { type: Date, default: Date.now },
   },
   { collection: "worker_applications", versionKey: false },

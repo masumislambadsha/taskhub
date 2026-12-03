@@ -1,3 +1,4 @@
+import { runWorkerPrereview } from "@/lib/ai/worker-prereview";
 import { Worker, Queue, type Job } from "bullmq";
 import type Redis from "ioredis";
 import { drainOutbox, drainOutboxQuietly } from "@/lib/outbox";
@@ -28,6 +29,7 @@ import {
   OUTBOX_EVERY_MS,
   PROOF_HASH_JOB,
   AI_PROOF_CHECK_JOB,
+  AI_WORKER_PREREVIEW_JOB,
   EMBED_TASK_JOB,
   AUTO_APPROVE_QUEUE,
   SWEEP_EVERY_MS,
@@ -108,6 +110,13 @@ export async function processAutoApproveJob(job: Job): Promise<unknown> {
     if (!id) return { skipped: "no submissionId" };
     const res = await runProofCheck(id);
     if (res.status === "failed") throw new Error(`AI proof check failed: ${res.reason}`);
+    return { status: res.status };
+  }
+  if (job.name === AI_WORKER_PREREVIEW_JOB) {
+    const id = (job.data as { applicationId?: string }).applicationId;
+    if (!id) return { skipped: "no applicationId" };
+    const res = await runWorkerPrereview(id);
+    if (res.status === "failed") throw new Error(`AI worker pre-review failed: ${res.reason}`);
     return { status: res.status };
   }
   if (job.name === PROOF_HASH_JOB) {
