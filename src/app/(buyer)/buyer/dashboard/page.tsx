@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
 import Link from "next/link";
+import { autoApproveCountdown } from "@/lib/countdown";
 import ReferralCard from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
 
@@ -49,7 +50,8 @@ export default async function BuyerDashboard() {
         status: "rejected",
       }),
       Submission.find({ taskBuyerId: session!.user.id, status: "pending" })
-        .sort("-createdAt")
+        // "Needs review": the ones closest to auto-approving come first (oldest first).
+        .sort("autoApproveAt createdAt")
         .limit(5)
         .lean(),
     ]);
@@ -234,7 +236,7 @@ export default async function BuyerDashboard() {
         
         <div id="submissions-to-review" className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm">
           <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-            <h2 className="font-bold text-primary">Submissions to Review</h2>
+            <h2 className="font-bold text-primary">Needs review</h2>
             <Link
               href="/buyer/submissions"
               className="text-xs text-secondary hover:underline"
@@ -267,6 +269,9 @@ export default async function BuyerDashboard() {
                     <p className="text-xs text-primary/50 mt-0.5">
                       by {s.workerName} ·{" "}
                       {format(new Date(s.createdAt), "MMM d, yyyy")}
+                      {s.autoApproveAt && (
+                        <> · {autoApproveCountdown(new Date(s.autoApproveAt))}</>
+                      )}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
