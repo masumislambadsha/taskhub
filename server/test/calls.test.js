@@ -138,8 +138,12 @@ test("a ringing call that nobody answers becomes a missed call, with a notificat
   const { callId } = await ack(alice, "call:invite", { conversationId: CONVERSATION, video: false });
   assert.equal((await missedA).callId, callId);
   await missedB;
-  await sleep(50);
-  const notes = await mongoose.connection.db.collection("notifications").find({ toUserId: oid(BOB) }).toArray();
+  // The notification is written right after the event; wait for it instead of guessing a delay.
+  let notes = [];
+  for (let i = 0; i < 40 && notes.length === 0; i++) {
+    notes = await mongoose.connection.db.collection("notifications").find({ toUserId: oid(BOB) }).toArray();
+    if (notes.length === 0) await sleep(50);
+  }
   assert.equal(notes.length, 1);
   assert.match(notes[0].message, /Missed voice call from Alice/);
   assert.equal(notes[0].actionRoute, "/worker/messages");
