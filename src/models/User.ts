@@ -28,6 +28,8 @@ export interface IUserDoc extends Document {
   referralCode?: string;
   /** Who referred this user. Set once at sign-up, never changed. */
   referredBy?: mongoose.Types.ObjectId;
+  /** Preferred language ("en" or "bn"); the NEXT_LOCALE cookie follows it. */
+  locale?: "en" | "bn";
   /** The worker's taste vector for "Recommended for you" (roadmap 4.1). */
   /** Days (Asia/Dhaka) in a row with an approved submission (roadmap 5.4). */
   streak?: { current: number; longest: number; lastActiveDate: string; computedAt: Date };
@@ -71,6 +73,7 @@ const UserSchema = new Schema<IUserDoc>(
     emailNormalized: { type: String },
     referralCode: { type: String },
     referredBy: { type: Schema.Types.ObjectId, ref: "User" },
+    locale: { type: String, enum: ["en", "bn"] },
     recoProfile: { type: Schema.Types.Mixed, select: false },
     streak: { type: Schema.Types.Mixed },
     workerStatus: { type: String, enum: ["unverified", "pending", "approved", "rejected"] },

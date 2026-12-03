@@ -113,10 +113,10 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
     if (!result.ok) {
       const map = {
         below_minimum: ["Minimum 200 coins required", 400],
-        insufficient_coins: ["Insufficient coins", 400],
-        daily_limit: ["This is over the daily withdrawal limit", 422],
+        insufficient_coins: ["INSUFFICIENT_COINS", 400],
+        daily_limit: ["DAILY_LIMIT_REACHED", 422],
         weekly_limit: ["This is over the weekly withdrawal limit", 422],
-        worker_missing: ["Unauthorized", 401],
+        worker_missing: ["UNAUTHORIZED", 401],
       } as const;
       const [error, status] = map[result.reason];
       return NextResponse.json({ error }, { status });
