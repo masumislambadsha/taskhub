@@ -300,3 +300,16 @@ body {
   themes: false;
   base: false;
 }
+
+/* Bangla: the script has tall marks above and below the line, so it needs more line height and its own font. */
+html[lang="bn"] body {
+  font-family: "Noto Sans Bengali Variable", "Inter", sans-serif;
+  line-height: 1.75;
+}
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] .font-headline {
+  font-family: "Noto Sans Bengali Variable", "Manrope", sans-serif;
+  line-height: 1.5;
+}
