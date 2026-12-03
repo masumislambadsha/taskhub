@@ -30,6 +30,8 @@ export interface IUserDoc extends Document {
   referredBy?: mongoose.Types.ObjectId;
   /** Preferred language ("en" or "bn"); the NEXT_LOCALE cookie follows it. */
   locale?: "en" | "bn";
+  /** Which kinds of push notification the user wants (roadmap 5.2). Missing means the defaults. */
+  notificationPrefs?: { chat?: boolean; approvals?: boolean; payouts?: boolean; promotions?: boolean };
   /** The worker's taste vector for "Recommended for you" (roadmap 4.1). */
   /** Days (Asia/Dhaka) in a row with an approved submission (roadmap 5.4). */
   streak?: { current: number; longest: number; lastActiveDate: string; computedAt: Date };
@@ -74,6 +76,9 @@ const UserSchema = new Schema<IUserDoc>(
     referralCode: { type: String },
     referredBy: { type: Schema.Types.ObjectId, ref: "User" },
     locale: { type: String, enum: ["en", "bn"] },
+    notificationPrefs: {
+      type: new Schema({ chat: Boolean, approvals: Boolean, payouts: Boolean, promotions: Boolean }, { _id: false }),
+    },
     recoProfile: { type: Schema.Types.Mixed, select: false },
     streak: { type: Schema.Types.Mixed },
     workerStatus: { type: String, enum: ["unverified", "pending", "approved", "rejected"] },
