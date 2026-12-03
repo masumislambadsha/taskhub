@@ -8,6 +8,9 @@ import {
   MdToll,
 } from "react-icons/md";
 import { auth } from "@/lib/auth";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import mongoose from "mongoose";
@@ -24,6 +27,8 @@ import ReferralCard from "@/components/ReferralCard";
 
 export default async function WorkerDashboard() {
   const session = await auth();
+  const t = await getTranslations("dashboard.worker");
+  const locale = (await getLocale()) as Locale;
   await connectDB();
 
   const workerId = new mongoose.Types.ObjectId(session!.user.id);
@@ -94,7 +99,7 @@ export default async function WorkerDashboard() {
     earningsMap[d._id] = d.coins;
   });
   const chartData = Object.entries(earningsMap).map(([date, coins]) => ({
-    label: format(new Date(date + "T00:00:00"), "EEE"),
+    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
     coins,
   }));
   const maxCoins = Math.max(...chartData.map((d) => d.coins), 1);
@@ -107,10 +112,10 @@ export default async function WorkerDashboard() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">
-            Welcome back, {session!.user.name?.split(" ")[0]}
+            {t("welcome", { name: session!.user.name?.split(" ")[0] ?? "" })}
           </h1>
           <p className="text-primary/60 text-sm mt-1">
-            {format(new Date(), "EEEE, MMMM d, yyyy")}
+            {formatDate(new Date(), locale, { dateStyle: undefined, weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
         <Link
@@ -118,7 +123,7 @@ export default async function WorkerDashboard() {
           className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors w-full sm:w-auto"
         >
           <MdSearch className="text-sm" />
-          Browse Tasks
+          {t("browseTasks")}
         </Link>
       </div>
 
@@ -128,11 +133,11 @@ export default async function WorkerDashboard() {
       <ReferralCard />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Submissions" value={total} icon="assignment" />
-        <StatCard label="Approved" value={approved} icon="check_circle" />
-        <StatCard label="Pending Review" value={pending} icon="pending" />
+        <StatCard label={t("totalSubmissions")} value={total} icon="assignment" />
+        <StatCard label={t("approved")} value={approved} icon="check_circle" />
+        <StatCard label={t("pendingReview")} value={pending} icon="pending" />
         <StatCard
-          label="Available Coins"
+          label={t("availableCoins")}
           value={coins}
           icon="toll"
           sub={`≈ $${coinsToUsdWithdraw(coins)} USD`}
@@ -146,7 +151,7 @@ export default async function WorkerDashboard() {
         <div className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6 overflow-hidden">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="font-bold text-primary">Earnings This Week</h2>
+              <h2 className="font-bold text-primary">{t("earningsWeek")}</h2>
               <p className="text-xs text-primary/50 mt-0.5">
                 Coins earned per day (approved)
               </p>
@@ -186,11 +191,11 @@ export default async function WorkerDashboard() {
 
         
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6 flex flex-col gap-5">
-          <h2 className="font-bold text-primary">Performance</h2>
+          <h2 className="font-bold text-primary">{t("performance")}</h2>
 
           <div>
             <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-primary/60">Approval Rate</span>
+              <span className="text-primary/60">{t("approvalRate")}</span>
               <span className="font-bold text-primary">{approvalRate}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
@@ -207,7 +212,7 @@ export default async function WorkerDashboard() {
                 {totalEarnings}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-600/70 font-bold mt-0.5">
-                Lifetime Coins
+                {t("lifetimeCoins")}
               </p>
             </div>
             <div className="bg-blue-50 rounded-lg p-3 text-center">
@@ -215,7 +220,7 @@ export default async function WorkerDashboard() {
                 {pendingEarnings}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-blue-600/70 font-bold mt-0.5">
-                Pending Coins
+                {t("pendingCoins")}
               </p>
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
@@ -223,7 +228,7 @@ export default async function WorkerDashboard() {
                 {rejected}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-600/70 font-bold mt-0.5">
-                Rejected
+                {t("rejected")}
               </p>
             </div>
             <div className="bg-secondary/5 rounded-lg p-3 text-center">
@@ -231,7 +236,7 @@ export default async function WorkerDashboard() {
                 ${coinsToUsdWithdraw(totalEarnings)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-secondary/60 font-bold mt-0.5">
-                Total USD
+                {t("totalUsd")}
               </p>
             </div>
           </div>
@@ -243,23 +248,23 @@ export default async function WorkerDashboard() {
         
         <div className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm  max-w-[290px] md:max-w-full ">
           <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-            <h2 className="font-bold text-primary">Recent Submissions</h2>
+            <h2 className="font-bold text-primary">{t("recentSubmissions")}</h2>
             <Link
               href="/worker/submissions"
               className="text-xs text-secondary hover:underline"
             >
-              View all
+              {t("viewAll")}
             </Link>
           </div>
           {recentSubmissions.length === 0 ? (
             <div className="py-14 text-center">
               <MdAssignment className="text-4xl text-primary/20 block mb-3 mx-auto" />
-              <p className="text-primary/40 text-sm">No submissions yet</p>
+              <p className="text-primary/40 text-sm">{t("noSubmissions")}</p>
               <Link
                 href="/worker/tasks"
                 className="mt-4 inline-block text-secondary text-sm font-semibold hover:underline"
               >
-                Browse tasks to get started
+                {t("getStarted")}
               </Link>
             </div>
           ) : (
@@ -274,7 +279,7 @@ export default async function WorkerDashboard() {
                       {s.taskTitle}
                     </p>
                     <p className="text-xs text-primary/40 mt-0.5">
-                      {format(new Date(s.createdAt), "MMM d, yyyy")}
+                      {formatDate(s.createdAt, locale)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -296,10 +301,10 @@ export default async function WorkerDashboard() {
           {canWithdraw ? (
             <div className="bg-linear-to-br from-primary to-secondary text-white rounded-xl p-5">
               <p className="text-xs text-white/70 uppercase tracking-wider font-bold">
-                Ready to Withdraw
+                {t("readyWithdraw")}
               </p>
               <p className="text-3xl font-headline font-bold mt-1">
-                {coins} coins
+                {t("coinsCount", { n: formatNumber(coins, locale) })}
               </p>
               <p className="text-white/60 text-xs mt-0.5">
                 ≈ ${coinsToUsdWithdraw(coins)} USD
@@ -308,14 +313,14 @@ export default async function WorkerDashboard() {
                 href="/worker/withdrawals"
                 className="mt-4 flex items-center justify-center gap-2 bg-white/20 hover:bg-white/30 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors"
               >
-                Withdraw Now
+                {t("withdrawNow")}
                 <MdArrowForward className="text-base" />
               </Link>
             </div>
           ) : (
             <div className="bg-amber-50 border border-amber-100 rounded-xl p-5">
               <p className="text-xs text-amber-700 uppercase tracking-wider font-bold">
-                Progress to Withdrawal
+                {t("progress")}
               </p>
               <p className="text-2xl font-headline font-bold text-amber-900 mt-1">
                 {coins} / {MIN_WITHDRAWAL_COINS}
@@ -329,7 +334,7 @@ export default async function WorkerDashboard() {
                 />
               </div>
               <p className="text-amber-700/70 text-xs mt-2">
-                {MIN_WITHDRAWAL_COINS - coins} more coins needed
+                {t("moreNeeded", { n: formatNumber(MIN_WITHDRAWAL_COINS - coins, locale) })}
               </p>
             </div>
           )}
@@ -340,26 +345,26 @@ export default async function WorkerDashboard() {
               {
                 href: "/worker/tasks",
                 icon: MdSearch,
-                label: "Browse Tasks",
-                desc: "Find work to complete",
+                label: t("browseTasks"),
+                desc: t("findWork"),
               },
               {
                 href: "/worker/submissions",
                 icon: MdAssignment,
-                label: "My Submissions",
-                desc: `${pending} pending review`,
+                label: t("mySubmissions"),
+                desc: t("pendingCount", { n: formatNumber(pending, locale) }),
               },
               {
                 href: "/worker/earnings",
                 icon: MdPayments,
-                label: "Earnings Portal",
-                desc: `$${coinsToUsdWithdraw(totalEarnings)} total earned`,
+                label: t("earningsPortal"),
+                desc: t("totalEarned", { usd: String(coinsToUsdWithdraw(totalEarnings)) }),
               },
               {
                 href: "/worker/profile",
                 icon: MdPerson,
-                label: "My Profile",
-                desc: "View badges & stats",
+                label: t("myProfile"),
+                desc: t("badgesStats"),
               },
             ].map((a) => {
               const Icon = a.icon;
