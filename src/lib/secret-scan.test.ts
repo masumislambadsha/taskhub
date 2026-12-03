@@ -21,7 +21,7 @@ describe("secret scan", () => {
   });
 
   it("finds a database URL with a real password, but not placeholders or local databases", () => {
-    expect(scanText("e", "MONGODB_URI=mongodb+srv://app:Sup3rS3cretPw@cluster0.abcde.mongodb.net/db").map((f) => f.rule)).toEqual(["MongoDB URI with a password"]);
+    expect(scanText("e", "MONGODB_URI=mongodb+srv://app:Sup3rS3cretPw@cluster0.abcde.mongodb.net/db").map((f) => f.rule)).toEqual(["MongoDB URI with a password"]); // secret-scan: allow (a made-up URL used as the test input)
     for (const ok of [
       "MONGODB_URI=mongodb://localhost:27017/taskhub",
       "mongodb://user:password@host/db",
