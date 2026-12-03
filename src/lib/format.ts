@@ -19,3 +19,6 @@ export function formatDate(d: Date | string | number, locale: Locale, opts?: Int
 export function formatDateTime(d: Date | string | number, locale: Locale) {
   return new Intl.DateTimeFormat(INTL[locale], { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).format(new Date(d));
 }
+export function formatTime(d: Date | string | number, locale: Locale) {
+  return new Intl.DateTimeFormat(INTL[locale], { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(d));
+}
