@@ -1,0 +1,14 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { connectDB } from "@/lib/db";
+import WebhookDelivery from "@/models/WebhookDelivery";
+
+/** The delivery log of your endpoints, newest first (kept 30 days). */
+export async function GET(req: NextRequest) {
+  const session = await auth();
+  if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  await connectDB();
+  const deliveries = await WebhookDelivery.find({ userId: session.user.id }).sort({ createdAt: -1 }).limit(Math.min(100, Number(new URL(req.url).searchParams.get("limit")) || 50))
+    .select("endpointId event status attempts redeliveries lastStatus lastError lastAttemptAt deliveredAt createdAt").lean();
+  return NextResponse.json({ deliveries });
+}

@@ -173,25 +173,19 @@ describe("draining", () => {
     expect((await rows())[0].status).toBe("sent");
   });
 
-  it("delivers webhooks with the idempotency key and treats a non-2xx answer as a failure", async () => {
-    const calls: { url: string; headers: Record<string, string> }[] = [];
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string, init: { headers: Record<string, string> }) => {
-        calls.push({ url, headers: init.headers });
-        return new Response("", { status: calls.length === 1 ? 503 : 200 });
-      }),
-    );
-    try {
-      await queueOutbox({ type: "webhook", payload: { url: "https://hook.test/x", body: { a: 1 } }, idempotencyKey: "wh-1" });
-      const now = new Date();
-      expect((await drainOutbox({ now })).retried).toBe(1);
-      expect((await rows())[0].lastError).toContain("503");
-      expect((await drainOutbox({ now: new Date(now.getTime() + backoffMs(1) + 1000) })).sent).toBe(1);
-      expect(calls.every((c) => c.headers["Idempotency-Key"] === "wh-1")).toBe(true);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it("retries a webhook row with backoff when the delivery throws, and sends it once it succeeds", async () => {
+    // The real delivery (signing, the address checks, the log) is tested in webhooks.test.ts; this is the queue's side.
+    let calls = 0;
+    const webhook = async () => {
+      calls++;
+      if (calls === 1) throw new Error("webhook endpoint answered 503");
+    };
+    await queueOutbox({ type: "webhook", payload: { deliveryId: "d1" }, idempotencyKey: "wh-1" });
+    const now = new Date();
+    expect((await drainOutbox({ now, handlers: { webhook } })).retried).toBe(1);
+    expect((await rows())[0].lastError).toContain("503");
+    expect((await drainOutbox({ now: new Date(now.getTime() + backoffMs(1) + 1000), handlers: { webhook } })).sent).toBe(1);
+    expect(calls).toBe(2);
   });
 });
 
