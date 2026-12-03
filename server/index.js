@@ -16,6 +16,7 @@ const { createChatLimiter } = require("./lib/rate-limit");
 const Redis = require("ioredis");
 const mongoose = require("mongoose");
 const { createPresence, createMemoryKv } = require("./lib/presence");
+const { createCalls, missedCallNotifier } = require("./lib/calls");
 const { createMetrics } = require("./lib/metrics");
 const { metricsRoute } = require("./lib/metrics-route");
 const { conversationPartners } = require("./controllers/messageController");
@@ -71,7 +72,14 @@ const presence = createPresence({
   announce: (partnerId, event) => io.to(`user:${partnerId}`).emit("presence:update", event),
 });
 
-registerSocketHandlers(io, { chatLimiter, presence, metrics });
+// Voice and video call signaling (media never passes through this server). Call state is in Redis when it is set.
+const calls = createCalls({
+  io,
+  kv: presenceRedis ?? createMemoryKv(),
+  notifyMissed: (call) => missedCallNotifier(mongoose.connection.db)(call),
+});
+
+registerSocketHandlers(io, { chatLimiter, presence, metrics, calls });
 
 httpServer.listen(PORT, () => {
   logger.info({ port: PORT }, "Socket.io server listening");
