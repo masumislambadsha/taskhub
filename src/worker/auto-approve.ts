@@ -4,6 +4,7 @@ import { drainOutbox, drainOutboxQuietly } from "@/lib/outbox";
 import { expireUnconfirmedWithdrawals } from "@/lib/ledger/flows/withdrawals";
 import { createLogger } from "@/lib/logger";
 import { refreshGamification } from "@/lib/gamification/badges";
+import { processReferrals } from "@/lib/referrals";
 import { backfillEmbeddings, embedTask } from "@/lib/search/vector";
 import { refreshProfiles } from "@/lib/search/hybrid";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
@@ -124,6 +125,9 @@ export async function processAutoApproveJob(job: Job): Promise<unknown> {
     await refreshProfiles();
     // Badges and streaks for workers with approvals in the last day.
     await refreshGamification();
+    // Referral rewards: qualify, hold for 7 days, check again and pay through the ledger.
+    const referrals = await processReferrals();
+    if (referrals.qualified || referrals.paid || referrals.blocked) log.info(referrals, "referrals processed");
     const purged = await purgeRejectedDocuments();
     if (purged) log.info({ purged }, "rejected application documents deleted");
     const hashed = await sweepUnhashedProofs();

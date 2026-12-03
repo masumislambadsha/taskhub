@@ -10,6 +10,7 @@ import {
 import { WORKER_INITIAL_COINS, BUYER_INITIAL_COINS } from "@/lib/constants";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { evaluateLinks, normalizeEmail, recordSighting } from "@/lib/fraud/signals";
+import { attachReferral } from "@/lib/referrals";
 
 export async function POST(req: NextRequest) {
   // Per IP and device: a shared carrier IP is not blocked by one person's signups,
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
   }
 
   await connectDB();
-  const { name, email, password, role, photoUrl } = parsed.data;
+  const { name, email, password, role, photoUrl, ref } = parsed.data;
 
   const existing = await User.findOne({ email });
   if (existing) {
@@ -64,6 +65,7 @@ export async function POST(req: NextRequest) {
     }
     throw err;
   }
+  await attachReferral(userId, role, ref);
   await recordSighting(userId, req.headers, "register");
   await evaluateLinks(userId);
   return NextResponse.json({ ok: true }, { status: 201 });

@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
 import Link from "next/link";
+import ReferralCard from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
 
 export default async function BuyerDashboard() {
@@ -108,6 +109,8 @@ export default async function BuyerDashboard() {
       </div>
 
       
+      <ReferralCard />
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Tasks" value={totalTasks} icon="task" />
         <StatCard
