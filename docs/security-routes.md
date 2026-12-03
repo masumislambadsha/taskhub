@@ -101,6 +101,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/user/badges` | GET | session (worker) | The worker's own badges and streak. |
 | `/api/v1/user/earning-limits` | GET | session |  |
 | `/api/v1/user/privacy` | GET,PATCH | session |  |
+| `/api/v1/calls/ice` | GET | session | STUN and short-lived TURN credentials; the TURN secret is never returned |
 | `/api/v1/navigator` | POST | public | Navigation plans only; every step validated against the registry and the caller's role; rate limited per user or IP |
 | `/api/mcp` | POST,GET,DELETE | API key | MCP server; each tool checks its own scope and is audit-logged as `api_key:<prefix>` |
 | `/api/v1/tasks/bulk` | GET,POST | buyer (POST) | GET is the CSV template; POST previews or posts a file all-or-nothing |
