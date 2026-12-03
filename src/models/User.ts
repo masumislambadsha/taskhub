@@ -24,6 +24,10 @@ export interface IUserDoc extends Document {
   hideLastSeen?: boolean;
   /** Email with Gmail dots and +tags removed, to catch one inbox signing up twice. */
   emailNormalized?: string;
+  /** The code in this user's referral link (roadmap 5.3), made on first use. */
+  referralCode?: string;
+  /** Who referred this user. Set once at sign-up, never changed. */
+  referredBy?: mongoose.Types.ObjectId;
   /** The worker's taste vector for "Recommended for you" (roadmap 4.1). */
   /** Days (Asia/Dhaka) in a row with an approved submission (roadmap 5.4). */
   streak?: { current: number; longest: number; lastActiveDate: string; computedAt: Date };
@@ -65,6 +69,8 @@ const UserSchema = new Schema<IUserDoc>(
     lastSeenAt: { type: Date },
     hideLastSeen: { type: Boolean, default: false },
     emailNormalized: { type: String },
+    referralCode: { type: String },
+    referredBy: { type: Schema.Types.ObjectId, ref: "User" },
     recoProfile: { type: Schema.Types.Mixed, select: false },
     streak: { type: Schema.Types.Mixed },
     workerStatus: { type: String, enum: ["unverified", "pending", "approved", "rejected"] },
@@ -92,6 +98,8 @@ const UserSchema = new Schema<IUserDoc>(
 
 // The leaderboard: active workers by coins, highest first.
 UserSchema.index({ role: 1, status: 1, coins: -1 });
+// A referral code identifies one user. Only users that have one take part.
+UserSchema.index({ referralCode: 1 }, { unique: true, partialFilterExpression: { referralCode: { $type: "string" } } });
 // The nightly trust recompute: workers whose score is oldest or missing.
 UserSchema.index({ role: 1, status: 1, "trust.computedAt": 1 });
 // One account per inbox. Only accounts that have the field take part, so older accounts are unaffected.

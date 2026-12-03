@@ -13,6 +13,8 @@ export const registerSchema = z
     confirmPassword: z.string(),
     role: z.enum(["worker", "buyer"]),
     photoUrl: z.string().url().optional().or(z.literal("")),
+    /** A referral code from an invitation link. Unknown codes are ignored; it never blocks sign-up. */
+    ref: z.string().max(32).optional(),
   })
   .refine((d) => d.password === d.confirmPassword, {
     message: "Passwords do not match",

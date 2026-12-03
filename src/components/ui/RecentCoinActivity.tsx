@@ -18,6 +18,7 @@ interface WalletItem {
 const LABELS: Record<string, string> = {
   topup: "Coins purchased",
   signup_bonus: "Welcome bonus",
+  referral_reward: "Referral reward",
   task_fund: "Task funded",
   task_adjust: "Task budget changed",
   task_reprice: "Task budget changed",
