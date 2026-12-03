@@ -49,6 +49,9 @@ export interface QueuedNotification {
   message: string;
   actionRoute?: string;
   type?: "info" | "success" | "warning";
+  /** A message in `notifications.*` of messages/{en,bn}.json, shown in the recipient's language. `message` is the English fallback. */
+  key?: string;
+  params?: Record<string, string | number>;
   /** Which push setting applies (roadmap 5.2). When missing it is worked out from `actionRoute`. */
   category?: "chat" | "approvals" | "payouts" | "promotions";
 }
@@ -76,13 +79,16 @@ export interface OutboxHandlers {
 export const defaultHandlers: OutboxHandlers = {
   async notification(payload, key) {
     const p = payload as unknown as QueuedNotification;
+    // The text is written in the recipient's language when the notification is first created.
+    const { localeOfUser, notificationText } = await import("@/lib/notification-text");
+    const text = notificationText(await localeOfUser(p.toUserId), p.key, p.params, p.message);
     const res = await Notification.updateOne(
       { outboxKey: key },
       {
         $setOnInsert: {
           toUserId: p.toUserId,
           toEmail: p.toEmail,
-          message: p.message,
+          message: text,
           actionRoute: p.actionRoute,
           type: p.type ?? "info",
           isRead: false,
@@ -94,14 +100,14 @@ export const defaultHandlers: OutboxHandlers = {
     // make the bell ring twice. Best effort: the page also refreshes on its own.
     if (res.upsertedCount === 1) {
       await emitToUser(p.toUserId, "notification:new", {
-        message: p.message,
+        message: text,
         actionRoute: p.actionRoute,
         type: p.type ?? "info",
       });
       // Web push to the user's devices, best effort: a push failure must not retry the whole notification.
       try {
         const { sendPushToUser, categoryFor } = await import("@/lib/web-push");
-        await sendPushToUser(p.toUserId, categoryFor(p), { title: "TaskHub", body: p.message, url: p.actionRoute ?? "/" });
+        await sendPushToUser(p.toUserId, categoryFor(p), { title: "TaskHub", body: text, url: p.actionRoute ?? "/" });
       } catch (err) {
         logger.warn({ err }, "web push failed");
       }
