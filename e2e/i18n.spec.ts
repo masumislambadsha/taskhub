@@ -301,3 +301,14 @@ test("the public contact page follows the chosen language", async ({ browser }) 
   await expect(p.getByText("নাম কমপক্ষে ২ অক্ষরের হতে হবে")).toBeVisible();
   await visitor.close();
 });
+
+test("the public support page follows the chosen language", async ({ browser }) => {
+  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await visitor.newPage();
+  await p.goto("/support");
+  await expect(p.getByText("সাহায্য করতে পারি?")).toBeVisible();
+  await p.getByRole("button", { name: /কর্মী হিসেবে কীভাবে শুরু করব/ }).click();
+  await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
+  await visitor.close();
+});
