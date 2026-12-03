@@ -1,4 +1,5 @@
 "use client";
+import PushSettings from "@/components/notifications/PushSettings";
 import {
   MdAccountCircle,
   MdAddCircle,
@@ -293,6 +294,10 @@ export default function BuyerProfilePage() {
           </div>
           <MdArrowForward className="text-base" />
         </Link>
+      </div>
+      <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5 space-y-3">
+        <h2 className="font-bold text-primary text-sm">Notifications</h2>
+        <PushSettings />
       </div>
     </div>
   );
