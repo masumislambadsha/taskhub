@@ -713,5 +713,45 @@
       "payouts": "Payments and withdrawals",
       "promotions": "Offers and news"
     }
+  },
+  "workerProfile": {
+    "badges": {
+      "rapid": "Rapid Response",
+      "elite": "Elite Precision",
+      "pillar": "Community Pillar",
+      "streak": "100-Day Streak",
+      "mentor": "Mentor Status",
+      "guild": "Guild Leader"
+    },
+    "approvedTasks": "Approved Tasks",
+    "currentCoins": "Current Coins",
+    "totalEarned": "Total Earned",
+    "portfolio": "Worker Portfolio",
+    "portfolioLine": "{total} total submissions · {approved} approved · {other} pending or rejected",
+    "viewAll": "View All",
+    "badgesTitle": "Mastery Badges",
+    "recent": "Recent Commissions",
+    "noApproved": "No approved tasks yet",
+    "by": "by {name}",
+    "approved": "Approved",
+    "uploadFailed": "Image upload failed",
+    "saveFailed": "Failed to save profile",
+    "wrong": "Something went wrong",
+    "photoAlt": "Profile",
+    "levels": {
+      "master": "Master Level",
+      "pro": "Pro Level",
+      "starter": "Starter"
+    },
+    "top": "Top 1%",
+    "edit": "Edit Profile",
+    "fullName": "Full Name",
+    "email": "Email",
+    "photo": "Photo",
+    "upload": "Upload image",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel"
   }
 }
