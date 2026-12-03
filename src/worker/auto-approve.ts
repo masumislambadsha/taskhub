@@ -1,3 +1,4 @@
+import { closeExpiredTasks } from "@/lib/ledger/flows/tasks";
 import { runNightlyReconcile } from "@/lib/ledger/nightly-reconcile";
 import { runJobInTrace } from "@/lib/tracing";
 import { runWorkerPrereview } from "@/lib/ai/worker-prereview";
@@ -152,6 +153,9 @@ async function runAutoApproveJob(job: Job): Promise<unknown> {
     if (hashed.checked) log.info(hashed, "proof hash sweep finished");
     const holds = await sweepDueHolds({ settle: (id) => settleAndNotify(id, "window") });
     // The workers' notices are queued with each cancellation.
+    // Tasks past their deadline are closed and the unfilled slots refunded.
+    const closedTasks = await closeExpiredTasks();
+    if (closedTasks.closed) log.info(closedTasks, "expired tasks closed");
     // The ledger check runs about once a day; a failure here must not stop the rest of the sweep.
     await runNightlyReconcile().catch((err) => log.error({ err }, "nightly reconciliation could not run"));
     const expired = await expireUnconfirmedWithdrawals();
