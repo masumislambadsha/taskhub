@@ -49,3 +49,12 @@ test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ b
     await context.close();
   }
 });
+
+test("the landing page follows the chosen language, including the FAQ", async ({ page, context }) => {
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("মাইক্রো টাস্ক করে আয় করুন");
+  await expect(page.getByText("আমি আমার আয় কীভাবে উত্তোলন করব?")).toBeVisible();
+  await expect(page.getByRole("link", { name: "এখনই শুরু করুন" })).toBeVisible();
+  await expect(page.getByText("Precision Engineering")).toHaveCount(0);
+});

@@ -263,5 +263,145 @@
       "myProfile": "My Profile",
       "badgesStats": "View badges & stats"
     }
+  },
+  "landing": {
+    "workerFeatures": {
+      "0": {
+        "title": "Secure Payments",
+        "desc": "Our escrow system ensures you get paid for every approved task, with instant withdrawals to multiple providers."
+      },
+      "1": {
+        "title": "Total Flexibility",
+        "desc": "Choose tasks that fit your schedule. No minimum hours, no long-term commitments, just pure execution."
+      },
+      "2": {
+        "title": "Skill Progression",
+        "desc": "Higher ratings unlock higher-paying, exclusive tasks. Build your reputation in the marketplace."
+      }
+    },
+    "buyerFeatures": {
+      "0": {
+        "title": "Unmatched Speed",
+        "desc": "Tasks are picked up in seconds. Reach 10,000 completions per day with our distributed workforce."
+      },
+      "1": {
+        "title": "Quality Assurance",
+        "desc": "Built-in consensus algorithms and manual audit tools ensure only the highest quality data enters your system."
+      },
+      "2": {
+        "title": "Full API Access",
+        "desc": "Automate task creation and result ingestion. Integrate TaskHub directly into your existing data pipelines."
+      }
+    },
+    "howWorkers": {
+      "0": {
+        "title": "Browse Curated Tasks",
+        "desc": "Access a personalized feed of micro-tasks that match your skill profile and availability."
+      },
+      "1": {
+        "title": "Execute & Submit",
+        "desc": "Follow clear guidelines to complete tasks. Our interface makes documentation seamless."
+      },
+      "2": {
+        "title": "Withdraw Earnings",
+        "desc": "Cash out your coins via Stripe, bKash, or SSLCommerz whenever you want."
+      }
+    },
+    "howBuyers": {
+      "0": {
+        "title": "Define Your Scope",
+        "desc": "Post tasks with specific requirements, quality thresholds, and target demographics."
+      },
+      "1": {
+        "title": "Review Submissions",
+        "desc": "Approve or reject worker submissions with one click. Full control over quality."
+      },
+      "2": {
+        "title": "Scale Operations",
+        "desc": "Reach thousands of completions per day with our distributed workforce."
+      }
+    },
+    "faq": {
+      "0": {
+        "q": "How do I withdraw my earnings?",
+        "a": "You can withdraw your earnings as soon as your balance reaches the minimum threshold of 200 coins. We support bKash and SSLCommerz. Payments are processed within 24 hours."
+      },
+      "1": {
+        "q": "What kind of tasks are available?",
+        "a": "Tasks range from data labeling, content moderation, surveys, image annotation, writing & reviews, app testing, social media engagement, and research. New task types are added regularly."
+      },
+      "2": {
+        "q": "How does the coin system work?",
+        "a": "Buyers purchase coins at 10 coins per $1. Workers earn coins by completing approved tasks and can withdraw at a rate of 20 coins per $1. The difference is TaskHub's platform fee."
+      },
+      "3": {
+        "q": "How is quality maintained?",
+        "a": "We use a combination of buyer review, worker reputation scores, and submission proof requirements to ensure high-quality work. Buyers can reject low-quality submissions."
+      },
+      "4": {
+        "q": "Is there a limit to how much I can earn?",
+        "a": "No limits. The more tasks you complete with high approval rates, the more you earn. Top workers earn thousands of dollars monthly."
+      },
+      "5": {
+        "q": "How do I get started as a buyer?",
+        "a": "Register as a buyer, purchase coins, and post your first task in minutes. Set your payout per worker, deadline, and submission requirements — then workers will start submitting."
+      },
+      "6": {
+        "q": "What happens if a submission is rejected?",
+        "a": "Rejected submissions do not cost the buyer any coins. Workers receive feedback and can improve their approach on future tasks. Repeated low-quality submissions may affect a worker's reputation."
+      },
+      "7": {
+        "q": "Is my payment information secure?",
+        "a": "Yes. All payments are processed through trusted gateways. We never store your full card details. Transactions are encrypted end-to-end."
+      }
+    },
+    "hero1": "Earn from micro tasks or",
+    "hero2": "get work done faster",
+    "heroSub": "The premium marketplace for precise execution. Join thousands of workers and buyers in a curated ecosystem built for efficiency.",
+    "startEarning": "Start earning",
+    "postTask": "Post a task",
+    "trustedBy": "Trusted by:",
+    "sec1Title": "Precision Engineering for Every Workflow",
+    "sec1Sub": "Whether you're looking to complete micro-tasks or scale your operations, TaskHub provides the infrastructure.",
+    "forWorkers": "For Workers",
+    "forBuyers": "For Buyers",
+    "empower": "Empowering Talent",
+    "empowerTitle": "Work on your terms, get paid for your precision",
+    "earnWeek": "Earnings this week",
+    "withdrawFunds": "Withdraw Funds",
+    "bizScale": "For Business Scale",
+    "bizTitle": "Deploy micro-tasks at global scale with zero friction",
+    "realtime": "Real-time Operations",
+    "activeWorkers": "Active Workers",
+    "costPerTask": "Cost Per Task",
+    "coinEconomy": "Coin Economy",
+    "pricing": "Simple, transparent pricing",
+    "buyersRule": " purchase 10 coins for $1 USD.",
+    "workersRule": " withdraw $1 USD per 20 coins earned.",
+    "spread": "The spread between buy and withdraw rates sustains the platform.",
+    "elite": "Elite Contributors",
+    "eliteSub": "Recognizing our highest-performing task masters this month.",
+    "viewLeaderboard": "View leaderboard",
+    "coinsEarned": "Coins Earned",
+    "impactTitle": "Global Impact, Local Empowerment",
+    "gotQuestions": "Got Questions?",
+    "faqTitle": "Everything you need to know.",
+    "faqSub": "Can't find the answer you're looking for? Reach out to our support team.",
+    "supportHub": "Visit Support Hub",
+    "ctaTitle": "Ready to redefine how you work?",
+    "ctaSub": "Join the most efficient micro-tasking network today. Signing up takes less than 2 minutes.",
+    "getStarted": "Get Started Now",
+    "learnMore": "Learn More",
+    "stats": {
+      "countries": "Countries",
+      "latency": "Task Latency",
+      "fees": "Payment Fees"
+    },
+    "perks": {
+      "instant": "Instant answers",
+      "trusted": "Trusted platform",
+      "fast": "Fast payouts",
+      "support": "24/7 support"
+    }
   }
 }
