@@ -352,3 +352,20 @@ test("the How it works page follows the chosen language and no longer shows the 
   await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
   await bn.close();
 });
+
+test("the About page follows the chosen language and no longer shows made-up usage figures", async ({ browser }) => {
+  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const e = await en.newPage();
+  await e.goto("/about");
+  await expect(e.getByText("Withdrawal confirmation link")).toBeVisible();
+  for (const gone of ["10K+", "3K+", "500+", "Tasks Completed", "Active Workers"]) await expect(e.getByText(gone)).toHaveCount(0);
+  await en.close();
+
+  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await bn.newPage();
+  await p.goto("/about");
+  await expect(p.getByText("আমাদের গল্প")).toBeVisible();
+  await expect(p.getByText("চারটি নীতির ওপর গড়া")).toBeVisible();
+  await bn.close();
+});
