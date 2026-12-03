@@ -1241,5 +1241,24 @@
     "coins": "<n></n> coins",
     "slots": "{count, plural, one {{n} slot left} other {{n} slots left}}",
     "view": "View Details"
+  },
+  "leaderboard": {
+    "eyebrow": "Hall of Fame",
+    "title": "Top Earners",
+    "titleAccent": "All Time",
+    "subtitle": "The highest-earning workers on TaskHub, ranked by total coins earned through approved submissions. Could your name be here?",
+    "tasks": "{n} tasks",
+    "coins": "{n} coins",
+    "topEarner": "Top Earner",
+    "full": "Full Rankings",
+    "topCount": "Top {n} workers",
+    "worker": "Worker",
+    "earned": "Earned",
+    "approved": "{n} approved tasks",
+    "empty": "No data yet. Complete tasks to appear on the leaderboard.",
+    "cta": "Want to be on this list?",
+    "ctaBody": "Start completing tasks today and climb the ranks.",
+    "join": "Join as Worker",
+    "browse": "Browse Tasks"
   }
 }
