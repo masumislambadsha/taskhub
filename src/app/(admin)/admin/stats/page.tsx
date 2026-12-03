@@ -815,7 +815,8 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               >
                 <td className="px-4 sm:px-8 py-4 sm:py-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded bg-amber-50 flex items-center justify-center text-amber-700">`n                  <MdDescription className="text-base text-secondary" />
+                    <div className="w-9 h-9 rounded bg-amber-50 flex items-center justify-center text-amber-700">
+                  <MdDescription className="text-base text-secondary" />
                     </div>
                     <p className="font-bold text-primary max-w-[200px] truncate">
                       {c._id}
