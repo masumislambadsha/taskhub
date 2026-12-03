@@ -9,15 +9,17 @@ import { isAdminRole } from "@/lib/roles";
 import { loginSchema, LoginFormData } from "@/lib/validators/auth";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { MdVisibility, MdVisibilityOff, MdPerson } from "react-icons/md";
 
 const DEMO_ACCOUNTS = [
-  { role: "Worker", email: "worker@taskhub.com", password: "121212" },
-  { role: "Buyer", email: "buyer@taskhub.com", password: "121212" },
-  { role: "Demo Admin (read-only)", email: "admin@taskhub.com", password: "121212" },
+  { role: "worker", email: "worker@taskhub.com", password: "121212" },
+  { role: "buyer", email: "buyer@taskhub.com", password: "121212" },
+  { role: "admin", email: "admin@taskhub.com", password: "121212" },
 ];
 
 function LoginForm() {
+  const t = useTranslations("auth.login");
   const params = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -40,9 +42,9 @@ function LoginForm() {
         const wait = /^rate_limited:(\d+)$/.exec(res.code ?? "")?.[1];
         if (wait) {
           const minutes = Math.max(1, Math.ceil(Number(wait) / 60));
-          toast.error(`Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+          toast.error(t("rateLimited", { minutes }));
         } else {
-          toast.error("Invalid credentials or account suspended");
+          toast.error(t("invalid"));
         }
       } else {
         const me = await fetch("/api/auth/me").then((r) => r.json());
@@ -56,7 +58,7 @@ function LoginForm() {
         window.location.href = dest;
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("generic"));
     } finally {
       setLoading(false);
     }
@@ -80,22 +82,22 @@ function LoginForm() {
     <div className="w-full max-w-md">
       <div className="bg-white rounded-2xl shadow-xl border border-primary/5 p-4 sm:p-8">
         <h1 className="font-headline text-2xl font-bold text-primary mb-2">
-          Welcome back
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mb-8">
-          Sign in to your TaskHub account
+          {t("subtitle")}
         </p>
 
         {params.get("error") && (
           <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
-            Authentication failed. Please try again.
+            {t("authFailed")}
           </div>
         )}
 
         <div className="mb-6">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary/40 mb-3">
             <MdPerson className="text-base" />
-            Try a demo account
+            {t("demo")}
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             {DEMO_ACCOUNTS.map((account) => (
@@ -106,25 +108,25 @@ function LoginForm() {
                 disabled={loading}
                 className="flex-1 text-xs font-semibold bg-background border border-primary/10 rounded-lg px-3 py-2.5 text-primary hover:border-secondary hover:bg-secondary/5 transition-colors disabled:opacity-60"
               >
-                {account.role}
+                {t(`demo_${account.role}`)}
               </button>
             ))}
           </div>
           <p className="text-[11px] text-primary/40 mt-2">
-            One click auto-fills the credentials and signs you in.
+            {t("demoHint")}
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              Email
+              {t("email")}
             </label>
             <input
               {...register("email")}
               type="email"
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
-              placeholder="you@example.com"
+              placeholder={t("emailPlaceholder")}
             />
             {errors.email && (
               <p className="text-red-500 text-xs mt-1">
@@ -135,13 +137,13 @@ function LoginForm() {
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="block text-sm font-medium text-primary">
-                Password
+                {t("password")}
               </label>
               <Link
                 href="/forgot-password"
                 className="text-xs text-secondary font-semibold hover:underline"
               >
-                Forgot password?
+                {t("forgot")}
               </Link>
             </div>
             <div className="relative">
@@ -155,7 +157,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("hide") : t("show")}
               >
                 {showPassword ? (
                   <MdVisibilityOff className="text-xl" />
@@ -175,7 +177,7 @@ function LoginForm() {
             disabled={loading}
             className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
           >
-            {loading ? "Signing in…" : "Sign in"}
+            {loading ? t("signingIn") : t("signIn")}
           </button>
         </form>
 
@@ -210,16 +212,16 @@ function LoginForm() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          Continue with Google
+          {t("google")}
         </button>
 
         <p className="text-center text-sm text-primary/60 mt-6">
-          Don&apos;t have an account?{" "}
+          {t("noAccount")}{" "}
           <Link
             href="/register"
             className="text-secondary font-semibold hover:underline"
           >
-            Sign up
+            {t("signUp")}
           </Link>
         </p>
       </div>
