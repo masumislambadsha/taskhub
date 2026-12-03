@@ -70,7 +70,7 @@ const req = (path: string, method: string, body?: unknown) =>
   });
 const entries = (filter = {}) => AuditLog.find(filter).sort("createdAt").lean();
 
-async function mkUser(role: string, coins = 0) {
+async function mkUser(role: "worker" | "buyer" | "admin" | "demo_admin", coins = 0) {
   return User.create({ name: role, email: `${role}-${Math.random()}@example.test`, role, coins });
 }
 async function mkWithdrawal(coins: number, workerCoins: number) {
