@@ -1630,5 +1630,91 @@
     "needTitle": "Need tasks done?",
     "needBody": "Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve.",
     "post": "Post a Task"
+  },
+  "about": {
+    "eyebrow": "Our Story",
+    "titleA": "Work smarter.",
+    "titleB": "Earn faster.",
+    "subtitle": "TaskHub is a micro-task marketplace that connects people who need small jobs done with workers ready to earn real money — no long contracts, no hidden fees, no friction.",
+    "start": "Start Earning",
+    "how": "How It Works",
+    "stats": {
+      "buy": {
+        "value": "{buyRate} coins = $1",
+        "label": "Buyer purchase rate"
+      },
+      "withdraw": {
+        "value": "{withdrawRate} coins = $1",
+        "label": "Worker withdrawal rate"
+      },
+      "min": {
+        "value": "{min} coins",
+        "label": "Minimum withdrawal"
+      },
+      "confirm": {
+        "value": "{minutes} min",
+        "label": "Withdrawal confirmation link"
+      }
+    },
+    "mission": "Mission",
+    "missionTitle": "Democratising online work, one task at a time.",
+    "missionA": "We built TaskHub because small tasks are poorly served by the usual freelance platforms: high fees, lengthy profiles, and simple jobs that feel like applying for a mortgage.",
+    "missionB": "Our answer: a clean coin economy, easy task discovery, and a transparent review system that keeps both sides accountable. Buyers only pay for approved work, and workers are paid as soon as it is approved.",
+    "fairA": "Fair for workers.",
+    "fairB": "Efficient for buyers.",
+    "fairSub": "Coins only move when work is approved.",
+    "stand": "What We Stand For",
+    "principles": "Built on four principles",
+    "values": {
+      "trust": {
+        "title": "Trust by Design",
+        "desc": "Every submission goes through a human review. Buyers approve work before coins are paid out, and a dispute process exists for when the two sides disagree."
+      },
+      "speed": {
+        "title": "Speed & Simplicity",
+        "desc": "Posting a task takes a few short steps. The whole loop — post, complete, pay — is kept as simple as we can make it."
+      },
+      "global": {
+        "title": "Open to Everyone",
+        "desc": "Workers and buyers can sign up from anywhere. Several payment gateways (Stripe, bKash, SSLCommerz) mean fewer people get left out."
+      },
+      "earnings": {
+        "title": "Real Earnings",
+        "desc": "No surveys, no points that expire. Workers earn coins that can be withdrawn as cash through bKash or SSLCommerz."
+      }
+    },
+    "journey": "The Journey",
+    "journeyTitle": "From idea to platform",
+    "timeline": {
+      "idea": {
+        "year": "Idea",
+        "title": "The Problem",
+        "desc": "Freelance platforms charge high fees and require long commitments. Small tasks need a lighter, faster solution."
+      },
+      "build": {
+        "year": "Build",
+        "title": "The Platform",
+        "desc": "Built with Next.js, TypeScript, MongoDB and NextAuth — role-based access, a double-entry coin ledger, and a coin economy."
+      },
+      "launch": {
+        "year": "Launch",
+        "title": "The Ecosystem",
+        "desc": "Three roles, one platform. Admins manage quality. Buyers fund tasks. Workers earn."
+      },
+      "now": {
+        "year": "Now",
+        "title": "Still Growing",
+        "desc": "Trust levels with daily limits, disputes and appeals, push notifications, and the site in English and Bangla — and more on the way."
+      }
+    },
+    "hood": "Under the Hood",
+    "tech": "Built with modern tech",
+    "techSub": "Production-grade stack, portfolio-quality code.",
+    "readyTitle": "Ready to earn?",
+    "readyBody": "Browse open tasks, complete them on your schedule, and request a withdrawal once you have {min} coins.",
+    "join": "Join as Worker",
+    "needTitle": "Need tasks done?",
+    "needBody": "Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve.",
+    "post": "Post a Task"
   }
 }
