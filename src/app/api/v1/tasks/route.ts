@@ -73,7 +73,7 @@ export const POST = withRequestLogging("/api/v1/tasks", async function POST(req:
       data: parsed.data,
     });
     if (!created.ok) {
-      return NextResponse.json({ error: "Insufficient coins" }, { status: 400 });
+      return NextResponse.json({ error: "INSUFFICIENT_COINS" }, { status: 400 });
     }
     const task = created.task;
     // Embed it for semantic search in the worker; the sweep covers a lost job.

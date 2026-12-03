@@ -50,7 +50,7 @@ export async function PUT(
   });
   if (!result.ok) {
     if (result.reason === "insufficient_coins")
-      return NextResponse.json({ error: "Insufficient coins" }, { status: 400 });
+      return NextResponse.json({ error: "INSUFFICIENT_COINS" }, { status: 400 });
     if (result.reason === "escrow_insufficient")
       return NextResponse.json(
         { error: "Task escrow is out of balance; contact support" },
