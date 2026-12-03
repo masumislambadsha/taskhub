@@ -203,3 +203,31 @@ test("the buyer coins, payments, disputes and profile pages follow the chosen la
   await expect(page.getByText("পোস্ট করা টাস্ক").first()).toBeVisible();
   await context.close();
 });
+
+test("the buyer new-task, edit and bulk-upload pages follow the chosen language", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const created = await page.request.post("/api/v1/tasks", {
+    data: {
+      title: unique("Edit bangla task"),
+      details: "A task for the language test, long enough to pass validation.",
+      category: "Other",
+      requiredWorkers: 1,
+      payableAmount: 5,
+      completionDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+      submissionInfo: "A screenshot please.",
+    },
+    headers: { "idempotency-key": unique("task") },
+  });
+  const task = await created.json();
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/buyer/tasks/new");
+  await expect(page.getByRole("heading", { name: "নতুন টাস্ক পোস্ট করুন" })).toBeVisible();
+  await expect(page.getByText("এআই দিয়ে লিখুন (ঐচ্ছিক)").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /টাস্ক পোস্ট করুন \(/ })).toBeVisible();
+  await page.goto(`/buyer/tasks/${task._id}/edit`);
+  await expect(page.getByRole("heading", { name: "টাস্ক সম্পাদনা" })).toBeVisible();
+  await page.goto("/buyer/tasks/bulk");
+  await expect(page.getByRole("heading", { name: "একসাথে অনেক টাস্ক পোস্ট করুন" })).toBeVisible();
+  await context.close();
+});
