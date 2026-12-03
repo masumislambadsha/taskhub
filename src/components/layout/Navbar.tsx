@@ -10,18 +10,21 @@ import HamburgerIcon from "@/components/ui/HamburgerIcon";
 import DarkModeToggle from "@/components/ui/DarkModeToggle";
 import { isAdminRole, roleLabel } from "@/lib/roles";
 import Badge from "@/components/ui/Badge";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
+import { useTranslations } from "next-intl";
 
 const navLinks = [
-  { href: "/how-it-works", label: "How it Works" },
-  { href: "/tasks", label: "Browse Tasks" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/blog", label: "Blog" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
-  { href: "/support", label: "Support" },
-];
+  { href: "/how-it-works", key: "howItWorks" },
+  { href: "/tasks", key: "browseTasks" },
+  { href: "/leaderboard", key: "leaderboard" },
+  { href: "/blog", key: "blog" },
+  { href: "/faq", key: "faq" },
+  { href: "/contact", key: "contact" },
+  { href: "/support", key: "support" },
+] as const;
 
 export default function Navbar() {
+  const t = useTranslations("nav");
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,43 +49,44 @@ export default function Navbar() {
               href="/how-it-works"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              How it Works
+              {t("howItWorks")}
             </Link>
             <Link
               href="/tasks"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              Browse Tasks
+              {t("browseTasks")}
             </Link>
             <Link
               href="/leaderboard"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              Leaderboard
+              {t("leaderboard")}
             </Link>
             <Link
               href="/blog"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              Blog
+              {t("blog")}
             </Link>
             <Link
               href="/faq"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              FAQ
+              {t("faq")}
             </Link>
             <Link
               href="/contact"
               className="text-primary/70 hover:text-primary text-sm font-medium transition-all"
             >
-              Contact
+              {t("contact")}
             </Link>
           </div>
         </div>
 
         
         <div className="hidden lg:flex items-center gap-3">
+          <LanguageSwitcher />
           <DarkModeToggle />
           {session ? (
             <>
@@ -126,7 +130,7 @@ export default function Navbar() {
                       className="block px-4 py-2 text-sm text-primary hover:bg-primary/5"
                       onClick={() => setMenuOpen(false)}
                     >
-                      Dashboard
+                      {t("dashboard")}
                     </Link>
                     <Link
                       href={
@@ -139,7 +143,7 @@ export default function Navbar() {
                       className="block px-4 py-2 text-sm text-primary hover:bg-primary/5"
                       onClick={() => setMenuOpen(false)}
                     >
-                      My Profile
+                      {t("myProfile")}
                     </Link>
                     {session.user.role === "worker" && (
                       <Link
@@ -147,7 +151,7 @@ export default function Navbar() {
                         className="block px-4 py-2 text-sm text-primary hover:bg-primary/5"
                         onClick={() => setMenuOpen(false)}
                       >
-                        Settings
+                        {t("settings")}
                       </Link>
                     )}
                     <button
@@ -157,7 +161,7 @@ export default function Navbar() {
                       }}
                       className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                     >
-                      Sign out
+                      {t("signOut")}
                     </button>
                   </div>
                 )}
@@ -169,13 +173,13 @@ export default function Navbar() {
                 href="/login"
                 className="px-5 py-2 text-sm font-semibold text-primary hover:bg-primary/5 rounded-lg transition-all"
               >
-                Log in
+                {t("logIn")}
               </Link>
               <Link
                 href="/register"
                 className="px-5 py-2 text-sm font-semibold bg-primary text-white rounded-lg shadow-lg shadow-primary/20 hover:scale-95 transition-all"
               >
-                Sign up
+                {t("signUp")}
               </Link>
             </>
           )}
@@ -184,6 +188,7 @@ export default function Navbar() {
         
         <div className="flex lg:hidden items-center gap-1 text-primary">
           {session && <NotificationBell />}
+          <LanguageSwitcher />
           <DarkModeToggle />
           <HamburgerIcon checked={mobileOpen} onChange={setMobileOpen} />
         </div>
@@ -212,7 +217,7 @@ export default function Navbar() {
             }}
           >
             <nav className="flex flex-col gap-1">
-              {navLinks.map(({ href, label }, i) => (
+              {navLinks.map(({ href, key }, i) => (
                 <motion.div
                   key={href}
                   initial={{ opacity: 0, y: 20 }}
@@ -229,7 +234,7 @@ export default function Navbar() {
                     className="block py-3 text-2xl font-semibold text-primary/80 hover:text-primary transition-colors"
                     onClick={() => setMobileOpen(false)}
                   >
-                    {label}
+                    {t(key)}
                   </Link>
                 </motion.div>
               ))}
@@ -275,7 +280,7 @@ export default function Navbar() {
                       className="py-2 text-sm font-medium text-primary hover:text-primary/70 transition-colors"
                       onClick={() => setMobileOpen(false)}
                     >
-                      Dashboard
+                      {t("dashboard")}
                     </Link>
                     <Link
                       href={
@@ -288,7 +293,7 @@ export default function Navbar() {
                       className="py-2 text-sm font-medium text-primary hover:text-primary/70 transition-colors"
                       onClick={() => setMobileOpen(false)}
                     >
-                      My Profile
+                      {t("myProfile")}
                     </Link>
                     {session.user.role === "worker" && (
                       <Link
@@ -296,7 +301,7 @@ export default function Navbar() {
                         className="py-2 text-sm font-medium text-primary hover:text-primary/70 transition-colors"
                         onClick={() => setMobileOpen(false)}
                       >
-                        Settings
+                        {t("settings")}
                       </Link>
                     )}
                     <button
@@ -306,7 +311,7 @@ export default function Navbar() {
                       }}
                       className="mt-2 py-2 text-sm font-medium text-red-500 text-left"
                     >
-                      Sign out
+                      {t("signOut")}
                     </button>
                   </div>
                 </>
@@ -317,14 +322,14 @@ export default function Navbar() {
                     className="py-3 text-center text-sm font-semibold text-primary border border-primary/20 rounded-xl hover:bg-primary/5 transition-all"
                     onClick={() => setMobileOpen(false)}
                   >
-                    Log in
+                    {t("logIn")}
                   </Link>
                   <Link
                     href="/register"
                     className="py-3 text-center text-sm font-semibold bg-primary text-white rounded-xl shadow-lg shadow-primary/20 transition-all"
                     onClick={() => setMobileOpen(false)}
                   >
-                    Sign up
+                    {t("signUp")}
                   </Link>
                 </div>
               )}

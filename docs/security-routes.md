@@ -101,6 +101,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/user/badges` | GET | session (worker) | The worker's own badges and streak. |
 | `/api/v1/user/earning-limits` | GET | session |  |
 | `/api/v1/user/privacy` | GET,PATCH | session |  |
+| `/api/v1/locale` | POST | public | Sets the language cookie; saves it on the account when signed in |
 | `/api/v1/user/profile` | GET,PATCH | session |  |
 | `/api/v1/user/referrals` | GET | session | The user's own code, link and counts. Block reasons are never returned. |
 | `/api/v1/user/trust` | GET | session |  |
