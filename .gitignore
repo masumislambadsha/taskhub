@@ -65,3 +65,5 @@ deploy/id_*
 /.deploy/
 monitoring/secrets/
 .claude/worktrees/
+playwright-report/
+test-results/

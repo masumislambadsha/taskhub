@@ -16,6 +16,7 @@
     "load:seed": "tsx load/seed-load.ts",
     "perf:explain": "tsx scripts/perf-explain.ts",
     "workers:approve-existing": "tsx scripts/approve-existing-workers.ts",
+    "test:e2e": "tsx e2e/run.ts",
     "help:ingest": "tsx scripts/help-ingest.ts",
     "help:eval": "tsx scripts/help-eval.ts",
     "ledger:open": "tsx scripts/ledger-open.ts",
@@ -65,6 +66,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.20.5",

@@ -4,7 +4,7 @@ import { MdAdd, MdAddPhotoAlternate, MdChat, MdClose, MdToll } from 'react-icons
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   submissionSchema,
@@ -45,17 +45,20 @@ export default function TaskDetailPage() {
   const {
     register,
     handleSubmit,
-    control,
+    setValue,
     formState: { errors },
   } = useForm<SubmissionFormData>({
     resolver: zodResolver(submissionSchema),
     defaultValues: { proofLinks: [""] },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "proofLinks" as never,
-  });
+  // The proof links are plain strings. react-hook-form's useFieldArray does not support arrays of
+  // strings (it rendered no input at all), so the list is kept here and mirrored into the form.
+  const [links, setLinks] = useState<string[]>([""]);
+  function updateLinks(next: string[]) {
+    setLinks(next);
+    setValue("proofLinks", next, { shouldValidate: true });
+  }
 
   async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -245,18 +248,19 @@ export default function TaskDetailPage() {
               <label className="block text-sm font-medium text-primary mb-1.5">
                 Proof Links <span className="text-primary/40"></span>
               </label>
-              {fields.map((field, i) => (
-                <div key={field.id} className="flex gap-2 mb-2">
+              {links.map((link, i) => (
+                <div key={i} className="flex gap-2 mb-2">
                   <input
-                    {...register(`proofLinks.${i}`)}
+                    value={link}
+                    onChange={(e) => updateLinks(links.map((l, n) => (n === i ? e.target.value : l)))}
                     type="url"
                     className="flex-1 px-4 py-2.5 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
                     placeholder="https://..."
                   />
-                  {fields.length > 1 && (
+                  {links.length > 1 && (
                     <button
                       type="button"
-                      onClick={() => remove(i)}
+                      onClick={() => updateLinks(links.filter((_, n) => n !== i))}
                       className="p-2.5 text-red-400 hover:text-red-600"
                     >
                       <MdClose className="text-sm" />
@@ -266,7 +270,7 @@ export default function TaskDetailPage() {
               ))}
               <button
                 type="button"
-                onClick={() => append("")}
+                onClick={() => updateLinks([...links, ""])}
                 className="text-xs text-secondary hover:text-primary flex items-center gap-1 mt-2"
               >
                 <MdAdd className="text-sm" /> Add another link
