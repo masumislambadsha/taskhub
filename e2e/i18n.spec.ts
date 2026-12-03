@@ -118,3 +118,17 @@ test("the worker earnings, withdrawals and confirmation pages follow the chosen 
   await expect(page.getByText("এই নিশ্চিতকরণ লিংকটি অসম্পূর্ণ").first()).toBeVisible();
   await context.close();
 });
+
+test("the worker verification and settings pages follow the chosen language", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/verification");
+  await expect(page.getByRole("heading", { name: "যাচাইকরণ" })).toBeVisible();
+  await expect(page.getByText("১. আপনার সম্পর্কে").first()).toBeVisible();
+  await page.goto("/worker/settings");
+  await expect(page.getByRole("heading", { name: "সেটিংস" })).toBeVisible();
+  await expect(page.getByText("পাসওয়ার্ড বদলান").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "নোটিফিকেশন চালু করুন" })).toBeVisible();
+  await context.close();
+});
