@@ -57,6 +57,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/auth/forgot-password": { tag: "Account", summary: "Email a password-reset link", auth: "public", body: forgot, notes: "Always answers ok, whether or not the address has an account. 3 per address and 10 per IP per hour." },
   "POST /api/v1/auth/reset-password": { tag: "Account", summary: "Set a new password with an emailed token", auth: "public", body: reset, notes: "A token works once and expires after an hour." },
   "POST /api/v1/user/change-password": { tag: "Account", summary: "Change your password", auth: "session", body: changePassword },
+  "POST /api/v1/navigator": { tag: "Account", summary: "Turn a command into navigation steps", auth: "public", body: z.object({ text: z.string(), currentRoute: z.string().optional() }), notes: "Returns validated UI steps (navigate, scroll, open dialog, focus, filter) or the closest pages. It never changes data." },
   "POST /api/mcp": { tag: "MCP", summary: "MCP server (Streamable HTTP, JSON-RPC)", auth: "apiKey", notes: "Model Context Protocol endpoint. Send an API key as a Bearer token; the key's scopes decide which tools are listed and callable. See docs/mcp.md." },
   "GET /api/mcp": { tag: "MCP", summary: "MCP server (stream endpoint)", auth: "apiKey" },
   "DELETE /api/mcp": { tag: "MCP", summary: "MCP server (end a session; stateless, so nothing to end)", auth: "apiKey" },
