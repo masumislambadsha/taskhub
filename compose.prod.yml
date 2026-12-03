@@ -69,6 +69,9 @@ services:
     env_file: deploy/env/web.env
     environment:
       REDIS_URL: redis://redis:6379
+    # Queue board (read-only). Loopback only: the host Nginx proxies /admin/queues to it.
+    ports:
+      - "127.0.0.1:4101:4101"
     depends_on:
       redis:
         condition: service_healthy
