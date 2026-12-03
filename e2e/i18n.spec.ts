@@ -132,3 +132,16 @@ test("the worker verification and settings pages follow the chosen language", as
   await expect(page.getByRole("button", { name: "নোটিফিকেশন চালু করুন" })).toBeVisible();
   await context.close();
 });
+
+test("the worker profile page follows the chosen language", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/profile");
+  await expect(page.getByRole("heading", { name: "দক্ষতার ব্যাজ" })).toBeVisible();
+  await expect(page.getByText("নতুন", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "প্রোফাইল সম্পাদনা" }).click();
+  await expect(page.getByRole("button", { name: "পরিবর্তন সংরক্ষণ করুন" })).toBeVisible();
+  await context.close();
+});
