@@ -39,37 +39,46 @@ TaskHub sells coins through Stripe, bKash and SSLCommerz and keeps a coin balanc
 
 ### Architecture
 
+TaskHub runs two ways. The hosted setup (Vercel for the web app, Render for chat, MongoDB Atlas) is what the live demo uses. The Docker stack in `compose.yml` and `compose.prod.yml` runs the same code as a small production-like system with two copies of each web service behind Nginx:
+
 ```mermaid
 flowchart LR
     Browser[Browser]
     Mobile[Mobile app]
-    Next[Next.js app and API routes on Vercel]
-    Realtime[Socket.io server on Render]
-    Mongo[MongoDB Atlas replica set]
-    Stripe[Stripe]
-    Bkash[bKash]
-    SSL[SSLCommerz]
-    Sentry[Sentry]
-    CI[GitHub Actions CI]
-    Images[Docker images on Docker Hub]
-    VPS[VPS deploy path]
+    Nginx[Nginx<br/>least_conn, health-aware]
+    Web1[web1 Next.js]
+    Web2[web2 Next.js]
+    RT1[realtime1 Socket.io]
+    RT2[realtime2 Socket.io]
+    Worker[worker BullMQ]
+    Redis[(Redis<br/>queues, rate limits,<br/>presence, socket adapter)]
+    Mongo[(MongoDB replica set<br/>ledger, tasks, users)]
+    Pay[Stripe / bKash / SSLCommerz]
+    AI[Claude API]
+    Mon[Prometheus + Grafana<br/>monitoring profile]
 
-    Browser --> Next
-    Mobile --> Next
-    Browser -->|signed token| Realtime
-    Next -->|issues token| Browser
-    Next -->|transactions| Mongo
-    Realtime --> Mongo
-    Next <--> Stripe
-    Next <--> Bkash
-    Next <--> SSL
-    Next --> Sentry
-    Realtime --> Sentry
-    CI --> Images
-    Images --> VPS
+    Browser --> Nginx
+    Mobile --> Nginx
+    Nginx --> Web1
+    Nginx --> Web2
+    Nginx -->|WebSocket| RT1
+    Nginx -->|WebSocket| RT2
+    Web1 & Web2 --> Mongo
+    Web1 & Web2 --> Redis
+    RT1 & RT2 --> Redis
+    RT1 & RT2 --> Mongo
+    Worker --> Redis
+    Worker --> Mongo
+    Worker --> AI
+    Web1 & Web2 <--> Pay
+    Mon -.scrapes.-> Web1 & Web2 & RT1 & RT2 & Worker
 ```
 
-The web app and its API routes run on Vercel and talk to MongoDB Atlas. Atlas runs as a replica set, so money flows use multi-document transactions. Chat runs in a separate Socket.io server on Render. The browser first asks `/api/v1/socket-token` for a signed token that lasts 10 minutes, then joins the chat server with it. Stripe, bKash and SSLCommerz are used for coin purchases, and The web app and the chat server report errors to Sentry, and the background worker is set up for it too. CI lints, tests and builds every push and builds the Docker images. On a push to `main`, an optional job publishes the images and deploys them to a VPS. It stays off until the repository secrets are set. See [ADR 0001](docs/adr/0001-vps-deployment.md).
+- **Web (two instances):** Next.js pages and `/api/v1` routes. Stateless: sessions are signed cookies, uploads go to an image host, rate limits and queues are in Redis. Money moves only through the **coin ledger** (double-entry journal in MongoDB transactions with idempotency keys).
+- **Realtime (two instances):** Socket.io for chat, typing, read receipts and online status. A Redis adapter makes the two behave as one, so a message sent on one instance reaches a user on the other, and stopping one instance only makes its clients reconnect to the other.
+- **Worker:** BullMQ jobs: auto-approving submissions after 72 hours, closing dispute windows, the notification outbox, screenshot fingerprinting for duplicate detection, AI proof checks, task embeddings, trust scores and a 15-minute safety sweep.
+- **AI is advisory only.** The proof check, task writer and help bot never move money or approve anything; every AI call is budgeted and logged.
+- **Not shown:** the mobile app lives in a separate repository.
 
 ### Problems found and fixed
 
@@ -83,34 +92,60 @@ The web app and its API routes run on Vercel and talk to MongoDB Atlas. Atlas ru
 | Two workers could take the last task slot at once, and one worker could submit twice at once. A task ID that was not a valid ObjectId was passed into the query. | `submitWork` takes the slot with a conditional update inside one transaction, and the route refuses a task ID that is not an ObjectId. | `src/lib/ledger/flows/submissions.test.ts`. 10 parallel submissions on 5 slots give exactly 5. One worker submitting 5 times at once gets 1. Bad IDs are refused. | [#10](https://github.com/masumislambadsha/taskhub/pull/10) |
 | Lint errors were ignored in CI. | The lint errors were fixed without turning rules off, and the CI lint step now fails the build on errors. | `npm run lint` reports 0 errors (19 warnings remain). The CI Lint step runs before the tests. | [#11](https://github.com/masumislambadsha/taskhub/pull/11) |
 | The public demo's admin login (`admin@taskhub.com`, shown on the login page) gave anyone full admin power: delete users, change roles, approve withdrawals, confirm unpaid payments (which mints coins) and read every user's email. The user update route also saved any `role` or `status` text, and an admin could change or delete their own account. | A separate read-only `demo_admin` role. The demo button signs in as it. It can open every admin page and read, but every POST, PUT, PATCH and DELETE gets a 403 "Demo admin is read-only", and the action buttons are disabled with a banner on top. Other users' emails are masked for it, in the API and in the pages that read the database. The user update route accepts only the four roles and two statuses and refuses changes to your own role or status or deleting yourself. The seed adds a real admin, `owner@taskhub.com`. Other places leaked private data too: the public leaderboard and task APIs returned every worker's and buyer's email, any buyer could list all withdrawals with worker emails and payout account numbers, and a buyer could read the emails of workers who submitted to their tasks. Those responses now leave the email out (the owner of a task still sees their own), the withdrawals list is for workers (their own) and admin roles only, and a demo admin sees payout account numbers masked as well (`019•••••694`). | Unit tests for the role helpers and `maskEmail` (`src/lib/roles.test.ts`, `src/lib/privacy.test.ts`) and route tests for the admin users, payments, withdrawals, ledger and debug routes (`src/lib/admin-routes.test.ts`). Route tests for the leaderboard, task, withdrawal and submission responses (`src/lib/privacy-routes.test.ts`). | [#14](https://github.com/masumislambadsha/taskhub/pull/14) |
+| The mobile sign-in endpoint had no rate limit (only the web form had), forgot-password revealed which emails are registered and could flood an inbox, and reset tokens were stored in plaintext and not atomically single-use. | The mobile endpoint uses the same limiter as the web form, forgot-password answers identically and is limited, tokens are stored as SHA-256 hashes and deleted by the query that finds them. See [docs/security.md](docs/security.md). | `src/lib/auth-routes.test.ts` (rate limit across IPs, uniform answers, hash-only storage, two simultaneous resets change the password once). | [#42](https://github.com/masumislambadsha/taskhub/pull/42) |
+| 16 vulnerable production dependencies, 4 of them critical (Next.js, Auth.js, Mongoose), and no security headers. | Dependencies updated and re-tested; a CI gate fails on any new high or critical advisory (one unfixable chain is allow-listed with a review date); CSP, HSTS, framing and referrer headers on every response. | `audit-gate.test.ts`, `security-headers.test.ts`, and a browser test that loads real pages under the policy and fails on any violation. | [#42](https://github.com/masumislambadsha/taskhub/pull/42) |
+| A worker could not enter the proof link the API requires (the proof-links field rendered no input), and online status was missing after the first message of a new conversation. Both were found by writing browser tests. | The links field is plain controlled inputs; the realtime server remembers a partner learned from its own first message. | `e2e/main-flow.spec.ts` and `e2e/chat.spec.ts` (30 of 30 runs passed over 10 repeats), plus a realtime test for the first-message case. | [#41](https://github.com/masumislambadsha/taskhub/pull/41) |
+| Every task list, filter and leaderboard query read the whole collection (the tasks collection had no indexes). | Six indexes chosen from `explain` output. | `npm run perf:explain`: for example the task list from 34.8 ms and 100,000 documents examined to 1.3 ms and 12, on 100,000 tasks. See [docs/performance.md](docs/performance.md). | [#31](https://github.com/masumislambadsha/taskhub/pull/31) |
 
 ### Testing
 
-- **Count:** 229 tests. 210 are in the web app (`npm test`, 20 files) and 19 are in the chat server (`cd server && npm test`).
-- **Real database:** integration tests run against a real MongoDB replica set started by `mongodb-memory-server`. One instance is shared by all test files in a run, so transactions behave as they do on Atlas. Set `MONGODB_TEST_URI` to use an existing database instead.
-- **Concurrency tests:** the money flows are tested with parallel calls: credits, task creation, approvals, withdrawals, deletes, sign-ups and submissions. The tests check how many calls succeed and that the totals still add up.
-- **Randomized ledger test:** `src/lib/ledger/invariants.test.ts` runs seeded random sequences of coin operations and checks that the balances match the journal after each step. A failing run prints its seed, so it can be replayed.
+- **Count:** about 770 tests. 722 run in the web app (`npm test`, 67 files; 23 of them need Redis and are skipped without `TEST_REDIS_URL`, and run in CI), 44 in the realtime server (`cd server && npm test`), and 5 in a real browser (`npm run test:e2e`).
+- **Real database:** integration tests run against a real MongoDB replica set started by `mongodb-memory-server`, shared by all test files in a run, so transactions behave as they do on Atlas. Set `MONGODB_TEST_URI` to use an existing database. Redis-backed tests use `TEST_REDIS_URL`.
+- **Concurrency tests:** the money flows are tested with parallel calls: credits, task creation, approvals, withdrawals, deletes, sign-ups, submissions, two submissions racing a daily cap, two admins deciding one application, two requests using one reset token. The tests check how many succeed and that the totals still add up.
+- **Randomized ledger test:** `src/lib/ledger/invariants.test.ts` runs seeded random sequences of coin operations, appeals and decisions and checks after each step that balances match the journal. A failing run prints its seed.
+- **End to end:** Playwright drives the real app, the realtime server and a MongoDB replica set: the money path (post, submit, approve, balances move once), chat between two browsers, multiple accounts, and security headers. See [docs/e2e.md](docs/e2e.md).
+- **Guards that fail when code and documents disagree:** a test fails when an API route is not in the security checklist or the OpenAPI document, when `docs/openapi.json` is stale, or when a dependency advisory appears without an entry in the audit allowlist.
 - **Run them:**
 
 ```bash
-npm test                    # web app, 210 tests
-cd server && npm test       # chat server, 19 tests
-npm run typecheck           # TypeScript
-npm run lint                # ESLint
+npm test                      # web app unit and integration tests
+cd server && npm test         # realtime server
+E2E_BUILD=1 npm run test:e2e  # browser tests against a production build (npx playwright install chromium first)
+npm run typecheck && npm run lint
+npm run audit:gate            # dependency advisories (CI runs this)
+npm run perf:explain          # query timings on a large seeded dataset
 ```
+
+### Numbers, and what has not been measured
+
+| Measured | Result |
+|---|---|
+| Query speed on 100,000 tasks, 300,000 submissions ([docs/performance.md](docs/performance.md)) | task list 34.8 ms to 1.3 ms; a buyer's review queue about 85 ms to 0.8 ms; leaderboard stats 66 ms to 1.9 ms |
+| Browser tests | 30 of 30 passed over 10 repeats on the dev server; all passed on a production build and in CI |
+| Vulnerable production dependencies | 16 (4 critical) to 3 high in one documented, allow-listed chain |
+| Duplicate-screenshot detection | on 15 matching and 15 different generated screenshots, copies were 0 to 6 bits apart and different ones at least 12; generated images, not real screenshots |
+
+**Not measured yet, so no number is claimed:** the load-test throughput and p95 (the k6 and Artillery scripts in `load/` are written but have never been run: this environment has no containers), the chaos tests, the AI proof check and help bot accuracy (they need an API key and real labelled data), semantic search quality with a real embeddings model, and Lighthouse scores. `ROADMAP.md` says the same for each item.
 
 ### Operations
 
 - **Health checks:** `GET /api/health` answers while the process is up. `GET /api/health/ready` checks MongoDB, and Redis when `REDIS_URL` is set, and returns 503 if a check fails. Both report a version taken from the deploy commit SHA, and the responses never include error details.
 - **Logs:** structured JSON logs with pino. Route handlers log one line per request with a request ID, which comes from the `x-request-id` header (set by Nginx) or is generated, and is returned in the response. Passwords, tokens and cookies are redacted.
+- **Metrics and alerts:** web, realtime and worker expose Prometheus metrics (request rates and latency, sockets, queue depth and age, ledger transactions); `compose.monitoring.yml` adds Prometheus, Alertmanager and Grafana with a committed dashboard and alert rules. The stack has only been checked as valid configuration, never started. Traces and AI spend are not done.
 - **Errors:** Sentry is set up for the web app, the background worker and the chat server. It does nothing when no DSN is set.
-- **CI** (`.github/workflows/ci.yml`): lint (errors fail the build), typecheck, web tests, web build, worker bundle, chat server check and tests, then Docker builds of the web, worker and chat server images. On `main`, an optional job pushes the images to Docker Hub and deploys them over SSH.
+- **CI** (`.github/workflows/ci.yml`): lint (errors fail the build), typecheck, a dependency audit gate and a secret scan, web tests (with Redis), web build, worker bundle, realtime server tests, a separate job that runs the Playwright browser tests against a production build, and Docker builds of the web, worker and realtime images. On `main`, an optional job pushes the images to Docker Hub and deploys over SSH; it stays off until the repository secrets are set. Dependabot opens weekly update PRs.
 - **Ledger reconcile:** `npm run ledger:reconcile`, or the admin route `GET /api/v1/admin/ledger/reconcile`, recomputes every balance from the journal and compares it with the stored balance. It also checks that the journal adds up to zero and that no user or task escrow is negative. It returns IDs and amounts only.
 
 ### Design docs
 
 - [ADR 0001: VPS deployment](docs/adr/0001-vps-deployment.md)
 - [ADR 0002: Coin ledger](docs/adr/0002-coin-ledger.md)
+- [ADR 0003: Holding a rejected reward in escrow](docs/adr/0003-rejection-hold.md)
+- [ADR 0004: Rate limits](docs/adr/0004-rate-limits.md)
+- [ADR 0005: Two realtime instances joined by Redis](docs/adr/0005-realtime-instances.md)
+- [ADR 0006: The trust score is rules, not a model](docs/adr/0006-trust-score-rules.md)
+- [Semantic search and the help bot](docs/vector-search.md)
+- [End-to-end tests](docs/e2e.md)
 - [API reference](docs/openapi.json): an OpenAPI 3.1 description of the 56 public operations, generated from the routes' Zod schemas and served at `/api/docs` (page) and `/api/openapi` (JSON); a test fails when a route is added without being documented
 - [Security](docs/security.md): threat model, a review of all 93 routes ([checklist](docs/security-routes.md)), what was found and fixed with tests, and what is still open
 - [Query performance](docs/performance.md): explain results before and after adding indexes (task list 34.8 ms to 1.3 ms, review queues about 85 ms to under 1 ms, on 100,000 tasks and 300,000 submissions)
