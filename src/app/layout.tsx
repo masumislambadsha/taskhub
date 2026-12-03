@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import "@fontsource-variable/noto-sans-bengali";
 import Providers from "@/components/Providers";
+import CommandBox from "@/components/navigator/CommandBox";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
@@ -58,7 +59,10 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <CommandBox />
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>
