@@ -1543,5 +1543,92 @@
         }
       }
     }
+  },
+  "howItWorks": {
+    "eyebrow": "How It Works",
+    "titleA": "Simple by design.",
+    "titleB": "Powerful in practice.",
+    "subtitle": "TaskHub runs on a coin economy that keeps things transparent for everyone. Buyers fund tasks, workers complete them, and coins only move when work is approved.",
+    "start": "Get Started Free",
+    "browse": "Browse Tasks",
+    "facts": {
+      "buy": {
+        "label": "{buyRate} coins = $1",
+        "sub": "Buyer purchase rate"
+      },
+      "withdraw": {
+        "label": "{withdrawRate} coins = $1",
+        "sub": "Worker withdrawal rate"
+      },
+      "min": {
+        "label": "{min} coins min",
+        "sub": "Minimum withdrawal"
+      },
+      "confirm": {
+        "label": "{minutes} min",
+        "sub": "Withdrawal confirmation link"
+      }
+    },
+    "forBuyers": "For Buyers",
+    "buyersTitle": "Get tasks done in 4 steps",
+    "buyerSteps": {
+      "buy": {
+        "title": "Buy Coins",
+        "desc": "Purchase coins starting at ${lowPrice} for {lowCoins} coins. Choose a package that fits your budget — bigger packages offer better value."
+      },
+      "post": {
+        "title": "Post a Task",
+        "desc": "Write clear instructions, set the coin payout per worker, choose how many workers you need, and set a deadline. The whole budget is set aside when you post."
+      },
+      "submit": {
+        "title": "Workers Submit",
+        "desc": "Workers find your task, complete it, and submit proof. You get notified for each submission."
+      },
+      "approve": {
+        "title": "Approve & Pay",
+        "desc": "Review each submission. Approve the ones that meet your standard — the worker is paid only on approval. Rejected work pays nothing."
+      }
+    },
+    "forWorkers": "For Workers",
+    "workersTitle": "Start earning in 4 steps",
+    "workerSteps": {
+      "account": {
+        "title": "Create an Account",
+        "desc": "Sign up free as a Worker. You get {starter} starter coins just for joining. Finish a short verification before you can submit work or withdraw."
+      },
+      "browse": {
+        "title": "Browse Tasks",
+        "desc": "Filter tasks by category, payout, or deadline. Read the instructions carefully before you start."
+      },
+      "work": {
+        "title": "Submit Your Work",
+        "desc": "Complete the task and submit your proof — a screenshot, link, or written response depending on the task type."
+      },
+      "earn": {
+        "title": "Earn & Withdraw",
+        "desc": "Coins land in your account the moment a buyer approves. Once you have {min} coins you can request a cash withdrawal."
+      }
+    },
+    "economy": "The Coin Economy",
+    "pricing": "Transparent pricing, no surprises",
+    "spread": "The spread between buy and sell rates is how TaskHub earns — no hidden fees, no commissions taken from your earnings.",
+    "buyLine": "$1 = {buyRate} coins",
+    "fee": "Platform fee",
+    "feeSub": "Built into the spread",
+    "withdrawLine": "{withdrawRate} coins = $1",
+    "example": "Example: A buyer funds a task with {example} coins (${exampleUsd}). A worker completes it and earns {example} coins — worth ${exampleWorth} on withdrawal. TaskHub keeps the ${exampleWorth} difference as its fee.",
+    "methods": "Payment Methods",
+    "methodsTitle": "Pay and get paid your way",
+    "payments": {
+      "stripe": "International cards and wallets",
+      "bkash": "Bangladesh mobile banking",
+      "sslcommerz": "Bangladesh gateway"
+    },
+    "readyTitle": "Ready to earn?",
+    "readyBody": "Browse open tasks, complete them on your schedule, and request a withdrawal once you have {min} coins.",
+    "join": "Join as Worker",
+    "needTitle": "Need tasks done?",
+    "needBody": "Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve.",
+    "post": "Post a Task"
   }
 }
