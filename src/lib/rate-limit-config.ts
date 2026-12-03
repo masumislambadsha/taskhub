@@ -38,6 +38,8 @@ export const LIMITS = {
   support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
   /** 10 image uploads per minute per user. */
   upload: { points: 10, windowSec: 60, failMode: "open" },
+  /** 60 navigator commands per hour per user (each is one small AI call, also counted in the daily AI budget). */
+  navigator: { points: 60, windowSec: 60 * 60, failMode: "closed" },
   /** 20 AI requests per day per user and feature. */
   ai: { points: 20, windowSec: 24 * 60 * 60, failMode: "closed" },
 } as const;

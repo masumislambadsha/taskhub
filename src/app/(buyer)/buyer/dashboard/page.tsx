@@ -134,7 +134,7 @@ export default async function BuyerDashboard() {
       
       <div className="grid lg:grid-cols-3 gap-6">
         
-        <div className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm p-6">
+        <div id="task-activity" className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-bold text-primary">Task Activity</h2>
@@ -232,7 +232,7 @@ export default async function BuyerDashboard() {
       
       <div className="grid lg:grid-cols-3 gap-6">
         
-        <div className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm">
+        <div id="submissions-to-review" className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm">
           <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
             <h2 className="font-bold text-primary">Submissions to Review</h2>
             <Link
