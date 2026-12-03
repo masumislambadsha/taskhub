@@ -16,8 +16,14 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default function BuyerProfilePage() {
+  const t = useTranslations("buyerProfile");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -64,7 +70,7 @@ export default function BuyerProfilePage() {
           method: "POST",
           body: fd,
         });
-        if (!uploadRes.ok) throw new Error("Image upload failed");
+        if (!uploadRes.ok) throw new Error(t("uploadFailed"));
         uploadedUrl = (await uploadRes.json()).url;
         setPreviewUrl(uploadedUrl);
       }
@@ -77,14 +83,14 @@ export default function BuyerProfilePage() {
           ...(uploadedUrl && { image: uploadedUrl }),
         }),
       });
-      if (!res.ok) throw new Error("Failed to save profile");
+      if (!res.ok) throw new Error(t("saveFailed"));
       setAbout(aboutRef.current?.value ?? about);
       setSaved(true);
       setEditing(false);
       setSelectedFile(null);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("wrong"));
     } finally {
       setSaving(false);
     }
@@ -100,7 +106,7 @@ export default function BuyerProfilePage() {
             {displayImage ? (
               <img
                 src={displayImage}
-                alt="Profile"
+                alt={t("photoAlt")}
                 className="w-20 h-20 rounded-2xl object-cover border-4 border-white shadow-md"
               />
             ) : (
@@ -116,10 +122,10 @@ export default function BuyerProfilePage() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-headline text-2xl font-extrabold text-primary tracking-tight">
-                {session?.user?.name ?? "Buyer"}
+                {session?.user?.name ?? t("buyer")}
               </h1>
               <span className="bg-secondary/10 text-secondary px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                Buyer
+                {t("buyer")}
               </span>
             </div>
             <p className="text-sm text-primary/50 mt-0.5">
@@ -135,7 +141,7 @@ export default function BuyerProfilePage() {
               className="flex items-center gap-2 text-sm font-semibold text-secondary hover:underline shrink-0"
             >
               <MdEdit className="text-sm" />
-              Edit Profile
+              {t("edit")}
             </button>
           )}
         </div>
@@ -146,28 +152,28 @@ export default function BuyerProfilePage() {
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5">
           <MdTaskAlt className="text-5xl text-primary/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-primary">
-            {stats.tasksPosted}
+            {n(stats.tasksPosted)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
-            Tasks Posted
+            {t("tasksPosted")}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5">
           <MdToll className="text-5xl text-primary/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-primary">
-            {session?.user?.coins ?? 0}
+            {n(session?.user?.coins ?? 0)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
-            Coin Balance
+            {t("coinBalance")}
           </p>
         </div>
         <div className="col-span-2 sm:col-span-1 bg-primary rounded-2xl p-5 flex flex-col justify-between">
           <MdGroup className="text-5xl text-white/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-white">
-            {stats.workersHired}
+            {n(stats.workersHired)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold mt-1">
-            Workers Hired
+            {t("workersHired")}
           </p>
         </div>
       </div>
@@ -176,13 +182,13 @@ export default function BuyerProfilePage() {
       {editing && (
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6 sm:p-8">
           <h2 className="font-headline text-lg font-extrabold text-primary mb-6">
-            Edit Profile
+            {t("edit")}
           </h2>
           {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Full Name
+                {t("fullName")}
               </label>
               <input
                 ref={nameRef}
@@ -193,7 +199,7 @@ export default function BuyerProfilePage() {
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Email
+                {t("email")}
               </label>
               <input
                 type="email"
@@ -204,12 +210,12 @@ export default function BuyerProfilePage() {
             </div>
             <div className="sm:col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Photo
+                {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
                 <span className="text-primary/50 text-xs truncate">
-                  {selectedFile ? selectedFile.name : "Upload image"}
+                  {selectedFile ? selectedFile.name : t("upload")}
                 </span>
                 <input
                   type="file"
@@ -221,13 +227,13 @@ export default function BuyerProfilePage() {
             </div>
             <div className="sm:col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                About
+                {t("about")}
               </label>
               <textarea
                 ref={aboutRef}
                 rows={4}
                 defaultValue={about}
-                placeholder="Tell workers about your projects..."
+                placeholder={t("aboutPlaceholder")}
                 className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 resize-none bg-background"
               />
             </div>
@@ -240,14 +246,14 @@ export default function BuyerProfilePage() {
             >
               {saving ? (
                 <>
-                  <MdRefresh className="text-sm animate-spin" /> Saving...
+                  <MdRefresh className="text-sm animate-spin" /> {t("saving")}
                 </>
               ) : saved ? (
                 <>
-                  <MdCheck className="text-sm" /> Saved
+                  <MdCheck className="text-sm" /> {t("saved")}
                 </>
               ) : (
-                "Save Changes"
+                t("saveChanges")
               )}
             </button>
             <button
@@ -259,7 +265,7 @@ export default function BuyerProfilePage() {
               }}
               className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/50 hover:bg-primary/5 transition-colors"
             >
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
@@ -275,9 +281,9 @@ export default function BuyerProfilePage() {
             <MdToll className="text-sm text-amber-500" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-primary text-sm">Buy Coins</p>
+            <p className="font-bold text-primary text-sm">{t("buyCoins")}</p>
             <p className="text-xs text-primary/40 mt-0.5">
-              Top up to post more tasks
+              {t("topUp")}
             </p>
           </div>
           <MdArrowForward className="text-base" />
@@ -289,14 +295,14 @@ export default function BuyerProfilePage() {
           <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors shrink-0">                    <MdAddCircle className="text-lg text-secondary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-primary text-sm">Post a Task</p>
-            <p className="text-xs text-primary/40 mt-0.5">Get work done fast</p>
+            <p className="font-bold text-primary text-sm">{t("postTask")}</p>
+            <p className="text-xs text-primary/40 mt-0.5">{t("postTaskBody")}</p>
           </div>
           <MdArrowForward className="text-base" />
         </Link>
       </div>
       <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5 space-y-3">
-        <h2 className="font-bold text-primary text-sm">Notifications</h2>
+        <h2 className="font-bold text-primary text-sm">{t("notifications")}</h2>
         <PushSettings />
       </div>
     </div>
