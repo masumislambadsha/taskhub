@@ -114,6 +114,8 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/help/ticket": { tag: "Help", summary: "Contact support with your chat attached", auth: "session", body: ticket },
   // ---- misc
   "GET /api/v1/categories": { tag: "Tasks", summary: "Task categories", auth: "public" },
+  "GET /api/v1/leaderboard/weekly": { tag: "Workers", summary: "This week's top 10 earners (Dhaka week) and your own rank", auth: "public", notes: "Only level Regular and above appear; coins from linked buyers do not count. With a worker session the answer includes `you`." },
+  "GET /api/v1/user/badges": { tag: "Workers", summary: "Your badges and streak", auth: "worker", notes: "Evaluates the badge rules first, so a badge earned a moment ago is included." },
   "GET /api/v1/leaderboard": { tag: "Workers", summary: "Top 100 active workers", auth: "public" },
   "POST /api/v1/uploads/imgbb": { tag: "Support", summary: "Upload an image (checked by content, 5 MB)", auth: "session", upload: true },
   "GET /api/openapi": { tag: "Operations", summary: "This API as an OpenAPI 3.1 document", auth: "public" },
