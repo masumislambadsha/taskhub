@@ -1,3 +1,4 @@
+import { runJobInTrace } from "@/lib/tracing";
 import { runWorkerPrereview } from "@/lib/ai/worker-prereview";
 import { Worker, Queue, type Job } from "bullmq";
 import type Redis from "ioredis";
@@ -93,7 +94,11 @@ export async function settleAndNotify(
   return res;
 }
 
-export async function processAutoApproveJob(job: Job): Promise<unknown> {
+export function processAutoApproveJob(job: Job): Promise<unknown> {
+  return runJobInTrace(job, () => runAutoApproveJob(job));
+}
+
+async function runAutoApproveJob(job: Job): Promise<unknown> {
   if (job.name === DISPUTE_WINDOW_JOB) {
     const id = (job.data as { submissionId?: string }).submissionId;
     if (!id) return { skipped: "no submissionId" };
