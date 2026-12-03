@@ -107,6 +107,9 @@ export default function MessagesUI({
   const [deliveredIds, setDeliveredIds] = useState<Set<string>>(() => new Set());
   const [readUpTo, setReadUpTo] = useState<string | null>(null);
   const [presence, setPresence] = useState<Record<string, PresenceState>>({});
+  // Bumped when a message arrives in the open chat, so online status is looked up again: before the
+  // first message the two share no conversation and the server cannot tell us.
+  const [messageTick, setMessageTick] = useState(0);
   const [mobileView, setMobileView] = useState<"list" | "chat">(() =>
     convFromSearchParams(searchParams) ? "chat" : "list",
   );
@@ -194,6 +197,7 @@ export default function MessagesUI({
       }
       qc.invalidateQueries({ queryKey: ["conversations"] });
       qc.invalidateQueries({ queryKey: ["messages", msg.conversationId] });
+      if (msg.conversationId === activeConv?.conversationId) setMessageTick((n) => n + 1);
     },
     [activeConv?.conversationId, qc],
   );
@@ -266,7 +270,7 @@ export default function MessagesUI({
     return () => {
       cancelled = true;
     };
-  }, [otherId, connection, reconnects, getPresence]);
+  }, [otherId, connection, reconnects, messageTick, getPresence]);
 
   // The newest message sent to us in the open conversation.
   const latestIncomingId = [...allMessages].reverse().find((m) => m.senderId !== myId)?._id;

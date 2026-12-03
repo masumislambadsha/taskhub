@@ -420,6 +420,28 @@ test("presence: only people you share a conversation with can be looked up", asy
   }
 });
 
+test("presence: the other person can be looked up right after the first message of a new conversation", async () => {
+  const inst = await startInstance({ offlineDelayMs: 100 });
+  const alice = await client(inst.url, ALICE);
+  const bob = await client(inst.url, BOB);
+  try {
+    await sleep(150);
+    // Before any message they share no conversation, so nothing is revealed (and the empty list is cached).
+    assert.deepEqual((await emitAck(alice, "presence:get", { userIds: [BOB] })).states, {});
+    alice.emit("join:conversation", CONVERSATION);
+    await sleep(100);
+    alice.emit("message:send", { conversationId: CONVERSATION, taskId: TASK, receiverId: BOB, content: "first message" });
+    await sleep(250);
+    // Right after the first message, Bob is visible to Alice without waiting for the cache to expire.
+    const res = await emitAck(alice, "presence:get", { userIds: [BOB] });
+    assert.equal(res.states[BOB]?.online, true);
+  } finally {
+    alice.disconnect();
+    bob.disconnect();
+    await inst.close();
+  }
+});
+
 test("presence: last seen is saved to MongoDB when a user goes offline", async () => {
   const inst = await startInstance({ offlineDelayMs: 80 });
   try {
