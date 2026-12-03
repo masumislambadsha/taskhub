@@ -75,7 +75,9 @@ function RegisterForm() {
   async function onSubmit(data: RegisterFormData) {
     setLoading(true);
     try {
-      await axios.post("/api/v1/auth/register", data, {
+      // A referral code from an invitation link (?ref=CODE). An unknown code is ignored by the server.
+      const ref = params.get("ref") ?? undefined;
+      await axios.post("/api/v1/auth/register", { ...data, ...(ref ? { ref } : {}) }, {
         headers: { "x-device-id": getDeviceId() },
       });
       const res = await signIn("credentials", {
