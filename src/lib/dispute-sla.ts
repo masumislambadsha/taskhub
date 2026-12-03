@@ -37,6 +37,7 @@ export async function notifyOverdueDisputes(now: Date = new Date()): Promise<str
             toUserId: String(admin._id),
             toEmail: admin.email,
             message: "A dispute has waited more than 48 hours for a decision.",
+            key: "disputeSla",
             actionRoute: "/admin/disputes",
             type: "warning",
           },
