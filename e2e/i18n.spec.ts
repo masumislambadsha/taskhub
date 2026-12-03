@@ -274,7 +274,7 @@ test("the public task list and task page follow the chosen language", async ({ b
   await expect(p.getByText("টি খোলা টাস্ক").first()).toBeVisible();
   await p.goto(`/tasks/${task._id}`);
   await expect(p.getByRole("heading", { name: title })).toBeVisible();
-  await expect(p.getByText("বিবরণ / সারসংক্ষেপ")).toBeVisible();
+  await expect(p.getByText("বিবরণ / সারসংক্ষেপ").first()).toBeVisible();
   await expect(p.getByText("ডেটা এন্ট্রি").first()).toBeVisible();
   await expect(p.getByRole("link", { name: "আবেদনের জন্য কর্মী হিসেবে সাইন আপ করুন" })).toBeVisible();
   await visitor.close();
@@ -286,7 +286,7 @@ test("the public leaderboard follows the chosen language", async ({ browser }) =
   const p = await visitor.newPage();
   await p.goto("/leaderboard");
   await expect(p.getByText("সেরা আয়কারীরা").first()).toBeVisible();
-  await expect(p.getByText("পূর্ণ র‍্যাঙ্কিং")).toBeVisible();
+  await expect(p.getByText("পূর্ণ র‍্যাঙ্কিং").first()).toBeVisible();
   await expect(p.getByRole("link", { name: "টাস্ক দেখুন" })).toBeVisible();
   await visitor.close();
 });
@@ -298,7 +298,7 @@ test("the public contact page follows the chosen language", async ({ browser }) 
   await p.goto("/contact");
   await expect(p.getByRole("heading", { name: "আপনার প্রকল্প নিয়ে কথা বলা যাক" })).toBeVisible();
   await p.getByRole("button", { name: "বার্তা পাঠান" }).click();
-  await expect(p.getByText("নাম কমপক্ষে ২ অক্ষরের হতে হবে")).toBeVisible();
+  await expect(p.getByText("নাম কমপক্ষে ২ অক্ষরের হতে হবে").first()).toBeVisible();
   await visitor.close();
 });
 
@@ -307,9 +307,9 @@ test("the public support page follows the chosen language", async ({ browser }) 
   await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
   const p = await visitor.newPage();
   await p.goto("/support");
-  await expect(p.getByText("সাহায্য করতে পারি?")).toBeVisible();
+  await expect(p.getByText("সাহায্য করতে পারি?").first()).toBeVisible();
   await p.getByRole("button", { name: /কর্মী হিসেবে কীভাবে শুরু করব/ }).click();
-  await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
+  await expect(p.getByText("১০টি স্টার্টার কয়েন").first()).toBeVisible();
   await visitor.close();
 });
 
@@ -319,7 +319,7 @@ test("the FAQ follows the chosen language and no longer makes the removed claims
   await e.goto("/faq");
   await e.getByRole("button", { name: /Workers|For Workers/ }).first().click();
   await e.getByRole("button", { name: /Is there a limit to how much I can earn/ }).click();
-  await expect(e.getByText("depends on your level")).toBeVisible();
+  await expect(e.getByText("depends on your level").first()).toBeVisible();
   await expect(e.getByText("No limit at all")).toHaveCount(0);
   await expect(e.getByText("thousands of dollars")).toHaveCount(0);
   await en.close();
@@ -328,9 +328,9 @@ test("the FAQ follows the chosen language and no longer makes the removed claims
   await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
   const p = await bn.newPage();
   await p.goto("/faq");
-  await expect(p.getByText("আমাদের কাছে উত্তর আছে।")).toBeVisible();
+  await expect(p.getByText("আমাদের কাছে উত্তর আছে।").first()).toBeVisible();
   await p.getByRole("button", { name: /কীভাবে অ্যাকাউন্ট খুলব/ }).click();
-  await expect(p.getByText("১০টি বিনামূল্যের কয়েন")).toBeVisible();
+  await expect(p.getByText("১০টি বিনামূল্যের কয়েন").first()).toBeVisible();
   await bn.close();
 });
 
@@ -338,7 +338,7 @@ test("the How it works page follows the chosen language and no longer shows the 
   const en = await browser.newContext({ baseURL: "http://localhost:3100" });
   const e = await en.newPage();
   await e.goto("/how-it-works");
-  await expect(e.getByText("Withdrawal confirmation link")).toBeVisible();
+  await expect(e.getByText("Withdrawal confirmation link").first()).toBeVisible();
   await expect(e.getByText("24h payout")).toHaveCount(0);
   await expect(e.getByText("Average processing time")).toHaveCount(0);
   await en.close();
@@ -347,8 +347,25 @@ test("the How it works page follows the chosen language and no longer shows the 
   await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
   const p = await bn.newPage();
   await p.goto("/how-it-works");
-  await expect(p.getByText("নকশায় সহজ।")).toBeVisible();
-  await expect(p.getByText("৪ ধাপে আয় শুরু করুন")).toBeVisible();
-  await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
+  await expect(p.getByText("নকশায় সহজ।").first()).toBeVisible();
+  await expect(p.getByText("৪ ধাপে আয় শুরু করুন").first()).toBeVisible();
+  await expect(p.getByText("১০টি স্টার্টার কয়েন").first()).toBeVisible();
+  await bn.close();
+});
+
+test("the About page follows the chosen language and no longer shows made-up usage figures", async ({ browser }) => {
+  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const e = await en.newPage();
+  await e.goto("/about");
+  await expect(e.getByText("Withdrawal confirmation link").first()).toBeVisible();
+  for (const gone of ["10K+", "3K+", "500+", "Tasks Completed", "Active Workers"]) await expect(e.getByText(gone)).toHaveCount(0);
+  await en.close();
+
+  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await bn.newPage();
+  await p.goto("/about");
+  await expect(p.getByText("আমাদের গল্প").first()).toBeVisible();
+  await expect(p.getByText("চারটি নীতির ওপর গড়া").first()).toBeVisible();
   await bn.close();
 });
