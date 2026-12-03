@@ -11,6 +11,7 @@ import {
   SubmissionFormData,
 } from "@/lib/validators/submission";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
 import { ITask } from "@/types";
@@ -22,6 +23,7 @@ import { useSession } from "next-auth/react";
 const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
 
 export default function TaskDetailPage() {
+  const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -100,10 +102,7 @@ export default function TaskDetailPage() {
       toast.success("Submission sent! Waiting for buyer review.");
       router.push("/worker/submissions");
     } catch (err: unknown) {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : "Submission failed";
-      toast.error(typeof msg === "string" ? msg : "Submission failed");
+      toast.error(axios.isAxiosError(err) ? errorText(err) : "Submission failed");
     } finally {
       setSubmitting(false);
     }
