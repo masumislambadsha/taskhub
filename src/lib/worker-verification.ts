@@ -1,3 +1,4 @@
+import { scheduleWorkerPrereview } from "@/lib/queue/auto-approve-queue";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Readable } from "node:stream";
 import mongoose, { Types } from "mongoose";
@@ -192,6 +193,8 @@ export async function submitApplication(userId: string): Promise<SubmitResult> {
   );
   if (!res.modifiedCount) return { ok: false, reason: "not_editable" };
   await User.updateOne({ _id: userId }, { $set: { workerStatus: "pending" }, $unset: { workerRejectionReason: "" } });
+  await WorkerApplication.updateOne({ userId }, { $unset: { aiReview: "" } });
+  await scheduleWorkerPrereview(String(app._id));
   return { ok: true };
 }
 
