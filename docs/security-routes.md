@@ -1,0 +1,101 @@
+# Route checklist
+
+Every API route, and what protects it. Generated from the route files; `src/lib/security-routes.test.ts` fails when a route is missing here or listed here after it was removed. "Session" means a signed-in user, checked in the route; object-level checks (is it *your* task, submission, withdrawal) are done in the queries and ledger flows, for example `buyerId: session.user.id` in the filter.
+
+| Route | Methods | Protection | Notes |
+|---|---|---|---|
+| `/api/auth/[...nextauth]` | - | public by design | Auth.js handler (sign-in, session, CSRF). Credentials sign-in is rate limited in `authorizeCredentials`. |
+| `/api/auth/me` | GET | session |  |
+| `/api/bkash/callback` | GET | public by design | Provider redirect. Nothing is trusted from the URL: the payment is verified by asking bKash to execute it, then credited once (idempotent, logged in `payment_events`). |
+| `/api/health/ready` | GET | public by design | Readiness probe: reports whether MongoDB and Redis answer. No data. |
+| `/api/health` | GET | public by design | Liveness probe: uptime and version. No data. |
+| `/api/metrics` | GET | bearer token (METRICS_TOKEN) |  |
+| `/api/sslcommerz/cancel` | POST | public by design | Provider redirect that only sends the user to a page. Credits nothing. |
+| `/api/sslcommerz/fail` | POST | public by design | Provider redirect that only sends the user to a page. Credits nothing. |
+| `/api/sslcommerz/ipn` | POST | public by design | Provider notification. The payment is verified with SSLCommerz's validation API using `val_id` before it is credited, once. |
+| `/api/sslcommerz/success` | POST | public by design | Provider redirect. Verified with SSLCommerz's validation API before crediting, once. |
+| `/api/v1/admin/audit/export` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/audit` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/categories/[id]` | DELETE,PATCH | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/categories` | GET,POST | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/debug-error` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/disputes/[id]/claim` | POST | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/disputes/[id]/decide` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/disputes/[id]` | GET | admin |  |
+| `/api/v1/admin/disputes` | GET | admin |  |
+| `/api/v1/admin/fraud-flags/[id]` | PATCH | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/fraud-flags` | GET | admin |  |
+| `/api/v1/admin/ledger/open` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/ledger/reconcile` | GET | admin |  |
+| `/api/v1/admin/mfa/enable` | POST | session |  |
+| `/api/v1/admin/mfa/setup` | POST | session |  |
+| `/api/v1/admin/mfa/status` | GET | session |  |
+| `/api/v1/admin/mfa/verify` | POST | session |  |
+| `/api/v1/admin/outbox/[id]/retry` | POST | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/outbox` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/payment-events` | GET | admin |  |
+| `/api/v1/admin/stats` | GET | admin |  |
+| `/api/v1/admin/tasks` | GET,PATCH | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/users/[id]/mfa-reset` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/users/[id]` | PATCH,DELETE | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/users` | GET | admin |  |
+| `/api/v1/admin/worker-applications/[id]/decide` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/worker-applications/[id]` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/worker-applications` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/worker-documents/[fileId]` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/auth/forgot-password` | POST | public by design | Same answer for known and unknown addresses; 3 emails an hour per address and 10 per IP; the token is stored as a hash. Test: `auth-routes.test.ts`. |
+| `/api/v1/auth/google/mobile-token` | GET | session |  |
+| `/api/v1/auth/login` | POST | public by design | Mobile token sign-in through the same limiter as the web form (5 per account and 30 per IP in 15 minutes). Test: `auth-routes.test.ts`. |
+| `/api/v1/auth/me` | GET | bearer token | Decodes the caller's own signed token and returns its claims. Returns nothing without a valid token. |
+| `/api/v1/auth/register` | POST | public by design | Limited per IP and device; refuses a second account for the same inbox (Gmail dots and tags). |
+| `/api/v1/auth/reset-password` | POST | public by design | Needs the emailed token (stored as a hash, single use, 1 hour), limited per IP. Test: `auth-routes.test.ts`. |
+| `/api/v1/categories` | GET | public by design | Read-only list of task categories. |
+| `/api/v1/contact` | POST | public by design | Public contact form, 5 messages an hour per IP, validated with Zod. Test: `auth-routes.test.ts`. |
+| `/api/v1/disputes/[id]/buyer-statement` | POST | session |  |
+| `/api/v1/disputes/[id]/withdraw` | POST | session |  |
+| `/api/v1/disputes` | GET,POST | session |  |
+| `/api/v1/help/ask` | POST | session |  |
+| `/api/v1/help/feedback` | POST | session |  |
+| `/api/v1/help/ticket` | POST | session |  |
+| `/api/v1/leaderboard` | GET | public by design | Read-only: names, coins and approval rate of the top 100 active workers. Emails are not returned. |
+| `/api/v1/messages/[conversationId]` | GET | session |  |
+| `/api/v1/messages` | GET | session |  |
+| `/api/v1/notifications/read-all` | POST | session |  |
+| `/api/v1/notifications` | GET | session |  |
+| `/api/v1/payments/admin-confirm` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/payments/confirm` | POST | session |  |
+| `/api/v1/payments/create-session` | POST | session |  |
+| `/api/v1/payments/history` | GET | session |  |
+| `/api/v1/payments/packages` | GET | public by design | Read-only list of coin packages. |
+| `/api/v1/payments/stripe/webhook` | POST | session |  |
+| `/api/v1/socket-token` | GET | session |  |
+| `/api/v1/submissions/[id]/accept-rejection` | POST | session |  |
+| `/api/v1/submissions/[id]/status` | PATCH | session |  |
+| `/api/v1/submissions` | GET,POST | session |  |
+| `/api/v1/tasks/[id]` | GET,PUT,DELETE | GET public, PUT and DELETE owner buyer | GET redacts the buyer's email for others; PUT and DELETE filter on `buyerId: session.user.id`. |
+| `/api/v1/tasks/[id]/view` | POST | session |  |
+| `/api/v1/tasks/draft` | POST | session |  |
+| `/api/v1/tasks/reco-events` | POST | session |  |
+| `/api/v1/tasks/recommended` | GET | session |  |
+| `/api/v1/tasks` | GET,POST | GET public, POST buyer session | GET lists open tasks to anyone (buyer emails are redacted for other users); POST needs a buyer, is idempotent and funds the task in a ledger transaction. |
+| `/api/v1/tasks/search` | GET | session |  |
+| `/api/v1/uploads/imgbb` | POST | session |  |
+| `/api/v1/user/change-password` | POST | session |  |
+| `/api/v1/user/earning-limits` | GET | session |  |
+| `/api/v1/user/privacy` | GET,PATCH | session |  |
+| `/api/v1/user/profile` | GET,PATCH | session |  |
+| `/api/v1/user/trust` | GET | session |  |
+| `/api/v1/wallet/transactions` | GET | session |  |
+| `/api/v1/withdrawals/[id]/approve` | PATCH | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/withdrawals/[id]/cancel` | POST | session |  |
+| `/api/v1/withdrawals/[id]/confirm` | POST | session |  |
+| `/api/v1/withdrawals/[id]/pay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/withdrawals/[id]/resend` | POST | session |  |
+| `/api/v1/withdrawals` | GET,POST | session |  |
+| `/api/v1/worker/application/document` | POST | session |  |
+| `/api/v1/worker/application` | GET | session |  |
+| `/api/v1/worker/application/step/[step]` | PUT | session |  |
+| `/api/v1/worker/application/submit` | POST | session |  |
+
+Public routes are public on purpose and each has a note saying why that is safe.

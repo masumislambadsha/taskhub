@@ -1,0 +1,20 @@
+{
+  ".": [
+    {
+      "package": "socket.io-client",
+      "reason": "Advisory is in the Node build of ws (via engine.io-client). The web app uses socket.io-client only in the browser, where the native WebSocket is used and ws is not in the bundle. npm offers no fix except a downgrade to 4.2.0. Used in Node only by tests and the e2e runner.",
+      "reviewBy": "2027-03-01"
+    },
+    {
+      "package": "engine.io-client",
+      "reason": "Same chain as socket.io-client: the vulnerable ws code is the Node build, not used in the browser bundle.",
+      "reviewBy": "2027-03-01"
+    },
+    {
+      "package": "ws",
+      "reason": "Same chain as socket.io-client: pulled in by engine.io-client for Node only; the browser uses its own WebSocket. The realtime server (server/) has its own patched ws.",
+      "reviewBy": "2027-03-01"
+    }
+  ],
+  "server": []
+}

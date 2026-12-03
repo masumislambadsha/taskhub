@@ -74,7 +74,7 @@ const req = (path: string, method = "GET", body?: unknown) =>
   });
 const ctx = (id: unknown) => ({ params: Promise.resolve({ id: String(id) }) });
 
-async function makeUser(role: string, email: string, extra: Record<string, unknown> = {}) {
+async function makeUser(role: "worker" | "buyer" | "admin" | "demo_admin", email: string, extra: Record<string, unknown> = {}) {
   return User.create({ name: email.split("@")[0], email, role, ...extra });
 }
 
