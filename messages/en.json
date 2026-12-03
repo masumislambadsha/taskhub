@@ -1090,5 +1090,88 @@
     "purchase": "Purchase more",
     "creating": "Creating…",
     "post": "Post Task ({coins} coins)"
+  },
+  "bell": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "none": "No notifications"
+  },
+  "referral": {
+    "label": "Invite friends",
+    "title": "Invite friends, earn {coins} coins each",
+    "copied": "Copied",
+    "copy": "Copy link",
+    "rules": "You both get {coins} coins when your friend has {worker} (a worker) or {buyer} (a buyer), after a {days}-day wait. It does not pay if the two accounts look like the same person.",
+    "workerNeeds": "{n} approved submissions",
+    "buyerNeeds": "a first paid top-up",
+    "invited": "Invited",
+    "qualified": "Qualified",
+    "earned": "Coins earned"
+  },
+  "verifyBanner": {
+    "pending": "Your application is being reviewed. You can browse tasks, but you cannot submit work or withdraw until it is approved.",
+    "rejected": "Your application was not approved. Open Verification to fix it and apply again.",
+    "unverified": "Finish your verification to start earning. Until then you can browse tasks but not submit work or withdraw.",
+    "link": "Verification"
+  },
+  "trustCard": {
+    "label": "Your level",
+    "level": "Your level: {name}",
+    "levels": {
+      "New": "New",
+      "Regular": "Regular",
+      "Skilled": "Skilled",
+      "Trusted": "Trusted"
+    },
+    "limit": "Today's limit (resets at midnight, Dhaka time)",
+    "usage": "{used} / {cap} coins",
+    "left": "{n} coins of work left today. Work waiting for review counts.",
+    "reached": "Daily limit reached. It resets at midnight, Dhaka time.",
+    "parts": {
+      "approvalRate": "Approval rate (90 days)",
+      "volume": "Approved submissions",
+      "accountAge": "Account age",
+      "verified": "Verified email and phone",
+      "disputes": "No lost disputes (90 days)",
+      "fraud": "No confirmed fraud flags"
+    }
+  },
+  "badgesCard": {
+    "label": "Badges and weekly leaderboard",
+    "badges": "Badges",
+    "streak": "longest streak: {count, plural, one {# day} other {# days}}",
+    "top": "This week's top earners",
+    "noOne": "No one has earned this week yet.",
+    "coins": "{n} coins",
+    "yourRank": "Your rank: {rank} of {total} ({coins} coins).",
+    "notOnBoard": "You are not on the board yet. It lists workers at level Regular or above who earned this week.",
+    "items": {
+      "first_task": {
+        "name": "First Task",
+        "description": "Your first approved submission."
+      },
+      "approved_100": {
+        "name": "100 Approved",
+        "description": "100 approved submissions."
+      },
+      "streak_30": {
+        "name": "30-Day Streak",
+        "description": "An approved submission on 30 days in a row (Dhaka time)."
+      },
+      "zero_disputes_90": {
+        "name": "Zero Disputes in 90 Days",
+        "description": "At least 10 approved submissions in the last 90 days and no appeals opened."
+      },
+      "top10_week": {
+        "name": "Top 10 This Week",
+        "description": "Among the ten top earners of the current week."
+      }
+    }
+  },
+  "recommended": {
+    "label": "Recommended for you",
+    "forYou": "Recommended for you",
+    "newest": "Newest tasks",
+    "coins": "{n} coins"
   }
 }
