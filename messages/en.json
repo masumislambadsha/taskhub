@@ -403,5 +403,23 @@
       "fast": "Fast payouts",
       "support": "24/7 support"
     }
+  },
+  "notifications": {
+    "newSubmission": "New submission on \"{task}\" from {worker}",
+    "approved": "Your submission for \"{task}\" was approved! +{coins} coins",
+    "approvedAuto": "Your submission for \"{task}\" was approved automatically. +{coins} coins",
+    "approvedAutoBuyer": "A submission for \"{task}\" was approved automatically because it was not reviewed in time.",
+    "rejected": "Your submission for \"{task}\" was rejected. You can accept the rejection now, appeal it, or it becomes final after the review window.",
+    "rejectedWithReason": "Your submission for \"{task}\" was rejected. Reason: {reason} You can accept the rejection now, appeal it, or it becomes final after the review window.",
+    "rejectionFinal": "The rejection of your submission for \"{task}\" is now final.",
+    "disputeSla": "A dispute has waited more than 48 hours for a decision.",
+    "appealed": "A worker appealed one of your rejections. You have 48 hours to add your side.",
+    "withdrawalConfirmed": "Your withdrawal of {coins} coins is confirmed and waiting for review.",
+    "withdrawalApproved": "Your withdrawal of {coins} coins (${usd}) has been approved. It will be paid shortly.",
+    "withdrawalPaid": "Your withdrawal of {coins} coins (${usd}) was paid. Reference: {reference}.",
+    "disputeDecided_worker_won": "An admin decided the dispute in your favour. Note: {note}",
+    "disputeDecided_worker_lost": "An admin decided the dispute in the buyer's favour. Note: {note}",
+    "disputeDecided_buyer_won": "An admin decided the dispute in your favour. Note: {note}",
+    "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}"
   }
 }
