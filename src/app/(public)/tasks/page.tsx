@@ -11,15 +11,18 @@ import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import axios from "axios";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import { useTaskText } from "@/lib/use-task-text";
+import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTaskGrid } from "@/components/ui/Skeleton";
 
 const SORT_OPTIONS = [
-  { value: "-createdAt", label: "Newest first" },
-  { value: "-payableAmount", label: "Highest payout" },
-  { value: "payableAmount", label: "Lowest payout" },
-  { value: "completionDate", label: "Earliest deadline" },
+  { value: "-createdAt", key: "newest" },
+  { value: "-payableAmount", key: "highest" },
+  { value: "payableAmount", key: "lowest" },
+  { value: "completionDate", key: "deadline" },
 ];
 
 interface TaskCardData {
@@ -37,6 +40,10 @@ interface TaskCardData {
 }
 
 export default function ExploreTasksPage() {
+  const t = useTranslations("publicTasks");
+  const tx = useTaskText();
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -47,8 +54,8 @@ export default function ExploreTasksPage() {
   const limit = 9;
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setDebouncedSearch(search), 350);
+    return () => clearTimeout(timer);
   }, [search]);
 
   const { data: categoryData } = useQuery({
@@ -105,7 +112,7 @@ queryFn: () =>
     ...(category
       ? [
           {
-            label: activeCategory?.name ?? category,
+            label: tx.category(activeCategory?.name ?? category),
             onClear: () => {
               setCategory("");
               resetPage();
@@ -116,7 +123,7 @@ queryFn: () =>
     ...(minPayout
       ? [
           {
-            label: `≥ ${minPayout} coins`,
+            label: t("atLeast", { n: n(Number(minPayout)) }),
             onClear: () => {
               setMinPayout("");
               resetPage();
@@ -130,14 +137,13 @@ queryFn: () =>
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-16">
       <div className="mb-10">
         <span className="inline-block bg-secondary/10 text-secondary px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded mb-5">
-          Explore the marketplace
+          {t("eyebrow")}
         </span>
         <h1 className="font-headline text-4xl sm:text-5xl font-extrabold text-primary tracking-tight leading-tight">
-          Find your next task
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-base font-light mt-3 max-w-2xl">
-          Search, filter, and sort through open tasks posted by verified buyers.
-          Every reward is shown before you apply — no surprises.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -152,9 +158,9 @@ queryFn: () =>
               resetPage();
             }}
             type="search"
-            placeholder="Search by task title…"
+            placeholder={t("searchPlaceholder")}
             className="w-full pl-12 pr-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary"
-            aria-label="Search tasks"
+            aria-label={t("searchLabel")}
           />
         </div>
 
@@ -166,12 +172,12 @@ queryFn: () =>
               resetPage();
             }}
             className="px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary text-sm"
-            aria-label="Filter by category"
+            aria-label={t("categoryLabel")}
           >
-            <option value="">All categories</option>
+            <option value="">{t("allCategories")}</option>
             {(categoryData ?? []).map((c: { name: string; icon?: string }) => (
               <option key={c.name} value={c.name}>
-                {c.name}
+                {tx.category(c.name)}
               </option>
             ))}
           </select>
@@ -183,14 +189,14 @@ queryFn: () =>
               resetPage();
             }}
             className="px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary text-sm"
-            aria-label="Filter by minimum payout"
+            aria-label={t("payoutLabel")}
           >
-            <option value="">Any payout</option>
-            <option value="5">≥ 5 coins</option>
-            <option value="10">≥ 10 coins</option>
-            <option value="25">≥ 25 coins</option>
-            <option value="50">≥ 50 coins</option>
-            <option value="100">≥ 100 coins</option>
+            <option value="">{t("anyPayout")}</option>
+            {[5, 10, 25, 50, 100].map((v) => (
+              <option key={v} value={String(v)}>
+                {t("atLeast", { n: n(v) })}
+              </option>
+            ))}
           </select>
 
           <div className="flex items-center gap-2">
@@ -199,11 +205,11 @@ queryFn: () =>
               value={sort}
               onChange={(e) => setSort(e.target.value)}
               className="px-4 py-3 rounded-xl border border-primary/10 bg-background focus:outline-none focus:ring-2 focus:ring-secondary/40 text-primary text-sm"
-              aria-label="Sort tasks"
+              aria-label={t("sortLabel")}
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(`sort.${o.key}`)}
                 </option>
               ))}
             </select>
@@ -214,7 +220,7 @@ queryFn: () =>
       {showFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <span className="text-xs text-primary/40 font-semibold uppercase tracking-wider">
-            Active:
+            {t("active")}
           </span>
           {showFilters.map((f) => (
             <button
@@ -235,19 +241,17 @@ queryFn: () =>
             }}
             className="text-xs font-semibold text-primary/50 hover:text-primary underline"
           >
-            Clear all
+            {t("clearAll")}
           </button>
         </div>
       )}
 
       <div className="flex items-center justify-between text-sm text-primary/50 mb-4">
         <span>
-          {isLoading
-            ? "Loading tasks…"
-            : `${total.toLocaleString()} open task${total === 1 ? "" : "s"}`}
+          {isLoading ? t("loading") : t("count", { count: total, n: n(total) })}
         </span>
         {isFetching && !isLoading && (
-          <span className="animate-pulse">Updating…</span>
+          <span className="animate-pulse">{t("updating")}</span>
         )}
       </div>
 
@@ -256,9 +260,9 @@ queryFn: () =>
       ) : tasks.length === 0 ? (
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-16 text-center">
           <MdSearch className="text-5xl text-primary/15 mx-auto mb-4" />
-          <p className="font-bold text-primary mb-1">No tasks found</p>
+          <p className="font-bold text-primary mb-1">{t("noneTitle")}</p>
           <p className="text-primary/50 text-sm">
-            Try adjusting your search or filters.
+            {t("noneBody")}
           </p>
         </div>
       ) : (
@@ -288,28 +292,28 @@ queryFn: () =>
                   </h3>
                   {task.category && (
                     <span className="text-xs bg-secondary/10 text-secondary px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
-                      {task.category}
+                      {tx.category(task.category)}
                     </span>
                   )}
                 </div>
                 <p className="text-xs text-primary/45 line-clamp-2 font-light leading-relaxed -mt-2">
                   {task.details}
                 </p>
-                <div className="text-xs text-primary/50">by {task.buyerName}</div>
+                <div className="text-xs text-primary/50">{t("by", { name: task.buyerName })}</div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-1 font-bold text-secondary">
                     <MdToll className="text-sm text-amber-500" />
-                    <CountUp value={task.payableAmount} /> coins
+                    {t.rich("coins", { n: () => <CountUp value={task.payableAmount} locale={locale} /> })}
                   </span>
                   <span className="text-xs text-primary/50">
-                    <CountUp value={remaining} /> slot{remaining === 1 ? "" : "s"} left
+                    {t.rich("slots", { count: remaining, n: () => <CountUp value={remaining} locale={locale} /> })}
                   </span>
                 </div>
                 <div className="text-[10px] text-primary/30 uppercase font-bold tracking-wider">
-                  Deadline: {format(new Date(task.completionDate), "MMM d, yyyy")}
+                  {t("deadline", { date: formatDate(task.completionDate, locale) })}
                 </div>
                 <span className="mt-auto block text-center bg-primary text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors group-hover:scale-[0.98]">
-                  View Details
+                  {t("view")}
                 </span>
               </Link>
             );
@@ -336,7 +340,7 @@ queryFn: () =>
                   : "bg-white border border-primary/10 text-primary hover:border-secondary"
               }`}
             >
-              {p}
+              {n(p)}
             </button>
           ))}
           <button

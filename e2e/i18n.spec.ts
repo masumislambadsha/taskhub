@@ -244,3 +244,38 @@ test("the shared worker widgets follow the chosen language", async ({ browser, r
   await expect(page.getByText("বন্ধুদের আমন্ত্রণ জানান", { exact: false }).first()).toBeVisible();
   await context.close();
 });
+
+test("the public task list and task page follow the chosen language", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const title = unique("Public bangla task");
+  const created = await page.request.post("/api/v1/tasks", {
+    data: {
+      title,
+      details: "A task for the language test, long enough to pass validation.",
+      category: "Data Entry",
+      requiredWorkers: 3,
+      payableAmount: 12,
+      completionDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+      submissionInfo: "A screenshot please.",
+    },
+    headers: { "idempotency-key": unique("task") },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const task = await created.json();
+  await context.close();
+
+  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await visitor.newPage();
+  await p.goto("/tasks");
+  await expect(p.getByRole("heading", { name: "আপনার পরবর্তী টাস্ক খুঁজুন" })).toBeVisible();
+  await expect(p.getByLabel("ক্যাটেগরি অনুযায়ী ফিল্টার")).toBeVisible();
+  await expect(p.getByText("টি খোলা টাস্ক").first()).toBeVisible();
+  await p.goto(`/tasks/${task._id}`);
+  await expect(p.getByRole("heading", { name: title })).toBeVisible();
+  await expect(p.getByText("বিবরণ / সারসংক্ষেপ")).toBeVisible();
+  await expect(p.getByText("ডেটা এন্ট্রি").first()).toBeVisible();
+  await expect(p.getByRole("link", { name: "আবেদনের জন্য কর্মী হিসেবে সাইন আপ করুন" })).toBeVisible();
+  await visitor.close();
+});
