@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   await connectDB();
 
   const status = new URL(req.url).searchParams.get("status");
-  const filter = status === "all" ? {} : { status: ["dismissed", "confirmed"].includes(status ?? "") ? status : "open" };
+  const filter = status === "all" ? {} : { status: (["dismissed", "confirmed"].includes(status ?? "") ? status : "open") as "open" | "dismissed" | "confirmed" };
   const flags = await FraudFlag.find(filter).sort({ createdAt: 1 }).limit(300).lean();
   const severityRank = { high: 0, medium: 1, low: 2 } as const;
   flags.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.createdAt.getTime() - b.createdAt.getTime());

@@ -37,7 +37,7 @@ const as = (u: { _id: unknown; role: string } | null) =>
   authMock.mockResolvedValue(u ? { user: { id: String(u._id), role: u.role } } : null);
 const req = (path: string) => new NextRequest(`https://app.test${path}`);
 const ctx = (id: unknown) => ({ params: Promise.resolve({ id: String(id) }) });
-const mk = (role: string, email: string) =>
+const mk = (role: "worker" | "buyer" | "admin" | "demo_admin", email: string) =>
   User.create({ name: email.split("@")[0], email, role });
 
 async function world() {
