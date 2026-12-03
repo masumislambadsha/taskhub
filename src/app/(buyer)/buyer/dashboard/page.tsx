@@ -10,13 +10,14 @@ import mongoose from "mongoose";
 import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
 import Link from "next/link";
-import { autoApproveCountdown } from "@/lib/countdown";
+import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
 import ReferralCard from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
 
 export default async function BuyerDashboard() {
   const session = await auth();
   const t = await getTranslations("dashboard.buyer");
+  const tc = await getTranslations("countdown");
   const locale = (await getLocale()) as Locale;
   await connectDB();
 
@@ -272,10 +273,10 @@ export default async function BuyerDashboard() {
                       {s.taskTitle}
                     </p>
                     <p className="text-xs text-primary/50 mt-0.5">
-                      by {s.workerName} ·{" "}
+                      {t("byWorker", { name: s.workerName })} ·{" "}
                       {formatDate(s.createdAt, locale)}
                       {s.autoApproveAt && (
-                        <> · {autoApproveCountdown(new Date(s.autoApproveAt))}</>
+                        <> · {countdownMessage(tc, autoApproveCountdownParts(new Date(s.autoApproveAt)), (v) => formatNumber(v, locale))}</>
                       )}
                     </p>
                   </div>
