@@ -753,5 +753,26 @@
     "saved": "Saved",
     "saveChanges": "Save Changes",
     "cancel": "Cancel"
+  },
+  "messages": {
+    "tick": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read"
+    },
+    "online": "Online",
+    "lastSeen": "Last seen {when}",
+    "title": "Messages",
+    "buyerSubtitle": "Worker conversations",
+    "workerSubtitle": "Task-related conversations",
+    "hideLastSeen": "Hide my last seen",
+    "none": "No conversations yet",
+    "buyerHint": "Workers will message you about your tasks",
+    "workerEmptyHint": "Start by messaging a buyer from a task page",
+    "workerSelectHint": "Or start one from a task page",
+    "reconnecting": "Reconnecting… messages sent in the meantime will appear when you are back.",
+    "placeholder": "Message {name}…",
+    "enterToSend": "Press Enter to send",
+    "select": "Select a conversation"
   }
 }
