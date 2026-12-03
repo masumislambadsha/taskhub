@@ -18,6 +18,7 @@
     "workers:approve-existing": "tsx scripts/approve-existing-workers.ts",
     "test:e2e": "tsx e2e/run.ts",
     "audit:gate": "tsx scripts/audit-gate.ts",
+    "secrets:scan": "tsx scripts/secret-scan.ts",
     "help:ingest": "tsx scripts/help-ingest.ts",
     "help:eval": "tsx scripts/help-eval.ts",
     "ledger:open": "tsx scripts/ledger-open.ts",
