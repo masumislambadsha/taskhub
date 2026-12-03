@@ -4,6 +4,7 @@ import { MdAccountCircle, MdLock, MdVisibility, MdVisibilityOff } from 'react-ic
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 import PushSettings from "@/components/notifications/PushSettings";
 import toast from "react-hot-toast";
 import { IconType } from "react-icons";
@@ -34,6 +35,7 @@ function Section({
 }
 
 export default function WorkerSettingsPage() {
+  const errorText = useApiError();
   const { data: session } = useSession();
   const [pwForm, setPwForm] = useState({
     currentPassword: "",
@@ -64,10 +66,7 @@ export default function WorkerSettingsPage() {
       toast.success("Password updated successfully");
       setPwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : "Something went wrong";
-      toast.error(typeof msg === "string" ? msg : "Something went wrong");
+      toast.error(errorText(err));
     } finally {
       setPwLoading(false);
     }
