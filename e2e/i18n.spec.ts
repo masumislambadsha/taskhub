@@ -279,3 +279,14 @@ test("the public task list and task page follow the chosen language", async ({ b
   await expect(p.getByRole("link", { name: "আবেদনের জন্য কর্মী হিসেবে সাইন আপ করুন" })).toBeVisible();
   await visitor.close();
 });
+
+test("the public leaderboard follows the chosen language", async ({ browser }) => {
+  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await visitor.newPage();
+  await p.goto("/leaderboard");
+  await expect(p.getByText("সেরা আয়কারীরা").first()).toBeVisible();
+  await expect(p.getByText("পূর্ণ র‍্যাঙ্কিং")).toBeVisible();
+  await expect(p.getByRole("link", { name: "টাস্ক দেখুন" })).toBeVisible();
+  await visitor.close();
+});
