@@ -16,6 +16,7 @@ const AUTH_TEXT: Record<Auth, string> = {
   buyer: "A signed-in buyer.",
   staff: "A full admin with two-factor. Internal; listed so the API is fully described.",
   bearer: "A bearer token from the mobile sign-in.",
+  apiKey: "An API key as `Authorization: Bearer th_live_...`, with the scope named in the notes. Errors use the RFC 9457 `application/problem+json` format.",
 };
 
 function jsonSchema(schema: z.ZodType): Record<string, unknown> {
@@ -30,7 +31,8 @@ function pathParams(path: string) {
 
 function operationObject(key: string, op: Operation) {
   const [method, path] = key.split(" ");
-  const security = op.auth === "public" ? [] : op.auth === "bearer" ? [{ bearerAuth: [] }] : [{ sessionCookie: [] }, { bearerAuth: [] }];
+  const security = op.auth === "public" ? [] : op.auth === "bearer" ? [{ bearerAuth: [] }] : op.auth === "apiKey" ? [{ apiKeyAuth: [] }] : [{ sessionCookie: [] }, { bearerAuth: [] }];
+  const errorBody = op.auth === "apiKey" ? { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } } : { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
   const parameters = [
     ...pathParams(path),
     ...Object.entries(op.query ?? {}).map(([name, description]) => ({ name, in: "query", required: false, description, schema: { type: "string" } })),
@@ -42,10 +44,10 @@ function operationObject(key: string, op: Operation) {
       ? { required: true, content: { "application/json": { schema: jsonSchema(op.body) } } }
       : undefined;
   const errors = {
-    "400": { description: "The request was not valid.", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-    ...(op.auth !== "public" ? { "401": { description: "Not signed in.", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } } } : {}),
-    ...(["worker", "buyer", "staff"].includes(op.auth) ? { "403": { description: "Signed in, but not allowed.", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } } } : {}),
-    "429": { description: "Rate limited. See the Retry-After header.", headers: { "Retry-After": { schema: { type: "integer" } } }, content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+    "400": { description: "The request was not valid.", content: errorBody },
+    ...(op.auth !== "public" ? { "401": { description: "Not signed in.", content: errorBody } } : {}),
+    ...(["worker", "buyer", "staff", "apiKey"].includes(op.auth) ? { "403": { description: "Signed in, but not allowed.", content: errorBody } } : {}),
+    "429": { description: "Rate limited. See the Retry-After header.", headers: { "Retry-After": { schema: { type: "integer" } } }, content: errorBody },
   };
   return [
     method.toLowerCase(),
@@ -86,8 +88,11 @@ export function buildOpenApi(): Record<string, unknown> {
       securitySchemes: {
         sessionCookie: { type: "apiKey", in: "cookie", name: "authjs.session-token", description: "The browser session cookie (named __Secure-authjs.session-token over HTTPS)." },
         bearerAuth: { type: "http", scheme: "bearer", description: "The token from POST /api/v1/auth/login." },
+        apiKeyAuth: { type: "http", scheme: "bearer", bearerFormat: "th_live_<64 hex characters>", description: "An API key made on the Developers screen or by POST /api/v1/api-keys." },
       },
-      schemas: { Error: { type: "object", properties: { error: { description: "A message, or field errors for a validation failure." } }, required: ["error"] } },
+      schemas: {
+        Problem: { type: "object", description: "RFC 9457 problem details.", properties: { type: { type: "string" }, title: { type: "string" }, status: { type: "integer" }, detail: { type: "string" }, code: { type: "string", description: "A stable value to switch on, for example invalid_key, insufficient_scope, rate_limited, validation_failed, insufficient_coins, not_found." } }, required: ["type", "title", "status", "code"] },
+        Error: { type: "object", properties: { error: { description: "A message, or field errors for a validation failure." } }, required: ["error"] } },
     },
   };
 }
