@@ -1,4 +1,6 @@
 "use client";
+
+import { useTranslations } from "next-intl";
 import {
   MdAccountBalance,
   MdAccountCircle,
@@ -35,58 +37,59 @@ import { IconType } from "react-icons";
 
 interface NavItem {
   href: string;
+  /** A key under `sidebar` in messages/*.json. */
   label: string;
   icon: IconType;
 }
 
 const workerNav: NavItem[] = [
-  { href: "/worker/dashboard", label: "Dashboard", icon: MdDashboard },
-  { href: "/worker/tasks", label: "Browse Tasks", icon: MdSearch },
-  { href: "/worker/submissions", label: "My Submissions", icon: MdAssignment },
-  { href: "/worker/earnings", label: "Earnings", icon: MdToll },
-  { href: "/worker/withdrawals", label: "Withdrawals", icon: MdPayments },
-  { href: "/worker/messages", label: "Messages", icon: MdMail },
-  { href: "/worker/verification", label: "Verification", icon: MdAccountCircle },
-  { href: "/worker/profile", label: "My Profile", icon: MdAccountCircle },
-  { href: "/worker/settings", label: "Settings", icon: MdSettings },
+  { href: "/worker/dashboard", label: "dashboard", icon: MdDashboard },
+  { href: "/worker/tasks", label: "browseTasks", icon: MdSearch },
+  { href: "/worker/submissions", label: "mySubmissions", icon: MdAssignment },
+  { href: "/worker/earnings", label: "earnings", icon: MdToll },
+  { href: "/worker/withdrawals", label: "withdrawals", icon: MdPayments },
+  { href: "/worker/messages", label: "messages", icon: MdMail },
+  { href: "/worker/verification", label: "verification", icon: MdAccountCircle },
+  { href: "/worker/profile", label: "myProfile", icon: MdAccountCircle },
+  { href: "/worker/settings", label: "settings", icon: MdSettings },
 ];
 
 const buyerNav: NavItem[] = [
-  { href: "/buyer/dashboard", label: "Dashboard", icon: MdDashboard },
-  { href: "/buyer/tasks", label: "My Tasks", icon: MdTask },
-  { href: "/buyer/tasks/new", label: "Post Task", icon: MdAddCircle },
+  { href: "/buyer/dashboard", label: "dashboard", icon: MdDashboard },
+  { href: "/buyer/tasks", label: "myTasks", icon: MdTask },
+  { href: "/buyer/tasks/new", label: "postTask", icon: MdAddCircle },
   {
     href: "/buyer/submissions",
-    label: "Review Submissions",
+    label: "reviewSubmissions",
     icon: MdRateReview,
   },
-  { href: "/buyer/disputes", label: "Disputes", icon: MdRateReview },
-  { href: "/buyer/messages", label: "Messages", icon: MdMail },
-  { href: "/buyer/coins", label: "Buy Coins", icon: MdToll },
-  { href: "/buyer/payments", label: "Payment History", icon: MdReceiptLong },
-  { href: "/buyer/profile", label: "My Profile", icon: MdAccountCircle },
+  { href: "/buyer/disputes", label: "disputes", icon: MdRateReview },
+  { href: "/buyer/messages", label: "messages", icon: MdMail },
+  { href: "/buyer/coins", label: "buyCoins", icon: MdToll },
+  { href: "/buyer/payments", label: "paymentHistory", icon: MdReceiptLong },
+  { href: "/buyer/profile", label: "myProfile", icon: MdAccountCircle },
 ];
 
 const adminNav: NavItem[] = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: MdDashboard },
-  { href: "/admin/users", label: "Manage Users", icon: MdGroup },
-  { href: "/admin/tasks", label: "Manage Tasks", icon: MdTaskAlt },
+  { href: "/admin/dashboard", label: "dashboard", icon: MdDashboard },
+  { href: "/admin/users", label: "manageUsers", icon: MdGroup },
+  { href: "/admin/tasks", label: "manageTasks", icon: MdTaskAlt },
   {
     href: "/admin/submissions",
-    label: "Submissions",
+    label: "submissions",
     icon: MdAssignmentTurnedIn,
   },
-  { href: "/admin/withdrawals", label: "Withdrawals", icon: MdAccountBalance },
-  { href: "/admin/disputes", label: "Disputes", icon: MdRateReview },
-  { href: "/admin/worker-applications", label: "Worker applications", icon: MdAssignmentTurnedIn },
-  { href: "/admin/fraud", label: "Fraud flags", icon: MdRateReview },
-  { href: "/admin/payments", label: "Payments", icon: MdPayments },
-  { href: "/admin/payment-events", label: "Payment Events", icon: MdReceiptLong },
-  { href: "/admin/audit", label: "Audit Log", icon: MdReceiptLong },
-  { href: "/admin/outbox", label: "Outbox", icon: MdReceiptLong },
-  { href: "/admin/stats", label: "Analytics", icon: MdAnalytics },
-  { href: "/admin/categories", label: "Categories", icon: MdCategory },
-  { href: "/admin/activity", label: "Activity Log", icon: MdReceiptLong },
+  { href: "/admin/withdrawals", label: "withdrawals", icon: MdAccountBalance },
+  { href: "/admin/disputes", label: "disputes", icon: MdRateReview },
+  { href: "/admin/worker-applications", label: "workerApplications", icon: MdAssignmentTurnedIn },
+  { href: "/admin/fraud", label: "fraudFlags", icon: MdRateReview },
+  { href: "/admin/payments", label: "payments", icon: MdPayments },
+  { href: "/admin/payment-events", label: "paymentEvents", icon: MdReceiptLong },
+  { href: "/admin/audit", label: "auditLog", icon: MdReceiptLong },
+  { href: "/admin/outbox", label: "outbox", icon: MdReceiptLong },
+  { href: "/admin/stats", label: "analytics", icon: MdAnalytics },
+  { href: "/admin/categories", label: "categories", icon: MdCategory },
+  { href: "/admin/activity", label: "activityLog", icon: MdReceiptLong },
 ];
 
 interface SidebarProps {
@@ -94,6 +97,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ role }: SidebarProps) {
+  const t = useTranslations("sidebar");
   const pathname = usePathname();
   const dispatch = useDispatch();
   const sidebarOpen = useSelector((s: RootState) => s.ui.sidebarOpen);
@@ -161,7 +165,7 @@ export default function Sidebar({ role }: SidebarProps) {
                       }`}
                     >
                       <Icon className="text-xl" />
-                      {item.label}
+                      {t(item.label)}
                     </Link>
                   </motion.div>
                 );
@@ -213,6 +217,7 @@ function SidebarContent({
   close: () => void;
   animated?: boolean;
 }) {
+  const t = useTranslations("sidebar");
   return (
     <>
       <div className="h-16 flex items-center px-6 border-b border-white/10 shrink-0">
@@ -245,7 +250,7 @@ function SidebarContent({
               }`}
             >
               <Icon className="text-xl" />
-              {item.label}
+              {t(item.label)}
             </Link>
           );
 

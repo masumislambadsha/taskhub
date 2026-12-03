@@ -1,4 +1,5 @@
 "use client";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import { MdToll, MdLogout, MdSettings, MdAccountCircle, MdExpandMore } from 'react-icons/md';
 
 import { useDispatch, useSelector } from "react-redux";
@@ -62,6 +63,7 @@ export default function DashboardShell({
                 {session?.user?.coins ?? 0}
               </span>
             </div>
+            <LanguageSwitcher />
             <NotificationBell />
             <div className="relative">
               <button

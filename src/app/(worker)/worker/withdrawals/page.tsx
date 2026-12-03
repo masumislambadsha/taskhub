@@ -10,6 +10,7 @@ import {
   WithdrawalFormData,
 } from "@/lib/validators/withdrawal";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
 import { IWithdrawal } from "@/types";
@@ -35,6 +36,7 @@ import BkashIcon from "@/components/icons/BkashIcon";
 import { SiStripe } from "react-icons/si";
 
 export default function WorkerWithdrawalsPage() {
+  const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const { data: session, update } = useSession();
   const qc = useQueryClient();
@@ -97,10 +99,7 @@ export default function WorkerWithdrawalsPage() {
       update();
     },
     onError: (err: unknown) => {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : "Request failed";
-      toast.error(typeof msg === "string" ? msg : "Request failed");
+      toast.error(errorText(err));
     },
   });
 

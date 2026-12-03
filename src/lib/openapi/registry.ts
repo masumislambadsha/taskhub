@@ -57,6 +57,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/auth/forgot-password": { tag: "Account", summary: "Email a password-reset link", auth: "public", body: forgot, notes: "Always answers ok, whether or not the address has an account. 3 per address and 10 per IP per hour." },
   "POST /api/v1/auth/reset-password": { tag: "Account", summary: "Set a new password with an emailed token", auth: "public", body: reset, notes: "A token works once and expires after an hour." },
   "POST /api/v1/user/change-password": { tag: "Account", summary: "Change your password", auth: "session", body: changePassword },
+  "POST /api/v1/locale": { tag: "Account", summary: "Choose the language (en or bn)", auth: "public", body: z.object({ locale: z.enum(["en", "bn"]) }) },
   "GET /api/v1/user/profile": { tag: "Account", summary: "Your profile", auth: "session" },
   "PATCH /api/v1/user/profile": { tag: "Account", summary: "Update your profile", auth: "session", body: profilePatch },
   "GET /api/v1/user/privacy": { tag: "Account", summary: "Your chat privacy setting", auth: "session" },
