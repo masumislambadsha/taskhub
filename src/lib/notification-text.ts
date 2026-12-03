@@ -26,3 +26,14 @@ export function notificationText(locale: Locale, key: string | undefined, params
     return fallback;
   }
 }
+
+/** The language of the account with this email address (English when there is none or it has no saved setting). */
+export async function localeOfEmail(email: string): Promise<Locale> {
+  const user = await User.findOne({ email: email.toLowerCase() }).select("locale").lean();
+  return isLocale(user?.locale) ? user.locale : DEFAULT_LOCALE;
+}
+
+/** A translator for the `emails.*` messages in one language. */
+export function emailTranslator(locale: Locale) {
+  return createTranslator({ locale, messages: MESSAGES[locale], namespace: "emails", timeZone: "Asia/Dhaka" }) as unknown as (key: string, params?: Record<string, string | number>) => string;
+}
