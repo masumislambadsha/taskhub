@@ -1067,6 +1067,8 @@ Set `numDimensions` to your embedding model's actual size.
 
 **Done when:** the main flow passes 10 runs in a row both locally and in CI, with no flaky failures.
 
+**Status: partly done** (see [docs/e2e.md](docs/e2e.md)). `npm run test:e2e` boots an in-memory MongoDB replica set, the app (dev server, or a production build with `E2E_BUILD=1`) and the realtime server, and runs three specs: the money path (buyer posts, unapproved worker refused, worker submits, buyer approves, balances change exactly once), chat between two browsers (live message, blue ticks, online, last seen), and multiple accounts (shared-device flag, same Gmail inbox refused). **Measured:** 30 of 30 passed over 10 repeats on this machine (dev server), and one full run passed against a production build. CI has an `e2e` job (production build, Chromium installed, report and traces uploaded on failure); it has not run on GitHub yet when this was written, so the "10 in a row in CI" target is not met. **Not built:** the admin 2FA login with `otplib` and approving or paying a withdrawal (admin approval of the worker is done in the database), the emailed withdrawal link through Mailpit, auto-approve with `AUTO_APPROVE_AFTER_MS`, disputes won and lost, the rate-limit message, a fake payment provider for buyer top-up, storage-state login reuse, the nightly Stripe test, and the `docker compose` CI stack. Writing these tests found two real bugs, both fixed: the submission form could not take a proof link, and presence was missing after the first message of a conversation.
+
 ## 4.4 Deploy
 
 **Goal:** a merge to `main` deploys itself with zero downtime, and you can roll back in one command.
