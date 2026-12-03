@@ -24,3 +24,15 @@ test("security headers are set and nothing is blocked by the content security po
   expect(problems, problems.join("\n")).toEqual([]);
   await context.close();
 });
+
+test("the API documentation page and the OpenAPI document are served", async ({ page, request }) => {
+  const spec = await (await request.get("/api/openapi")).json();
+  expect(spec.openapi).toBe("3.1.0");
+  expect(Object.keys(spec.paths).length).toBeGreaterThan(40);
+  const problems: string[] = [];
+  page.on("console", (m) => /content security policy|refused to/i.test(m.text()) && problems.push(m.text()));
+  await page.goto("/api/docs");
+  await expect(page.getByRole("heading", { name: /TaskHub API/ })).toBeVisible();
+  await expect(page.getByText("/api/v1/submissions").first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
