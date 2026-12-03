@@ -4,7 +4,9 @@ import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
 import { notFound } from "next/navigation";
-import { format } from "date-fns";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import Image from "next/image";
@@ -16,6 +18,9 @@ interface Props {
 export default async function BuyerTaskDetailPage({ params }: Props) {
   const { id } = await params;
   const session = await auth();
+  const t = await getTranslations("buyerTask");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   await connectDB();
 
   const task = await Task.findOne({
@@ -54,12 +59,8 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
             {task.title}
           </h1>
           <p className="text-primary/50 text-sm mt-1">
-            Posted{" "}
-            {format(
-              new Date(task.createdAt as unknown as string),
-              "MMM d, yyyy",
-            )}{" "}
-            · Deadline {format(new Date(task.completionDate), "MMM d, yyyy")}
+            {t("posted", { date: formatDate(task.createdAt as unknown as string, locale) })} ·{" "}
+            {t("deadlineOn", { date: formatDate(task.completionDate, locale) })}
           </p>
         </div>
         <Link
@@ -67,18 +68,18 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           className="shrink-0 flex items-center gap-2 bg-white border border-primary/10 text-primary px-4 py-2 rounded-lg text-sm font-semibold hover:border-secondary/30 transition-colors shadow-sm"
         >
           <MdEdit className="text-sm" />
-          Edit Task
+          {t("edit")}
         </Link>
       </div>
 
       
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Total Submissions", value: totalSubs, icon: "assignment" },
-          { label: "Pending Review", value: pendingSubs, icon: "pending" },
-          { label: "Approved", value: approvedSubs, icon: "check_circle" },
+          { label: t("total"), value: totalSubs, icon: "assignment" },
+          { label: t("pending"), value: pendingSubs, icon: "pending" },
+          { label: t("approved"), value: approvedSubs, icon: "check_circle" },
           {
-            label: "Slots Remaining",
+            label: t("slots"),
             value: task.requiredWorkers - task.filledWorkers,
             icon: "group",
             accent: true,
@@ -92,7 +93,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
             <div
               className={`text-2xl font-bold font-headline ${s.accent ? "text-white" : "text-primary"}`}
             >
-              {s.value}
+              {n(s.value)}
             </div>
             <div
               className={`text-xs mt-1 ${s.accent ? "text-white/60" : "text-primary/50"}`}
@@ -118,18 +119,18 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
             </div>
           )}
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-6 space-y-4">
-            <h2 className="font-bold text-primary">Task Details</h2>
+            <h2 className="font-bold text-primary">{t("details")}</h2>
             {[
-              { label: "Category", value: task.category ?? "General" },
+              { label: t("category"), value: task.category ?? t("general") },
               {
-                label: "Payout per Worker",
-                value: `${task.payableAmount} coins`,
+                label: t("payoutPer"),
+                value: t("coinsValue", { n: n(task.payableAmount) }),
               },
-              { label: "Required Workers", value: task.requiredWorkers },
-              { label: "Filled Workers", value: task.filledWorkers },
+              { label: t("required"), value: n(task.requiredWorkers) },
+              { label: t("filled"), value: n(task.filledWorkers) },
               {
-                label: "Deadline",
-                value: format(new Date(task.completionDate), "MMM d, yyyy"),
+                label: t("deadline"),
+                value: formatDate(task.completionDate, locale),
               },
             ].map((d) => (
               <div
@@ -143,7 +144,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           </div>
 
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-6">
-            <h2 className="font-bold text-primary mb-3">Description</h2>
+            <h2 className="font-bold text-primary mb-3">{t("description")}</h2>
             <p className="text-sm text-primary/60 leading-relaxed">
               {task.details}
             </p>
@@ -152,7 +153,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           {task.submissionInfo && (
             <div className="bg-secondary/5 rounded-xl border border-secondary/10 p-6">
               <h2 className="font-bold text-primary mb-3">
-                Submission Instructions
+                {t("instructions")}
               </h2>
               <p className="text-sm text-primary/60 leading-relaxed">
                 {task.submissionInfo}
@@ -165,17 +166,17 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
         <div className="lg:col-span-2">
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-              <h2 className="font-bold text-primary">Submissions</h2>
+              <h2 className="font-bold text-primary">{t("submissions")}</h2>
               <Link
                 href="/buyer/submissions"
                 className="text-xs text-secondary hover:underline"
               >
-                Review all
+                {t("reviewAll")}
               </Link>
             </div>
             {submissions.length === 0 ? (
               <div className="p-10 text-center text-primary/40 text-sm">
-                No submissions yet. Workers will start submitting soon.
+                {t("none")}
               </div>
             ) : (
               <div className="divide-y divide-primary/5">
@@ -192,10 +193,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
                         {s.details.slice(0, 80)}...
                       </p>
                       <p className="text-xs text-primary/30 mt-1">
-                        {format(
-                          new Date(s.createdAt as unknown as string),
-                          "MMM d, h:mm a",
-                        )}
+                        {formatDateTime(s.createdAt as unknown as string, locale)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
