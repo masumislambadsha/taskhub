@@ -18,7 +18,9 @@ import Badge from "@/components/ui/Badge";
 import WithdrawalActions from "@/components/withdrawals/WithdrawalActions";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import { MIN_WITHDRAWAL_COINS, PAYMENT_GATEWAYS } from "@/lib/constants";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import Swal from "sweetalert2";
 import type { Selection } from "@heroui/react";
@@ -36,6 +38,9 @@ import BkashIcon from "@/components/icons/BkashIcon";
 import { SiStripe } from "react-icons/si";
 
 export default function WorkerWithdrawalsPage() {
+  const t = useTranslations("workerWithdrawals");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const { data: session, update } = useSession();
@@ -67,21 +72,29 @@ export default function WorkerWithdrawalsPage() {
     },
   });
 
+  // The shared Zod schema carries English sentences; these are the ones this form can show.
+  const VALIDATION: Record<string, string> = {
+    "Minimum 200 coins required": "minCoins",
+    "Select a payment method": "needMethod",
+    "Account number is required": "needAccount",
+  };
+  const validation = (m?: string) => (m && VALIDATION[m] ? t(`validation.${VALIDATION[m]}`) : m);
+
   const coinRequested = watch("coinRequested") || 0;
   const paymentSystem = watch("paymentSystem") || "stripe";
 
   function onSubmit(d: WithdrawalFormData) {
     if (d.coinRequested > coins) {
-      toast.error(`Insufficient balance. Your balance is ${coins} coins.`);
+      toast.error(t("insufficient", { coins: n(coins) }));
       return;
     }
     Swal.fire({
-      title: "Confirm Withdrawal",
-      html: `Withdraw <strong>${d.coinRequested} coins</strong> (≈ ${coinsToUsdWithdraw(d.coinRequested)} USD) via <strong>${d.paymentSystem}</strong>?`,
+      title: t("confirmTitle"),
+      html: t("confirmBody", { coins: `<strong>${n(d.coinRequested)}</strong>`, usd: n(coinsToUsdWithdraw(d.coinRequested)), system: `<strong>${d.paymentSystem}</strong>` }),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "Yes, withdraw",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("confirmYes"),
+      cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
     }).then((result) => {
       if (result.isConfirmed) mutation.mutate(d);
@@ -93,7 +106,7 @@ export default function WorkerWithdrawalsPage() {
       axios.post("/api/v1/withdrawals", d, idem.config()),
     onSuccess: () => {
       idem.done();
-      toast.success("Withdrawal request submitted!");
+      toast.success(t("submitted"));
       reset();
       qc.invalidateQueries({ queryKey: ["withdrawals"] });
       update();
@@ -107,43 +120,43 @@ export default function WorkerWithdrawalsPage() {
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Withdrawals
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Request withdrawals and view your payout history.
+          {t("subtitle")}
         </p>
       </div>
 
       <div className="bg-linear-to-r from-primary to-secondary text-white rounded-xl p-5 flex items-center justify-between">
         <div>
-          <p className="text-sm text-white/70">Available Balance</p>
+          <p className="text-sm text-white/70">{t("available")}</p>
           <div className="flex items-baseline gap-1 mt-1">
-            <span className="text-2xl font-bold">{coins}</span>
-            <span className="text-white/60 text-sm">coins</span>
+            <span className="text-2xl font-bold">{n(coins)}</span>
+            <span className="text-white/60 text-sm">{t("coins")}</span>
           </div>
           <p className="text-secondary text-sm mt-1">
-            ≈ ${coinsToUsdWithdraw(coins)} USD
+            ≈ ${n(coinsToUsdWithdraw(coins))} USD
           </p>
         </div>
         {!canWithdraw && (
           <div className="text-right">
             <p className="text-white/70 text-sm">
-              Need {MIN_WITHDRAWAL_COINS - coins} more coins
+              {t("needMore", { n: n(MIN_WITHDRAWAL_COINS - coins) })}
             </p>
-            <p className="text-white/50 text-xs">to request a withdrawal</p>
+            <p className="text-white/50 text-xs">{t("toRequest")}</p>
           </div>
         )}
       </div>
 
       {canWithdraw ? (
         <div id="request-withdrawal" className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
-          <h2 className="font-bold text-primary mb-5">Request Withdrawal</h2>
+          <h2 className="font-bold text-primary mb-5">{t("requestTitle")}</h2>
           
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
-                  Coins to Withdraw
+                  {t("coinsToWithdraw")}
                 </label>
                 <input
                   {...register("coinRequested", { valueAsNumber: true })}
@@ -153,16 +166,16 @@ export default function WorkerWithdrawalsPage() {
                 />
                 {errors.coinRequested && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.coinRequested.message}
+                    {validation(errors.coinRequested.message)}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
-                  USD Amount
+                  {t("usdAmount")}
                 </label>
                 <div className="px-4 py-3 rounded-lg border border-primary/10 bg-background text-secondary font-bold">
-                  ${coinsToUsdWithdraw(Number(coinRequested) || 0)}
+                  ${n(coinsToUsdWithdraw(Number(coinRequested) || 0))}
                 </div>
               </div>
             </div>
@@ -170,7 +183,7 @@ export default function WorkerWithdrawalsPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
-                  Payment Method
+                  {t("method")}
                 </label>
                 <Dropdown>
                   <Button
@@ -207,7 +220,7 @@ export default function WorkerWithdrawalsPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
-                  Account / Number
+                  {t("account")}
                 </label>
                 <input
                   {...register("accountNumber")}
@@ -222,7 +235,7 @@ export default function WorkerWithdrawalsPage() {
                 />
                 {errors.accountNumber && (
                   <p className="text-red-500 text-xs mt-1">
-                    {errors.accountNumber.message}
+                    {validation(errors.accountNumber.message)}
                   </p>
                 )}
               </div>
@@ -233,27 +246,27 @@ export default function WorkerWithdrawalsPage() {
               disabled={mutation.isPending}
               className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
             >
-              {mutation.isPending ? "Submitting…" : "Request Withdrawal"}
+              {mutation.isPending ? t("submitting") : t("requestTitle")}
             </button>
           </form>
         </div>
       ) : (
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
           <p className="text-yellow-800 font-semibold">
-            You need at least {MIN_WITHDRAWAL_COINS} coins to withdraw.
+            {t("needAtLeast", { n: n(MIN_WITHDRAWAL_COINS) })}
           </p>
           <p className="text-yellow-700 text-sm mt-1">
-            Complete more tasks to earn coins!
+            {t("earnMore")}
           </p>
         </div>
       )}
 
       <div id="withdrawal-history" className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-          <h2 className="font-bold text-primary">Withdrawal History</h2>
+          <h2 className="font-bold text-primary">{t("history")}</h2>
           {withdrawals.length > 0 && (
             <span className="text-xs text-primary/40 font-medium">
-              {withdrawals.length} request{withdrawals.length !== 1 ? "s" : ""}
+              {t("requests", { count: withdrawals.length })}
             </span>
           )}
         </div>
@@ -262,7 +275,7 @@ export default function WorkerWithdrawalsPage() {
           <div className="flex flex-col items-center justify-center py-14 gap-3">
             <MdAccountBalanceWallet className="text-primary/15 text-5xl" />
             <p className="text-primary/40 text-sm">
-              No withdrawal requests yet
+              {t("none")}
             </p>
           </div>
         ) : (
@@ -280,11 +293,11 @@ export default function WorkerWithdrawalsPage() {
                     {w.paymentSystem}
                   </p>
                   <p className="text-xs text-primary/40 mt-0.5">
-                    {format(new Date(w.createdAt), "MMM d, yyyy")}
+                    {formatDate(w.createdAt, locale)}
                   </p>
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">
-                  <p className="text-xs text-primary/40 mb-0.5">Coins</p>
+                  <p className="text-xs text-primary/40 mb-0.5">{t("coinsLabel")}</p>
                   <div className="flex items-center gap-1 justify-end">
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-sm font-bold text-primary">
@@ -293,7 +306,7 @@ export default function WorkerWithdrawalsPage() {
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs text-primary/40 mb-0.5">Amount</p>
+                  <p className="text-xs text-primary/40 mb-0.5">{t("amount")}</p>
                   <p className="text-sm font-extrabold text-secondary">
                     $<CountUp value={w.amount} decimals={2} />
                   </p>
