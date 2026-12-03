@@ -13,6 +13,7 @@ import {
 import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
 import LedgerTransaction from "@/models/LedgerTransaction";
+import { queueNotification } from "@/lib/outbox";
 
 export type CreateTaskResult =
   | { ok: true; task: ITaskDoc }
@@ -137,6 +138,38 @@ export async function updateFundedTask(args: {
   }
 }
 
+type Session = mongoose.ClientSession;
+
+/**
+ * Gives the buyer back the coins for a task's unfilled slots (key `task-refund:<id>`) and marks the escrow
+ * released. The refund never exceeds what the escrow holds beyond the rewards owed to pending and held
+ * submissions, which stay in escrow until they are decided. Does nothing when already released.
+ */
+async function refundOpenSlots(task: ITaskDoc, createdBy: string, session: Session): Promise<number> {
+  if (task.escrowReleasedAt) return 0;
+  const pending = await pendingSubmissionValue(task._id, session);
+  const account = await LedgerAccount.findById(escrowAccount(task._id)).session(session);
+  const spare = Math.max(0, (account?.balance ?? 0) - pending);
+  const refunded = Math.min(openSlotValue(task), spare);
+  if (refunded > 0) {
+    await postTransaction(
+      {
+        type: "task_refund",
+        idempotencyKey: `task-refund:${task._id}`,
+        entries: [
+          { accountId: escrowAccount(task._id), amount: -refunded },
+          { accountId: userAccount(String(task.buyerId)), amount: refunded },
+        ],
+        meta: { taskId: String(task._id) },
+        createdBy,
+      },
+      session,
+    );
+  }
+  task.escrowReleasedAt = new Date();
+  return refunded;
+}
+
 export type DeleteTaskResult =
   | { ok: true; refunded: number }
   | { ok: false; reason: "not_found" };
@@ -160,31 +193,50 @@ export async function deleteFundedTask(args: {
     const task = await Task.findOne({ _id: taskId, buyerId, status: "open" }).session(session);
     if (!task) return { ok: false, reason: "not_found" };
 
-    let refunded = 0;
-    if (!task.escrowReleasedAt) {
-      const pending = await pendingSubmissionValue(task._id, session);
-      const account = await LedgerAccount.findById(escrowAccount(task._id)).session(session);
-      const spare = Math.max(0, (account?.balance ?? 0) - pending);
-      refunded = Math.min(openSlotValue(task), spare);
-      if (refunded > 0) {
-        await postTransaction(
-          {
-            type: "task_refund",
-            idempotencyKey: `task-refund:${task._id}`,
-            entries: [
-              { accountId: escrowAccount(task._id), amount: -refunded },
-              { accountId: userAccount(buyerId), amount: refunded },
-            ],
-            meta: { taskId: String(task._id) },
-            createdBy: buyerId,
-          },
-          session,
-        );
-      }
-      task.escrowReleasedAt = new Date();
-    }
+    const refunded = await refundOpenSlots(task, buyerId, session);
     task.status = "archived";
     await task.save({ session });
     return { ok: true, refunded };
   });
+}
+
+/**
+ * Closes open tasks whose deadline (`completionDate`) has passed: no new submissions, the coins for unfilled slots go
+ * back to the buyer, and the buyer is told. Pending and held submissions still finish and are paid from the escrow
+ * that was kept for them. Safe to run again: a closed task is no longer open, and the refund key is unique.
+ */
+export async function closeExpiredTasks(opts: { now?: Date; limit?: number } = {}): Promise<{ closed: number; refunded: number }> {
+  const now = opts.now ?? new Date();
+  const due = await Task.find({ status: "open", completionDate: { $lte: now } }).select("_id").limit(opts.limit ?? 100).lean();
+  let closed = 0;
+  let refundedTotal = 0;
+  for (const { _id } of due) {
+    const done = await inLedgerTransaction(async (session): Promise<number | null> => {
+      const task = await Task.findOne({ _id, status: "open", completionDate: { $lte: now } }).session(session);
+      if (!task) return null;
+      await ensureEscrowOpen(String(task._id), session);
+      const refunded = await refundOpenSlots(task, "system", session);
+      task.status = "closed";
+      await task.save({ session });
+      await queueNotification(
+        {
+          toUserId: String(task.buyerId),
+          toEmail: task.buyerEmail,
+          message: `Your task "${task.title}" reached its deadline and was closed. ${refunded} coins for unfilled slots were returned to your balance.`,
+          key: "taskClosed",
+          params: { task: task.title, coins: refunded },
+          actionRoute: "/buyer/tasks",
+          type: "info",
+        },
+        `task-closed:${task._id}`,
+        session,
+      );
+      return refunded;
+    });
+    if (done !== null) {
+      closed++;
+      refundedTotal += done;
+    }
+  }
+  return { closed, refunded: refundedTotal };
 }
