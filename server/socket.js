@@ -71,12 +71,15 @@ module.exports = function registerSocketHandlers(io, { chatLimiter, presence, me
     // People who share a conversation with this user, refreshed at most once a minute.
     let partners = null;
     let partnersAt = 0;
+    // Partners learned from this socket's own messages. Kept apart from the cached list, because a
+    // lookup that started before a first message was saved can finish after it and would overwrite it.
+    const learnedPartners = new Set();
     async function partnerSet() {
       if (!partners || Date.now() - partnersAt > 60_000) {
         partners = new Set(await conversationPartners(socket.userId));
         partnersAt = Date.now();
       }
-      return partners;
+      return new Set([...partners, ...learnedPartners]);
     }
 
     // Conversations already confirmed in the database for this socket.
@@ -204,6 +207,9 @@ module.exports = function registerSocketHandlers(io, { chatLimiter, presence, me
 
         io.to(conversationId).emit("message:receive", out);
         metrics?.messages.inc();
+        // The two now share a conversation, so the receiver may be looked up at once: do not wait for
+        // the cached partner list (built before this first message existed) to expire.
+        learnedPartners.add(receiverId.toLowerCase());
       } catch (err) {
         metrics?.handlerErrors.inc();
         logger.error({ err, userId: socket.userId, roomId: conversationId }, "error saving message");
