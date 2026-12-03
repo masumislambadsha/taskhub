@@ -44,6 +44,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/worker-applications/[id]` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/worker-applications` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/worker-documents/[fileId]` | GET | admin (read-only demo admin refused) |  |
+| `/api/openapi` | GET | public by design | The API description (OpenAPI 3.1), generated from the code. Describes public operations only; no data. |
 | `/api/v1/auth/forgot-password` | POST | public by design | Same answer for known and unknown addresses; 3 emails an hour per address and 10 per IP; the token is stored as a hash. Test: `auth-routes.test.ts`. |
 | `/api/v1/auth/google/mobile-token` | GET | session |  |
 | `/api/v1/auth/login` | POST | public by design | Mobile token sign-in through the same limiter as the web form (5 per account and 30 per IP in 15 minutes). Test: `auth-routes.test.ts`. |
