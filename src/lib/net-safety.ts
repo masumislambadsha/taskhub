@@ -1,0 +1,145 @@
+import dns from "node:dns";
+import http from "node:http";
+import https from "node:https";
+import net from "node:net";
+
+/**
+ * Outgoing requests to addresses a user gave us (webhook endpoints) must not reach our own network.
+ * A user could otherwise point a webhook at localhost, a database, the cloud metadata service
+ * (169.254.169.254) or another service on the private network and read or trigger things from the inside.
+ */
+
+function v4ToInt(ip: string): number {
+  return ip.split(".").reduce((n, part) => n * 256 + Number(part), 0);
+}
+
+const V4_BLOCKS: Array<[string, number]> = [
+  ["0.0.0.0", 8], // "this" network
+  ["10.0.0.0", 8], // private
+  ["100.64.0.0", 10], // carrier-grade NAT
+  ["127.0.0.0", 8], // loopback
+  ["169.254.0.0", 16], // link-local, including the cloud metadata address
+  ["172.16.0.0", 12], // private
+  ["192.0.0.0", 24], // IETF protocol assignments
+  ["192.0.2.0", 24], // documentation
+  ["192.168.0.0", 16], // private
+  ["198.18.0.0", 15], // benchmarking
+  ["198.51.100.0", 24], // documentation
+  ["203.0.113.0", 24], // documentation
+  ["224.0.0.0", 4], // multicast
+  ["240.0.0.0", 4], // reserved, including broadcast
+];
+
+/** True for loopback, private, link-local, reserved and multicast addresses (IPv4 and IPv6). */
+export function isPrivateAddress(ip: string): boolean {
+  const kind = net.isIP(ip);
+  if (kind === 4) {
+    const n = v4ToInt(ip);
+    return V4_BLOCKS.some(([base, bits]) => {
+      const size = 2 ** (32 - bits);
+      return n >= v4ToInt(base) && n < v4ToInt(base) + size;
+    });
+  }
+  if (kind === 6) {
+    const lower = ip.toLowerCase();
+    // An IPv4 address written as IPv6 (::ffff:10.0.0.1 or ::ffff:0a00:0001) is judged as the IPv4 address.
+    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
+    if (mapped) return isPrivateAddress(mapped[1]);
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(lower);
+    if (hex) {
+      const hi = parseInt(hex[1], 16);
+      const lo = parseInt(hex[2], 16);
+      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    if (lower === "::" || lower === "::1") return true;
+    const first = parseInt(lower.split(":")[0] || "0", 16);
+    if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+    if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((first & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+    if (lower.startsWith("64:ff9b:")) return true; // NAT64: could reach an IPv4 address we cannot see
+    if (lower.startsWith("2001:db8")) return true; // documentation
+    return false;
+  }
+  return true; // not an IP at all: never trust it
+}
+
+export class UnsafeUrlError extends Error {}
+
+/** In tests only, a receiver on localhost is needed. Never honoured in production. */
+function allowPrivate(): boolean {
+  return process.env.NODE_ENV !== "production" && process.env.WEBHOOK_ALLOW_PRIVATE === "1";
+}
+
+/** The URL's problems as a message, or null when it may be called at all (the address itself is checked when connecting). */
+export function checkWebhookUrl(raw: string): { ok: true; url: URL } | { ok: false; reason: string } {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return { ok: false, reason: "That is not a valid URL." };
+  }
+  if (url.protocol !== "https:" && !(allowPrivate() && url.protocol === "http:")) return { ok: false, reason: "The URL must start with https://." };
+  if (url.username || url.password) return { ok: false, reason: "The URL must not contain a username or password." };
+  if (url.hostname === "" || url.hostname === "localhost" || url.hostname.endsWith(".localhost") || url.hostname.endsWith(".internal") || url.hostname.endsWith(".local")) {
+    if (!allowPrivate()) return { ok: false, reason: "That address is not allowed." };
+  }
+  if (net.isIP(url.hostname.replace(/^\[|\]$/g, "")) && isPrivateAddress(url.hostname.replace(/^\[|\]$/g, "")) && !allowPrivate()) {
+    return { ok: false, reason: "That address is not allowed." };
+  }
+  return { ok: true, url };
+}
+
+/**
+ * A DNS lookup that refuses private addresses. It runs when the socket connects, on the address it is
+ * about to use, so a name that answers with a public address when checked and a private one when
+ * connected to (DNS rebinding) is still caught.
+ */
+export const safeLookup: typeof dns.lookup = ((hostname: string, options: dns.LookupOptions | number | undefined, callback: (...args: unknown[]) => void) => {
+  const opts = typeof options === "number" ? { family: options } : (options ?? {});
+  dns.lookup(hostname, { ...opts, all: true }, (err, addresses) => {
+    if (err) return callback(err);
+    const list = addresses as dns.LookupAddress[];
+    const bad = list.find((a) => isPrivateAddress(a.address));
+    if (bad && !allowPrivate()) return callback(new UnsafeUrlError(`${hostname} resolves to a private address`));
+    if (opts.all) return callback(null, list);
+    return callback(null, list[0].address, list[0].family);
+  });
+}) as typeof dns.lookup;
+
+export interface SafeResponse {
+  status: number;
+  body: string;
+}
+
+/**
+ * POSTs a body to a user-supplied URL with the protections: https only, no private addresses, no redirects
+ * (a 3xx is returned as it is, never followed), a timeout, and a cap on how much of the answer is read.
+ */
+export function safePost(rawUrl: string, body: string, headers: Record<string, string>, opts: { timeoutMs?: number; maxBytes?: number } = {}): Promise<SafeResponse> {
+  const checked = checkWebhookUrl(rawUrl);
+  if (!checked.ok) return Promise.reject(new UnsafeUrlError(checked.reason));
+  const { url } = checked;
+  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const maxBytes = opts.maxBytes ?? 64 * 1024;
+  const client = url.protocol === "https:" ? https : http;
+
+  return new Promise((resolve, reject) => {
+    const req = client.request(
+      url,
+      { method: "POST", headers: { ...headers, "content-length": String(Buffer.byteLength(body)) }, lookup: safeLookup as never, timeout: timeoutMs },
+      (res) => {
+        const chunks: Buffer[] = [];
+        let size = 0;
+        res.on("data", (c: Buffer) => {
+          size += c.length;
+          if (size <= maxBytes) chunks.push(c);
+        });
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") }));
+        res.on("error", reject);
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error(`no answer within ${timeoutMs} ms`)));
+    req.on("error", reject);
+    req.end(body);
+  });
+}

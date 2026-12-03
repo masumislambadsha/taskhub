@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
-import { approveSubmission, rejectSubmission } from "@/lib/ledger/flows/submissions";
-import { drainOutboxQuietly } from "@/lib/outbox";
+import { decideSubmission } from "@/lib/submission-actions";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
-import { cancelAutoApprove, scheduleDisputeWindow } from "@/lib/queue/auto-approve-queue";
 
 export const PATCH = withRequestLogging("/api/v1/submissions/[id]/status", async function PATCH(
   req: NextRequest,
@@ -34,45 +32,9 @@ export const PATCH = withRequestLogging("/api/v1/submissions/[id]/status", async
       return NextResponse.json({ error: "Invalid action" }, { status: 400 });
     }
 
-    const escrowProblem = () =>
-      NextResponse.json(
-        { error: "Task escrow is out of balance; contact support" },
-        { status: 409 },
-      );
-
-    let submission;
-    if (action === "approve") {
-      const result = await approveSubmission({ submissionId: id, buyerId: session.user.id });
-      if (!result.ok) {
-        if (result.reason === "not_found")
-          return NextResponse.json({ error: "Not found" }, { status: 404 });
-        if (result.reason === "worker_missing")
-          return NextResponse.json(
-            { error: "The worker's account no longer exists" },
-            { status: 409 },
-          );
-        return escrowProblem();
-      }
-      submission = result.submission;
-      await cancelAutoApprove(id);
-    } else {
-      const result = await rejectSubmission({
-        submissionId: id,
-        buyerId: session.user.id,
-        reason: reason?.trim() || undefined,
-      });
-      if (!result.ok)
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
-      submission = result.submission;
-      await cancelAutoApprove(id);
-      // The reward is held until the window ends. If Redis is down, the sweep settles it.
-      if (submission.rejectionHold && !submission.rejectionHold.settledAt) {
-        await scheduleDisputeWindow(id, submission.rejectionHold.windowEndsAt);
-      }
-    }
-
-    // The worker's notice was queued with the decision; send it now.
-    await drainOutboxQuietly();
+    const result = await decideSubmission({ submissionId: id, buyerId: session.user.id, action, reason });
+    if (!result.ok) return NextResponse.json({ error: result.message }, { status: result.status });
+    const submission = result.submission;
     return NextResponse.json(submission);
   });
 });
