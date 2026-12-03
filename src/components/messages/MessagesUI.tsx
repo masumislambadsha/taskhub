@@ -12,16 +12,17 @@ import { useSession } from "next-auth/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
-import { formatDistanceToNow, format } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
+import { bn as dateFnsBn } from "date-fns/locale";
+import { formatTime } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { IConversation, IMessage, PresenceState } from "@/types";
 import { useSocket } from "@/hooks/useSocket";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { callStore } from "@/lib/calls/call-store";
 
 interface MessagesUIProps {
   role: "buyer" | "worker";
-  emptyHint: string;
-  selectHint: string;
 }
 
 function Avatar({
@@ -49,7 +50,8 @@ function Avatar({
 
 /** One tick sent, two grey ticks delivered, two blue ticks read. */
 function Ticks({ state }: { state: "sent" | "delivered" | "read" }) {
-  const label = { sent: "Sent", delivered: "Delivered", read: "Read" }[state];
+  const t = useTranslations("messages");
+  const label = t(`tick.${state}`);
   return (
     <span
       className={`ml-1 ${state === "read" ? "text-sky-500" : "text-primary/40"}`}
@@ -61,10 +63,12 @@ function Ticks({ state }: { state: "sent" | "delivered" | "read" }) {
   );
 }
 
-function presenceLabel(p?: PresenceState): string | null {
+function presenceLabel(p: PresenceState | undefined, t: (k: string, v?: Record<string, string>) => string, locale: Locale): string | null {
   if (!p) return null;
-  if (p.online) return "Online";
-  return p.lastSeen ? `Last seen ${formatDistanceToNow(new Date(p.lastSeen), { addSuffix: true })}` : null;
+  if (p.online) return t("online");
+  return p.lastSeen
+    ? t("lastSeen", { when: formatDistanceToNow(new Date(p.lastSeen), { addSuffix: true, ...(locale === "bn" ? { locale: dateFnsBn } : {}) }) })
+    : null;
 }
 
 const TYPING_SEND_EVERY_MS = 2000; // at most one typing:start per 2 seconds
@@ -94,9 +98,9 @@ function convFromSearchParams(
 
 export default function MessagesUI({
   role,
-  emptyHint,
-  selectHint,
 }: MessagesUIProps) {
+  const t = useTranslations("messages");
+  const locale = useLocale() as Locale;
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const qc = useQueryClient();
@@ -367,12 +371,10 @@ export default function MessagesUI({
     <aside className="flex flex-col h-full">
       <div className="p-4 border-b border-primary/5">
         <h2 className="font-headline text-lg font-bold text-primary">
-          Messages
+          {t("title")}
         </h2>
         <p className="text-xs text-primary/40 mt-0.5">
-          {role === "buyer"
-            ? "Worker conversations"
-            : "Task-related conversations"}
+          {role === "buyer" ? t("buyerSubtitle") : t("workerSubtitle")}
         </p>
         <label className="mt-2 flex items-center gap-2 text-[11px] text-primary/50 cursor-pointer">
           <input
@@ -381,15 +383,15 @@ export default function MessagesUI({
             disabled={!privacy || togglePrivacy.isPending}
             onChange={(e) => togglePrivacy.mutate(e.target.checked)}
           />
-          Hide my last seen
+          {t("hideLastSeen")}
         </label>
       </div>
       <div className="flex-1 overflow-y-auto">
         {conversations.length === 0 ? (
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <MdChatBubbleOutline className="text-primary/20 text-4xl block mb-2" />
-            <p className="text-sm text-primary/40">No conversations yet</p>
-            <p className="text-xs text-primary/30 mt-1">{emptyHint}</p>
+            <p className="text-sm text-primary/40">{t("none")}</p>
+            <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerEmptyHint")}</p>
           </div>
         ) : (
           conversations.map((conv) => (
@@ -463,11 +465,11 @@ export default function MessagesUI({
           <p className="text-xs text-secondary truncate max-w-[200px]">
             {activeConv.taskTitle}
           </p>
-          {presenceLabel(presence[activeConv.otherUserId]) && (
+          {presenceLabel(presence[activeConv.otherUserId], t, locale) && (
             <p
               className={`text-[11px] truncate ${presence[activeConv.otherUserId]?.online ? "text-emerald-600 font-medium" : "text-primary/40"}`}
             >
-              {presenceLabel(presence[activeConv.otherUserId])}
+              {presenceLabel(presence[activeConv.otherUserId], t, locale)}
             </p>
           )}
         </div>
@@ -500,7 +502,7 @@ export default function MessagesUI({
           role="status"
           className="bg-amber-50 text-amber-800 text-xs font-medium px-4 py-1.5 border-b border-amber-200"
         >
-          Reconnecting… messages sent in the meantime will appear when you are back.
+          {t("reconnecting")}
         </div>
       )}
       <div
@@ -547,7 +549,7 @@ export default function MessagesUI({
                   {msg.content}
                 </div>
                 <span className="text-[10px] text-primary/30 px-1">
-                  {format(new Date(msg.createdAt), "h:mm a")}{" "}
+                  {formatTime(msg.createdAt, locale)}{" "}
                   {isMe && <Ticks state={tickState(msg)} />}
                 </span>
               </div>
@@ -577,7 +579,7 @@ export default function MessagesUI({
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder={`Message ${activeConv.otherUserName}…`}
+            placeholder={t("placeholder", { name: activeConv.otherUserName })}
             className="flex-1 bg-transparent border-none focus:outline-none text-sm text-primary placeholder:text-primary/30 min-w-0"
           />
           <button
@@ -589,7 +591,7 @@ export default function MessagesUI({
           </button>
         </label>
         <p className="text-[10px] text-primary/30 mt-2 text-center">
-          Press Enter to send
+          {t("enterToSend")}
         </p>
       </div>
     </div>
@@ -597,8 +599,8 @@ export default function MessagesUI({
     <div className="flex-1 flex items-center justify-center h-full">
       <div className="text-center flex flex-col items-center justify-center">
         <MdForum className="text-primary/10 text-6xl block mb-3" />
-        <p className="text-primary/40 font-medium">Select a conversation</p>
-        <p className="text-xs text-primary/30 mt-1">{selectHint}</p>
+        <p className="text-primary/40 font-medium">{t("select")}</p>
+        <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerSelectHint")}</p>
       </div>
     </div>
   );
