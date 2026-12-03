@@ -231,3 +231,16 @@ test("the buyer new-task, edit and bulk-upload pages follow the chosen language"
   await expect(page.getByRole("heading", { name: "একসাথে অনেক টাস্ক পোস্ট করুন" })).toBeVisible();
   await context.close();
 });
+
+test("the shared worker widgets follow the chosen language", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/dashboard");
+  await expect(page.getByLabel("নোটিফিকেশন").first()).toBeVisible();
+  await expect(page.getByText("আপনার স্তর: নতুন").first()).toBeVisible();
+  await expect(page.getByText("ব্যাজ").first()).toBeVisible();
+  await expect(page.getByText("বন্ধুদের আমন্ত্রণ জানান", { exact: false }).first()).toBeVisible();
+  await context.close();
+});

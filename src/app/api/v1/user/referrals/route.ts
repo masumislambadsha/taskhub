@@ -15,6 +15,7 @@ export async function GET() {
     link: `${process.env.NEXTAUTH_URL ?? ""}/register?ref=${summary.code}`,
     rules: {
       rewardCoins: REFERRAL_REWARD_COINS,
+      workerApprovals: WORKER_QUALIFY_APPROVALS,
       workerNeeds: `${WORKER_QUALIFY_APPROVALS} approved submissions`,
       buyerNeeds: "a first paid top-up",
       holdDays: HOLD_MS / 86_400_000,
