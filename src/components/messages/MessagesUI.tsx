@@ -1,9 +1,11 @@
 "use client";
 import {
   MdArrowBack,
+  MdCall,
   MdChatBubbleOutline,
   MdForum,
   MdSend,
+  MdVideocam,
 } from "react-icons/md";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
@@ -13,6 +15,8 @@ import axios from "axios";
 import { formatDistanceToNow, format } from "date-fns";
 import { IConversation, IMessage, PresenceState } from "@/types";
 import { useSocket } from "@/hooks/useSocket";
+import { useTranslations } from "next-intl";
+import { callStore } from "@/lib/calls/call-store";
 
 interface MessagesUIProps {
   role: "buyer" | "worker";
@@ -142,6 +146,7 @@ export default function MessagesUI({
 
   const activeConv = selectedConv;
   const myId = session?.user?.id;
+  const callT = useTranslations("calls");
 
   // Privacy: other people always see when you are online, and see when you were
   // last online unless you turn that off here.
@@ -466,6 +471,28 @@ export default function MessagesUI({
             </p>
           )}
         </div>
+        {presence[activeConv.otherUserId]?.online && myId && (
+          <div className="ml-auto flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={callT("voiceCall")}
+              title={callT("voiceCall")}
+              onClick={() => callStore.start(myId, activeConv.conversationId, false, activeConv.otherUserName)}
+              className="p-2 rounded-lg hover:bg-primary/5 text-primary"
+            >
+              <MdCall className="text-xl" />
+            </button>
+            <button
+              type="button"
+              aria-label={callT("videoCall")}
+              title={callT("videoCall")}
+              onClick={() => callStore.start(myId, activeConv.conversationId, true, activeConv.otherUserName)}
+              className="p-2 rounded-lg hover:bg-primary/5 text-primary"
+            >
+              <MdVideocam className="text-xl" />
+            </button>
+          </div>
+        )}
       </div>
 
       {connection === "reconnecting" && (

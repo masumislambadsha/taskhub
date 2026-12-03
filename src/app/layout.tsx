@@ -6,6 +6,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import "@fontsource-variable/noto-sans-bengali";
 import Providers from "@/components/Providers";
 import CommandBox from "@/components/navigator/CommandBox";
+import CallOverlay from "@/components/calls/CallOverlay";
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
@@ -62,6 +63,7 @@ export default async function RootLayout({
           <Providers>
             {children}
             <CommandBox />
+            <CallOverlay />
           </Providers>
         </NextIntlClientProvider>
       </body>
