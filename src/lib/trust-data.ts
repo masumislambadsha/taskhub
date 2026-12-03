@@ -18,10 +18,13 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
   if (!user) return null;
   const since = new Date(now.getTime() - 90 * DAY);
 
-  const linked = await FraudFlag.find({ userId: id, type: "self_dealing", status: { $ne: "dismissed" } })
-    .select("evidence.otherUserId")
+  // A self-dealing flag sits on whichever account was being checked: the worker or the buyer. Either way the pair is linked.
+  const linked = await FraudFlag.find({ type: "self_dealing", status: { $ne: "dismissed" }, $or: [{ userId: id }, { "evidence.otherUserId": id }] })
+    .select("userId evidence.otherUserId")
     .lean();
-  const excludedBuyers = linked.map((f) => f.evidence.otherUserId).filter((b): b is NonNullable<typeof b> => Boolean(b));
+  const excludedBuyers = linked
+    .map((f) => (String(f.userId) === String(id) ? f.evidence.otherUserId : f.userId))
+    .filter((b): b is NonNullable<typeof b> => Boolean(b));
   const counted = excludedBuyers.length ? { taskBuyerId: { $nin: excludedBuyers } } : {};
 
   const [approved90, rejected90, approvedTotal, lostDisputes90, confirmedFlags] = await Promise.all([
