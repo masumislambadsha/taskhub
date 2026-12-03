@@ -6,8 +6,8 @@ import { securityHeaders } from "./src/lib/security-headers";
 const nextConfig: NextConfig = {
   // Docker builds set BUILD_STANDALONE=1; Vercel builds leave it unset.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
-  // pino is loaded from node_modules at runtime instead of being bundled.
-  serverExternalPackages: ["pino"],
+  // pino and web-push are loaded from node_modules at runtime instead of being bundled.
+  serverExternalPackages: ["pino", "web-push"],
   // Hand the browser bundle the Sentry settings it cannot read from the server
   // environment. Empty strings mean "not set".
   env: {
@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // The service worker must always be re-checked, or an old copy could stay installed.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
       {
         source: "/:path*",
         headers: securityHeaders({ production: process.env.NODE_ENV === "production", socketUrl: process.env.NEXT_PUBLIC_SOCKET_URL }),

@@ -49,6 +49,8 @@ export interface QueuedNotification {
   message: string;
   actionRoute?: string;
   type?: "info" | "success" | "warning";
+  /** Which push setting applies (roadmap 5.2). When missing it is worked out from `actionRoute`. */
+  category?: "chat" | "approvals" | "payouts" | "promotions";
 }
 
 /** Queues an in-app notification, written with the change that causes it. */
@@ -96,6 +98,13 @@ export const defaultHandlers: OutboxHandlers = {
         actionRoute: p.actionRoute,
         type: p.type ?? "info",
       });
+      // Web push to the user's devices, best effort: a push failure must not retry the whole notification.
+      try {
+        const { sendPushToUser, categoryFor } = await import("@/lib/web-push");
+        await sendPushToUser(p.toUserId, categoryFor(p), { title: "TaskHub", body: p.message, url: p.actionRoute ?? "/" });
+      } catch (err) {
+        logger.warn({ err }, "web push failed");
+      }
     }
   },
   async email(payload, key) {

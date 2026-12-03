@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Provider as ReduxProvider } from "react-redux";
 import { store } from "@/store";
 import { Toaster } from "react-hot-toast";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { registerServiceWorker } from "@/lib/push-client";
 import SmoothScroll from "./SmoothScroll";
 import axios from "axios";
 import { getDeviceId } from "@/lib/device-id";
@@ -24,6 +25,10 @@ function installDeviceHeader() {
 export default function Providers({ children }: { children: React.ReactNode }) {
   installDeviceHeader();
   const [queryClient] = useState(() => new QueryClient());
+  // The service worker (offline page, push) is only installed in production builds.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") void registerServiceWorker();
+  }, []);
 
   return (
     <SessionProvider>

@@ -4,6 +4,7 @@ import { MdAccountCircle, MdLock, MdVisibility, MdVisibilityOff } from 'react-ic
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
+import PushSettings from "@/components/notifications/PushSettings";
 import toast from "react-hot-toast";
 import { IconType } from "react-icons";
 
@@ -219,6 +220,9 @@ export default function WorkerSettingsPage() {
             {pwLoading ? "Updating…" : "Update Password"}
           </button>
         </form>
+      </Section>
+      <Section icon={MdLock} title="Notifications" subtitle="Get a push message on this device, even when TaskHub is closed">
+        <PushSettings />
       </Section>
     </div>
   );
