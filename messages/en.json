@@ -421,5 +421,23 @@
     "disputeDecided_worker_lost": "An admin decided the dispute in the buyer's favour. Note: {note}",
     "disputeDecided_buyer_won": "An admin decided the dispute in your favour. Note: {note}",
     "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}"
+  },
+  "emails": {
+    "footer": "TaskHub · The premium micro-task marketplace",
+    "reset": {
+      "subject": "Reset your TaskHub password",
+      "title": "Reset your password",
+      "body": "We received a request to reset your TaskHub password. Click the button below to choose a new one. This link will expire in 1 hour.",
+      "button": "Reset Password",
+      "ignore": "If you didn't request this, you can safely ignore this email. Your password won't change until you click the link above."
+    },
+    "withdrawal": {
+      "subject": "Confirm your TaskHub withdrawal",
+      "title": "Confirm your withdrawal",
+      "coins": "{coins} coins",
+      "body": "You asked to withdraw {amount} to {system}. Confirm it within 30 minutes to send it for review.",
+      "button": "Confirm withdrawal",
+      "ignore": "If you did not ask for this, do not click the link. The request is cancelled and your coins are returned if it is not confirmed within 24 hours. Consider changing your password."
+    }
   }
 }
