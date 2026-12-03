@@ -494,5 +494,60 @@
     "appeal": "Appeal",
     "acceptHint": "Accept this rejection now",
     "accept": "Accept rejection"
+  },
+  "workerTasks": {
+    "title": "Browse Tasks",
+    "subtitle": "Find tasks that match your skills",
+    "search": "Search tasks…",
+    "allCategories": "All Categories",
+    "minPayout": "Min payout",
+    "sort": {
+      "-createdAt": "Newest",
+      "-payableAmount": "Highest Payout",
+      "completionDate": "Deadline Soon"
+    },
+    "none": "No tasks found",
+    "by": "by {name}",
+    "coins": "coins",
+    "slotsLeft": "slots left",
+    "deadline": "Deadline: {date}",
+    "viewDetails": "View Details"
+  },
+  "workerTask": {
+    "uploading": "Uploading image…",
+    "uploaded": "Image uploaded",
+    "uploadFailed": "Image upload failed",
+    "sent": "Submission sent! Waiting for buyer review.",
+    "failed": "Submission failed",
+    "notFound": "Task not found",
+    "payout": "Payout",
+    "slotsLeft": "Slots Left",
+    "deadline": "Deadline",
+    "timeLeft": "Time Left",
+    "description": "Description",
+    "instructions": "Submission Instructions",
+    "postedBy": "Posted by {name}",
+    "messageBuyer": "Message Buyer",
+    "closed": "This task is no longer accepting submissions.",
+    "submitTitle": "Submit Your Work",
+    "details": "Submission Details",
+    "detailsPlaceholder": "Describe what you did and provide any relevant details…",
+    "proofLinks": "Proof Links",
+    "addLink": "Add another link",
+    "badLinks": "Invalid or missing links",
+    "proofImage": "Proof Image",
+    "optional": "(optional)",
+    "previewAlt": "Proof preview",
+    "change": "Change",
+    "remove": "Remove",
+    "uploadingShort": "Uploading…",
+    "clickUpload": "Click to upload proof image",
+    "submitting": "Submitting…",
+    "submit": "Submit Work",
+    "validation": {
+      "needDetails": "Please provide submission details",
+      "needLink": "At least one proof link is required",
+      "badUrl": "Invalid URL"
+    }
   }
 }
