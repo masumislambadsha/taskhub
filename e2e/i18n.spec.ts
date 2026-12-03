@@ -185,3 +185,21 @@ test("the buyer task list, task page and submissions page follow the chosen lang
   await expect(page.getByText("কোনো অপেক্ষমাণ সাবমিশন নেই").first()).toBeVisible();
   await context.close();
 });
+
+test("the buyer coins, payments, disputes and profile pages follow the chosen language", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/buyer/coins");
+  await expect(page.getByRole("heading", { name: "কয়েন কিনুন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "এখনই কিনুন" }).first()).toBeVisible();
+  await page.goto("/buyer/payments");
+  await expect(page.getByRole("heading", { name: "পেমেন্টের ইতিহাস" })).toBeVisible();
+  await expect(page.getByText("এখনও কোনো পেমেন্ট নেই").first()).toBeVisible();
+  await page.goto("/buyer/disputes");
+  await expect(page.getByRole("heading", { name: "বিরোধ" })).toBeVisible();
+  await expect(page.getByText("কোনো বিরোধ নেই").first()).toBeVisible();
+  await page.goto("/buyer/profile");
+  await expect(page.getByText("পোস্ট করা টাস্ক").first()).toBeVisible();
+  await context.close();
+});
