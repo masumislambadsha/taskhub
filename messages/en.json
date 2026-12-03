@@ -1310,5 +1310,102 @@
       "subject": "Subject must be at least 3 characters",
       "message": "Message must be at least 10 characters"
     }
+  },
+  "support": {
+    "eyebrow": "Support Hub",
+    "titleA": "How can we",
+    "titleB": "help you?",
+    "subtitle": "Browse by category, check the FAQ, or send us a message. We aim to respond within 24 hours on business days.",
+    "info": {
+      "response": {
+        "label": "Response Time",
+        "value": "Within 24 hours on business days"
+      },
+      "languages": {
+        "label": "Languages",
+        "value": "The site is available in English and Bangla"
+      },
+      "secure": {
+        "label": "Secure",
+        "value": "Messages are sent over an encrypted (HTTPS) connection"
+      }
+    },
+    "browse": "Browse",
+    "categoriesTitle": "Support categories",
+    "categories": {
+      "payments": {
+        "label": "Payments & Billing",
+        "desc": "Coins, withdrawals, and transactions"
+      },
+      "tasks": {
+        "label": "Tasks & Submissions",
+        "desc": "How to find and complete tasks"
+      },
+      "account": {
+        "label": "Account & Profile",
+        "desc": "Settings, verification, and security"
+      },
+      "disputes": {
+        "label": "Disputes",
+        "desc": "Resolve issues with buyers or workers"
+      },
+      "buyers": {
+        "label": "For Buyers",
+        "desc": "Posting tasks and managing workers"
+      },
+      "technical": {
+        "label": "Technical Support",
+        "desc": "Bugs, errors, and platform issues"
+      }
+    },
+    "quick": "Quick Answers",
+    "common": "Common questions",
+    "allFaqs": "View all FAQs",
+    "faqs": {
+      "start": {
+        "q": "How do I get started as a worker?",
+        "a": "Register an account, select the Worker role, and you will receive {starter} starter coins. Browse available tasks, read the instructions carefully, and start submitting. Coins are credited instantly when a buyer approves your work."
+      },
+      "coins": {
+        "q": "How does the coin system work?",
+        "a": "Buyers purchase coins to fund tasks (10 coins = $1). Workers earn coins by completing approved tasks and can withdraw them as cash (20 coins = $1). The spread is how TaskHub earns — no hidden fees."
+      },
+      "paid": {
+        "q": "When do I get paid?",
+        "a": "Coins are credited to your account immediately when a buyer approves your submission. You can request a cash withdrawal anytime you have 200 or more coins in your balance."
+      },
+      "rejected": {
+        "q": "What happens if my submission is rejected?",
+        "a": "You will not earn coins for rejected submissions. The buyer may leave feedback — read it carefully and apply those learnings to future tasks."
+      },
+      "minimum": {
+        "q": "Is there a minimum withdrawal amount?",
+        "a": "Yes, the minimum withdrawal is 200 coins ($10 USD). Withdrawals are reviewed by our team on business days and paid out through bKash or SSLCommerz."
+      },
+      "contact": {
+        "q": "How do I contact a buyer about a task?",
+        "a": "Use the Messages Hub in your worker dashboard to communicate with buyers about task requirements or submission feedback."
+      }
+    },
+    "touch": "Get in Touch",
+    "formTitle": "Send us a message",
+    "sentBody": "We will get back to you within 24 hours on business days.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "category": "Category",
+    "selectCategory": "Select a category...",
+    "messagePlaceholder": "Describe your issue in detail...",
+    "before": "Before you write",
+    "beforeBody": "Check the FAQ page first — most common questions are answered there instantly, no waiting required.",
+    "links": "Useful links",
+    "usefulLinks": {
+      "how": "How It Works",
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "faq": "Full FAQ"
+    },
+    "responseTitle": "Response time",
+    "responseBody": "We typically respond within 24 hours on business days. Urgent payment issues are prioritized."
   }
 }
