@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import {
   useMotionValue,
   useTransform,
@@ -16,6 +18,8 @@ interface CountUpProps {
   decimals?: number;
   className?: string;
   duration?: number;
+  /** When given, digits follow this language (Bangla digits for `bn`). */
+  locale?: Locale;
 }
 
 export default function CountUp({
@@ -25,11 +29,17 @@ export default function CountUp({
   decimals = 0,
   className,
   duration = 2,
+  locale,
 }: CountUpProps) {
   const count = useMotionValue(0);
   const rounded = useTransform(
     count,
-    (v) => prefix + v.toFixed(decimals) + suffix,
+    (v) =>
+      prefix +
+      (locale
+        ? formatNumber(v, locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+        : v.toFixed(decimals)) +
+      suffix,
   );
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
