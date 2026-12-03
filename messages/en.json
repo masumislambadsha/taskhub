@@ -420,7 +420,8 @@
     "disputeDecided_worker_won": "An admin decided the dispute in your favour. Note: {note}",
     "disputeDecided_worker_lost": "An admin decided the dispute in the buyer's favour. Note: {note}",
     "disputeDecided_buyer_won": "An admin decided the dispute in your favour. Note: {note}",
-    "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}"
+    "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}",
+    "taskClosed": "Your task \"{task}\" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance."
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
