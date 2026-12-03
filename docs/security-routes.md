@@ -107,6 +107,9 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/tasks/bulk` | GET,POST | buyer (POST) | GET is the CSV template; POST previews or posts a file all-or-nothing |
 | `/api/v1/task-templates` | GET,POST | buyer |  |
 | `/api/v1/task-templates/[id]` | DELETE | buyer | Own templates only |
+| `/api/v1/push/config` | GET | session | Public VAPID key only |
+| `/api/v1/push/subscribe` | POST,DELETE | session (read-only demo admin refused on POST) | Endpoint must be a known browser push service (no request forgery); 10 devices per user; delete only removes your own |
+| `/api/v1/notification-settings` | GET,PATCH | session (read-only demo admin refused on PATCH) |  |
 | `/api/v1/locale` | POST | public | Sets the language cookie; saves it on the account when signed in |
 | `/api/v1/user/profile` | GET,PATCH | session |  |
 | `/api/v1/user/referrals` | GET | session | The user's own code, link and counts. Block reasons are never returned. |
