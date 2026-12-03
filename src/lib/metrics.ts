@@ -31,7 +31,12 @@ function build() {
     labelNames: ["type"] as const,
     registers: [registry],
   });
-  return { registry, httpRequests, httpDuration, ledgerTransactions };
+  // AI spend (roadmap 2.7), set from the ai_usage collection each time Prometheus scrapes (see `refreshAiMetrics`),
+  // so it covers calls made by the worker as well as the web app.
+  const aiSpendToday = new client.Gauge({ name: "taskhub_ai_spend_usd_today", help: "Estimated AI spend today (UTC), in US dollars, by feature", labelNames: ["feature"] as const, registers: [registry] });
+  const aiRequestsToday = new client.Gauge({ name: "taskhub_ai_requests_today", help: "AI calls logged today (UTC), by feature", labelNames: ["feature"] as const, registers: [registry] });
+  const aiBudget = new client.Gauge({ name: "taskhub_ai_budget_usd", help: "The daily AI budget in US dollars (0 means AI is off)", registers: [registry] });
+  return { registry, httpRequests, httpDuration, ledgerTransactions, aiSpendToday, aiRequestsToday, aiBudget };
 }
 
 export function metrics() {
