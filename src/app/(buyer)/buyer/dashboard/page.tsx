@@ -1,4 +1,7 @@
 import { auth } from "@/lib/auth";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { MdAddCircle, MdCategory, MdChevronRight, MdRateReview, MdToll } from 'react-icons/md';
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
@@ -13,6 +16,8 @@ import { format, subDays, startOfDay } from "date-fns";
 
 export default async function BuyerDashboard() {
   const session = await auth();
+  const t = await getTranslations("dashboard.buyer");
+  const locale = (await getLocale()) as Locale;
   await connectDB();
 
   const buyerId = new mongoose.Types.ObjectId(session!.user.id);
@@ -84,7 +89,7 @@ export default async function BuyerDashboard() {
     taskMap[d._id] = d.count;
   });
   const chartData = Object.entries(taskMap).map(([date, count]) => ({
-    label: format(new Date(date + "T00:00:00"), "EEE"),
+    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
     count,
   }));
   const maxCount = Math.max(...chartData.map((d) => d.count), 1);
@@ -95,10 +100,10 @@ export default async function BuyerDashboard() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">
-            Welcome back, {session!.user.name?.split(" ")[0]}
+            {t("welcome", { name: session!.user.name?.split(" ")[0] ?? "" })}
           </h1>
           <p className="text-primary/60 text-sm mt-1">
-            {format(new Date(), "EEEE, MMMM d, yyyy")}
+            {formatDate(new Date(), locale, { dateStyle: undefined, weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
         <Link
@@ -106,7 +111,7 @@ export default async function BuyerDashboard() {
           className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-primary/90 transition-colors"
         >
           <MdAddCircle className="text-sm" />
-          Create Task
+          {t("createTask")}
         </Link>
       </div>
 
@@ -114,19 +119,19 @@ export default async function BuyerDashboard() {
       <ReferralCard />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Tasks" value={totalTasks} icon="task" />
+        <StatCard label={t("totalTasks")} value={totalTasks} icon="task" />
         <StatCard
-          label="Pending Reviews"
+          label={t("pendingReviews")}
           value={pendingSubmissions}
           icon="rate_review"
         />
         <StatCard
-          label="Coins Balance"
+          label={t("coinsBalance")}
           value={session!.user.coins}
           icon="toll"
         />
         <StatCard
-          label="Coins Spent"
+          label={t("coinsSpent")}
           value={coinsSpent}
           icon="payments"
           accent
@@ -139,9 +144,9 @@ export default async function BuyerDashboard() {
         <div id="task-activity" className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="font-bold text-primary">Task Activity</h2>
+              <h2 className="font-bold text-primary">{t("taskActivity")}</h2>
               <p className="text-xs text-primary/50 mt-0.5">
-                Tasks created in the last 7 days
+                {t("last7")}
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
@@ -179,11 +184,11 @@ export default async function BuyerDashboard() {
 
         
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-6 flex flex-col gap-5">
-          <h2 className="font-bold text-primary">Overview</h2>
+          <h2 className="font-bold text-primary">{t("overview")}</h2>
 
           <div>
             <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-primary/60">Approval Rate</span>
+              <span className="text-primary/60">{t("approvalRate")}</span>
               <span className="font-bold text-primary">{approvalRate}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
@@ -200,7 +205,7 @@ export default async function BuyerDashboard() {
                 {openTasks}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-green-600/70 font-bold mt-0.5">
-                Open Tasks
+                {t("openTasks")}
               </p>
             </div>
             <div className="bg-primary/5 rounded-lg p-3 text-center">
@@ -208,7 +213,7 @@ export default async function BuyerDashboard() {
                 {closedTasks}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-primary/40 font-bold mt-0.5">
-                Closed Tasks
+                {t("closedTasks")}
               </p>
             </div>
             <div className="bg-amber-50 rounded-lg p-3 text-center">
@@ -216,7 +221,7 @@ export default async function BuyerDashboard() {
                 {approvedCount}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-600/70 font-bold mt-0.5">
-                Approved
+                {t("approved")}
               </p>
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
@@ -224,7 +229,7 @@ export default async function BuyerDashboard() {
                 {rejectedCount}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-600/70 font-bold mt-0.5">
-                Rejected
+                {t("rejected")}
               </p>
             </div>
           </div>
@@ -236,23 +241,23 @@ export default async function BuyerDashboard() {
         
         <div id="submissions-to-review" className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm">
           <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-            <h2 className="font-bold text-primary">Needs review</h2>
+            <h2 className="font-bold text-primary">{t("needsReview")}</h2>
             <Link
               href="/buyer/submissions"
               className="text-xs text-secondary hover:underline"
             >
-              View all
+              {t("viewAll")}
             </Link>
           </div>
           {recentSubmissions.length === 0 ? (
             <div className="py-14 text-center flex justify-center items-center flex-col">
               <MdRateReview className="text-4xl text-primary/20 block mb-3 mx-auto" />
-              <p className="text-primary/40 text-sm">No pending submissions</p>
+              <p className="text-primary/40 text-sm">{t("noPending")}</p>
               <Link
                 href="/buyer/tasks/new"
                 className="mt-4 inline-block text-secondary text-sm font-semibold hover:underline"
               >
-                Create a task to get started
+                {t("getStarted")}
               </Link>
             </div>
           ) : (
@@ -268,7 +273,7 @@ export default async function BuyerDashboard() {
                     </p>
                     <p className="text-xs text-primary/50 mt-0.5">
                       by {s.workerName} ·{" "}
-                      {format(new Date(s.createdAt), "MMM d, yyyy")}
+                      {formatDate(s.createdAt, locale)}
                       {s.autoApproveAt && (
                         <> · {autoApproveCountdown(new Date(s.autoApproveAt))}</>
                       )}
@@ -284,7 +289,7 @@ export default async function BuyerDashboard() {
                       href="/buyer/submissions"
                       className="text-xs text-secondary hover:underline"
                     >
-                      Review
+                      {t("review")}
                     </Link>
                   </div>
                 </div>
@@ -299,26 +304,26 @@ export default async function BuyerDashboard() {
             {
               href: "/buyer/tasks/new",
               icon: "add_circle",
-              label: "Create New Task",
-              desc: `${session!.user.coins} coins available`,
+              label: t("createNew"),
+              desc: t("coinsAvailable", { n: formatNumber(session!.user.coins, locale) }),
             },
             {
               href: "/buyer/tasks",
               icon: "task",
-              label: "My Tasks",
-              desc: `${openTasks} open · ${closedTasks} closed`,
+              label: t("myTasks"),
+              desc: t("openClosed", { open: formatNumber(openTasks, locale), closed: formatNumber(closedTasks, locale) }),
             },
             {
               href: "/buyer/submissions",
               icon: "rate_review",
-              label: "Review Submissions",
-              desc: `${pendingSubmissions} pending`,
+              label: t("reviewSubmissions"),
+              desc: t("pendingCount", { n: formatNumber(pendingSubmissions, locale) }),
             },
             {
               href: "/buyer/coins",
               icon: "toll",
-              label: "Purchase Coins",
-              desc: "Top up your balance",
+              label: t("purchaseCoins"),
+              desc: t("topUp"),
             },
           ].map((a) => (
             <Link

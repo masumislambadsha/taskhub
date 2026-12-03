@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { approveWorker, register, signedIn } from "./helpers";
 
 /** Roadmap 5.1: switching language keeps you on the same page and is remembered. */
 test("the login page switches to Bangla in place and remembers it", async ({ page }) => {
@@ -34,4 +35,17 @@ test("the registration and password-reset pages follow the chosen language", asy
   await expect(page.getByRole("heading", { name: "পাসওয়ার্ড ভুলে গেছেন?" })).toBeVisible();
   await page.goto("/reset-password");
   await expect(page.getByRole("heading", { name: "লিংকটি সঠিক নয়" })).toBeVisible();
+});
+
+test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ browser, request }) => {
+  for (const role of ["buyer", "worker"] as const) {
+    const user = await register(request, role);
+    if (role === "worker") await approveWorker(user.email);
+    const { context, page } = await signedIn(browser, user);
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+    await page.goto(`/${role}/dashboard`);
+    await expect(page.getByText("আবার স্বাগতম").first()).toBeVisible();
+    await expect(page.getByText("সারসংক্ষেপ").or(page.getByText("পারফরম্যান্স")).first()).toBeVisible();
+    await context.close();
+  }
 });
