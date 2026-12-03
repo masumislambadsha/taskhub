@@ -52,6 +52,11 @@ jobs:
         env:
           MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
 
+      # Fails on any high or critical advisory in production dependencies (root and server/) that
+      # is not in security/audit-allowlist.json with a reason and a review date.
+      - name: Dependency audit gate
+        run: npm run audit:gate
+
       # Lint errors fail CI; warnings do not (ESLint exits 0 when it only
       # reports warnings).
       - name: Lint
@@ -144,6 +149,19 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Secret scanning over the whole repository (also catches a key committed by accident).
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scan for secrets
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scanners: secret
+          severity: HIGH,CRITICAL
+          exit-code: "1"
 
   docker:
     runs-on: ubuntu-latest

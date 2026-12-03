@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   // Docker builds set BUILD_STANDALONE=1; Vercel builds leave it unset.
@@ -45,6 +46,14 @@ const nextConfig: NextConfig = {
   },
   compiler: {
     styledComponents: true,
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({ production: process.env.NODE_ENV === "production", socketUrl: process.env.NEXT_PUBLIC_SOCKET_URL }),
+      },
+    ];
   },
 };
 

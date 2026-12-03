@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
 
   const params = new URL(req.url).searchParams;
   const status = params.get("status");
-  const filter = status && STATUSES.includes(status) ? { status } : { status: { $in: ["failed", "pending"] } };
+  type OutboxStatus = "pending" | "sent" | "failed";
+  const filter = status && STATUSES.includes(status) ? { status: status as OutboxStatus } : { status: { $in: ["failed", "pending"] as OutboxStatus[] } };
   const [rows, counts] = await Promise.all([
     Outbox.find(filter).sort("status -createdAt").limit(100).lean(),
     Outbox.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
