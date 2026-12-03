@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import { IWithdrawal } from "@/types";
 import Badge from "@/components/ui/Badge";
@@ -17,6 +18,7 @@ import CountUp from "@/components/ui/CountUp";
 import Swal from "sweetalert2";
 
 export default function AdminWithdrawalsPage() {
+  const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const [page, setPage] = useState(1);
   const qc = useQueryClient();
@@ -58,10 +60,7 @@ export default function AdminWithdrawalsPage() {
       qc.invalidateQueries({ queryKey: ["admin-withdrawals"] });
     },
     onError: (err: unknown) => {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : "Action failed";
-      toast.error(typeof msg === "string" ? msg : "Action failed");
+      toast.error(axios.isAxiosError(err) ? errorText(err) : "Action failed");
     },
   });
 
