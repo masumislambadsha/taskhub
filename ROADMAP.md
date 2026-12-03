@@ -1133,6 +1133,8 @@ Record with OBS Studio. Upload to YouTube as unlisted and to Google Drive set to
 
 **Done when:** a friend can run the project locally from the README in 10 minutes without asking you anything.
 
+**Status: README updated; the demo video, demo accounts and the 10-minute run-through are not done.** The README now has the current architecture (the Docker stack with two web and two realtime instances, the worker, Redis, MongoDB and the monitoring profile) with a short explanation of each part, links to all six ADRs and the new documents, the real test counts and how to run each kind of test, rows in the problems table for the newer fixes, and a "Numbers, and what has not been measured" section that lists only what was measured here and says plainly what was not (load-test throughput, chaos tests, AI accuracy, search quality with a real embeddings model, Lighthouse). **Not done:** a demo video (it needs a running deployment and a recording), nightly-reset demo accounts, Lighthouse scores, screenshots or GIFs, and anyone actually following the "run locally" steps from scratch to see whether they take 10 minutes.
+
 ## 4.6 Security review and write-up
 
 **Goal:** show that you can find and fix weaknesses in your own system.
