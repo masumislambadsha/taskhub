@@ -8,5 +8,5 @@ import { describeApiError } from "./error-codes";
 export function useApiError() {
   const t = useTranslations("errors");
   return (err: unknown) =>
-    describeApiError(t, axios.isAxiosError(err) ? err.response?.data?.error : undefined);
+    axios.isAxiosError(err) ? describeApiError(t, err.response?.data?.error, err.response?.status) : describeApiError(t, undefined);
 }

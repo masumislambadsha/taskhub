@@ -10,6 +10,7 @@ import { registerSchema, RegisterFormData } from "@/lib/validators/auth";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import axios from "axios";
+import { useApiError } from "@/lib/use-api-error";
 import { getDeviceId } from "@/lib/device-id";
 import { useTranslations } from "next-intl";
 
@@ -47,6 +48,7 @@ const Divider = ({ label = "or" }: { label?: string }) => (
 
 function RegisterForm() {
   const t = useTranslations("auth.register");
+  const errorText = useApiError();
   const router = useRouter();
   const params = useSearchParams();
   const [step, setStep] = useState(params.get("role") ? 2 : 1);
@@ -93,10 +95,7 @@ function RegisterForm() {
         data.role === "buyer" ? "/buyer/dashboard" : "/worker/dashboard",
       );
     } catch (err: unknown) {
-      const msg = axios.isAxiosError(err)
-        ? err.response?.data?.error
-        : t("failed");
-      toast.error(typeof msg === "string" ? msg : t("failed"));
+      toast.error(axios.isAxiosError(err) ? errorText(err) : t("failed"));
     } finally {
       setLoading(false);
     }
