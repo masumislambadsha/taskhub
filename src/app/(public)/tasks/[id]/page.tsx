@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
 import { auth } from "@/lib/auth";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
+import { bn as dateFnsBn } from "date-fns/locale";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import { categoryKey } from "@/lib/task-categories";
+import type { Locale } from "@/i18n/config";
 import { MdChat, MdToll } from "react-icons/md";
 import CountUp from "@/components/ui/CountUp";
 import { getConversationId } from "@/lib/conversation";
@@ -31,6 +36,16 @@ export default async function PublicTaskDetailPage({
 }) {
   const { id } = await params;
   const session = await auth();
+  const t = await getTranslations("publicTask");
+  const tt = await getTranslations("taskForm");
+  const ts = await getTranslations("status");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const categoryName = (name: string) => {
+    const key = categoryKey(name);
+    return key ? tt(`categories.${key}`) : name;
+  };
+  const statusName = (s: string) => (ts.has(s) ? ts(s) : s);
 
   let task: TaskDoc | null = null;
 
@@ -68,11 +83,11 @@ export default async function PublicTaskDetailPage({
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-16">
       <nav className="text-xs text-primary/40 mb-6 flex items-center gap-2">
         <Link href="/" className="hover:text-primary transition-colors">
-          Home
+          {t("home")}
         </Link>
         <span>/</span>
         <Link href="/tasks" className="hover:text-primary transition-colors">
-          Tasks
+          {t("tasks")}
         </Link>
         <span>/</span>
         <span className="text-primary/70 truncate max-w-[16rem]">
@@ -100,36 +115,36 @@ export default async function PublicTaskDetailPage({
               </h1>
               {task.category && (
                 <span className="text-xs bg-secondary/10 text-secondary px-3 py-1 rounded-full whitespace-nowrap">
-                  {task.category}
+                  {categoryName(task.category)}
                 </span>
               )}
             </div>
-            <p className="text-xs text-primary/40 mb-6">Posted by {task.buyerName}</p>
+            <p className="text-xs text-primary/40 mb-6">{t("postedBy", { name: task.buyerName })}</p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">Payout</div>
+                <div className="text-xs text-primary/50 mb-1">{t("payout")}</div>
                 <div className="font-bold text-secondary flex items-center justify-center gap-1">
                   <MdToll className="text-sm text-amber-500" />
-                  <CountUp value={task.payableAmount} />
+                  <CountUp value={task.payableAmount} locale={locale} />
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">Slots Left</div>
+                <div className="text-xs text-primary/50 mb-1">{t("slotsLeft")}</div>
                 <div className="font-bold text-primary">
-                  <CountUp value={remaining} />
+                  <CountUp value={remaining} locale={locale} />
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">Deadline</div>
+                <div className="text-xs text-primary/50 mb-1">{t("deadline")}</div>
                 <div className="font-bold text-primary text-xs">
-                  {format(deadline, "MMM d, yyyy")}
+                  {formatDate(deadline, locale)}
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">Time Left</div>
+                <div className="text-xs text-primary/50 mb-1">{t("timeLeft")}</div>
                 <div className="font-bold text-primary text-xs">
-                  {formatDistanceToNow(deadline)}
+                  {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
                 </div>
               </div>
             </div>
@@ -137,7 +152,7 @@ export default async function PublicTaskDetailPage({
             <div className="space-y-8">
               <div>
                 <h2 className="font-headline font-bold text-primary mb-3 text-lg">
-                  Description / Overview
+                  {t("description")}
                 </h2>
                 <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
                   {task.details}
@@ -146,7 +161,7 @@ export default async function PublicTaskDetailPage({
 
               <div>
                 <h2 className="font-headline font-bold text-primary mb-3 text-lg">
-                  Submission Instructions
+                  {t("instructions")}
                 </h2>
                 <div className="bg-secondary/5 border border-secondary/20 rounded-xl p-5">
                   <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
@@ -158,12 +173,7 @@ export default async function PublicTaskDetailPage({
               <div className="bg-accent/15 border border-accent rounded-xl p-5 text-sm text-primary/70 flex items-start gap-3">
                 <MdChat className="text-secondary mt-0.5 shrink-0" />
                 <p>
-                  Have a question about this task?{" "}
-                  {isWorker ? (
-                    "Open a conversation with the buyer from your dashboard to ask before you apply."
-                  ) : (
-                    "Register as a worker to message the buyer directly and apply for this task."
-                  )}
+                  {t("question")} {isWorker ? t("questionWorker") : t("questionOther")}
                 </p>
               </div>
             </div>
@@ -173,38 +183,38 @@ export default async function PublicTaskDetailPage({
         <aside className="lg:col-span-1 space-y-6">
           <div className="bg-primary rounded-2xl p-6 md:p-8 text-white sticky lg:top-28">
             <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2">
-              Reward
+              {t("reward")}
             </p>
             <p className="font-headline text-3xl font-extrabold flex items-center gap-2 mb-4">
               <MdToll className="text-amber-400" />
-              {task.payableAmount}{" "}
+              {n(task.payableAmount)}{" "}
               <span className="text-base font-bold text-white/60">
-                coins / task
+                {t("perTask")}
               </span>
             </p>
 
             <div className="space-y-3 text-sm text-white/80 mb-6">
               <div className="flex justify-between">
-                <span className="text-white/50">Workers needed</span>
+                <span className="text-white/50">{t("workersNeeded")}</span>
                 <span className="font-bold text-white">
-                  {task.requiredWorkers}
+                  {n(task.requiredWorkers)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/50">Slots remaining</span>
-                <span className="font-bold text-white">{remaining}</span>
+                <span className="text-white/50">{t("slotsRemaining")}</span>
+                <span className="font-bold text-white">{n(remaining)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/50">Deadline</span>
+                <span className="text-white/50">{t("deadline")}</span>
                 <span className="font-bold text-white">
-                  {format(deadline, "MMM d, yyyy")}
+                  {formatDate(deadline, locale)}
                 </span>
               </div>
             </div>
 
             {task.status !== "open" || remaining <= 0 ? (
               <div className="bg-white/10 border border-white/20 rounded-xl p-4 text-center text-sm font-semibold">
-                This task is no longer accepting submissions.
+                {t("closed")}
               </div>
             ) : isWorker ? (
               <div className="space-y-3">
@@ -212,25 +222,24 @@ export default async function PublicTaskDetailPage({
                   href={`/worker/tasks/${String(task._id)}`}
                   className="block w-full text-center bg-secondary text-white py-3.5 rounded-xl font-bold hover:scale-95 transition-transform"
                 >
-                  Apply & Submit Work
+                  {t("apply")}
                 </Link>
                 <Link
                   href={`/worker/messages?conv=${getConversationId(String(task._id), String(session.user.id), String(task.buyerId))}&taskId=${String(task._id)}&taskTitle=${encodeURIComponent(task.title)}&otherId=${String(task.buyerId)}&otherName=${encodeURIComponent(task.buyerName)}`}
                   className="block w-full text-center bg-white/10 border border-white/20 text-white py-3.5 rounded-xl font-bold hover:bg-white/20 transition-colors"
                 >
-                  Message Buyer
+                  {t("message")}
                 </Link>
               </div>
             ) : isBuyer ? (
               <div className="bg-white/10 border border-white/20 rounded-xl p-4 text-sm text-center">
-                You are signed in as a buyer.{" "}
-                <Link
-                  href="/register?role=worker"
-                  className="font-bold underline"
-                >
-                  Register as a worker
-                </Link>{" "}
-                to apply for tasks.
+                {t.rich("buyerNote", {
+                  link: (chunks) => (
+                    <Link href="/register?role=worker" className="font-bold underline">
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </div>
             ) : (
               <div className="space-y-3">
@@ -238,13 +247,13 @@ export default async function PublicTaskDetailPage({
                   href={`/register?role=worker`}
                   className="block w-full text-center bg-secondary text-white py-3.5 rounded-xl font-bold hover:scale-95 transition-transform"
                 >
-                  Sign up as Worker to Apply
+                  {t("signup")}
                 </Link>
                 <Link
                   href="/login"
                   className="block w-full text-center bg-white/10 border border-white/20 text-white py-3.5 rounded-xl font-bold hover:bg-white/20 transition-colors"
                 >
-                  Log in
+                  {t("login")}
                 </Link>
               </div>
             )}
@@ -252,31 +261,31 @@ export default async function PublicTaskDetailPage({
 
           <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6">
             <h3 className="font-headline font-bold text-primary mb-4">
-              Key Information
+              {t("keyInfo")}
             </h3>
             <ul className="space-y-3 text-sm">
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">Category</span>
+                <span className="text-primary/50">{t("category")}</span>
                 <span className="font-semibold text-primary text-right">
-                  {task.category ?? "General"}
+                  {task.category ? categoryName(task.category) : t("general")}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">Status</span>
+                <span className="text-primary/50">{t("status")}</span>
                 <span className="font-semibold text-secondary capitalize">
-                  {task.status}
+                  {statusName(task.status)}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">Posted by</span>
+                <span className="text-primary/50">{t("postedByLabel")}</span>
                 <span className="font-semibold text-primary text-right">
                   {task.buyerName}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">Slots filled</span>
+                <span className="text-primary/50">{t("slotsFilled")}</span>
                 <span className="font-semibold text-primary">
-                  {task.filledWorkers} / {task.requiredWorkers}
+                  {n(task.filledWorkers)} / {n(task.requiredWorkers)}
                 </span>
               </li>
             </ul>
@@ -289,53 +298,51 @@ export default async function PublicTaskDetailPage({
           <div className="flex items-end justify-between mb-6">
             <div>
               <h2 className="font-headline text-2xl font-bold text-primary">
-                Related tasks
+                {t("related")}
               </h2>
               <p className="text-primary/50 text-sm mt-1">
-                {task.category
-                  ? `More tasks in ${task.category}`
-                  : "More open tasks on the platform"}
+                {task.category ? t("moreIn", { category: categoryName(task.category) }) : t("moreOpen")}
               </p>
             </div>
             <Link
               href="/tasks"
               className="text-secondary font-bold text-sm hover:underline shrink-0"
             >
-              View all tasks
+              {t("viewAll")}
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {related.map((t) => (
+            {related.map((rt) => (
               <Link
-                key={String(t!._id)}
-                href={`/tasks/${String(t!._id)}`}
+                key={String(rt._id)}
+                href={`/tasks/${String(rt._id)}`}
                 className="group bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6 flex flex-col gap-3 hover:border-secondary/40 hover:shadow-md transition-all h-full"
               >
-                {t!.imageUrl && (
+                {rt.imageUrl && (
                   <div className="relative w-full h-36 rounded-lg overflow-hidden shrink-0 bg-background">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={t!.imageUrl}
-                      alt={t!.title}
+                      src={rt.imageUrl}
+                      alt={rt.title}
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />
                   </div>
                 )}
                 <h3 className="font-bold text-primary leading-snug line-clamp-2 group-hover:text-secondary transition-colors">
-                  {t!.title}
+                  {rt.title}
                 </h3>
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-1 font-bold text-secondary">
                     <MdToll className="text-sm text-amber-500" />
-                    <CountUp value={t!.payableAmount} /> coins
+                    {t.rich("coins", { n: () => <CountUp value={rt.payableAmount} locale={locale} /> })}
                   </span>
                   <span className="text-xs text-primary/50">
-                    {t!.requiredWorkers - t!.filledWorkers} slots left
+                    {t("slots", { count: rt.requiredWorkers - rt.filledWorkers, n: n(rt.requiredWorkers - rt.filledWorkers) })}
                   </span>
                 </div>
                 <span className="mt-auto text-center bg-primary text-white py-2 rounded-lg text-xs font-semibold group-hover:bg-primary/90 transition-colors">
-                  View Details
+                  {t("view")}
                 </span>
               </Link>
             ))}
