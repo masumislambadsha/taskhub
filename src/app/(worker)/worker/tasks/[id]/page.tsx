@@ -15,7 +15,11 @@ import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
 import { ITask } from "@/types";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
+import { bn as dateFnsBn } from "date-fns/locale";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { getConversationId } from "@/lib/conversation";
 import { useSession } from "next-auth/react";
@@ -23,6 +27,8 @@ import { useSession } from "next-auth/react";
 const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
 
 export default function TaskDetailPage() {
+  const t = useTranslations("workerTask");
+  const locale = useLocale() as Locale;
   const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const { id } = useParams<{ id: string }>();
@@ -73,9 +79,9 @@ export default function TaskDetailPage() {
       const res = await toast.promise(
         axios.post(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, fd),
         {
-          loading: "Uploading image…",
-          success: "Image uploaded",
-          error: "Image upload failed",
+          loading: t("uploading"),
+          success: t("uploaded"),
+          error: t("uploadFailed"),
         },
       );
       setUploadedUrl(res.data.data.url);
@@ -99,10 +105,10 @@ export default function TaskDetailPage() {
         idem.config(`submit:${id}`),
       );
       idem.done(`submit:${id}`);
-      toast.success("Submission sent! Waiting for buyer review.");
+      toast.success(t("sent"));
       router.push("/worker/submissions");
     } catch (err: unknown) {
-      toast.error(axios.isAxiosError(err) ? errorText(err) : "Submission failed");
+      toast.error(axios.isAxiosError(err) ? errorText(err) : t("failed"));
     } finally {
       setSubmitting(false);
     }
@@ -117,8 +123,16 @@ export default function TaskDetailPage() {
     );
   if (!task)
     return (
-      <div className="text-center py-20 text-primary/40">Task not found</div>
+      <div className="text-center py-20 text-primary/40">{t("notFound")}</div>
     );
+
+  // The shared Zod schema carries English sentences; these are the ones this form can show.
+  const VALIDATION: Record<string, string> = {
+    "Please provide submission details": "needDetails",
+    "At least one proof link is required": "needLink",
+    "Invalid URL": "badUrl",
+  };
+  const validation = (m?: string) => (m && VALIDATION[m] ? t(`validation.${VALIDATION[m]}`) : m);
 
   const remaining = task.requiredWorkers - task.filledWorkers;
   const deadline = new Date(task.completionDate);
@@ -147,34 +161,34 @@ export default function TaskDetailPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">Payout</div>
+            <div className="text-xs text-primary/50 mb-1">{t("payout")}</div>
             <div className="font-bold text-secondary flex items-center justify-center gap-1">
               <MdToll className="text-sm text-amber-500" />
               <CountUp value={task.payableAmount} />
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">Slots Left</div>
+            <div className="text-xs text-primary/50 mb-1">{t("slotsLeft")}</div>
             <div className="font-bold text-primary">
               <CountUp value={remaining} />
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">Deadline</div>
+            <div className="text-xs text-primary/50 mb-1">{t("deadline")}</div>
             <div className="font-bold text-primary text-xs">
-              {format(deadline, "MMM d, yyyy")}
+              {formatDate(deadline, locale)}
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">Time Left</div>
+            <div className="text-xs text-primary/50 mb-1">{t("timeLeft")}</div>
             <div className="font-bold text-primary text-xs">
-              {formatDistanceToNow(deadline)}
+              {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
             </div>
           </div>
         </div>
 
         <div>
-          <h3 className="font-bold text-primary mb-2">Description</h3>
+          <h3 className="font-bold text-primary mb-2">{t("description")}</h3>
           <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
             {task.details}
           </p>
@@ -182,7 +196,7 @@ export default function TaskDetailPage() {
 
         <div>
           <h3 className="font-bold text-primary mb-2">
-            Submission Instructions
+            {t("instructions")}
           </h3>
           <div className="bg-secondary/5 border border-secondary/20 rounded-lg p-4">
             <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
@@ -192,7 +206,7 @@ export default function TaskDetailPage() {
         </div>
 
         <div className="flex items-center justify-between">
-          <p className="text-xs text-primary/40">Posted by {task.buyerName}</p>
+          <p className="text-xs text-primary/40">{t("postedBy", { name: task.buyerName })}</p>
           {session?.user && (
             <button
               onClick={() => {
@@ -208,7 +222,7 @@ export default function TaskDetailPage() {
               className="flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-primary border border-secondary/30 hover:border-primary/30 px-3 py-1.5 rounded-lg transition-colors"
             >
               <MdChat className="text-sm" />
-              Message Buyer
+              {t("messageBuyer")}
             </button>
           )}
         </div>
@@ -217,35 +231,35 @@ export default function TaskDetailPage() {
       {task.status !== "open" || remaining <= 0 ? (
         <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
           <p className="text-yellow-800 font-semibold">
-            This task is no longer accepting submissions.
+            {t("closed")}
           </p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
           <h2 className="font-bold text-primary text-lg mb-5">
-            Submit Your Work
+            {t("submitTitle")}
           </h2>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Submission Details
+                {t("details")}
               </label>
               <textarea
                 {...register("details")}
                 rows={4}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm resize-none"
-                placeholder="Describe what you did and provide any relevant details…"
+                placeholder={t("detailsPlaceholder")}
               />
               {errors.details && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.details.message}
+                  {validation(errors.details.message)}
                 </p>
               )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Proof Links <span className="text-primary/40"></span>
+                {t("proofLinks")} <span className="text-primary/40"></span>
               </label>
               {links.map((link, i) => (
                 <div key={i} className="flex gap-2 mb-2">
@@ -272,19 +286,19 @@ export default function TaskDetailPage() {
                 onClick={() => updateLinks([...links, ""])}
                 className="text-xs text-secondary hover:text-primary flex items-center gap-1 mt-2"
               >
-                <MdAdd className="text-sm" /> Add another link
+                <MdAdd className="text-sm" /> {t("addLink")}
               </button>
 
               {errors.proofLinks && (
                 <p className="text-red-500 text-xs mt-1">
-                  {errors.proofLinks.message || "Invalid or missing links"}
+                  {validation(errors.proofLinks.message) || t("badLinks")}
                 </p>
               )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                Proof Image <span className="text-primary/40">(optional)</span>
+                {t("proofImage")} <span className="text-primary/40">{t("optional")}</span>
               </label>
               <input
                 ref={fileInputRef}
@@ -297,7 +311,7 @@ export default function TaskDetailPage() {
                 <div className="relative rounded-lg overflow-hidden border border-primary/20 bg-background">
                   <img
                     src={imagePreview}
-                    alt="Proof preview"
+                    alt={t("previewAlt")}
                     className="w-full h-40 object-cover"
                   />
                   <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
@@ -306,7 +320,7 @@ export default function TaskDetailPage() {
                       onClick={() => fileInputRef.current?.click()}
                       className="bg-white text-primary text-xs font-semibold px-3 py-1.5 rounded-lg"
                     >
-                      Change
+                      {t("change")}
                     </button>
                     <button
                       type="button"
@@ -316,13 +330,13 @@ export default function TaskDetailPage() {
                       }}
                       className="bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
                     >
-                      Remove
+                      {t("remove")}
                     </button>
                   </div>
                   {imageUploading && (
                     <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
                       <span className="text-sm text-primary/60 font-medium animate-pulse">
-                        Uploading…
+                        {t("uploadingShort")}
                       </span>
                     </div>
                   )}
@@ -335,7 +349,7 @@ export default function TaskDetailPage() {
                 >
                   <MdAddPhotoAlternate className="text-3xl" />
                   <span className="text-sm font-medium">
-                    Click to upload proof image
+                    {t("clickUpload")}
                   </span>
                 </button>
               )}
@@ -346,7 +360,7 @@ export default function TaskDetailPage() {
               disabled={submitting}
               className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
             >
-              {submitting ? "Submitting…" : "Submit Work"}
+              {submitting ? t("submitting") : t("submit")}
             </button>
           </form>
         </div>
