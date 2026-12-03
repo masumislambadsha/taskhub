@@ -372,3 +372,36 @@ Run the VPS in parallel on its own subdomain first, and only then move the real 
 11. **Cutover:** lower the DNS TTL a day ahead. Point the real domain's A record at the VPS (or change the Vercel domain to the new one). Run `certbot --nginx` for the final name.
 12. **Watch** logs and Sentry for a day. Keep Vercel and Render running, and do not delete them until the VPS has been verified. Rolling back the switch is a DNS change.
 13. Afterwards: remove the old Stripe endpoint and OAuth redirect URIs, shut down Vercel and Render, remove their Atlas IP entries, and redirect the old Vercel URL to the new domain (ROADMAP 4.4).
+
+## Backups and restore (roadmap 4.4)
+
+Atlas's free tier has no automated backups, so a nightly `mongodump` goes to S3-compatible storage
+(Cloudflare R2 or Backblaze B2 both have a free tier). Scripts: `scripts/backup-mongo.sh` and
+`scripts/restore-mongo.sh`. They need `mongodump`, `mongorestore` (MongoDB Database Tools) and the `aws` CLI on the VPS.
+
+Set these in the deploy user's `.env` (mode 600), then add the cron line:
+
+| Variable | Meaning |
+|---|---|
+| `MONGODB_URI` | The production database |
+| `BACKUP_BUCKET` | `s3://my-bucket/taskhub` |
+| `BACKUP_S3_ENDPOINT` | For R2 or B2: `https://<account>.r2.cloudflarestorage.com` |
+| `BACKUP_KEEP_DAYS` | Default 14 |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | The storage's keys (a key that can only write and delete in this bucket) |
+
+```bash
+17 2 * * * cd /opt/taskhub && set -a && . ./.env && set +a && ./scripts/backup-mongo.sh >> /var/log/taskhub-backup.log 2>&1
+```
+
+The script refuses to upload a dump under 1 KB, deletes a backup only after the new one is uploaded, and keeps the URI
+off the command line. Put the log file's age and the newest backup's date on your uptime monitor.
+
+**Restore drill (do this once, then every quarter).** Restore into a throw-away database, never production:
+
+```bash
+RESTORE_URI="mongodb+srv://.../taskhub_restore_test" ./scripts/restore-mongo.sh latest
+MONGODB_URI="mongodb+srv://.../taskhub_restore_test" npm run ledger:reconcile
+```
+
+The restore is only proven when the reconcile report says `ok`. The script refuses a `RESTORE_URI` equal to
+`MONGODB_URI` unless `I_KNOW_THIS_IS_PRODUCTION=yes` is set. Write the date of the last successful drill here: _not yet done_.
