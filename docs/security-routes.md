@@ -35,6 +35,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/outbox` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events` | GET | admin |  |
+| `/api/v1/admin/referrals` | GET | admin (read-only demo admin allowed) | Counts by status, block reasons and the total cost in coins. No personal data. |
 | `/api/v1/admin/stats` | GET | admin |  |
 | `/api/v1/admin/tasks` | GET,PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/users/[id]/mfa-reset` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
@@ -88,6 +89,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/user/earning-limits` | GET | session |  |
 | `/api/v1/user/privacy` | GET,PATCH | session |  |
 | `/api/v1/user/profile` | GET,PATCH | session |  |
+| `/api/v1/user/referrals` | GET | session | The user's own code, link and counts. Block reasons are never returned. |
 | `/api/v1/user/trust` | GET | session |  |
 | `/api/v1/wallet/transactions` | GET | session |  |
 | `/api/v1/withdrawals/[id]/approve` | PATCH | admin + step-up 2FA (read-only demo admin refused) |  |

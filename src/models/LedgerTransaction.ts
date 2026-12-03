@@ -9,6 +9,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 export const LEDGER_TX_TYPES = [
   "topup",
   "signup_bonus",
+  "referral_reward",
   "task_fund",
   "task_adjust",
   "task_reprice",
