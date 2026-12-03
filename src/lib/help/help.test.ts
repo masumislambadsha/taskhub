@@ -15,7 +15,7 @@ import { createUser, startTestDb } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { hashEmbedder } from "@/lib/search/embeddings";
 import evalSet from "../../../content/help-eval.json";
-import { answerQuestion, DECLINE_TEXT, NO_ANSWER_MARKER, runTool, SYSTEM_PROMPT, TOOLS } from "./answer";
+import { answerQuestion, DECLINE_TEXT, DECLINE_TEXT_BN, declineTextFor, NO_ANSWER_MARKER, runTool, SYSTEM_PROMPT, TOOLS } from "./answer";
 import { chunkArticle, titleOf } from "./chunk";
 import { HELP_DIR, ingestHelp } from "./ingest";
 import { retrieve } from "./retrieve";
@@ -131,6 +131,13 @@ describe("answerQuestion", () => {
     expect(req).not.toHaveProperty("temperature");
     expect(req).not.toHaveProperty("output_config.format"); // citations cannot combine with structured output
     expect(await AiUsage.findOne({}).lean()).toMatchObject({ feature: "help-bot", verdict: "answered" });
+  });
+
+  it("declines in the language of the question, and tells the model to answer in it", async () => {
+    expect(declineTextFor("Why is my withdrawal pending?")).toBe(DECLINE_TEXT);
+    expect(declineTextFor("আমার উত্তোলন কেন আটকে আছে?")).toBe(DECLINE_TEXT_BN);
+    expect(await answerQuestion("u1", "আজকের আবহাওয়া কেমন?", { client: fake(reply([{ type: "text", text: NO_ANSWER_MARKER }])).client, retrieveFn: async () => [] })).toMatchObject({ declined: true, text: DECLINE_TEXT_BN });
+    expect(SYSTEM_PROMPT).toMatch(/Bangla script/);
   });
 
   it("declines when the model says NO_ANSWER, when nothing is retrieved (no model call), and when an answer cites nothing", async () => {
