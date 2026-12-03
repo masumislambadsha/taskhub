@@ -4,6 +4,7 @@ import { MdAccountCircle, MdLock, MdVisibility, MdVisibilityOff } from 'react-ic
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
+import { useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 import PushSettings from "@/components/notifications/PushSettings";
 import toast from "react-hot-toast";
@@ -35,6 +36,8 @@ function Section({
 }
 
 export default function WorkerSettingsPage() {
+  const t = useTranslations("settings");
+  const ts = useTranslations("status");
   const errorText = useApiError();
   const { data: session } = useSession();
   const [pwForm, setPwForm] = useState({
@@ -50,11 +53,11 @@ export default function WorkerSettingsPage() {
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (pwForm.newPassword !== pwForm.confirmPassword) {
-      toast.error("New passwords do not match");
+      toast.error(t("mismatch"));
       return;
     }
     if (pwForm.newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters");
+      toast.error(t("tooShort"));
       return;
     }
     setPwLoading(true);
@@ -63,7 +66,7 @@ export default function WorkerSettingsPage() {
         currentPassword: pwForm.currentPassword,
         newPassword: pwForm.newPassword,
       });
-      toast.success("Password updated successfully");
+      toast.success(t("updated"));
       setPwForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
       toast.error(errorText(err));
@@ -76,56 +79,56 @@ export default function WorkerSettingsPage() {
     <div className="space-y-6 max-w-2xl mx-auto">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Settings
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Manage your account security and preferences.
+          {t("subtitle")}
         </p>
       </div>
 
       <Section
         icon={MdAccountCircle}
-        title="Account Info"
-        subtitle="Your current account details"
+        title={t("accountInfo")}
+        subtitle={t("accountInfoBody")}
       >
         <div className="space-y-3">
           <div className="flex justify-between items-center py-2 border-b border-primary/5">
-            <span className="text-sm text-primary/60">Name</span>
+            <span className="text-sm text-primary/60">{t("name")}</span>
             <span className="text-sm font-semibold text-primary">
               {session?.user?.name ?? "—"}
             </span>
           </div>
           <div className="flex justify-between items-center py-2 border-b border-primary/5">
-            <span className="text-sm text-primary/60">Email</span>
+            <span className="text-sm text-primary/60">{t("email")}</span>
             <span className="text-sm font-semibold text-primary">
               {session?.user?.email ?? "—"}
             </span>
           </div>
           <div className="flex justify-between items-center py-2">
-            <span className="text-sm text-primary/60">Role</span>
+            <span className="text-sm text-primary/60">{t("role")}</span>
             <span className="text-sm font-semibold text-primary capitalize">
-              {session?.user?.role ?? "worker"}
+              {ts(session?.user?.role ?? "worker")}
             </span>
           </div>
         </div>
         <p className="text-xs text-primary/40 mt-4">
-          To update your name or photo, visit your{" "}
+          {t("profileHintBefore")}{" "}
           <a href="/worker/profile" className="text-secondary hover:underline">
-            profile page
+            {t("profilePage")}
           </a>
-          .
+          {t("profileHintAfter")}
         </p>
       </Section>
 
       <Section
         icon={MdLock}
-        title="Change Password"
-        subtitle="Update your login password"
+        title={t("changePassword")}
+        subtitle={t("changePasswordBody")}
       >
         <form onSubmit={handlePasswordChange} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
-              Current Password
+              {t("current")}
             </label>
             <div className="relative">
               <input
@@ -154,7 +157,7 @@ export default function WorkerSettingsPage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
-                New Password
+                {t("new")}
               </label>
               <div className="relative">
                 <input
@@ -183,7 +186,7 @@ export default function WorkerSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
-                Confirm Password
+                {t("confirm")}
               </label>
               <div className="relative">
                 <input
@@ -216,11 +219,11 @@ export default function WorkerSettingsPage() {
             disabled={pwLoading}
             className="bg-primary text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-primary/90 transition-colors disabled:opacity-60"
           >
-            {pwLoading ? "Updating…" : "Update Password"}
+            {pwLoading ? t("updating") : t("update")}
           </button>
         </form>
       </Section>
-      <Section icon={MdLock} title="Notifications" subtitle="Get a push message on this device, even when TaskHub is closed">
+      <Section icon={MdLock} title={t("notifications")} subtitle={t("notificationsBody")}>
         <PushSettings />
       </Section>
     </div>
