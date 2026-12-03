@@ -37,3 +37,10 @@ groups:
         labels: { severity: page }
         annotations:
           summary: "Ledger reconciliation found a mismatch: stop and investigate before anything else"
+      # The daily budget is a hard stop (AI features turn off when it is reached); this warns before that.
+      - alert: AiBudgetNearlyUsed
+        expr: max(taskhub_ai_budget_usd) > 0 and sum(max by (feature) (taskhub_ai_spend_usd_today)) / max(taskhub_ai_budget_usd) > 0.8
+        for: 5m
+        labels: { severity: warn }
+        annotations:
+          summary: "More than 80% of today's AI budget is spent"

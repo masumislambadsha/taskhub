@@ -308,6 +308,39 @@
           "legendFormat": "{{job}} {{instance}}"
         }
       ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "AI spend today by feature (USD) vs budget",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (feature) (taskhub_ai_spend_usd_today)",
+          "legendFormat": "{{feature}}"
+        },
+        {
+          "refId": "B",
+          "expr": "max(taskhub_ai_budget_usd)",
+          "legendFormat": "daily budget"
+        }
+      ]
     }
   ],
   "tags": [
