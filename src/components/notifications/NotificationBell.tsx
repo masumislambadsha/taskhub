@@ -13,8 +13,14 @@ import axios from "axios";
 import { INotification } from "@/types";
 import { useSocket } from "@/hooks/useSocket";
 import { formatDistanceToNow } from "date-fns";
+import { bn as dateFnsBn } from "date-fns/locale";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default function NotificationBell() {
+  const t = useTranslations("bell");
+  const locale = useLocale() as Locale;
   const dispatch = useDispatch();
   const open = useSelector((s: RootState) => s.ui.notificationPanelOpen);
   const dropRef = useRef<HTMLDivElement>(null);
@@ -61,12 +67,13 @@ export default function NotificationBell() {
     <div className="relative">
       <button
         onClick={handleToggle}
+        aria-label={t("title")}
         className="bell-btn relative p-2 rounded-lg hover:bg-primary/5 text-primary transition-colors"
       >
         <MdNotifications className="text-2xl" />
         {unread > 0 && (
           <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-            {unread > 9 ? "9+" : unread}
+            {unread > 9 ? `${formatNumber(9, locale)}+` : formatNumber(unread, locale)}
           </span>
         )}
       </button>
@@ -77,14 +84,14 @@ export default function NotificationBell() {
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-primary/5">
             <span className="font-bold text-primary text-sm">
-              Notifications
+              {t("title")}
             </span>
             {unread > 0 && (
               <button
                 onClick={() => readAll.mutate()}
                 className="text-xs text-secondary hover:underline"
               >
-                Mark all read
+                {t("markAll")}
               </button>
             )}
           </div>
@@ -94,7 +101,7 @@ export default function NotificationBell() {
           >
             {!data?.length ? (
               <p className="text-center text-primary/40 text-sm py-8">
-                No notifications
+                {t("none")}
               </p>
             ) : (
               data.map((n) => (
@@ -108,6 +115,7 @@ export default function NotificationBell() {
                   <p className="text-xs text-primary/40 mt-1">
                     {formatDistanceToNow(new Date(n.createdAt), {
                       addSuffix: true,
+                      ...(locale === "bn" ? { locale: dateFnsBn } : {}),
                     })}
                   </p>
                 </div>

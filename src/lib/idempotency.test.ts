@@ -106,9 +106,17 @@ describe("withIdempotency", () => {
       return NextResponse.json({ done: true }, { status: 201 });
     });
 
-    const calls = Array.from({ length: 8 }, () => withIdempotency(request({ a: 1 }), "u1", h));
-    // Let every call reach the claim step while the first handler is still running.
-    await new Promise((r) => setTimeout(r, 200));
+    let rejected = 0;
+    const calls = Array.from({ length: 8 }, () =>
+      withIdempotency(request({ a: 1 }), "u1", h).then((res) => {
+        if (res.status === 409) rejected++;
+        return res;
+      }),
+    );
+    // Release the first handler only once the other seven have been turned away,
+    // so no call can arrive after it finished and get a stored replay instead.
+    const deadline = Date.now() + 10_000;
+    while (rejected < 7 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
     release();
     const results = await Promise.all(calls);
 
