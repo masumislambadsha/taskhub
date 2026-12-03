@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
-import Dispute, { ACTIVE_DISPUTE_STATUSES, DISPUTE_STATUSES } from "@/models/Dispute";
+import Dispute, { ACTIVE_DISPUTE_STATUSES, DISPUTE_STATUSES, type DisputeStatus } from "@/models/Dispute";
 import Submission from "@/models/Submission";
 import { ADMIN_SLA_MS } from "@/lib/ledger/flows/disputes";
 
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     status === "all"
       ? {}
       : status && (DISPUTE_STATUSES as readonly string[]).includes(status)
-        ? { status }
+        ? { status: status as DisputeStatus }
         : { status: { $in: ACTIVE_DISPUTE_STATUSES } };
   const disputes = await Dispute.find(filter).sort("createdAt").limit(200).lean();
   const subs = await Submission.find({ _id: { $in: disputes.map((d) => d.submissionId) } })

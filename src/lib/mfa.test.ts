@@ -56,7 +56,7 @@ beforeEach(async () => {
 const MIN = 60_000;
 const SID = "session-1";
 
-async function admin(role = "admin") {
+async function admin(role: "worker" | "buyer" | "admin" | "demo_admin" = "admin") {
   return User.create({ name: role, email: `${role}-${Math.random()}@example.test`, role });
 }
 

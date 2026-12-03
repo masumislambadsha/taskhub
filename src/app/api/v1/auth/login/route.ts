@@ -1,83 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import { connectDB } from "@/lib/db";
-import User from "@/models/User";
-import { loginSchema } from "@/lib/validators/auth";
 import { encode } from "next-auth/jwt";
+import { loginSchema } from "@/lib/validators/auth";
+import { authorizeCredentials, LoginRateLimited } from "@/lib/credentials-login";
+import { rateLimitedResponse } from "@/lib/ratelimit";
+import { logger } from "@/lib/logger";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
   return url.startsWith("https://") ? "__Secure-authjs.session-token" : "authjs.session-token";
 }
 
+/**
+ * Token sign-in for the mobile app. It goes through the same `authorizeCredentials` as the web
+ * form, so it has the same limits (5 tries per account and 30 per IP in 15 minutes), the same
+ * suspended-account check and the same device and IP recording. Without that, this endpoint
+ * would let anyone guess passwords without limit.
+ */
 export async function POST(req: NextRequest) {
   try {
     const text = await req.text();
     let body: unknown = {};
-    try { body = JSON.parse(text); } catch {}
+    try {
+      body = JSON.parse(text);
+    } catch {
+      // handled by the schema below
+    }
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.flatten() },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    await connectDB();
-    const { email, password } = parsed.data;
-
-    const user = await User.findOne({ email });
-    if (!user || !user.passwordHash) {
-      return NextResponse.json(
-        { error: "Invalid email or password" },
-        { status: 401 },
-      );
+    let user;
+    try {
+      user = await authorizeCredentials(parsed.data, { headers: req.headers });
+    } catch (err) {
+      if (err instanceof LoginRateLimited) return rateLimitedResponse(err.retryAfterSeconds);
+      if (err instanceof Error && err.message === "Account suspended") {
+        return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+      }
+      throw err;
     }
-
-    if (user.status === "suspended") {
-      return NextResponse.json(
-        { error: "Account suspended" },
-        { status: 403 },
-      );
-    }
-
-    const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Invalid email or password" },
-        { status: 401 },
-      );
-    }
+    if (!user) return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
 
     const token = await encode({
       salt: getJwtSalt(),
       secret: process.env.NEXTAUTH_SECRET!,
-      token: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        coins: user.coins,
-        picture: user.photoUrl,
-      },
+      token: { id: user.id, name: user.name, email: user.email, role: user.role, coins: user.coins, picture: user.image },
     });
 
     return NextResponse.json({
       token,
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        photoUrl: user.photoUrl,
-        role: user.role,
-        coins: user.coins,
-      },
+      user: { id: user.id, name: user.name, email: user.email, photoUrl: user.image, role: user.role, coins: user.coins },
     });
   } catch (error) {
-    console.error("Login error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    logger.error({ err: error }, "mobile login failed");
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
