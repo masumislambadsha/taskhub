@@ -11,10 +11,16 @@ import { coinsToUsdWithdraw } from "@/lib/coins";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default async function LeaderboardPage() {
   // The leaderboard renders per request so it is always current.
   await connection();
+  const t = await getTranslations("leaderboard");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
 
   await connectDB();
 
@@ -69,16 +75,15 @@ export default async function LeaderboardPage() {
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center space-y-4">
           <span className="inline-block bg-white/10 text-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full mb-2">
-            Hall of Fame
+            {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-tight">
-            Top Earners
+            {t("title")}
             <br />
-            <span className="text-secondary/80">This Month</span>
+            <span className="text-secondary/80">{t("titleAccent")}</span>
           </h1>
           <p className="text-white/50 text-sm max-w-xl mx-auto leading-relaxed">
-            The highest-earning workers on TaskHub, ranked by total coins earned
-            through approved submissions. Could your name be here?
+            {t("subtitle")}
           </p>
         </div>
       </section>
@@ -107,10 +112,10 @@ export default async function LeaderboardPage() {
                 {topWorkers[1].workerName}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/40 mt-0.5">
-                {topWorkers[1].totalTasks} tasks
+                {t("tasks", { n: n(topWorkers[1].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
-                {topWorkers[1].totalCoins.toLocaleString()} coins
+                {t("coins", { n: n(topWorkers[1].totalCoins) })}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/30">
                 {coinsToUsdWithdraw(topWorkers[1].totalCoins)}
@@ -137,16 +142,16 @@ export default async function LeaderboardPage() {
                 {topWorkers[0].workerName}
               </p>
               <p className="text-[10px] sm:text-[11px] text-white/40 mt-0.5">
-                {topWorkers[0].totalTasks} tasks
+                {t("tasks", { n: n(topWorkers[0].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-sm">
-                {topWorkers[0].totalCoins.toLocaleString()} coins
+                {t("coins", { n: n(topWorkers[0].totalCoins) })}
               </p>
               <p className="text-[10px] sm:text-[11px] text-white/30">
                 {coinsToUsdWithdraw(topWorkers[0].totalCoins)}
               </p>
               <span className="inline-block mt-3 bg-secondary/20 text-secondary text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-                Top Earner
+                {t("topEarner")}
               </span>
             </div>
 
@@ -170,10 +175,10 @@ export default async function LeaderboardPage() {
                 {topWorkers[2].workerName}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/40 mt-0.5">
-                {topWorkers[2].totalTasks} tasks
+                {t("tasks", { n: n(topWorkers[2].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
-                {topWorkers[2].totalCoins.toLocaleString()} coins
+                {t("coins", { n: n(topWorkers[2].totalCoins) })}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/30">
                 {coinsToUsdWithdraw(topWorkers[2].totalCoins)}
@@ -187,10 +192,10 @@ export default async function LeaderboardPage() {
       <section id="full-rankings" className="max-w-3xl mx-auto px-4 md:px-8 mt-12">
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-headline font-bold text-primary">
-            Full Rankings
+            {t("full")}
           </h2>
           <span className="text-[11px] text-primary/40 font-medium">
-            Top {topWorkers.length} workers
+            {t("topCount", { n: n(topWorkers.length) })}
           </span>
         </div>
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm overflow-hidden">
@@ -200,10 +205,10 @@ export default async function LeaderboardPage() {
               #
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest text-primary/30">
-              Worker
+              {t("worker")}
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest text-primary/30 text-right">
-              Earned
+              {t("earned")}
             </span>
           </div>
           <div className="divide-y divide-primary/5">
@@ -218,7 +223,7 @@ export default async function LeaderboardPage() {
                     <span className="text-lg">{rankStyles[i].label}</span>
                   ) : (
                     <span className="font-bold text-primary/30 text-sm">
-                      {i + 1}
+                      {n(i + 1)}
                     </span>
                   )}
                 </div>
@@ -246,14 +251,14 @@ export default async function LeaderboardPage() {
                     {w.workerName}
                   </p>
                   <p className="text-xs text-primary/40">
-                    {w.totalTasks} approved tasks
+                    {t("approved", { n: n(w.totalTasks) })}
                   </p>
                 </div>
 
                 
                 <div className="text-right shrink-0">
                   <p className="font-headline font-extrabold text-secondary text-sm">
-                    {w.totalCoins.toLocaleString()} coins
+                    {t("coins", { n: n(w.totalCoins) })}
                   </p>
                   <p className="text-xs text-primary/40">
                     {coinsToUsdWithdraw(w.totalCoins)}
@@ -266,7 +271,7 @@ export default async function LeaderboardPage() {
               <div className="px-6 py-16 text-center">
                 <MdLeaderboard className="text-5xl text-primary/20 block mb-3 mx-auto" />
                 <p className="text-primary/40 text-sm">
-                  No data yet. Complete tasks to appear on the leaderboard.
+                  {t("empty")}
                 </p>
               </div>
             )}
@@ -279,10 +284,10 @@ export default async function LeaderboardPage() {
         <div className="bg-primary rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="font-headline text-xl font-extrabold text-white mb-1">
-              Want to be on this list?
+              {t("cta")}
             </h3>
             <p className="text-white/50 text-sm">
-              Start completing tasks today and climb the ranks.
+              {t("ctaBody")}
             </p>
           </div>
           <div className="flex gap-3 shrink-0">
@@ -291,14 +296,14 @@ export default async function LeaderboardPage() {
               className="inline-flex items-center gap-2 bg-secondary text-white p-3 md:px-6 md:py-3 rounded-lg font-bold sm:text-sm text-xs hover:bg-secondary/90 transition-colors"
             >
               <MdArrowForward className="text-base" />
-              Join as Worker
+              {t("join")}
             </Link>
             <Link
               href="/tasks"
               className="inline-flex items-center gap-2 bg-white/10 text-white p-3 md:px-6 md:py-3 rounded-lg font-bold sm:text-sm text-xs hover:bg-white/20 transition-colors"
             >
               <MdTaskAlt className="text-base" />
-              Browse Tasks
+              {t("browse")}
             </Link>
           </div>
         </div>
