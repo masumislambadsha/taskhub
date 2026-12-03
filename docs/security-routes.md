@@ -59,6 +59,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/help/ask` | POST | session |  |
 | `/api/v1/help/feedback` | POST | session |  |
 | `/api/v1/help/ticket` | POST | session |  |
+| `/api/v1/leaderboard/weekly` | GET | public by design | The week's top 10: rank, name and coins only, no emails or IDs. Level L1 and above, no flagged workers, coins from linked buyers excluded; computed at most once a minute. |
 | `/api/v1/leaderboard` | GET | public by design | Read-only: names, coins and approval rate of the top 100 active workers. Emails are not returned. |
 | `/api/v1/messages/[conversationId]` | GET | session |  |
 | `/api/v1/messages` | GET | session |  |
@@ -83,6 +84,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/tasks/search` | GET | session |  |
 | `/api/v1/uploads/imgbb` | POST | session |  |
 | `/api/v1/user/change-password` | POST | session |  |
+| `/api/v1/user/badges` | GET | session (worker) | The worker's own badges and streak. |
 | `/api/v1/user/earning-limits` | GET | session |  |
 | `/api/v1/user/privacy` | GET,PATCH | session |  |
 | `/api/v1/user/profile` | GET,PATCH | session |  |

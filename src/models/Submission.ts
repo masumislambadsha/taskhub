@@ -102,6 +102,9 @@ const SubmissionSchema = new Schema<ISubmissionDoc>(
 );
 
 SubmissionSchema.index({ taskId: 1, workerId: 1 });
+// The weekly leaderboard and streaks: approved submissions by decision time.
+SubmissionSchema.index({ status: 1, decidedAt: -1 });
+
 // Finding near-duplicate screenshots: submissions that share any dHash chunk,
 // and exact duplicates by SHA-256.
 SubmissionSchema.index({ "proofHashes.chunks": 1, createdAt: -1 });

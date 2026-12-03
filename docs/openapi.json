@@ -807,6 +807,49 @@
         }
       }
     },
+    "/api/v1/leaderboard/weekly": {
+      "get": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "This week's top 10 earners (Dhaka week) and your own rank",
+        "description": "No sign-in needed. Only level Regular and above appear; coins from linked buyers do not count. With a worker session the answer includes `you`.",
+        "operationId": "getV1LeaderboardWeekly",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "400": {
+            "description": "The request was not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/messages": {
       "get": {
         "tags": [
@@ -1728,6 +1771,76 @@
             }
           }
         ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "400": {
+            "description": "The request was not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/badges": {
+      "get": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "Your badges and streak",
+        "description": "A signed-in worker. Evaluates the badge rules first, so a badge earned a moment ago is included.",
+        "operationId": "getV1UserBadges",
         "security": [
           {
             "sessionCookie": []
