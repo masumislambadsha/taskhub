@@ -26,6 +26,7 @@ import {
   MdVerifiedUser,
 } from "react-icons/md";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import MarqueeBrands from "@/components/ui/MarqueeBrands";
 import StatsSection from "@/components/ui/StatsSection";
 import CountUp from "@/components/ui/CountUp";
@@ -57,112 +58,113 @@ const FALLBACK_WORKERS = [
 const WORKER_FEATURES: { icon: IconType; title: string; desc: string }[] = [
   {
     icon: MdVerifiedUser,
-    title: "Secure Payments",
-    desc: "Our escrow system ensures you get paid for every approved task, with instant withdrawals to multiple providers.",
+    title: "workerFeatures.0.title",
+    desc: "workerFeatures.0.desc",
   },
   {
     icon: MdSchedule,
-    title: "Total Flexibility",
-    desc: "Choose tasks that fit your schedule. No minimum hours, no long-term commitments, just pure execution.",
+    title: "workerFeatures.1.title",
+    desc: "workerFeatures.1.desc",
   },
   {
     icon: MdTrendingUp,
-    title: "Skill Progression",
-    desc: "Higher ratings unlock higher-paying, exclusive tasks. Build your reputation in the marketplace.",
+    title: "workerFeatures.2.title",
+    desc: "workerFeatures.2.desc",
   },
 ];
 
 const BUYER_FEATURES: { icon: IconType; title: string; desc: string }[] = [
   {
     icon: MdSpeed,
-    title: "Unmatched Speed",
-    desc: "Tasks are picked up in seconds. Reach 10,000 completions per day with our distributed workforce.",
+    title: "buyerFeatures.0.title",
+    desc: "buyerFeatures.0.desc",
   },
   {
     icon: MdFactCheck,
-    title: "Quality Assurance",
-    desc: "Built-in consensus algorithms and manual audit tools ensure only the highest quality data enters your system.",
+    title: "buyerFeatures.1.title",
+    desc: "buyerFeatures.1.desc",
   },
   {
     icon: MdApi,
-    title: "Full API Access",
-    desc: "Automate task creation and result ingestion. Integrate TaskHub directly into your existing data pipelines.",
+    title: "buyerFeatures.2.title",
+    desc: "buyerFeatures.2.desc",
   },
 ];
 
 const HOW_WORKERS: { icon: IconType; title: string; desc: string }[] = [
   {
     icon: MdSearch,
-    title: "Browse Curated Tasks",
-    desc: "Access a personalized feed of micro-tasks that match your skill profile and availability.",
+    title: "howWorkers.0.title",
+    desc: "howWorkers.0.desc",
   },
   {
     icon: MdAssignmentTurnedIn,
-    title: "Execute & Submit",
-    desc: "Follow clear guidelines to complete tasks. Our interface makes documentation seamless.",
+    title: "howWorkers.1.title",
+    desc: "howWorkers.1.desc",
   },
   {
     icon: MdPayments,
-    title: "Withdraw Earnings",
-    desc: "Cash out your coins via Stripe, bKash, or SSLCommerz whenever you want.",
+    title: "howWorkers.2.title",
+    desc: "howWorkers.2.desc",
   },
 ];
 
 const HOW_BUYERS: { icon: IconType; title: string; desc: string }[] = [
   {
     icon: MdPostAdd,
-    title: "Define Your Scope",
-    desc: "Post tasks with specific requirements, quality thresholds, and target demographics.",
+    title: "howBuyers.0.title",
+    desc: "howBuyers.0.desc",
   },
   {
     icon: MdRateReview,
-    title: "Review Submissions",
-    desc: "Approve or reject worker submissions with one click. Full control over quality.",
+    title: "howBuyers.1.title",
+    desc: "howBuyers.1.desc",
   },
   {
     icon: MdAnalytics,
-    title: "Scale Operations",
-    desc: "Reach thousands of completions per day with our distributed workforce.",
+    title: "howBuyers.2.title",
+    desc: "howBuyers.2.desc",
   },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "How do I withdraw my earnings?",
-    a: "You can withdraw your earnings as soon as your balance reaches the minimum threshold of 200 coins. We support bKash and SSLCommerz. Payments are processed within 24 hours.",
+    q: "faq.0.q",
+    a: "faq.0.a",
     open: true,
   },
   {
-    q: "What kind of tasks are available?",
-    a: "Tasks range from data labeling, content moderation, surveys, image annotation, writing & reviews, app testing, social media engagement, and research. New task types are added regularly.",
+    q: "faq.1.q",
+    a: "faq.1.a",
   },
   {
-    q: "How does the coin system work?",
-    a: "Buyers purchase coins at 10 coins per $1. Workers earn coins by completing approved tasks and can withdraw at a rate of 20 coins per $1. The difference is TaskHub's platform fee.",
+    q: "faq.2.q",
+    a: "faq.2.a",
   },
   {
-    q: "How is quality maintained?",
-    a: "We use a combination of buyer review, worker reputation scores, and submission proof requirements to ensure high-quality work. Buyers can reject low-quality submissions.",
+    q: "faq.3.q",
+    a: "faq.3.a",
   },
   {
-    q: "Is there a limit to how much I can earn?",
-    a: "No limits. The more tasks you complete with high approval rates, the more you earn. Top workers earn thousands of dollars monthly.",
+    q: "faq.4.q",
+    a: "faq.4.a",
   },
   {
-    q: "How do I get started as a buyer?",
-    a: "Register as a buyer, purchase coins, and post your first task in minutes. Set your payout per worker, deadline, and submission requirements — then workers will start submitting.",
+    q: "faq.5.q",
+    a: "faq.5.a",
   },
   {
-    q: "What happens if a submission is rejected?",
-    a: "Rejected submissions do not cost the buyer any coins. Workers receive feedback and can improve their approach on future tasks. Repeated low-quality submissions may affect a worker's reputation.",
+    q: "faq.6.q",
+    a: "faq.6.a",
   },
   {
-    q: "Is my payment information secure?",
-    a: "Yes. All payments are processed through trusted gateways. We never store your full card details. Transactions are encrypted end-to-end.",
+    q: "faq.7.q",
+    a: "faq.7.a",
   },
 ];
 
 export default async function HomePage() {
+  const t = await getTranslations("landing");
   const topWorkers = await getTopWorkers();
 
   const workerList =
@@ -200,15 +202,14 @@ export default async function HomePage() {
             data-gsap="hero-title"
             className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-primary leading-[1.1] tracking-tight"
           >
-            Earn from micro tasks or{" "}
-            <span className="text-secondary">get work done faster</span>
+            {t("hero1")}{" "}
+            <span className="text-secondary">{t("hero2")}</span>
           </h1>
           <p
             data-gsap="hero-sub"
             className="text-base sm:text-lg md:text-xl text-primary/70 leading-relaxed font-light"
           >
-            The premium marketplace for precise execution. Join thousands of
-            workers and buyers in a curated ecosystem built for efficiency.
+            {t("heroSub")}
           </p>
           <div
             data-gsap="hero-cta"
@@ -218,14 +219,14 @@ export default async function HomePage() {
               href="/register?role=worker"
               className="bg-primary text-white px-7 py-3.5 rounded-lg font-bold flex items-center justify-center gap-2 shadow-xl shadow-primary/10 hover:scale-95 transition-transform"
             >
-              Start earning
+              {t("startEarning")}
               <MdArrowForward className="text-lg" />
             </Link>
             <Link
               href="/register?role=buyer"
               className="border-2 border-secondary text-primary px-7 py-3.5 rounded-lg font-bold hover:bg-secondary/10 transition-colors text-center"
             >
-              Post a task
+              {t("postTask")}
             </Link>
           </div>
         </div>
@@ -324,7 +325,7 @@ export default async function HomePage() {
       <section className="md:py-12 py-5 max-w-7xl px-4 md:px-8 mx-auto  border-y border-primary/5 overflow-hidden">
         <div className=" mb-6">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary/40">
-            Trusted by:
+            {t("trustedBy")}
           </span>
         </div>
         <MarqueeBrands />
@@ -337,11 +338,10 @@ export default async function HomePage() {
       >
         <div data-gsap="fade-up" className="text-center mb-10 md:mb-24">
           <h2 className="font-headline text-3xl sm:text-4xl font-bold text-primary mb-4 sm:mb-6">
-            Precision Engineering for Every Workflow
+            {t("sec1Title")}
           </h2>
           <p className="text-primary/60 max-w-2xl mx-auto text-base sm:text-lg font-light">
-            Whether you&apos;re looking to complete micro-tasks or scale your
-            operations, TaskHub provides the infrastructure.
+            {t("sec1Sub")}
           </p>
         </div>
         <div className="grid md:grid-cols-2 gap-8 md:gap-16">
@@ -349,12 +349,12 @@ export default async function HomePage() {
             <div className="flex items-center gap-4">
               <div className="h-0.5 w-12 bg-secondary shrink-0" />
               <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                For Workers
+                {t("forWorkers")}
               </span>
             </div>
             {HOW_WORKERS.map((s) => (
               <div
-                key={s.title}
+                key={t(s.title)}
                 data-gsap="how-card"
                 className="bg-white p-5 sm:p-8 rounded-xl shadow-sm border border-primary/5 flex gap-4 sm:gap-6 items-start min-w-0"
               >
@@ -366,10 +366,10 @@ export default async function HomePage() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-base sm:text-lg mb-1 sm:mb-2 text-primary">
-                    {s.title}
+                    {t(s.title)}
                   </h3>
                   <p className="text-sm text-primary/60 leading-relaxed font-light">
-                    {s.desc}
+                    {t(s.desc)}
                   </p>
                 </div>
               </div>
@@ -379,12 +379,12 @@ export default async function HomePage() {
             <div className="flex items-center gap-4">
               <div className="h-0.5 w-12 bg-primary shrink-0" />
               <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                For Buyers
+                {t("forBuyers")}
               </span>
             </div>
             {HOW_BUYERS.map((s) => (
               <div
-                key={s.title}
+                key={t(s.title)}
                 data-gsap="how-card"
                 className="bg-primary p-5 sm:p-8 rounded-xl shadow-xl shadow-primary/10 text-white flex gap-4 sm:gap-6 items-start min-w-0"
               >
@@ -396,10 +396,10 @@ export default async function HomePage() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-base sm:text-lg mb-1 sm:mb-2">
-                    {s.title}
+                    {t(s.title)}
                   </h3>
                   <p className="text-sm text-white/70 leading-relaxed font-light">
-                    {s.desc}
+                    {t(s.desc)}
                   </p>
                 </div>
               </div>
@@ -415,15 +415,15 @@ export default async function HomePage() {
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-center">
           <div data-gsap="feature-text" className="lg:w-1/2 w-full min-w-0">
             <div className="inline-block px-4 py-1 bg-secondary/10 text-secondary text-xs font-bold uppercase tracking-widest rounded mb-6">
-              Empowering Talent
+              {t("empower")}
             </div>
             <h2 className="font-headline text-3xl sm:text-4xl font-bold text-primary mb-6 sm:mb-8">
-              Work on your terms, get paid for your precision
+              {t("empowerTitle")}
             </h2>
             <div className="space-y-7 sm:space-y-10">
               {WORKER_FEATURES.map((f) => (
                 <div
-                  key={f.title}
+                  key={t(f.title)}
                   data-gsap="feature-item"
                   className="flex gap-4 sm:gap-6"
                 >
@@ -433,10 +433,10 @@ export default async function HomePage() {
                   })()}
                   <div className="min-w-0">
                     <h4 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
-                      {f.title}
+                      {t(f.title)}
                     </h4>
                     <p className="text-primary/60 font-light text-sm sm:text-base">
-                      {f.desc}
+                      {t(f.desc)}
                     </p>
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export default async function HomePage() {
                 </div>
                 <div className="pt-4 border-t border-slate-100 flex justify-between items-center gap-2">
                   <span className="text-sm font-bold text-primary">
-                    Earnings this week
+                    {t("earnWeek")}
                   </span>
                   <span className="text-xl sm:text-2xl font-bold text-secondary shrink-0">
                     $<CountUp value={342.5} decimals={2} />
@@ -515,7 +515,7 @@ export default async function HomePage() {
                   href="/register?role=worker"
                   className="block w-full py-3.5 sm:py-4 bg-secondary text-white font-bold rounded-lg shadow-lg shadow-secondary/20 text-center hover:scale-95 transition-transform"
                 >
-                  Withdraw Funds
+                  {t("withdrawFunds")}
                 </Link>
               </div>
             </div>
@@ -528,15 +528,15 @@ export default async function HomePage() {
           <div className="flex flex-col lg:flex-row-reverse gap-12 lg:gap-20 items-center">
             <div data-gsap="feature-text" className="lg:w-1/2 w-full min-w-0">
               <div className="inline-block px-4 py-1 bg-primary/5 text-primary text-xs font-bold uppercase tracking-widest rounded mb-6">
-                For Business Scale
+                {t("bizScale")}
               </div>
               <h2 className="font-headline text-3xl sm:text-4xl font-bold text-primary mb-6 sm:mb-8">
-                Deploy micro-tasks at global scale with zero friction
+                {t("bizTitle")}
               </h2>
               <div className="space-y-7 sm:space-y-10">
                 {BUYER_FEATURES.map((f) => (
                   <div
-                    key={f.title}
+                    key={t(f.title)}
                     data-gsap="feature-item"
                     className="flex gap-4 sm:gap-6"
                   >
@@ -546,10 +546,10 @@ export default async function HomePage() {
                     })()}
                     <div className="min-w-0">
                       <h4 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
-                        {f.title}
+                        {t(f.title)}
                       </h4>
                       <p className="text-primary/60 font-light text-sm sm:text-base">
-                        {f.desc}
+                        {t(f.desc)}
                       </p>
                     </div>
                   </div>
@@ -561,7 +561,7 @@ export default async function HomePage() {
                 <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent" />
                 <div className="relative space-y-4 sm:space-y-6">
                   <div className="flex justify-between items-center text-white/50 text-xs font-bold uppercase tracking-widest gap-2">
-                    <span>Real-time Operations</span>
+                    <span>{t("realtime")}</span>
                     <span className="flex items-center gap-1 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       Live
@@ -579,7 +579,7 @@ export default async function HomePage() {
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
                       <div className="text-[10px] uppercase text-white/40 mb-1">
-                        Active Workers
+                        {t("activeWorkers")}
                       </div>
                       <div className="text-lg sm:text-xl font-bold text-white">
                         <CountUp value={8294} />
@@ -587,7 +587,7 @@ export default async function HomePage() {
                     </div>
                     <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
                       <div className="text-[10px] uppercase text-white/40 mb-1">
-                        Cost Per Task
+                        {t("costPerTask")}
                       </div>
                       <div className="text-lg sm:text-xl font-bold text-white">
                         $<CountUp value={0.02} decimals={2} />
@@ -605,31 +605,28 @@ export default async function HomePage() {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div data-gsap="feature-text">
             <div className="inline-block px-4 py-1 bg-secondary/10 text-secondary text-xs font-bold uppercase tracking-widest rounded mb-5">
-              Coin Economy
+              {t("coinEconomy")}
             </div>
             <h2 className="font-headline text-4xl font-bold text-primary mb-6">
-              Simple, transparent pricing
+              {t("pricing")}
             </h2>
             <div className="space-y-4 text-primary/70">
               <p className="flex items-start gap-3">
                 <MdToll className="text-secondary mt-0.5" />
                 <span>
-                  <strong className="text-primary">Buyers</strong> purchase 10
-                  coins for $1 USD.
+                  <strong className="text-primary">Buyers</strong> {t("buyersRule")}
                 </span>
               </p>
               <p className="flex items-start gap-3">
                 <MdPayments className="text-secondary mt-0.5" />
                 <span>
-                  <strong className="text-primary">Workers</strong> withdraw $1
-                  USD per 20 coins earned.
+                  <strong className="text-primary">Workers</strong> {t("workersRule")}
                 </span>
               </p>
               <p className="flex items-start gap-3">
                 <MdInfo className="text-secondary mt-0.5" />
                 <span>
-                  The spread between buy and withdraw rates sustains the
-                  platform.
+                  {t("spread")}
                 </span>
               </p>
             </div>
@@ -643,17 +640,17 @@ export default async function HomePage() {
         <div className="flex flex-col md:flex-row justify-between items-end mb-16">
           <div>
             <h2 className="font-headline text-4xl font-bold text-primary mb-3">
-              Elite Contributors
+              {t("elite")}
             </h2>
             <p className="text-primary/60 font-light">
-              Recognizing our highest-performing task masters this month.
+              {t("eliteSub")}
             </p>
           </div>
           <Link
             href="/tasks"
             className="text-secondary font-bold flex items-center gap-2 hover:underline shrink-0"
           >
-            View leaderboard
+            {t("viewLeaderboard")}
             <MdTrendingFlat />
           </Link>
         </div>
@@ -688,7 +685,7 @@ export default async function HomePage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-background p-3 rounded-lg">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-primary/40 mb-1">
-                    Coins Earned
+                    {t("coinsEarned")}
                   </div>
                   <div className="font-bold text-primary flex items-center gap-1">
                     <MdToll className="text-sm text-amber-500" />
@@ -787,7 +784,7 @@ export default async function HomePage() {
             data-gsap="impact-heading"
             className="font-headline text-4xl font-bold text-primary"
           >
-            Global Impact, Local Empowerment
+            {t("impactTitle")}
           </h2>
           <p className="text-xl text-primary/70 font-light leading-relaxed">
             TaskHub isn&apos;t just a platform; it&apos;s a movement providing
@@ -797,12 +794,12 @@ export default async function HomePage() {
           </p>
           <div className="flex flex-wrap justify-center gap-6">
             {[
-              { end: 140, suffix: "+", label: "Countries", icon: "🌍" },
-              { end: 12, suffix: "ms", label: "Task Latency", icon: "⚡" },
-              { end: 0, suffix: "%", label: "Payment Fees", icon: "💸" },
+              { end: 140, suffix: "+", label: "stats.countries", icon: "🌍" },
+              { end: 12, suffix: "ms", label: "stats.latency", icon: "⚡" },
+              { end: 0, suffix: "%", label: "stats.fees", icon: "💸" },
             ].map((s) => (
               <div
-                key={s.label}
+                key={t(s.label)}
                 data-gsap="impact-stat"
                 className="flex flex-col items-center gap-2 rounded-2xl border border-primary/10 bg-primary/5 px-10 py-8 backdrop-blur-sm w-[280px] "
               >
@@ -828,33 +825,32 @@ export default async function HomePage() {
 
           <div className="lg:sticky lg:top-32 space-y-6">
             <span className="inline-block bg-secondary/10 text-secondary px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded">
-              Got Questions?
+              {t("gotQuestions")}
             </span>
             <h2 className="font-headline text-5xl font-extrabold text-primary leading-tight tracking-tighter">
-              Everything you need to know.
+              {t("faqTitle")}
             </h2>
             <p className="text-primary/60 text-lg leading-relaxed max-w-sm">
-              Can&apos;t find the answer you&apos;re looking for? Reach out to
-              our support team.
+              {t("faqSub")}
             </p>
             <a
               href="/support"
               className="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg"
             >
               <MdContactSupport className="text-sm" />
-              Visit Support Hub
+              {t("supportHub")}
             </a>
 
             <div className="hidden lg:block pt-8">
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: "bolt", label: "Instant answers" },
-                  { icon: "verified_user", label: "Trusted platform" },
-                  { icon: "payments", label: "Fast payouts" },
-                  { icon: "support_agent", label: "24/7 support" },
+                  { icon: "bolt", label: "perks.instant" },
+                  { icon: "verified_user", label: "perks.trusted" },
+                  { icon: "payments", label: "perks.fast" },
+                  { icon: "support_agent", label: "perks.support" },
                 ].map((f) => (
                   <div
-                    key={f.label}
+                    key={t(f.label)}
                     className="flex items-center gap-3 bg-white rounded-xl p-4 border hover:bg-primary  border-primary/5 shadow-sm group transition-all duration-200"
                   >
                     <MdCategory className="text-secondary text-xl" />
@@ -881,13 +877,13 @@ export default async function HomePage() {
                     <span className="shrink-0 w-7 h-7 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-bold font-headline group-open:bg-primary group-open:text-white transition-colors duration-200">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="font-bold text-primary">{item.q}</span>
+                    <span className="font-bold text-primary">{t(item.q)}</span>
                   </div>
                   <MdExpandMore className="text-primary/30 shrink-0 group-open:rotate-180 transition-transform duration-300" />
                 </summary>
                 <div className="px-7 pb-6 pl-13 md:pl-[4.75rem]">
                   <p className="text-primary/60 text-sm leading-relaxed border-t border-primary/5 pt-4">
-                    {item.a}
+                    {t(item.a)}
                   </p>
                 </div>
               </details>
@@ -908,24 +904,23 @@ export default async function HomePage() {
           </div>
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-headline font-extrabold text-white">
-              Ready to redefine how you work?
+              {t("ctaTitle")}
             </h2>
             <p className="text-white/70 text-base md:text-lg font-light">
-              Join the most efficient micro-tasking network today. Signing up
-              takes less than 2 minutes.
+              {t("ctaSub")}
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
               <Link
                 href="/register"
                 className="bg-secondary text-white px-8 py-4 rounded-xl font-bold text-base md:text-lg hover:scale-105 transition-all shadow-xl shadow-secondary/20"
               >
-                Get Started Now
+                {t("getStarted")}
               </Link>
               <Link
                 href="/about"
                 className="bg-white/10 text-white px-8 py-4 rounded-xl font-bold text-base md:text-lg hover:bg-white/20 transition-all"
               >
-                Learn More
+                {t("learnMore")}
               </Link>
             </div>
           </div>
