@@ -42,7 +42,7 @@ jobs:
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/mongodb-memory-server-core'].version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache MongoDB binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/mongodb-binaries
           key: mongodb-binaries-${{ runner.os }}-${{ steps.mms.outputs.version }}
@@ -119,7 +119,7 @@ jobs:
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/mongodb-memory-server-core'].version")" >> "$GITHUB_OUTPUT"
 
       - name: Cache MongoDB binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/mongodb-binaries
           key: mongodb-binaries-${{ runner.os }}-${{ steps.mms.outputs.version }}
