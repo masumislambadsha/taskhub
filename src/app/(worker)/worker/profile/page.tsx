@@ -8,6 +8,9 @@ import {
   MdToll,
 } from "react-icons/md";
 import { auth } from "@/lib/auth";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import mongoose from "mongoose";
@@ -35,6 +38,9 @@ const BADGE_ICON_MAP: Record<string, IconType> = {
 
 export default async function WorkerProfilePage() {
   const session = await auth();
+  const t = await getTranslations("workerProfile");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   await connectDB();
 
   const [totalApproved, totalSubmissions] = await Promise.all([
@@ -67,26 +73,26 @@ export default async function WorkerProfilePage() {
   const badges = [
     {
       icon: "award_star",
-      label: "Rapid Response",
+      label: t("badges.rapid"),
       earned: totalSubmissions >= 5,
     },
-    { icon: "diamond", label: "Elite Precision", earned: totalApproved >= 10 },
+    { icon: "diamond", label: t("badges.elite"), earned: totalApproved >= 10 },
     {
       icon: "potted_plant",
-      label: "Community Pillar",
+      label: t("badges.pillar"),
       earned: totalApproved >= 50,
     },
-    { icon: "local_fire_department", label: "100-Day Streak", earned: false },
-    { icon: "military_tech", label: "Mentor Status", earned: false },
-    { icon: "workspace_premium", label: "Guild Leader", earned: false },
+    { icon: "local_fire_department", label: t("badges.streak"), earned: false },
+    { icon: "military_tech", label: t("badges.mentor"), earned: false },
+    { icon: "workspace_premium", label: t("badges.guild"), earned: false },
   ];
 
   const level =
     totalApproved >= 100
-      ? "Master Level"
+      ? "master"
       : totalApproved >= 10
-        ? "Pro Level"
-        : "Starter";
+        ? "pro"
+        : "starter";
   const isTop = totalApproved >= 50;
 
   return (
@@ -107,10 +113,10 @@ export default async function WorkerProfilePage() {
               <MdTaskAlt className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
-                  {totalApproved}
+                  {n(totalApproved)}
                 </h3>
                 <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
-                  Approved Tasks
+                  {t("approvedTasks")}
                 </p>
               </div>
             </div>
@@ -119,10 +125,10 @@ export default async function WorkerProfilePage() {
               <MdMonetizationOn className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
-                  {session!.user.coins}
+                  {n(session!.user.coins)}
                 </h3>
                 <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
-                  Current Coins
+                  {t("currentCoins")}
                 </p>
               </div>
             </div>
@@ -131,10 +137,10 @@ export default async function WorkerProfilePage() {
               <MdPayments className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
-                  {coinsToUsdWithdraw(totalCoins)}
+                  {n(coinsToUsdWithdraw(totalCoins))}
                 </h3>
                 <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
-                  Total Earned
+                  {t("totalEarned")}
                 </p>
               </div>
             </div>
@@ -143,19 +149,17 @@ export default async function WorkerProfilePage() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                   <h3 className="font-headline text-xl font-bold text-primary mb-2">
-                    Worker Portfolio
+                    {t("portfolio")}
                   </h3>
                   <p className="font-body text-on-surface-variant text-sm max-w-md">
-                    {totalSubmissions} total submissions · {totalApproved}{" "}
-                    approved · {totalSubmissions - totalApproved} pending or
-                    rejected
+                    {t("portfolioLine", { total: n(totalSubmissions), approved: n(totalApproved), other: n(totalSubmissions - totalApproved) })}
                   </p>
                 </div>
                 <Link
                   href="/worker/submissions"
                   className="shrink-0 flex items-center gap-2 bg-secondary/10 text-secondary px-5 py-2.5 rounded-lg font-semibold text-sm hover:bg-secondary/20 transition-colors"
                 >
-                  View All
+                  {t("viewAll")}
                   <MdArrowForward className="text-base" />
                 </Link>
               </div>
@@ -168,7 +172,7 @@ export default async function WorkerProfilePage() {
       
       <section>
         <h2 className="font-headline text-2xl font-extrabold text-primary tracking-tight mb-8">
-          Mastery Badges
+          {t("badgesTitle")}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
           {badges.map((b) => (
@@ -200,13 +204,13 @@ export default async function WorkerProfilePage() {
       <section>
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-headline text-xl font-bold text-primary">
-            Recent Commissions
+            {t("recent")}
           </h2>
           <Link
             href="/worker/submissions"
             className="text-xs text-secondary font-semibold hover:underline flex items-center gap-1"
           >
-            View All
+            {t("viewAll")}
             <MdArrowForward className="text-base" />
           </Link>
         </div>
@@ -215,7 +219,7 @@ export default async function WorkerProfilePage() {
           {recentTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 gap-3">
               <MdAssignmentTurnedIn className="text-primary/15 text-5xl" />
-              <p className="text-primary/40 text-sm">No approved tasks yet</p>
+              <p className="text-primary/40 text-sm">{t("noApproved")}</p>
             </div>
           ) : (
             <div className="divide-y divide-primary/5">
@@ -235,11 +239,7 @@ export default async function WorkerProfilePage() {
                       {s.taskTitle}
                     </p>
                     <p className="text-xs text-primary/40 mt-0.5">
-                      by {s.taskBuyerName} ·{" "}
-                      {new Date(s.updatedAt as Date).toLocaleDateString(
-                        "en-US",
-                        { month: "short", day: "numeric", year: "numeric" },
-                      )}
+                      {t("by", { name: s.taskBuyerName })} · {formatDate(s.updatedAt as Date, locale)}
                     </p>
                   </div>
 
@@ -248,11 +248,11 @@ export default async function WorkerProfilePage() {
                     <div className="flex items-center gap-1 justify-end">
                       <MdToll className="text-sm text-amber-500" />
                       <span className="text-sm font-extrabold text-primary">
-                        {s.payableAmount}
+                        {n(s.payableAmount)}
                       </span>
                     </div>
                     <p className="text-[10px] text-secondary font-semibold uppercase tracking-wider mt-0.5">
-                      Approved
+                      {t("approved")}
                     </p>
                   </div>
                 </div>
