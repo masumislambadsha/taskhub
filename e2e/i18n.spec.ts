@@ -333,3 +333,22 @@ test("the FAQ follows the chosen language and no longer makes the removed claims
   await expect(p.getByText("১০টি বিনামূল্যের কয়েন")).toBeVisible();
   await bn.close();
 });
+
+test("the How it works page follows the chosen language and no longer shows the unbacked payout time", async ({ browser }) => {
+  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const e = await en.newPage();
+  await e.goto("/how-it-works");
+  await expect(e.getByText("Withdrawal confirmation link")).toBeVisible();
+  await expect(e.getByText("24h payout")).toHaveCount(0);
+  await expect(e.getByText("Average processing time")).toHaveCount(0);
+  await en.close();
+
+  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await bn.newPage();
+  await p.goto("/how-it-works");
+  await expect(p.getByText("নকশায় সহজ।")).toBeVisible();
+  await expect(p.getByText("৪ ধাপে আয় শুরু করুন")).toBeVisible();
+  await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
+  await bn.close();
+});
