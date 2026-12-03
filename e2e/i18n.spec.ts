@@ -145,3 +145,14 @@ test("the worker profile page follows the chosen language", async ({ browser, re
   await expect(page.getByRole("button", { name: "পরিবর্তন সংরক্ষণ করুন" })).toBeVisible();
   await context.close();
 });
+
+test("the messages page follows the chosen language", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/messages");
+  await expect(page.getByRole("heading", { name: "বার্তা" })).toBeVisible();
+  await expect(page.getByText("এখনও কোনো কথোপকথন নেই").first()).toBeVisible();
+  await context.close();
+});
