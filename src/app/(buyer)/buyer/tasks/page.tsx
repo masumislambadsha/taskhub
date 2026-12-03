@@ -7,7 +7,10 @@ import axios from "axios";
 import { ITask } from "@/types";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/shared/EmptyState";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
+import { useApiError } from "@/lib/use-api-error";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import CountUp from "@/components/ui/CountUp";
@@ -20,6 +23,9 @@ const dangerTheme = {
 };
 
 export default function BuyerTasksPage() {
+  const tt = useTranslations("buyerTasks");
+  const locale = useLocale() as Locale;
+  const errorText = useApiError();
   const [page, setPage] = useState(1);
   const qc = useQueryClient();
 
@@ -37,20 +43,20 @@ export default function BuyerTasksPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => axios.delete(`/api/v1/tasks/${id}`),
     onSuccess: () => {
-      toast.success("Task deleted. Coins refunded.");
+      toast.success(tt("deleted"));
       qc.invalidateQueries({ queryKey: ["buyer-tasks"] });
     },
-    onError: () => toast.error("Could not delete task"),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const handleDelete = async (t: ITask) => {
     const result = await Swal.fire({
-      title: "Delete Task?",
-      text: `"${t.title}" will be permanently deleted and coins refunded.`,
+      title: tt("deleteTitle"),
+      text: tt("deleteText", { title: t.title }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete",
-      cancelButtonText: "Cancel",
+      confirmButtonText: tt("deleteYes"),
+      cancelButtonText: tt("cancel"),
       ...dangerTheme,
     });
     if (result.isConfirmed) deleteMutation.mutate(t._id);
@@ -61,22 +67,22 @@ export default function BuyerTasksPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">
-            My Tasks
+            {tt("title")}
           </h1>
           <p className="text-primary/60 text-sm mt-1">
-            Manage all your posted tasks
+            {tt("subtitle")}
           </p>
         </div>
         <Link href="/buyer/tasks/bulk" className="text-sm font-semibold text-secondary hover:underline shrink-0 mr-2">
-          Bulk upload
+          {tt("bulk")}
         </Link>
         <Link
           href="/buyer/tasks/new"
           className="flex items-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors shrink-0"
         >
           <MdAdd className="text-sm" />
-          <span className="hidden sm:inline">New Task</span>
-          <span className="sm:hidden">New</span>
+          <span className="hidden sm:inline">{tt("newTask")}</span>
+          <span className="sm:hidden">{tt("new")}</span>
         </Link>
       </div>
 
@@ -84,26 +90,19 @@ export default function BuyerTasksPage() {
         <SkeletonTable
           rows={5}
           cols={6}
-          headers={[
-            "Title",
-            "Status",
-            "Workers",
-            "Payout",
-            "Deadline",
-            "Actions",
-          ]}
+          headers={[tt("colTitle"), tt("colStatus"), tt("colWorkers"), tt("colPayout"), tt("colDeadline"), tt("colActions")]}
         />
       ) : tasks.length === 0 ? (
         <EmptyState
           icon="task"
-          title="No tasks yet"
-          description="Post your first task to get work done."
+          title={tt("emptyTitle")}
+          description={tt("emptyBody")}
           action={
             <Link
               href="/buyer/tasks/new"
               className="bg-primary text-white px-6 py-2.5 rounded-lg text-sm font-semibold"
             >
-              Post a Task
+              {tt("post")}
             </Link>
           }
         />
@@ -128,18 +127,16 @@ export default function BuyerTasksPage() {
                 <div className="flex items-center justify-between text-xs text-primary/50 mb-3">
                   <span className="flex items-center gap-1">
                     <MdGroup className="text-xs" />
-                    {t.filledWorkers}/{t.requiredWorkers} workers
+                    {tt("workersCount", { filled: formatNumber(t.filledWorkers, locale), required: formatNumber(t.requiredWorkers, locale) })}
                   </span>
-                  <span>
-                    {format(new Date(t.completionDate), "MMM d, yyyy")}
-                  </span>
+                  <span>{formatDate(t.completionDate, locale)}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1 font-semibold text-secondary text-sm">
                     <MdToll className="text-xs text-amber-500" />
                     <CountUp value={t.payableAmount} />
                     <span className="text-xs font-normal text-primary/40">
-                      coins
+                      {tt("coins")}
                     </span>
                   </span>
                   <div className="flex items-center gap-2">
@@ -147,14 +144,14 @@ export default function BuyerTasksPage() {
                       href={`/buyer/tasks/${t._id}/edit`}
                       className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
                     >
-                      Edit
+                      {tt("edit")}
                     </Link>
                     {t.status === "open" && (
                       <button
                         onClick={() => handleDelete(t)}
                         className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition-colors"
                       >
-                        Delete
+                        {tt("delete")}
                       </button>
                     )}
                   </div>
@@ -169,14 +166,7 @@ export default function BuyerTasksPage() {
               <table className="w-full text-sm">
                 <thead className="bg-background border-b border-primary/5">
                   <tr>
-                    {[
-                      "Title",
-                      "Status",
-                      "Workers",
-                      "Payout",
-                      "Deadline",
-                      "Actions",
-                    ].map((h) => (
+                    {[tt("colTitle"), tt("colStatus"), tt("colWorkers"), tt("colPayout"), tt("colDeadline"), tt("colActions")].map((h) => (
                       <th
                         key={h}
                         className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
@@ -204,7 +194,7 @@ export default function BuyerTasksPage() {
                         <Badge status={t.status} />
                       </td>
                       <td className="px-6 py-4 text-primary/60">
-                        {t.filledWorkers}/{t.requiredWorkers}
+                        {formatNumber(t.filledWorkers, locale)}/{formatNumber(t.requiredWorkers, locale)}
                       </td>
                       <td className="px-6 py-4">
                         <span className="flex items-center gap-1 text-secondary font-semibold">
@@ -213,7 +203,7 @@ export default function BuyerTasksPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-primary/50">
-                        {format(new Date(t.completionDate), "MMM d, yyyy")}
+                        {formatDate(t.completionDate, locale)}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
@@ -221,14 +211,14 @@ export default function BuyerTasksPage() {
                             href={`/buyer/tasks/${t._id}/edit`}
                             className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
                           >
-                            Edit
+                            {tt("edit")}
                           </Link>
                           {t.status === "open" && (
                             <button
                               onClick={() => handleDelete(t)}
                               className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition-colors"
                             >
-                              Delete
+                              {tt("delete")}
                             </button>
                           )}
                         </div>
@@ -250,7 +240,7 @@ export default function BuyerTasksPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {formatNumber(p, locale)}
             </button>
           ))}
         </div>

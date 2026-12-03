@@ -156,3 +156,32 @@ test("the messages page follows the chosen language", async ({ browser, request 
   await expect(page.getByText("এখনও কোনো কথোপকথন নেই").first()).toBeVisible();
   await context.close();
 });
+
+test("the buyer task list, task page and submissions page follow the chosen language", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const created = await page.request.post("/api/v1/tasks", {
+    data: {
+      title: unique("Buyer bangla task"),
+      details: "A task for the language test, long enough to pass validation.",
+      category: "Other",
+      requiredWorkers: 2,
+      payableAmount: 5,
+      completionDate: new Date(Date.now() + 7 * 86400000).toISOString(),
+      submissionInfo: "A screenshot please.",
+    },
+    headers: { "idempotency-key": unique("task") },
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const task = await created.json();
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/buyer/tasks");
+  await expect(page.getByRole("heading", { name: "আমার টাস্ক" })).toBeVisible();
+  await page.goto(`/buyer/tasks/${task._id}`);
+  await expect(page.getByRole("heading", { name: "টাস্কের বিবরণ" })).toBeVisible();
+  await expect(page.getByText("এখনও কোনো সাবমিশন নেই", { exact: false }).first()).toBeVisible();
+  await page.goto("/buyer/submissions");
+  await expect(page.getByRole("heading", { name: "সাবমিশন রিভিউ" })).toBeVisible();
+  await expect(page.getByText("কোনো অপেক্ষমাণ সাবমিশন নেই").first()).toBeVisible();
+  await context.close();
+});

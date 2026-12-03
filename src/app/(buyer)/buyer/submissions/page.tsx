@@ -5,15 +5,23 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
-import { autoApproveCountdown } from "@/lib/countdown";
+import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
+import { useApiError } from "@/lib/use-api-error";
 import { ISubmission } from "@/types";
 import EmptyState from "@/components/shared/EmptyState";
-import { format } from "date-fns";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 
 export default function BuyerSubmissionsPage() {
+  const t = useTranslations("buyerSubmissions");
+  const tc = useTranslations("countdown");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<ISubmission | null>(null);
@@ -48,24 +56,22 @@ export default function BuyerSubmissionsPage() {
     onSuccess: (_, vars) => {
       idem.done(`${vars.id}:${vars.action}`);
       toast.success(
-        vars.action === "approve"
-          ? "Submission approved!"
-          : "Submission rejected",
+        vars.action === "approve" ? t("approvedToast") : t("rejectedToast"),
       );
       setSelected(null);
       qc.invalidateQueries({ queryKey: ["buyer-submissions"] });
     },
-    onError: () => toast.error("Action failed"),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Review Submissions
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Approve or reject pending worker submissions
+          {t("subtitle")}
         </p>
       </div>
 
@@ -74,13 +80,13 @@ export default function BuyerSubmissionsPage() {
           <SkeletonTable
             rows={6}
             cols={5}
-            headers={["Worker", "Task", "Payout", "Submitted", "Actions"]}
+            headers={[t("worker"), t("task"), t("payout"), t("submitted"), t("actions")]}
           />
         ) : submissions.length === 0 ? (
           <EmptyState
             icon="rate_review"
-            title="No pending submissions"
-            description="All caught up! New submissions will appear here."
+            title={t("emptyTitle")}
+            description={t("emptyBody")}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -88,22 +94,22 @@ export default function BuyerSubmissionsPage() {
               <thead className="bg-background border-b border-primary/5">
                 <tr>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Worker
+                    {t("worker")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Task
+                    {t("task")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Payout
+                    {t("payout")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Submitted
+                    {t("submitted")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Auto-approve
+                    {t("autoApprove")}
                   </th>
                   <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
-                    Actions
+                    {t("actions")}
                   </th>
                 </tr>
               </thead>
@@ -116,21 +122,21 @@ export default function BuyerSubmissionsPage() {
                     <td className="px-6 py-4 font-medium text-primary">
                       {s.workerName}
                       {s.aiBadge === "good" && (
-                        <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold align-middle" title="An AI looked at the proof and it seems to meet the requirements. You still decide.">
-                          AI check: looks good
+                        <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold align-middle" title={t("aiGoodHint")}>
+                          {t("aiGood")}
                         </span>
                       )}
                       {s.aiBadge === "problem" && (
-                        <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold align-middle" title={(s.aiProblems ?? []).join("\n") || "The AI saw a possible problem. You still decide."}>
-                          AI check: possible problem
+                        <span className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold align-middle" title={(s.aiProblems ?? []).join("\n") || t("aiProblemHint")}>
+                          {t("aiProblem")}
                         </span>
                       )}
                       {s.possibleDuplicateProof && (
                         <span
                           className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold align-middle"
-                          title="This screenshot looks the same as an earlier one. Check it before approving."
+                          title={t("dupHint")}
                         >
-                          Possible duplicate proof
+                          {t("dup")}
                         </span>
                       )}
                     </td>
@@ -140,21 +146,21 @@ export default function BuyerSubmissionsPage() {
                     <td className="px-6 py-4">
                       <span className="flex items-center gap-1 text-secondary font-semibold">
                         <MdToll className="text-sm text-amber-500" />
-                        {s.payableAmount}
+                        {n(s.payableAmount)}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-primary/50">
-                      {format(new Date(s.createdAt), "MMM d, yyyy")}
+                      {formatDate(s.createdAt, locale)}
                     </td>
                     <td className="px-6 py-4 text-xs text-primary/60 whitespace-nowrap">
-                      {autoApproveCountdown(s.autoApproveAt)}
+                      {countdownMessage(tc, autoApproveCountdownParts(s.autoApproveAt), n)}
                     </td>
                     <td className="px-6 py-4">
                       <button
                         onClick={() => setSelected(s)}
                         className="text-xs bg-primary text-white px-3 py-1.5 rounded-lg hover:bg-primary/90 transition-colors"
                       >
-                        Review
+                        {t("review")}
                       </button>
                     </td>
                   </tr>
@@ -173,7 +179,7 @@ export default function BuyerSubmissionsPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {n(p)}
             </button>
           ))}
         </div>
@@ -191,7 +197,7 @@ export default function BuyerSubmissionsPage() {
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-primary text-lg">
-                Submission Details
+                {t("detailsTitle")}
               </h3>
               <button
                 onClick={() => {
@@ -204,22 +210,22 @@ export default function BuyerSubmissionsPage() {
             </div>
             <div className="space-y-3 text-sm">
               <div>
-                <span className="font-medium text-primary">Task:</span>{" "}
+                <span className="font-medium text-primary">{t("taskLabel")}</span>{" "}
                 <span className="text-primary/70">{selected.taskTitle}</span>
               </div>
               <div>
-                <span className="font-medium text-primary">Worker:</span>{" "}
+                <span className="font-medium text-primary">{t("workerLabel")}</span>{" "}
                 <span className="text-primary/70">{selected.workerName}</span>
               </div>
               <div>
-                <span className="font-medium text-primary">Details:</span>
+                <span className="font-medium text-primary">{t("detailsLabel")}</span>
                 <p className="text-primary/70 mt-1 whitespace-pre-wrap">
                   {selected.details}
                 </p>
               </div>
               {selected.proofLinks && selected.proofLinks.length > 0 && (
                 <div>
-                  <span className="font-medium text-primary">Proof Links:</span>
+                  <span className="font-medium text-primary">{t("proofLinks")}</span>
                   <ul className="mt-1 space-y-1">
                     {selected.proofLinks.map((l, i) => (
                       <li key={i}>
@@ -238,10 +244,10 @@ export default function BuyerSubmissionsPage() {
               )}
               {selected.proofImageUrl && (
                 <div>
-                  <span className="font-medium text-primary">Proof Image:</span>
+                  <span className="font-medium text-primary">{t("proofImage")}</span>
                   <img
                     src={selected.proofImageUrl}
-                    alt="proof"
+                    alt={t("proofAlt")}
                     className="mt-2 rounded-lg max-h-48 object-cover"
                   />
                 </div>
@@ -255,20 +261,19 @@ export default function BuyerSubmissionsPage() {
                 disabled={actionMutation.isPending}
                 className="flex-1 bg-secondary text-white py-2.5 rounded-lg font-semibold hover:bg-secondary/90 disabled:opacity-60"
               >
-                Approve
+                {t("approve")}
               </button>
               <button
                 onClick={async () => {
                   const { value: reason, isConfirmed } = await Swal.fire({
-                    title: "Reject Submission",
+                    title: t("rejectTitle"),
                     input: "textarea",
-                    inputLabel: "Reason for rejection (optional)",
-                    inputPlaceholder:
-                      "Tell the worker why their submission was rejected…",
+                    inputLabel: t("reasonLabel"),
+                    inputPlaceholder: t("reasonPlaceholder"),
                     inputAttributes: { rows: "3" },
                     showCancelButton: true,
-                    confirmButtonText: "Reject",
-                    cancelButtonText: "Cancel",
+                    confirmButtonText: t("reject"),
+                    cancelButtonText: t("cancel"),
                     confirmButtonColor: "#dc2626",
                     cancelButtonColor: "#004030",
                   });
@@ -282,7 +287,7 @@ export default function BuyerSubmissionsPage() {
                 disabled={actionMutation.isPending}
                 className="flex-1 bg-red-50 text-red-600 py-2.5 rounded-lg font-semibold hover:bg-red-100 disabled:opacity-60 transition-colors"
               >
-                Reject
+                {t("reject")}
               </button>
             </div>
           </div>
