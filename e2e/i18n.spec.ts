@@ -312,3 +312,24 @@ test("the public support page follows the chosen language", async ({ browser }) 
   await expect(p.getByText("১০টি স্টার্টার কয়েন")).toBeVisible();
   await visitor.close();
 });
+
+test("the FAQ follows the chosen language and no longer makes the removed claims", async ({ browser }) => {
+  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const e = await en.newPage();
+  await e.goto("/faq");
+  await e.getByRole("button", { name: /Workers|For Workers/ }).first().click();
+  await e.getByRole("button", { name: /Is there a limit to how much I can earn/ }).click();
+  await expect(e.getByText("depends on your level")).toBeVisible();
+  await expect(e.getByText("No limit at all")).toHaveCount(0);
+  await expect(e.getByText("thousands of dollars")).toHaveCount(0);
+  await en.close();
+
+  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const p = await bn.newPage();
+  await p.goto("/faq");
+  await expect(p.getByText("আমাদের কাছে উত্তর আছে।")).toBeVisible();
+  await p.getByRole("button", { name: /কীভাবে অ্যাকাউন্ট খুলব/ }).click();
+  await expect(p.getByText("১০টি বিনামূল্যের কয়েন")).toBeVisible();
+  await bn.close();
+});
