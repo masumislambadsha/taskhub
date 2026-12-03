@@ -67,7 +67,7 @@ test("the worker submissions page follows the chosen language", async ({ browser
   await page.goto("/worker/submissions");
   await expect(page.getByRole("heading", { name: "আমার সাবমিশন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "অপেক্ষমাণ" })).toBeVisible();
-  await expect(page.getByText("এখনও কোনো সাবমিশন নেই")).toBeVisible();
+  await expect(page.getByText("এখনও কোনো সাবমিশন নেই").first()).toBeVisible();
   await context.close();
 });
 
@@ -96,9 +96,25 @@ test("the worker task list and task page follow the chosen language", async ({ b
   const { context, page } = await signedIn(browser, worker);
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
   await page.goto("/worker/tasks");
-  await expect(page.getByText("আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন")).toBeVisible();
+  await expect(page.getByText("আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন").first()).toBeVisible();
   await page.goto(`/worker/tasks/${task._id}`);
   await expect(page.getByRole("heading", { name: "আপনার কাজ জমা দিন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "কাজ জমা দিন" })).toBeVisible();
+  await context.close();
+});
+
+test("the worker earnings, withdrawals and confirmation pages follow the chosen language", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const { context, page } = await signedIn(browser, worker);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/worker/earnings");
+  await expect(page.getByRole("heading", { name: "আয়ের পোর্টাল" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "সাম্প্রতিক কয়েন লেনদেন" })).toBeVisible();
+  await page.goto("/worker/withdrawals");
+  await expect(page.getByRole("heading", { name: "উত্তোলন", exact: true })).toBeVisible();
+  await expect(page.getByText("এখনও কোনো উত্তোলনের অনুরোধ নেই").first()).toBeVisible();
+  await page.goto("/worker/withdrawals/confirm");
+  await expect(page.getByText("এই নিশ্চিতকরণ লিংকটি অসম্পূর্ণ").first()).toBeVisible();
   await context.close();
 });

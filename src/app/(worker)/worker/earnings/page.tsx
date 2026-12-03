@@ -5,13 +5,18 @@ import Submission from "@/models/Submission";
 import Withdrawal from "@/models/Withdrawal";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
-import { format } from "date-fns";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import RecentCoinActivity from "@/components/ui/RecentCoinActivity";
 
 export default async function WorkerEarningsPage() {
   const session = await auth();
+  const t = await getTranslations("workerEarnings");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   await connectDB();
 
   const [approvedSubmissions, withdrawals] = await Promise.all([
@@ -61,7 +66,7 @@ export default async function WorkerEarningsPage() {
       id: String(s._id),
       type: "earning" as const,
       title: s.taskTitle,
-      ref: `Task #${String(s._id).slice(-6).toUpperCase()}`,
+      ref: t("taskRef", { id: String(s._id).slice(-6).toUpperCase() }),
       amount: s.payableAmount,
       status: "approved",
       date: s.updatedAt as unknown as string,
@@ -70,7 +75,7 @@ export default async function WorkerEarningsPage() {
     ...withdrawals.map((w) => ({
       id: String(w._id),
       type: "withdrawal" as const,
-      title: `Withdrawal via ${w.paymentSystem}`,
+      title: t("withdrawalVia", { system: w.paymentSystem }),
       ref: `WDR-${String(w._id).slice(-6).toUpperCase()}`,
       amount: w.coinRequested,
       status: w.status,
@@ -83,10 +88,10 @@ export default async function WorkerEarningsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Earnings Portal
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Manage your task payouts and withdrawals
+          {t("subtitle")}
         </p>
       </div>
 
@@ -96,23 +101,23 @@ export default async function WorkerEarningsPage() {
           <div className="absolute -right-8 -top-8 w-48 h-48 bg-secondary/20 rounded-full blur-3xl" />
           <div className="z-10">
             <span className="text-[10px] uppercase tracking-widest text-white/60 font-bold">
-              Available Balance
+              {t("available")}
             </span>
             <div className="mt-3 flex items-baseline gap-1.5">
               <h4 className="text-4xl font-headline font-bold">
-                {availableCoins}
+                {n(availableCoins)}
               </h4>
-              <span className="text-sm opacity-60">coins</span>
+              <span className="text-sm opacity-60">{t("coins")}</span>
             </div>
             <p className="text-white/50 text-xs mt-1">
-              ≈ ${coinsToUsdWithdraw(availableCoins)}
+              ≈ ${n(coinsToUsdWithdraw(availableCoins))}
             </p>
           </div>
           <Link
             href="/worker/withdrawals"
             className="z-10 mt-4 inline-flex items-center gap-2 bg-secondary text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-secondary/90 transition-colors w-fit"
           >
-            Withdraw Now
+            {t("withdrawNow")}
             <MdArrowForward className="text-base" />
           </Link>
         </div>
@@ -120,34 +125,34 @@ export default async function WorkerEarningsPage() {
         <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-primary/5 flex flex-col justify-between min-h-40">
           <div>
             <span className="text-[10px] uppercase tracking-widest text-secondary font-bold">
-              Pending Clearance
+              {t("pendingClearance")}
             </span>
             <div className="mt-3 flex items-baseline gap-1.5">
               <h4 className="text-4xl font-headline font-bold text-primary">
-                {pendingCoins}
+                {n(pendingCoins)}
               </h4>
-              <span className="text-sm text-primary/40">coins</span>
+              <span className="text-sm text-primary/40">{t("coins")}</span>
             </div>
             <p className="text-xs text-primary/40 mt-1 italic">
-              From pending submissions
+              {t("fromPending")}
             </p>
           </div>
           <div className="flex items-center gap-2 text-secondary font-semibold text-xs sm:text-sm mt-4">
             <MdSchedule style={{ fontSize: "16px" }} />
-            Awaiting buyer approval
+            {t("awaitingApproval")}
           </div>
         </div>
 
         <div className="bg-amber-50 p-4 sm:p-6 rounded-xl shadow-sm border border-amber-100 flex flex-col justify-between min-h-40">
           <div>
             <span className="text-[10px] uppercase tracking-widest text-amber-700 font-bold">
-              Total Lifetime Earned
+              {t("lifetime")}
             </span>
             <div className="mt-3 flex items-baseline gap-1.5">
               <h4 className="text-4xl font-headline font-bold text-amber-900">
-                {totalEarned}
+                {n(totalEarned)}
               </h4>
-              <span className="text-sm text-amber-600/60">coins</span>
+              <span className="text-sm text-amber-600/60">{t("coins")}</span>
             </div>
             <div className="mt-3 h-1 bg-amber-200 rounded-full overflow-hidden">
               <div
@@ -159,7 +164,7 @@ export default async function WorkerEarningsPage() {
             </div>
           </div>
           <p className="text-amber-700/80 text-sm mt-4">
-            ≈ {coinsToUsdWithdraw(totalEarned)} USD total
+            {t("usdTotal", { usd: n(coinsToUsdWithdraw(totalEarned)) })}
           </p>
         </div>
       </div>
@@ -169,16 +174,16 @@ export default async function WorkerEarningsPage() {
       <div>
         <div className="mb-5">
           <h2 className="font-headline text-xl font-bold text-primary">
-            Transaction History
+            {t("history")}
           </h2>
           <p className="text-primary/50 text-sm mt-1">
-            Detailed log of payouts and withdrawals
+            {t("historyBody")}
           </p>
         </div>
 
         {transactions.length === 0 ? (
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-10 text-center text-primary/40 text-sm">
-            No transactions yet. Complete tasks to start earning.
+            {t("none")}
           </div>
         ) : (
           <div className="space-y-3">
@@ -215,7 +220,7 @@ export default async function WorkerEarningsPage() {
                         className={`font-bold font-headline text-sm ${tx.positive ? "text-secondary" : "text-red-500"}`}
                       >
                         {tx.positive ? "+" : "-"}
-                        {tx.amount} coins
+                        {n(tx.amount)} {t("coins")}
                       </span>
                       <div className="flex justify-end mt-1">
                         <Badge status={tx.status} />
@@ -223,7 +228,7 @@ export default async function WorkerEarningsPage() {
                     </div>
                   </div>
                   <p className="text-xs text-primary/30 mt-1">
-                    {format(new Date(tx.date), "MMM d, yyyy")}
+                    {formatDate(tx.date, locale)}
                   </p>
                 </div>
               </div>
