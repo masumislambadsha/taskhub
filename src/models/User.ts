@@ -25,6 +25,8 @@ export interface IUserDoc extends Document {
   /** Email with Gmail dots and +tags removed, to catch one inbox signing up twice. */
   emailNormalized?: string;
   /** The worker's taste vector for "Recommended for you" (roadmap 4.1). */
+  /** Days (Asia/Dhaka) in a row with an approved submission (roadmap 5.4). */
+  streak?: { current: number; longest: number; lastActiveDate: string; computedAt: Date };
   recoProfile?: { vector: number[]; model: string; computedAt: Date };
   /**
    * Worker verification (roadmap 3.7). Only meaningful for workers. A worker with no value
@@ -64,6 +66,7 @@ const UserSchema = new Schema<IUserDoc>(
     hideLastSeen: { type: Boolean, default: false },
     emailNormalized: { type: String },
     recoProfile: { type: Schema.Types.Mixed, select: false },
+    streak: { type: Schema.Types.Mixed },
     workerStatus: { type: String, enum: ["unverified", "pending", "approved", "rejected"] },
     workerReviewedBy: { type: String },
     workerReviewedAt: { type: Date },
