@@ -47,6 +47,10 @@ describe("security headers", () => {
     const byKey = Object.fromEntries(securityHeaders({ production: true }).map((h) => [h.key, h.value]));
     expect(byKey["X-Frame-Options"]).toBe("DENY");
     expect(byKey["X-Content-Type-Options"]).toBe("nosniff");
+    // Calls need the microphone and camera for this site only, never for embedded pages.
+    expect(byKey["Permissions-Policy"]).toContain("camera=(self)");
+    expect(byKey["Permissions-Policy"]).toContain("microphone=(self)");
+    expect(byKey["Permissions-Policy"]).toContain("geolocation=()");
   });
 
   it("sends HSTS in production only", () => {

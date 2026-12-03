@@ -14,6 +14,11 @@ let socketInstance: Socket | null = null;
 // ID of the user the current socket belongs to, so we reconnect when it changes.
 let socketUserId: string | null = null;
 
+/** The shared realtime socket for this user (also used by calls). */
+export function getRealtimeSocket(userId: string): Socket {
+  return getSocket(userId);
+}
+
 function getSocket(userId: string): Socket {
   if (socketInstance && socketUserId !== userId) {
     socketInstance.disconnect();
