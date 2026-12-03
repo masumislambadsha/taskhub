@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoApproveCountdown } from "./countdown";
+import { autoApproveCountdown, autoApproveCountdownParts } from "./countdown";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -30,5 +30,16 @@ describe("autoApproveCountdown", () => {
     expect(autoApproveCountdown(at(2 * HOUR).toISOString(), now)).toBe("Auto-approves in 2h 0m");
     expect(autoApproveCountdown(undefined, now)).toBe("");
     expect(autoApproveCountdown("not a date", now)).toBe("");
+  });
+});
+
+describe("autoApproveCountdownParts", () => {
+  it("gives the same numbers the English text shows", () => {
+    expect(autoApproveCountdownParts(at(2 * DAY + 5 * HOUR + 10 * MIN), now)).toEqual({ kind: "days", days: 2, hours: 5 });
+    expect(autoApproveCountdownParts(at(3 * HOUR + 20 * MIN), now)).toEqual({ kind: "hours", hours: 3, mins: 20 });
+    expect(autoApproveCountdownParts(at(12 * MIN + 30_000), now)).toEqual({ kind: "mins", mins: 12 });
+    expect(autoApproveCountdownParts(at(-5 * HOUR), now)).toEqual({ kind: "soon" });
+    expect(autoApproveCountdownParts(undefined, now)).toBeNull();
+    expect(autoApproveCountdownParts("not a date", now)).toBeNull();
   });
 });
