@@ -7,7 +7,7 @@ import { withdrawalSchema } from "@/lib/validators/withdrawal";
 import { payoutSchema, profileSchema, skillsSchema } from "@/lib/worker-verification";
 
 /** Who may call an operation. Mirrors docs/security-routes.md. */
-export type Auth = "public" | "session" | "worker" | "buyer" | "staff" | "bearer";
+export type Auth = "public" | "session" | "worker" | "buyer" | "staff" | "bearer" | "apiKey";
 
 export interface Operation {
   tag: string;
@@ -38,6 +38,9 @@ const confirmPayment = z.object({ paymentId: z.string() });
 const dispute = z.object({ submissionId: z.string(), statement: z.string().min(30), evidence: z.array(z.string().url()).max(5).optional() });
 const createSession = z.object({ packageId: z.string(), gateway: z.enum(["stripe", "bkash", "sslcommerz"]) });
 const changePassword = z.object({ currentPassword: z.string(), newPassword: z.string().min(6) });
+const createKeyBody = z.object({ name: z.string().min(1).max(60), scopes: z.array(z.enum(["tasks:read", "tasks:write", "submissions:read", "submissions:review"])).min(1) });
+const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(["submission.created", "submission.approved", "submission.rejected"])).min(1) });
+const rejectBody = z.object({ reason: z.string().max(500).optional() });
 const profilePatch = z.object({ name: z.string(), image: z.string().optional(), about: z.string().optional() });
 
 /**
@@ -108,6 +111,23 @@ export const OPERATIONS: Record<string, Operation> = {
   "GET /api/v1/messages/{conversationId}": { tag: "Messages", summary: "The messages of one conversation you are in", auth: "session" },
   "GET /api/v1/notifications": { tag: "Messages", summary: "Your notifications", auth: "session" },
   "POST /api/v1/notifications/read-all": { tag: "Messages", summary: "Mark all notifications read", auth: "session" },
+  // ---- the public API (API keys) and its management
+  "GET /api/v1/api-keys": { tag: "Developers", summary: "Your API keys (never the key itself)", auth: "buyer" },
+  "POST /api/v1/api-keys": { tag: "Developers", summary: "Create an API key", auth: "buyer", body: createKeyBody, notes: "The key (th_live_ and 64 hex characters) is in this answer only; only its hash is stored. At most 5 active keys." },
+  "DELETE /api/v1/api-keys/{id}": { tag: "Developers", summary: "Revoke an API key at once", auth: "buyer" },
+  "GET /api/v1/webhooks": { tag: "Developers", summary: "Your webhook endpoints", auth: "buyer" },
+  "POST /api/v1/webhooks": { tag: "Developers", summary: "Add a webhook endpoint", auth: "buyer", body: createHookBody, notes: "Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints." },
+  "DELETE /api/v1/webhooks/{id}": { tag: "Developers", summary: "Remove a webhook endpoint", auth: "buyer" },
+  "GET /api/v1/webhook-deliveries": { tag: "Developers", summary: "The delivery log (30 days)", auth: "buyer", query: { limit: "Up to 100" } },
+  "POST /api/v1/webhook-deliveries/{id}/redeliver": { tag: "Developers", summary: "Send a delivery again", auth: "buyer" },
+  "GET /api/v1/external/tasks": { tag: "External API", summary: "List your tasks (newest first, cursor pagination)", auth: "apiKey", query: { status: "open, closed, blocked or archived", limit: "1 to 100, default 20", cursor: "nextCursor from the previous page" }, notes: "Scope tasks:read." },
+  "POST /api/v1/external/tasks": { tag: "External API", summary: "Post a task and fund it", auth: "apiKey", body: taskSchema, idempotent: true, notes: "Scope tasks:write. The reward for every slot is held in escrow. Answers 402 when you cannot afford it and 422 with the invalid fields." },
+  "GET /api/v1/external/tasks/{id}": { tag: "External API", summary: "One of your tasks", auth: "apiKey", notes: "Scope tasks:read. Someone else's task is a 404." },
+  "POST /api/v1/external/tasks/{id}/close": { tag: "External API", summary: "Close an open task and get back the coins of unfilled slots", auth: "apiKey", idempotent: true, notes: "Scope tasks:write." },
+  "GET /api/v1/external/submissions": { tag: "External API", summary: "List submissions on your tasks", auth: "apiKey", query: { status: "pending, approved or rejected", taskId: "One task", limit: "1 to 100, default 20", cursor: "nextCursor from the previous page" }, notes: "Scope submissions:read. Worker emails are never returned." },
+  "GET /api/v1/external/submissions/{id}": { tag: "External API", summary: "One submission on your tasks", auth: "apiKey", notes: "Scope submissions:read." },
+  "POST /api/v1/external/submissions/{id}/approve": { tag: "External API", summary: "Approve a pending submission and pay the worker", auth: "apiKey", idempotent: true, notes: "Scope submissions:review. Pays once, even if called twice at the same moment." },
+  "POST /api/v1/external/submissions/{id}/reject": { tag: "External API", summary: "Reject a pending submission", auth: "apiKey", body: rejectBody, idempotent: true, notes: "Scope submissions:review. The reward is held for the dispute window, so the worker can appeal." },
   // ---- help
   "POST /api/v1/help/ask": { tag: "Help", summary: "Ask the help assistant", auth: "session", body: ask, notes: "Answers only from the help articles, with citations, or says it does not know. 20 per user per day." },
   "POST /api/v1/help/feedback": { tag: "Help", summary: "Thumbs up or down on an answer", auth: "session", body: feedback },

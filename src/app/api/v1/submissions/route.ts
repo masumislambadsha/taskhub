@@ -15,6 +15,8 @@ import { drainOutboxQuietly } from "@/lib/outbox";
 import { redactEmailFields } from "@/lib/privacy";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
+import { emitWebhookEvent } from "@/lib/webhooks";
+import { submissionEventData } from "@/lib/submission-actions";
 import { scheduleAiProofCheck, scheduleAutoApprove, scheduleProofHash } from "@/lib/queue/auto-approve-queue";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 
@@ -160,6 +162,8 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
       await scheduleProofHash(String(submission._id));
       await scheduleAiProofCheck(String(submission._id));
     }
+
+    await emitWebhookEvent(String(submission.taskBuyerId), "submission.created", submissionEventData(submission), `${submission._id}:created`);
 
     // The buyer's notice was queued with the submission; send it now.
     await drainOutboxQuietly();
