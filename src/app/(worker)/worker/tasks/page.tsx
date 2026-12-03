@@ -17,13 +17,17 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ITask } from "@/types";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import { useNavigatorFilters } from "@/lib/navigator/use-filters";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTaskGrid } from "@/components/ui/Skeleton";
 
 export default function WorkerTasksPage() {
+  const t = useTranslations("workerTasks");
+  const locale = useLocale() as Locale;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [minPayout, setMinPayout] = useState(0);
@@ -56,10 +60,10 @@ export default function WorkerTasksPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Browse Tasks
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Find tasks that match your skills
+          {t("subtitle")}
         </p>
       </div>
 
@@ -72,7 +76,7 @@ export default function WorkerTasksPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search tasks…"
+          placeholder={t("search")}
           className="flex-1 min-w-48"
         />
         <Dropdown>
@@ -80,7 +84,7 @@ export default function WorkerTasksPage() {
             variant="outline"
             className="bg-background rounded-lg border-primary/10 text-primary/60 h-10 px-4 justify-between font-medium shadow-sm"
           >
-            {category || "All Categories"}
+            {category || t("allCategories")}
           </Button>
           <DropdownPopover className="min-w-[200px] bg-transparent backdrop-blur-sm">
             <DropdownMenu
@@ -93,9 +97,9 @@ export default function WorkerTasksPage() {
               }}
             >
               <DropdownSection>
-                <DropdownItem key="" id="" textValue="All Categories">
+                <DropdownItem key="" id="" textValue={t("allCategories")}>
                   <DropdownItemIndicator />
-                  <Label>All Categories</Label>
+                  <Label>{t("allCategories")}</Label>
                 </DropdownItem>
                 {categories.map((c: { name: string }) => (
                   <DropdownItem key={c.name} id={c.name} textValue={c.name}>
@@ -114,7 +118,7 @@ export default function WorkerTasksPage() {
             setMinPayout(Number(e.target.value));
             setPage(1);
           }}
-          placeholder="Min payout"
+          placeholder={t("minPayout")}
           className="w-full sm:w-28 h-[39px] px-4 py-2.5 rounded-lg shadow-sm border-primary/20 bg-background text-sm text-primary focus:outline-none "
         />
         <Dropdown>
@@ -122,7 +126,7 @@ export default function WorkerTasksPage() {
             variant="outline"
             className="bg-background rounded-lg border-primary/10 text-primary/60 h-10 px-4 justify-between font-medium shadow-sm"
           >
-            {SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Sort"}
+            {t(`sort.${sort}`)}
           </Button>
           <DropdownPopover className="min-w-[180px] bg-transparent backdrop-blur-sm">
             <DropdownMenu
@@ -136,9 +140,9 @@ export default function WorkerTasksPage() {
             >
               <DropdownSection>
                 {SORT_OPTIONS.map((o) => (
-                  <DropdownItem key={o.value} id={o.value} textValue={o.label}>
+                  <DropdownItem key={o.value} id={o.value} textValue={t(`sort.${o.value}`)}>
                     <DropdownItemIndicator />
-                    <Label>{o.label}</Label>
+                    <Label>{t(`sort.${o.value}`)}</Label>
                   </DropdownItem>
                 ))}
               </DropdownSection>
@@ -150,7 +154,7 @@ export default function WorkerTasksPage() {
       {isLoading ? (
         <SkeletonTaskGrid count={6} />
       ) : tasks.length === 0 ? (
-        <div className="text-center py-20 text-primary/40">No tasks found</div>
+        <div className="text-center py-20 text-primary/40">{t("none")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {tasks.map((task) => (
@@ -175,25 +179,25 @@ export default function WorkerTasksPage() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-primary/50">by {task.buyerName}</p>
+              <p className="text-xs text-primary/50">{t("by", { name: task.buyerName })}</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-1 font-bold text-secondary">
                   <MdToll className="text-sm text-amber-500" />
-                  <CountUp value={task.payableAmount} /> coins
+                  <CountUp value={task.payableAmount} /> {t("coins")}
                 </span>
                 <span className="text-xs text-primary/50">
                   <CountUp value={task.requiredWorkers - task.filledWorkers} />{" "}
-                  slots left
+                  {t("slotsLeft")}
                 </span>
               </div>
               <p className="text-xs text-primary/40">
-                Deadline: {format(new Date(task.completionDate), "MMM d, yyyy")}
+                {t("deadline", { date: formatDate(task.completionDate, locale) })}
               </p>
               <Link
                 href={`/worker/tasks/${task._id}`}
                 className="mt-auto block text-center bg-primary text-white py-2.5 rounded-lg sm:text-sm font-semibold hover:bg-primary/90 transition-colors text-xs "
               >
-                View Details
+                {t("viewDetails")}
               </Link>
             </div>
           ))}
@@ -208,7 +212,7 @@ export default function WorkerTasksPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {formatNumber(p, locale)}
             </button>
           ))}
         </div>
@@ -217,8 +221,4 @@ export default function WorkerTasksPage() {
   );
 }
 
-const SORT_OPTIONS = [
-  { value: "-createdAt", label: "Newest" },
-  { value: "-payableAmount", label: "Highest Payout" },
-  { value: "completionDate", label: "Deadline Soon" },
-];
+const SORT_OPTIONS = [{ value: "-createdAt" }, { value: "-payableAmount" }, { value: "completionDate" }];
