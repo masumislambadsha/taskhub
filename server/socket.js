@@ -25,7 +25,7 @@ function conversationIdOf(payload) {
   return payload && typeof payload === "object" ? payload.conversationId : undefined;
 }
 
-module.exports = function registerSocketHandlers(io, { chatLimiter, presence, metrics } = {}) {
+module.exports = function registerSocketHandlers(io, { chatLimiter, presence, metrics, calls } = {}) {
   if (!getSocketJwtSecret()) {
     logger.error(
       "SOCKET_JWT_SECRET is missing or shorter than 32 characters: every socket connection will be rejected",
@@ -302,6 +302,9 @@ module.exports = function registerSocketHandlers(io, { chatLimiter, presence, me
         ack({ ok: false });
       }
     });
+
+    // 1:1 voice and video call signaling.
+    calls?.register(socket);
 
     socket.on("disconnect", () => {
       logger.info({ userId: socket.userId }, "user disconnected");
