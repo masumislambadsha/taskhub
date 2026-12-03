@@ -31,6 +31,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
   scheduleAutoApprove: vi.fn(async () => true),
   scheduleProofHash: vi.fn(async () => true),
   scheduleAiProofCheck: vi.fn(async () => true),
+  scheduleWorkerPrereview: vi.fn(async () => true),
   scheduleDisputeWindow: vi.fn(async () => true),
   cancelDisputeWindow: vi.fn(async () => undefined),
   cancelAutoApprove: vi.fn(async () => undefined),

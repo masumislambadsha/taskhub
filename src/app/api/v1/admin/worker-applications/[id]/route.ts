@@ -28,7 +28,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     skillsNote: app.skillsNote ?? null,
     idDocumentUrl: app.idDocumentId ? signDocumentUrl(String(app.idDocumentId), guard.userId) : null,
     selfieUrl: app.selfieId ? signDocumentUrl(String(app.selfieId), guard.userId) : null,
-    // Filled in by the AI pre-review when it exists (not built yet).
-    aiSummary: null,
+    // A draft from the AI pre-review (null when AI is off or has not run). Never a decision.
+    aiSummary: app.aiReview?.summary ?? null,
+    aiReview: app.aiReview ?? null,
   });
 }
