@@ -1,5 +1,6 @@
 "use client";
 
+import { useNavigatorFilters } from "@/lib/navigator/use-filters";
 import {
   MdClose,
   MdSearch,
@@ -42,6 +43,7 @@ export default function ExploreTasksPage() {
   const [minPayout, setMinPayout] = useState("");
   const [sort, setSort] = useState("-createdAt");
   const [page, setPage] = useState(1);
+  useNavigatorFilters({ search: setSearch, category: setCategory });
   const limit = 9;
 
   useEffect(() => {
@@ -143,6 +145,7 @@ queryFn: () =>
         <div className="relative flex-1">
           <MdSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-primary/30 text-xl" />
           <input
+            id="nav-field-search"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);

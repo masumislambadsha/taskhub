@@ -19,6 +19,7 @@ import axios from "axios";
 import { ITask } from "@/types";
 import { format } from "date-fns";
 import Link from "next/link";
+import { useNavigatorFilters } from "@/lib/navigator/use-filters";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTaskGrid } from "@/components/ui/Skeleton";
 
@@ -28,6 +29,7 @@ export default function WorkerTasksPage() {
   const [minPayout, setMinPayout] = useState(0);
   const [sort, setSort] = useState("-createdAt");
   const [page, setPage] = useState(1);
+  useNavigatorFilters({ search: setSearch, category: setCategory });
 
   const { data: categoriesData } = useQuery({
     queryKey: ["categories"],
@@ -64,6 +66,7 @@ export default function WorkerTasksPage() {
       
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 flex flex-col sm:flex-row  gap-3">
         <Input
+          id="nav-field-search"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

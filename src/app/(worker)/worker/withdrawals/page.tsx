@@ -136,7 +136,7 @@ export default function WorkerWithdrawalsPage() {
       </div>
 
       {canWithdraw ? (
-        <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
+        <div id="request-withdrawal" className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
           <h2 className="font-bold text-primary mb-5">Request Withdrawal</h2>
           
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -248,7 +248,7 @@ export default function WorkerWithdrawalsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
+      <div id="withdrawal-history" className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
           <h2 className="font-bold text-primary">Withdrawal History</h2>
           {withdrawals.length > 0 && (

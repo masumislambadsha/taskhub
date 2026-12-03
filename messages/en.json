@@ -87,5 +87,24 @@
     "DEVICE_NOT_ALLOWED": "This task can't be done on this kind of device.",
     "LEVEL_TOO_LOW": "Your level is too low for this task.",
     "BATCH_INVALID": "Some rows have errors. Nothing was posted."
+  },
+  "navigator": {
+    "title": "Take me to…",
+    "placeholder": "Where do you want to go? e.g. “show my withdrawals”",
+    "go": "Go",
+    "voice": "Speak",
+    "hint": "Press Ctrl+K any time. This only takes you to pages. It never submits, pays or changes anything.",
+    "closest": "Did you mean one of these?",
+    "noMatch": "I couldn't tell where you want to go. Try naming a page, like “earnings” or “leaderboard”.",
+    "doing": "Doing: {step} ({index}/{total})",
+    "cancel": "Cancel",
+    "stopped": "I couldn't finish that. You can go there yourself from the menu.",
+    "noVoice": "Voice input isn't available in this browser.",
+    "helpTitle": "What can I ask?",
+    "example1": "“Show my pending withdrawals”",
+    "example2": "“Go to the leaderboard and scroll to the top ten”",
+    "example3": "“Open the task form”",
+    "safe": "The navigator only moves you around. Anything that moves money or changes data stays a button you press yourself.",
+    "close": "Close"
   }
 }
