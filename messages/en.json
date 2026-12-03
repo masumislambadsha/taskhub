@@ -83,6 +83,9 @@
     "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
     "VALIDATION_FAILED": "Some of the details are not valid.",
     "DAILY_LIMIT_REACHED": "Daily limit reached. It resets at midnight, Dhaka time.",
-    "UNKNOWN": "Something went wrong. Please try again."
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "DEVICE_NOT_ALLOWED": "This task can't be done on this kind of device.",
+    "LEVEL_TOO_LOW": "Your level is too low for this task.",
+    "BATCH_INVALID": "Some rows have errors. Nothing was posted."
   }
 }
