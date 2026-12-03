@@ -35,7 +35,7 @@ Not done: a penetration test, a review of every server component and page, fuzzi
 | 6 | Medium | **No security headers** from the application: no CSP, HSTS, framing protection or permissions policy | `next.config.ts` | `src/lib/security-headers.ts`, applied to every response | `security-headers.test.ts`; `e2e/headers.spec.ts` loads real pages under the policy and fails on any violation |
 | 7 | Low | Errors logged with `console.error` in auth routes (unstructured, no request ID) | the three routes above | Structured logger | covered by the route tests |
 
-CI now also: runs `npm run audit:gate` (fails on any high or critical advisory that is not in `security/audit-allowlist.json` with a reason and a review date; an expired or unused entry also fails), runs Trivy secret scanning over the repository, and Dependabot opens weekly update PRs.
+CI now also: runs `npm run audit:gate` (fails on any high or critical advisory that is not in `security/audit-allowlist.json` with a reason and a review date; an expired or unused entry also fails), runs a small secret scanner (`npm run secrets:scan`, well-known credential formats over every tracked file), and Dependabot opens weekly update PRs.
 
 ## Fixed earlier in the project
 
@@ -45,7 +45,7 @@ These came from earlier work and are described in the README's "Problems found a
 
 - **The CSP allows inline scripts and styles** (`'unsafe-inline'`), because Next.js writes small inline bootstrap scripts and nonces are not set up. Everything else in the policy is strict. Moving to nonces is the fix.
 - **Three high advisories remain** in `socket.io-client` → `engine.io-client` → `ws`. They concern the Node build of `ws`. The web app uses the client in the browser, where the native WebSocket is used and `ws` is not in the bundle; npm's only suggested fix is a downgrade to 4.2.0. They are in `security/audit-allowlist.json` with a review date (2027-03-01), after which CI fails until someone looks again. Tests and the e2e runner use the Node build, which is development only.
-- **No container image scan.** Trivy runs on the repository for secrets only; scanning built images for vulnerabilities was not added (and would need its own allowlist).
+- **No container image scan, and the secret scanner is narrow.** Scanning built images for vulnerabilities was not added (it would need its own allowlist). A first attempt to use the Trivy action failed in CI because the version I pinned did not exist and I could not look up tags, so the repository has a small in-house scanner for ten well-known formats instead; it finds far fewer kinds of secret than GitHub's or Trivy's.
 - **Sessions cannot be revoked.** Sessions and the mobile token are stateless JWTs, so a password reset does not sign out other devices, and a mobile token lives until it expires.
 - **Password policy is a 6-character minimum**, with no breached-password check.
 - **CSRF protection relies on `SameSite=Lax` session cookies** and JSON bodies for state-changing API calls; there are no separate CSRF tokens outside Auth.js's own endpoints.
