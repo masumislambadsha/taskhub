@@ -13,21 +13,17 @@ import StatsDateFilter from "@/components/admin/StatsDateFilter";
 import RevenueLineChart from "@/components/admin/RevenueLineChart";
 import { resolveDateRange, chartMonths } from "@/lib/statsDateRange";
 import { Suspense } from "react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import { categoryKey } from "@/lib/task-categories";
+import type { Locale } from "@/i18n/config";
 
-const MONTHS = [
-  "JAN",
-  "FEB",
-  "MAR",
-  "APR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AUG",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DEC",
-];
+/** Short month name in the page language (Bangla names for `bn`). */
+function monthShort(monthIndex: number, locale: Locale) {
+  return new Intl.DateTimeFormat(locale === "bn" ? "bn-BD" : "en-BD", { month: "short", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, monthIndex, 15)),
+  );
+}
 
 interface Props {
   searchParams: Promise<{ preset?: string; from?: string; to?: string }>;
@@ -35,6 +31,16 @@ interface Props {
 
 export default async function AdminStatsPage({ searchParams }: Props) {
   const viewer = await getAdminViewer();
+  const t = await getTranslations("adminStats");
+  const tf = await getTranslations("taskForm");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const usd = (v: number) =>
+    "$" + formatNumber(v, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct1 = (v: number) =>
+    formatNumber(v, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const signed1 = (v: number) =>
+    formatNumber(v, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "always" });
   await connectDB();
 
   const params = await searchParams;
@@ -64,6 +70,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
     pendingWithdrawals,
     approvedWithdrawals,
     totalCoinsAgg,
+    pendingInRange,
   ] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ role: "worker" }),
@@ -85,10 +92,14 @@ export default async function AdminStatsPage({ searchParams }: Props) {
     Submission.countDocuments({ status: "pending" }),
     Withdrawal.countDocuments({ status: "pending" }),
     Withdrawal.aggregate([
-      { $match: { status: "approved", createdAt: { $gte: start, $lt: end } } },
+      { $match: { status: { $in: ["approved", "paid"] }, createdAt: { $gte: start, $lt: end } } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]),
     User.aggregate([{ $group: { _id: null, total: { $sum: "$coins" } } }]),
+    Submission.countDocuments({
+      status: "pending",
+      createdAt: { $gte: start, $lt: end },
+    }),
   ]);
 
   const revenueAgg = await Payment.aggregate([
@@ -152,7 +163,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
       now.getMonth() - (numMonths - 1 - i),
       1,
     );
-    return MONTHS[d.getMonth()];
+    return monthShort(d.getMonth(), locale);
   });
 
   
@@ -176,7 +187,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
         },
       ]);
       return {
-        label: MONTHS[d.getMonth()],
+        label: monthShort(d.getMonth(), locale),
         revenue: agg[0]?.total ?? 0,
         payments: agg[0]?.count ?? 0,
       };
@@ -190,7 +201,23 @@ export default async function AdminStatsPage({ searchParams }: Props) {
     { $sort: { count: -1 } },
     { $limit: 5 },
   ]);
-  const totalCatTasks = categoryStats.reduce((s, c) => s + c.count, 0) || 1;
+  // Shares are of every task created in the period (not just the five largest categories).
+  const totalCatTasks = totalTasks || 1;
+  const catName = (raw: unknown) => {
+    const name = typeof raw === "string" ? raw : "";
+    if (!name) return t("other");
+    const key = categoryKey(name);
+    return key ? tf(`categories.${key}`) : name;
+  };
+  const DONUT_COLORS = ["#004030", "#146a58", "#b6ab85", "#cbd5e1"];
+  const DONUT_CIRC = 2 * Math.PI * 40;
+  const donutLens = categoryStats.slice(0, 4).map((c) => (c.count / totalCatTasks) * DONUT_CIRC);
+  const donutSegments = donutLens.map((len, i) => ({
+    color: DONUT_COLORS[i],
+    len,
+    offset: -donutLens.slice(0, i).reduce((sum, l) => sum + l, 0),
+  }));
+
 
   
   const topTasks = await Submission.aggregate([
@@ -248,10 +275,10 @@ export default async function AdminStatsPage({ searchParams }: Props) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span className="text-[10px] uppercase tracking-widest text-primary/50 font-bold block mb-1">
-            Performance Overview
+            {t("overview")}
           </span>
           <h1 className="font-headline text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-            Advanced Analytics
+            {t("title")}
           </h1>
         </div>
         <Suspense>
@@ -263,44 +290,44 @@ export default async function AdminStatsPage({ searchParams }: Props) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
         {[
           {
-            label: "Total Revenue",
+            label: t("cards.revenue"),
             value: totalRevenue,
             prefix: "$",
             decimals: 2,
-            trend: `${parseFloat(revenueGrowth) >= 0 ? "+" : ""}${revenueGrowth}%`,
+            trend: `${signed1(parseFloat(revenueGrowth))}%`,
             up: parseFloat(revenueGrowth) >= 0,
-            sub: `${totalPaymentCount} payments`,
+            sub: t("cards.payments", { count: totalPaymentCount }),
             icon: "payments",
           },
           {
-            label: "Active Tasks",
+            label: t("cards.activeTasks"),
             value: activeTasks,
             prefix: "",
             decimals: 0,
-            trend: `${totalTasks} created`,
+            trend: t("cards.created", { count: n(totalTasks) }),
             up: true,
-            sub: `${closedTasks} closed`,
+            sub: t("cards.closed", { count: n(closedTasks) }),
             icon: "task_alt",
           },
           {
-            label: "New Users",
+            label: t("cards.newUsers"),
             value: newUsersInRange,
             prefix: "",
             decimals: 0,
-            trend: `${parseFloat(userGrowth) >= 0 ? "+" : ""}${userGrowth}% vs prev`,
+            trend: t("cards.vsPrev", { pct: signed1(parseFloat(userGrowth)) }),
             up: parseFloat(userGrowth) >= 0,
-            sub: `${totalUsers} total`,
+            sub: t("cards.usersTotal", { count: n(totalUsers) }),
             icon: "group",
           },
           {
-            label: "Completion Rate",
+            label: t("cards.approvalRate"),
             value: parseFloat(completionRate),
             prefix: "",
             suffix: "%",
             decimals: 1,
-            trend: `${approvedSubmissions} approved`,
+            trend: t("cards.approved", { count: n(approvedSubmissions) }),
             up: true,
-            sub: `${totalSubmissions} total`,
+            sub: t("cards.submissionsTotal", { count: n(totalSubmissions) }),
             icon: "verified",
           },
         ].map((m) => (
@@ -322,6 +349,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 prefix={m.prefix}
                 suffix={m.suffix ?? ""}
                 decimals={m.decimals}
+                locale={locale}
               />
             </h3>
             <p className="text-[11px] text-primary/40 mb-2">{m.sub}</p>
@@ -342,18 +370,18 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <div className="flex justify-between items-start mb-6">
             <div>
               <h4 className="font-headline text-xl font-bold text-primary">
-                Revenue Trend
+                {t("revenueTrend.title")}
               </h4>
               <p className="text-primary/50 text-sm mt-1">
-                Monthly revenue over time
+                {t("revenueTrend.sub", { count: revLineMonths })}
               </p>
             </div>
             <div className="text-right">
               <span className="text-2xl font-extrabold text-primary">
-                ${totalRevenue.toFixed(2)}
+                {usd(totalRevenue)}
               </span>
               <p className="text-[10px] uppercase font-bold text-primary/40">
-                In Period
+                {t("inPeriod")}
               </p>
             </div>
           </div>
@@ -362,51 +390,51 @@ export default async function AdminStatsPage({ searchParams }: Props) {
 
         <div className="lg:col-span-4 bg-white p-4 sm:p-8 rounded-xl shadow-sm border border-primary/5 flex flex-col gap-4">
           <h4 className="font-headline text-xl font-bold text-primary">
-            Platform Health
+            {t("health.title")}
           </h4>
           <p className="text-primary/50 text-sm -mt-2">
-            Live system indicators
+            {t("health.sub")}
           </p>
 
           {[
             {
-              label: "Coin Circulation",
-              value: totalCoins.toLocaleString(),
+              label: t("health.coins"),
+              value: n(totalCoins),
               icon: "toll",
               color: "text-amber-500",
               bg: "bg-amber-50",
             },
             {
-              label: "Pending Withdrawals",
-              value: pendingWithdrawals.toString(),
+              label: t("health.pendingWithdrawals"),
+              value: n(pendingWithdrawals),
               icon: "account_balance_wallet",
               color: "text-orange-500",
               bg: "bg-orange-50",
             },
             {
-              label: "Pending Submissions",
-              value: pendingSubmissions.toString(),
+              label: t("health.pendingSubmissions"),
+              value: n(pendingSubmissions),
               icon: "pending_actions",
               color: "text-blue-500",
               bg: "bg-blue-50",
             },
             {
-              label: "Total Withdrawn",
-              value: `$${totalWithdrawals.toFixed(2)}`,
+              label: t("health.withdrawn"),
+              value: usd(totalWithdrawals),
               icon: "move_to_inbox",
               color: "text-secondary",
               bg: "bg-secondary/10",
             },
             {
-              label: "Workers",
-              value: totalWorkers.toString(),
+              label: t("health.workers"),
+              value: n(totalWorkers),
               icon: "engineering",
               color: "text-primary",
               bg: "bg-primary/5",
             },
             {
-              label: "Buyers",
-              value: totalBuyers.toString(),
+              label: t("health.buyers"),
+              value: n(totalBuyers),
               icon: "storefront",
               color: "text-primary",
               bg: "bg-primary/5",
@@ -438,18 +466,18 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <div className="flex justify-between items-start mb-10">
             <div>
               <h4 className="font-headline text-xl font-bold text-primary">
-                Task Volume
+                {t("volume.title")}
               </h4>
               <p className="text-primary/50 text-sm mt-1">
-                Monthly task creation trends
+                {t("volume.sub", { count: numMonths })}
               </p>
             </div>
             <div className="flex flex-col items-end">
               <span className="text-xl font-bold text-primary">
-                {totalTasks}
+                {n(totalTasks)}
               </span>
               <span className="text-[10px] uppercase font-bold text-primary/40">
-                In Period
+                {t("inPeriod")}
               </span>
             </div>
           </div>
@@ -462,12 +490,12 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   className="flex-1 flex flex-col items-center justify-end gap-1 group/bar"
                 >
                   <span className="text-[9px] font-bold text-primary/0 group-hover/bar:text-primary/60 transition-colors mb-1">
-                    {val}
+                    {n(val)}
                   </span>
                   <div
                     className="w-full bg-primary rounded-t-sm transition-all hover:bg-secondary cursor-default"
                     style={{ height: `${pct}%` }}
-                    title={`${val} tasks`}
+                    title={t("tasks", { count: val })}
                   />
                   <span className="text-[9px] text-primary/40 font-bold mt-1">
                     {currentMonthLabels[i]}
@@ -480,10 +508,10 @@ export default async function AdminStatsPage({ searchParams }: Props) {
 
         <div className="lg:col-span-4 bg-white p-4 sm:p-8 rounded-xl shadow-sm border border-primary/5">
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
-            Category Split
+            {t("category.title")}
           </h4>
           <p className="text-primary/50 text-sm mb-6">
-            Task distribution across sectors
+            {t("category.sub")}
           </p>
           <div className="relative w-36 h-36 mx-auto mb-6">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
@@ -495,46 +523,34 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 stroke="#ddf1fc"
                 strokeWidth="20"
               />
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="transparent"
-                stroke="#004030"
-                strokeWidth="20"
-                strokeDasharray="251.2"
-                strokeDashoffset="100"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="transparent"
-                stroke="#146a58"
-                strokeWidth="20"
-                strokeDasharray="251.2"
-                strokeDashoffset="180"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="transparent"
-                stroke="#b6ab85"
-                strokeWidth="20"
-                strokeDasharray="251.2"
-                strokeDashoffset="230"
-              />
+              {donutSegments.map((seg, i) => (
+                <circle
+                  key={i}
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="transparent"
+                  stroke={seg.color}
+                  strokeWidth="20"
+                  strokeDasharray={`${seg.len} ${DONUT_CIRC - seg.len}`}
+                  strokeDashoffset={seg.offset}
+                />
+              ))}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-xl font-bold text-primary">
-                {totalCatTasks}
+                {n(totalTasks)}
               </span>
               <span className="text-[9px] uppercase font-bold text-primary/40">
-                Tasks
+                {t("taskUnit")}
               </span>
             </div>
           </div>
+          {categoryStats.length === 0 && (
+            <p className="text-primary/40 text-sm text-center py-2">
+              {t("noData")}
+            </p>
+          )}
           <ul className="space-y-2">
             {categoryStats.slice(0, 4).map((c, i) => {
               const colors = [
@@ -551,11 +567,11 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${colors[i]}`} />
                     <span className="text-sm text-primary/70">
-                      {c._id || "Other"}
+                      {catName(c._id)}
                     </span>
                   </div>
                   <span className="text-sm font-bold text-primary">
-                    {Math.round((c.count / totalCatTasks) * 100)}%
+                    {formatNumber(c.count / totalCatTasks, locale, { style: "percent", maximumFractionDigits: 0 })}
                   </span>
                 </li>
               );
@@ -569,21 +585,21 @@ export default async function AdminStatsPage({ searchParams }: Props) {
         
         <div className="lg:col-span-5 bg-white p-4 sm:p-8 rounded-xl shadow-sm border border-primary/5">
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
-            Submission Funnel
+            {t("funnel.title")}
           </h4>
           <p className="text-primary/50 text-sm mb-8">
-            From submitted to outcome
+            {t("funnel.sub")}
           </p>
           <div className="space-y-4">
             {[
               {
-                label: "Submitted",
+                label: t("funnel.submitted"),
                 value: totalSubmissions,
                 color: "bg-primary",
                 pct: 100,
               },
               {
-                label: "Approved",
+                label: t("funnel.approved"),
                 value: approvedSubmissions,
                 color: "bg-secondary",
                 pct:
@@ -592,7 +608,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     : 0,
               },
               {
-                label: "Rejected",
+                label: t("funnel.rejected"),
                 value: rejectedSubmissions,
                 color: "bg-red-400",
                 pct:
@@ -601,12 +617,12 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     : 0,
               },
               {
-                label: "Pending Review",
-                value: pendingSubmissions,
+                label: t("funnel.pending"),
+                value: pendingInRange,
                 color: "bg-amber-400",
                 pct:
                   totalSubmissions > 0
-                    ? (pendingSubmissions / totalSubmissions) * 100
+                    ? (pendingInRange / totalSubmissions) * 100
                     : 0,
               },
             ].map((row) => (
@@ -616,7 +632,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     {row.label}
                   </span>
                   <span className="font-bold text-primary">
-                    {row.value.toLocaleString()}
+                    {n(row.value)}
                   </span>
                 </div>
                 <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -626,7 +642,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   />
                 </div>
                 <p className="text-[10px] text-primary/40 mt-1">
-                  {row.pct.toFixed(1)}% of total
+                  {t("funnel.pctOfTotal", { pct: pct1(row.pct) })}
                 </p>
               </div>
             ))}
@@ -636,14 +652,14 @@ export default async function AdminStatsPage({ searchParams }: Props) {
         
         <div className="lg:col-span-7 bg-white p-4 sm:p-8 rounded-xl shadow-sm border border-primary/5">
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
-            Payment Gateways
+            {t("gateways.title")}
           </h4>
           <p className="text-primary/50 text-sm mb-8">
-            Revenue split by payment method
+            {t("gateways.sub")}
           </p>
           {gatewayStats.length === 0 ? (
             <p className="text-primary/40 text-sm text-center py-8">
-              No payment data yet
+              {t("gateways.empty")}
             </p>
           ) : (
             <div className="space-y-5">
@@ -660,10 +676,10 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                       </div>
                       <div className="text-right">
                         <span className="text-sm font-bold text-primary">
-                          ${g.total.toFixed(2)}
+                          {usd(g.total)}
                         </span>
                         <span className="text-[10px] text-primary/40 ml-2">
-                          {g.count} txns
+                          {t("gateways.txns", { count: g.count })}
                         </span>
                       </div>
                     </div>
@@ -674,7 +690,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                       />
                     </div>
                     <p className="text-[10px] text-primary/40 mt-1">
-                      {pct.toFixed(1)}% of revenue
+                      {t("gateways.pctOfRevenue", { pct: pct1(pct) })}
                     </p>
                   </div>
                 );
@@ -690,16 +706,16 @@ export default async function AdminStatsPage({ searchParams }: Props) {
         <div className="lg:col-span-6 bg-white rounded-xl shadow-sm border border-primary/5 overflow-hidden">
           <div className="p-4 sm:p-8 border-b border-primary/5">
             <h4 className="font-headline text-xl font-bold text-primary">
-              Top Workers
+              {t("topWorkers.title")}
             </h4>
             <p className="text-primary/50 text-sm mt-1">
-              Highest earners in period
+              {t("topWorkers.sub")}
             </p>
           </div>
           <div className="divide-y divide-primary/5">
             {topWorkers.length === 0 && (
               <p className="px-4 sm:px-8 py-10 text-center text-primary/40 text-sm">
-                No data yet
+                {t("noData")}
               </p>
             )}
             {maskEmailFields(topWorkers, ["email"], viewer).map((w, i) => (
@@ -724,11 +740,11 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   <div className="flex items-center gap-1 justify-end">
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-sm font-bold text-primary">
-                      {w.earnings.toLocaleString()}
+                      {n(w.earnings)}
                     </span>
                   </div>
                   <p className="text-[10px] text-primary/40">
-                    {w.completions} tasks
+                    {t("tasks", { count: w.completions })}
                   </p>
                 </div>
               </div>
@@ -740,16 +756,16 @@ export default async function AdminStatsPage({ searchParams }: Props) {
         <div className="lg:col-span-6 bg-white rounded-xl shadow-sm border border-primary/5 overflow-hidden">
           <div className="p-4 sm:p-8 border-b border-primary/5">
             <h4 className="font-headline text-xl font-bold text-primary">
-              Recent Payments
+              {t("recent.title")}
             </h4>
             <p className="text-primary/50 text-sm mt-1">
-              Latest successful transactions
+              {t("recent.sub")}
             </p>
           </div>
           <div className="divide-y divide-primary/5">
             {recentPayments.length === 0 && (
               <p className="px-4 sm:px-8 py-10 text-center text-primary/40 text-sm">
-                No payments yet
+                {t("recent.empty")}
               </p>
             )}
             {maskEmailFields(recentPayments, ["userEmail"], viewer).map((p) => {
@@ -767,15 +783,15 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                       {p.userEmail}
                     </p>
                     <p className="text-[11px] text-primary/40 capitalize">
-                      {p.gateway} · {p.coinsPurchased.toLocaleString()} coins
+                      {p.gateway} · {t("recent.coins", { count: p.coinsPurchased })}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-bold text-primary">
-                      ${p.amount.toFixed(2)}
+                      {usd(p.amount)}
                     </p>
                     <p className="text-[10px] text-primary/40">
-                      {date.toLocaleDateString()}
+                      {formatDate(date, locale)}
                     </p>
                   </div>
                 </div>
@@ -789,21 +805,21 @@ export default async function AdminStatsPage({ searchParams }: Props) {
       <div className="bg-white rounded-xl shadow-sm border border-primary/5 overflow-hidden">
         <div className="p-8 border-b border-primary/5">
           <h4 className="font-headline text-xl font-bold text-primary">
-            Top Performing Tasks
+            {t("topTasks.title")}
           </h4>
           <p className="text-primary/50 text-sm mt-1">
-            Most completed tasks by approval count
+            {t("topTasks.sub")}
           </p>
         </div>
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">
-                Task
+                {t("topTasks.task")}
               </th>
-              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">Completions
+              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">{t("topTasks.completions")}
               </th>
-              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">Total Payout
+              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">{t("topTasks.payout")}
               </th>
               <th className="px-4 sm:px-8 py-3 sm:py-4 text-right text-[10px] font-bold uppercase tracking-widest text-primary/40">
-                Avg / Task
+                {t("topTasks.avg")}
               </th>
             </tr>
           </thead>
@@ -824,16 +840,16 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   </div>
                 </td>
                 <td className="px-8 py-5 font-medium text-primary">
-                  {c.count.toLocaleString()}
+                  {n(c.count)}
                 </td>
                 <td className="px-8 py-5 font-medium text-primary">
                   <span className="flex items-center gap-1">
                     <MdToll className="text-sm text-amber-500" />
-                    {c.totalPayout.toLocaleString()}
+                    {n(c.totalPayout)}
                   </span>
                 </td>
                 <td className="px-8 py-5 text-right font-medium text-primary/60">
-                  {c.count > 0 ? (c.totalPayout / c.count).toFixed(1) : "—"}
+                  {c.count > 0 ? pct1(c.totalPayout / c.count) : "—"}
                 </td>
               </tr>
             ))}
@@ -843,7 +859,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   colSpan={4}
                   className="px-8 py-10 text-center text-primary/40 text-sm"
                 >
-                  No data yet
+                  {t("noData")}
                 </td>
               </tr>
             )}
