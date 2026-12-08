@@ -17,6 +17,7 @@ interface SubInfo {
 interface Flag {
   _id: string;
   type: "duplicate_proof" | "shared_device" | "self_dealing";
+  accountLevel?: boolean;
   severity: "low" | "medium" | "high";
   createdAt: string;
   userName: string | null;
@@ -44,6 +45,14 @@ export default function AdminFraudPage() {
       axios.patch(`/api/v1/admin/fraud-flags/${v.id}`, { status: v.status }),
     onSuccess: () => {
       toast.success(t("saved"));
+      qc.invalidateQueries({ queryKey: ["admin-fraud-flags"] });
+    },
+    onError: (err) => toast.error(errorText(err)),
+  });
+  const banGroup = useMutation({
+    mutationFn: (id: string) => axios.post(`/api/v1/admin/fraud-flags/${id}/ban-group`).then((r) => r.data),
+    onSuccess: (d: { suspended: number; frozenWithdrawals: number }) => {
+      toast.success(t("banned", { suspended: d.suspended, frozen: d.frozenWithdrawals }));
       qc.invalidateQueries({ queryKey: ["admin-fraud-flags"] });
     },
     onError: (err) => toast.error(errorText(err)),
@@ -117,6 +126,18 @@ export default function AdminFraudPage() {
                   </td>
                   <td className="px-4 py-3 text-primary/50">{formatDateTime(f.createdAt, locale)}</td>
                   <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                    {f.accountLevel && (
+                      <button
+                        disabled={readOnly || banGroup.isPending}
+                        title={readOnlyTitle}
+                        onClick={() => {
+                          if (window.confirm(t("banGroupConfirm", { name: f.userName ?? "" }))) banGroup.mutate(f._id);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-40"
+                      >
+                        {t("banGroup")}
+                      </button>
+                    )}
                     <button
                       disabled={readOnly || review.isPending}
                       title={readOnlyTitle}

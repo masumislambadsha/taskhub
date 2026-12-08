@@ -32,6 +32,11 @@ export const PATCH = withRequestLogging("/api/v1/withdrawals/[id]/approve", asyn
         audit: auditContextFrom(req, guard),
       });
       if (!result.ok) {
+        if (result.reason === "frozen")
+          return NextResponse.json(
+            { error: "This withdrawal is frozen because the account was banned with a linked group. Reject it to return the coins." },
+            { status: 409 },
+          );
         if (result.reason === "insufficient_coins")
           return NextResponse.json(
             { error: "Worker has insufficient coins" },
