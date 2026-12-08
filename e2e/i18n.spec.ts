@@ -382,3 +382,17 @@ test("the admin dashboard and outbox follow the chosen language", async ({ brows
   await expect(page.getByRole("heading", { name: "আউটবক্স" })).toBeVisible();
   await context.close();
 });
+
+test("the admin withdrawals and tasks pages follow the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "buyer", "admin-bn-2");
+  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
+  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/admin/withdrawals");
+  await expect(page.getByRole("heading", { name: "উত্তোলন ব্যবস্থাপনা" })).toBeVisible();
+  await expect(page.getByText("উত্তোলনের অনুরোধ দেখুন").first()).toBeVisible();
+  await page.goto("/admin/tasks");
+  await expect(page.getByRole("heading", { name: "টাস্ক ব্যবস্থাপনা" })).toBeVisible();
+  await expect(page.getByText("সব অবস্থা").first()).toBeVisible();
+  await context.close();
+});
