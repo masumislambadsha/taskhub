@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { approveWorker, register, signedIn, unique } from "./helpers";
+import { approveWorker, db, register, signedIn, unique } from "./helpers";
 
 /** Roadmap 5.1: switching language keeps you on the same page and is remembered. */
 test("the login page switches to Bangla in place and remembers it", async ({ page }) => {
@@ -368,4 +368,17 @@ test("the About page follows the chosen language and no longer shows made-up usa
   await expect(p.getByText("আমাদের গল্প").first()).toBeVisible();
   await expect(p.getByText("চারটি নীতির ওপর গড়া").first()).toBeVisible();
   await bn.close();
+});
+
+test("the admin dashboard and outbox follow the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "buyer", "admin-bn");
+  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
+  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/admin/dashboard");
+  await expect(page.getByRole("heading", { name: "অ্যাডমিন ড্যাশবোর্ড" })).toBeVisible();
+  await expect(page.getByText("মোট কর্মী").first()).toBeVisible();
+  await page.goto("/admin/outbox");
+  await expect(page.getByRole("heading", { name: "আউটবক্স" })).toBeVisible();
+  await context.close();
 });
