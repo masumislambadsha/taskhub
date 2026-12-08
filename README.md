@@ -99,7 +99,7 @@ flowchart LR
 
 ### Testing
 
-- **Count:** about 770 tests. 722 run in the web app (`npm test`, 67 files; 23 of them need Redis and are skipped without `TEST_REDIS_URL`, and run in CI), 44 in the realtime server (`cd server && npm test`), and 5 in a real browser (`npm run test:e2e`).
+- **Count:** the last full web run on one machine found 954 tests in 90 files (`npm test`; 23 of them need Redis and are skipped without `TEST_REDIS_URL`, and run in CI), plus the realtime server's own tests (`cd server && npm test`, 44 when last counted) and the browser tests (`npm run test:e2e`; not re-counted here). In that full run, 4 slow tests in `ratelimit.test.ts` and `referrals.test.ts` timed out at the 5 second default while the machine was busy; `ratelimit.test.ts` passed when run alone, and `referrals.test.ts` was not re-run alone.
 - **Real database:** integration tests run against a real MongoDB replica set started by `mongodb-memory-server`, shared by all test files in a run, so transactions behave as they do on Atlas. Set `MONGODB_TEST_URI` to use an existing database. Redis-backed tests use `TEST_REDIS_URL`.
 - **Concurrency tests:** the money flows are tested with parallel calls: credits, task creation, approvals, withdrawals, deletes, sign-ups, submissions, two submissions racing a daily cap, two admins deciding one application, two requests using one reset token. The tests check how many succeed and that the totals still add up.
 - **Randomized ledger test:** `src/lib/ledger/invariants.test.ts` runs seeded random sequences of coin operations, appeals and decisions and checks after each step that balances match the journal. A failing run prints its seed.
@@ -123,9 +123,28 @@ npm run perf:explain          # query timings on a large seeded dataset
 | Query speed on 100,000 tasks, 300,000 submissions ([docs/performance.md](docs/performance.md)) | task list 34.8 ms to 1.3 ms; a buyer's review queue about 85 ms to 0.8 ms; leaderboard stats 66 ms to 1.9 ms |
 | Browser tests | 30 of 30 passed over 10 repeats on the dev server; all passed on a production build and in CI |
 | Vulnerable production dependencies | 16 (4 critical) to 3 high in one documented, allow-listed chain |
+| Demo data (`npm run demo:seed`) | 5 accounts, 6 tasks and 13 submissions made through the real ledger flows; a test runs the ledger reconcile after seeding and after a reset and it reports no mismatch (generated sample data, not usage figures) |
+| README screenshots | 6 PNGs at 2x (2880x1800) from a production build with the demo data, 75 to 122 KB each |
 | Duplicate-screenshot detection | on 15 matching and 15 different generated screenshots, copies were 0 to 6 bits apart and different ones at least 12; generated images, not real screenshots |
 
-**Not measured yet, so no number is claimed:** the load-test throughput and p95 (the k6 and Artillery scripts in `load/` are written but have never been run: this environment has no containers), the chaos tests, the AI proof check and help bot accuracy (they need an API key and real labelled data), semantic search quality with a real embeddings model, and Lighthouse scores. `ROADMAP.md` says the same for each item.
+**Not measured yet, so no number is claimed:** the load-test throughput and p95 (the k6 and Artillery scripts in `load/` are written but have never been run: this environment has no containers), the chaos tests, the AI proof check and help bot accuracy (they need an API key and real labelled data), semantic search quality with a real embeddings model, and Lighthouse scores. The Grafana-under-load screenshot is not taken, because the load test has not run. There is no demo video yet, and nobody has followed the "run locally" steps from scratch to time them. `ROADMAP.md` says the same for each item.
+
+### Demo accounts and screenshots
+
+`npm run demo:seed` creates clearly labelled demo accounts (all `@demo.taskhub.local`): a read-only admin (`demo-admin@`, role `demo_admin`), a buyer (`demo-buyer@`) and three approved workers (`demo-worker@`, `demo-worker2@`, `demo-worker3@`), with a coin purchase, six tasks and 13 submissions (approved, pending and rejected) created through the real flows, so every balance reconciles. It is safe to run twice. The passwords are not in the code: set `DEMO_ADMIN_PASSWORD`, `DEMO_BUYER_PASSWORD` and `DEMO_WORKER_PASSWORD` (example values are in `.env.example`).
+
+`npm run demo:reset` deletes only the demo accounts' data (the accounts and what belongs to them) and seeds it again. Both scripts refuse to run unless `DEMO_MODE=1` and the database name in `MONGODB_URI` contains "demo" (for example `.../taskhub_demo`). If a real account has taken part in a demo task, the reset stops and deletes nothing. The reset removes the demo's rows from the append-only journal through the driver and takes their effect out of the system accounts in the same transaction; this is the one place that does so, and it is guarded as above. `.github/workflows/demo-reset.yml` runs the reset nightly against the `DEMO_MONGODB_URI` secret, and does nothing until that secret exists. Admin access stays read-only and is meant to be shown in the video, not given to the public.
+
+`npm run demo:screenshots` rebuilds the screenshots below: it starts a throwaway in-memory database, seeds the demo into it, builds the app and takes the pictures in Chromium (needs Chromium for Playwright).
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/landing.png) | ![Public task list](docs/screenshots/task-list.png) |
+| Landing page (the sample dashboard and the "trusted by" names are decorative, not real customers) | Public task list with the six demo tasks |
+| ![Worker dashboard](docs/screenshots/worker-dashboard.png) | ![Worker dashboard in Bangla](docs/screenshots/worker-dashboard-bn.png) |
+| Worker dashboard | The same page in Bangla (some trust-card sentences are still English: they come from the server) |
+| ![Buyer dashboard](docs/screenshots/buyer-dashboard.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+| Buyer dashboard | Admin dashboard, signed in as the read-only demo admin |
 
 ### Operations
 
