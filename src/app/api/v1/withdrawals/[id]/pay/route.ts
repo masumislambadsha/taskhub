@@ -30,6 +30,8 @@ export const POST = withRequestLogging(
       audit: auditContextFrom(req, guard),
     });
     if (!res.ok) {
+      if (res.reason === "frozen")
+        return NextResponse.json({ error: "This withdrawal is frozen because the account was banned with a linked group. It cannot be paid." }, { status: 409 });
       return res.reason === "transaction_id_required"
         ? NextResponse.json({ error: "Enter the bKash, Nagad or bank transaction ID" }, { status: 400 })
         : NextResponse.json({ error: "Not found, or not approved yet" }, { status: 404 });

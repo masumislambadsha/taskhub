@@ -152,6 +152,7 @@ export async function confirmWithdrawal(args: {
     _id: args.withdrawalId,
     workerId: args.workerId,
     status: "awaiting_confirmation",
+    frozenAt: { $exists: false },
   }).lean();
   if (!w) return { ok: false, reason: "not_found" };
   if (typeof args.token !== "string" || !w.confirmTokenHash || sha256(args.token) !== w.confirmTokenHash) {
@@ -161,7 +162,7 @@ export async function confirmWithdrawal(args: {
 
   return inLedgerTransaction(async (session): Promise<ConfirmResult> => {
     const updated = await Withdrawal.findOneAndUpdate(
-      { _id: w._id, status: "awaiting_confirmation", confirmTokenHash: w.confirmTokenHash },
+      { _id: w._id, status: "awaiting_confirmation", confirmTokenHash: w.confirmTokenHash, frozenAt: { $exists: false } },
       { $set: { status: "pending", confirmedAt: now }, $unset: { confirmTokenHash: "", confirmExpiresAt: "" } },
       { session, returnDocument: "after" },
     );
@@ -323,8 +324,10 @@ export async function rejectWithdrawal(args: {
  * conditional on the status.
  */
 export async function expireUnconfirmedWithdrawals(now: Date = new Date()): Promise<string[]> {
+  // A frozen withdrawal (linked-account ban, 3.2) keeps its coins reserved until an admin decides.
   const stale = await Withdrawal.find({
     status: "awaiting_confirmation",
+    frozenAt: { $exists: false },
     createdAt: { $lte: new Date(now.getTime() - WITHDRAWAL_UNCONFIRMED_EXPIRY_MS) },
   })
     .select("_id")
@@ -345,7 +348,7 @@ export async function expireUnconfirmedWithdrawals(now: Date = new Date()): Prom
 
 export type ApproveWithdrawalResult =
   | { ok: true; withdrawal: IWithdrawalDoc }
-  | { ok: false; reason: "not_found" | "insufficient_coins" };
+  | { ok: false; reason: "not_found" | "insufficient_coins" | "frozen" };
 
 /**
  * An admin approves a confirmed request, which then waits to be paid by hand.
@@ -363,11 +366,14 @@ export async function approveWithdrawal(args: {
   try {
     return await inLedgerTransaction(async (session): Promise<ApproveWithdrawalResult> => {
       const withdrawal = await Withdrawal.findOneAndUpdate(
-        { _id: withdrawalId, status: "pending" },
+        { _id: withdrawalId, status: "pending", frozenAt: { $exists: false } },
         { $set: { status: "approved", approvedAt: new Date(), approvedBy: adminId } },
         { session, returnDocument: "after" },
       );
-      if (!withdrawal) return { ok: false, reason: "not_found" };
+      if (!withdrawal) {
+        const frozen = await Withdrawal.exists({ _id: withdrawalId, status: "pending", frozenAt: { $exists: true } }).session(session);
+        return { ok: false, reason: frozen ? "frozen" : "not_found" };
+      }
 
       if (!withdrawal.reservedAt) {
         await postTransaction(
@@ -424,7 +430,7 @@ export async function approveWithdrawal(args: {
 
 export type MarkPaidResult =
   | { ok: true; withdrawal: IWithdrawalDoc }
-  | { ok: false; reason: "not_found" | "transaction_id_required" };
+  | { ok: false; reason: "not_found" | "transaction_id_required" | "frozen" };
 
 /**
  * The admin paid the worker by hand (bKash, Nagad or bank) and enters the
@@ -442,7 +448,7 @@ export async function markWithdrawalPaid(args: {
   if (!mongoose.isValidObjectId(args.withdrawalId)) return { ok: false, reason: "not_found" };
   return inLedgerTransaction(async (session): Promise<MarkPaidResult> => {
     const withdrawal = await Withdrawal.findOneAndUpdate(
-      { _id: args.withdrawalId, status: "approved", reservedAt: { $exists: true } },
+      { _id: args.withdrawalId, status: "approved", reservedAt: { $exists: true }, frozenAt: { $exists: false } },
       {
         $set: {
           status: "paid",
@@ -454,7 +460,10 @@ export async function markWithdrawalPaid(args: {
       },
       { session, returnDocument: "after" },
     );
-    if (!withdrawal) return { ok: false, reason: "not_found" };
+    if (!withdrawal) {
+      const frozen = await Withdrawal.exists({ _id: args.withdrawalId, status: "approved", frozenAt: { $exists: true } }).session(session);
+      return { ok: false, reason: frozen ? "frozen" : "not_found" };
+    }
     await postTransaction(
       {
         type: "withdrawal_paid",
