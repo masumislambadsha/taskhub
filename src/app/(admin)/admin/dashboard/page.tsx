@@ -11,10 +11,15 @@ import Payment from "@/models/Payment";
 import Withdrawal from "@/models/Withdrawal";
 import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
-import { format } from "date-fns";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default async function AdminDashboard() {
   const viewer = await getAdminViewer();
+  const t = await getTranslations("adminDashboard");
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   await connectDB();
 
   const [
@@ -44,28 +49,28 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Admin Dashboard
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Platform overview and key metrics
+          {t("subtitle")}
         </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Workers" value={totalWorkers} icon="group" />
+        <StatCard label={t("workers")} value={n(totalWorkers)} icon="group" />
         <StatCard
-          label="Total Buyers"
-          value={totalBuyers}
+          label={t("buyers")}
+          value={n(totalBuyers)}
           icon="business_center"
         />
         <StatCard
-          label="Coins in System"
-          value={totalCoins.toLocaleString()}
+          label={t("coins")}
+          value={n(totalCoins)}
           icon="toll"
         />
         <StatCard
-          label="Total Revenue"
-          value={`$${totalRevenue.toFixed()}`}
+          label={t("revenue")}
+          value={`$${formatNumber(Math.round(totalRevenue), locale)}`}
           icon="payments"
           accent
         />
@@ -75,12 +80,12 @@ export default async function AdminDashboard() {
         
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-            <h2 className="font-bold text-primary">Recent Users</h2>
+            <h2 className="font-bold text-primary">{t("recentUsers")}</h2>
             <a
               href="/admin/users"
               className="text-xs text-secondary hover:underline flex items-center gap-1"
             >
-              View all
+              {t("viewAll")}
               <MdArrowForward className="text-base" />
             </a>
           </div>
@@ -105,7 +110,7 @@ export default async function AdminDashboard() {
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <Badge status={u.role} />
                   <span className="text-[10px] text-primary/30">
-                    {format(new Date(u.createdAt), "MMM d")}
+                    {formatDate(u.createdAt, locale)}
                   </span>
                 </div>
               </div>
@@ -116,19 +121,19 @@ export default async function AdminDashboard() {
         
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
           <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-            <h2 className="font-bold text-primary">Pending Withdrawals</h2>
+            <h2 className="font-bold text-primary">{t("pending")}</h2>
             <a
               href="/admin/withdrawals"
               className="text-xs text-secondary hover:underline flex items-center gap-1"
             >
-              View all
+              {t("viewAll")}
               <MdArrowForward className="text-base" />
             </a>
           </div>
           {recentWithdrawals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2">
               <MdAccountBalanceWallet className="text-5xl text-primary/20 block mb-2 mx-auto" />
-              <p className="text-primary/40 text-sm">No pending withdrawals</p>
+              <p className="text-primary/40 text-sm">{t("none")}</p>
             </div>
           ) : (
             <div className="divide-y divide-primary/5">
@@ -147,7 +152,7 @@ export default async function AdminDashboard() {
                       {w.workerName}
                     </p>
                     <p className="text-xs text-primary/40">
-                      {w.coinRequested} coins · ${w.amount}
+                      {t("withdrawal", { coins: n(w.coinRequested), amount: n(w.amount) })}
                     </p>
                   </div>
                   
