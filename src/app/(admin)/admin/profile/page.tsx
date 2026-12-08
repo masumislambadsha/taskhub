@@ -13,8 +13,17 @@ import {
 import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { isDemoAdmin } from "@/lib/roles";
+import { useLocale, useTranslations } from "next-intl";
+import { describeApiError } from "@/lib/error-codes";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 export default function AdminProfilePage() {
+  const t = useTranslations("adminProfile");
+  const tStatus = useTranslations("status");
+  const tErr = useTranslations("errors");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const { data: session } = useSession();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -57,6 +66,12 @@ export default function AdminProfilePage() {
     setPreviewUrl(URL.createObjectURL(file));
   };
 
+  /** The API's error, through the error codes, else our own text for this step. */
+  const failure = async (res: Response, fallback: string) => {
+    const body = await res.json().catch(() => null);
+    return body?.error ? describeApiError(tErr, body.error, res.status) : fallback;
+  };
+
   const handleSave = async () => {
     setError(null);
     setSaving(true);
@@ -69,7 +84,7 @@ export default function AdminProfilePage() {
           method: "POST",
           body: fd,
         });
-        if (!uploadRes.ok) throw new Error("Image upload failed");
+        if (!uploadRes.ok) throw new Error(await failure(uploadRes, t("uploadFailed")));
         uploadedUrl = (await uploadRes.json()).url;
         setPreviewUrl(uploadedUrl);
       }
@@ -82,14 +97,14 @@ export default function AdminProfilePage() {
           ...(uploadedUrl && { image: uploadedUrl }),
         }),
       });
-      if (!res.ok) throw new Error("Failed to save profile");
+      if (!res.ok) throw new Error(await failure(res, t("saveFailed")));
       setAbout(aboutRef.current?.value ?? about);
       setSaved(true);
       setEditing(false);
       setSelectedFile(null);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : tErr("UNKNOWN"));
     } finally {
       setSaving(false);
     }
@@ -103,7 +118,7 @@ export default function AdminProfilePage() {
             {displayImage ? (
               <img
                 src={displayImage}
-                alt="Profile"
+                alt={t("photoAlt")}
                 className="w-20 h-20 rounded-2xl object-cover border-4 border-white shadow-md"
               />
             ) : (
@@ -118,10 +133,10 @@ export default function AdminProfilePage() {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-headline text-2xl font-extrabold text-primary tracking-tight">
-                {session?.user?.name ?? "Admin"}
+                {session?.user?.name ?? t("fallbackName")}
               </h1>
               <span className="bg-secondary/10 text-secondary px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                {isDemoAdmin(session?.user?.role) ? "Demo Admin" : "Administrator"}
+                {isDemoAdmin(session?.user?.role) ? tStatus("demo_admin") : t("administrator")}
               </span>
             </div>
             <p className="text-sm text-primary/50 mt-0.5">
@@ -137,13 +152,13 @@ export default function AdminProfilePage() {
               disabled={isDemoAdmin(session?.user?.role)}
               title={
                 isDemoAdmin(session?.user?.role)
-                  ? "Read-only demo: changes are disabled"
+                  ? t("readOnlyTitle")
                   : undefined
               }
               className="disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-semibold text-secondary hover:underline shrink-0"
             >
               <MdEdit className="text-sm" />
-              Edit Profile
+              {t("editProfile")}
             </button>
           )}
         </div>
@@ -153,28 +168,28 @@ export default function AdminProfilePage() {
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5">
           <MdGroup className="text-5xl text-primary/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-primary">
-            {stats.users.toLocaleString()}
+            {n(stats.users)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
-            Platform Users
+            {t("statUsers")}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5">
           <MdVerified className="text-5xl text-primary/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-primary">
-            {stats.pendingWithdrawals.toLocaleString()}
+            {n(stats.pendingWithdrawals)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
-            Pending Withdrawals
+            {t("statPending")}
           </p>
         </div>
         <div className="col-span-2 sm:col-span-1 bg-primary rounded-2xl p-5 flex flex-col justify-between">
           <MdToll className="text-5xl text-white/15 mb-3 block" />
           <p className="font-headline text-2xl font-extrabold text-white">
-            {stats.coinsInCirculation.toLocaleString()}
+            {n(stats.coinsInCirculation)}
           </p>
           <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold mt-1">
-            Coins in Circulation
+            {t("statCoins")}
           </p>
         </div>
       </div>
@@ -182,13 +197,13 @@ export default function AdminProfilePage() {
       {editing && (
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6 sm:p-8">
           <h2 className="font-headline text-lg font-extrabold text-primary mb-6">
-            Edit Profile
+            {t("editProfile")}
           </h2>
           {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Full Name
+                {t("fullName")}
               </label>
               <input
                 ref={nameRef}
@@ -199,7 +214,7 @@ export default function AdminProfilePage() {
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Email
+                {t("email")}
               </label>
               <input
                 type="email"
@@ -210,12 +225,12 @@ export default function AdminProfilePage() {
             </div>
             <div className="sm:col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                Photo
+                {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
                 <span className="text-primary/50 text-xs truncate">
-                  {selectedFile ? selectedFile.name : "Upload image"}
+                  {selectedFile ? selectedFile.name : t("uploadImage")}
                 </span>
                 <input
                   type="file"
@@ -227,13 +242,13 @@ export default function AdminProfilePage() {
             </div>
             <div className="sm:col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
-                About
+                {t("about")}
               </label>
               <textarea
                 ref={aboutRef}
                 rows={4}
                 defaultValue={about}
-                placeholder="Anything you'd like your profile to reflect…"
+                placeholder={t("aboutPlaceholder")}
                 className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 resize-none bg-background"
               />
             </div>
@@ -246,14 +261,14 @@ export default function AdminProfilePage() {
             >
               {saving ? (
                 <>
-                  <MdRefresh className="text-sm animate-spin" /> Saving...
+                  <MdRefresh className="text-sm animate-spin" /> {t("saving")}
                 </>
               ) : saved ? (
                 <>
-                  <MdCheck className="text-sm" /> Saved
+                  <MdCheck className="text-sm" /> {t("saved")}
                 </>
               ) : (
-                "Save Changes"
+                t("save")
               )}
             </button>
             <button
@@ -265,7 +280,7 @@ export default function AdminProfilePage() {
               }}
               className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/50 hover:bg-primary/5 transition-colors"
             >
-              Cancel
+              {t("cancel")}
             </button>
           </div>
         </div>
