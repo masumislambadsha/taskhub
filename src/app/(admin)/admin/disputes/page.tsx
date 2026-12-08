@@ -4,9 +4,11 @@ import { useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
-import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useLocale, useTranslations } from "next-intl";
+import { useApiError } from "@/lib/use-api-error";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 
 interface Row {
@@ -18,9 +20,20 @@ interface Row {
   submission: { taskTitle: string; payableAmount: number; workerName: string; taskBuyerName: string } | null;
 }
 
-const pct = (n: number | null) => (n === null ? "n/a" : `${Math.round(n * 100)}%`);
+// The server's 48-hour wait before a dispute counts as overdue (ADMIN_SLA_MS) and
+// the minimum length of the admin's note (MIN_ADMIN_NOTE_LENGTH).
+const OVERDUE_HOURS = 48;
+const MIN_NOTE = 10;
+const KNOWN_STATUS = ["open", "under_review", "resolved_worker", "resolved_buyer", "withdrawn"];
 
 export default function AdminDisputesPage() {
+  const t = useTranslations("adminDisputes");
+  const errorText = useApiError();
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const pct = (v: number | null) =>
+    v === null ? t("notAvailable") : formatNumber(v, locale, { style: "percent", maximumFractionDigits: 0 });
+  const statusText = (s: string) => (KNOWN_STATUS.includes(s) ? t(`status.${s}`) : s.replace("_", " "));
   const [open, setOpen] = useState<string | null>(null);
   const qc = useQueryClient();
   const { readOnly, readOnlyTitle } = useReadOnly();
@@ -41,28 +54,30 @@ export default function AdminDisputesPage() {
       qc.invalidateQueries({ queryKey: ["admin-disputes"] });
       qc.invalidateQueries({ queryKey: ["admin-dispute"] });
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Could not claim it")),
+    onError: (err) => toast.error(errorText(err)),
   });
   const decide = useMutation({
     mutationFn: (v: { id: string; winner: "worker" | "buyer"; note: string }) =>
       axios.post(`/api/v1/admin/disputes/${v.id}/decide`, { winner: v.winner, note: v.note }),
     onSuccess: () => {
-      toast.success("Decision saved");
+      toast.success(t("decided"));
       setOpen(null);
       qc.invalidateQueries({ queryKey: ["admin-disputes"] });
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Could not save the decision")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   async function choose(id: string, winner: "worker" | "buyer") {
     const { value, isConfirmed } = await Swal.fire({
-      title: winner === "worker" ? "Decide for the worker" : "Decide for the buyer",
-      text: winner === "worker" ? "The held reward is paid to the worker." : "The rejection stands and the slot reopens.",
+      title: winner === "worker" ? t("decideWorkerTitle") : t("decideBuyerTitle"),
+      text: winner === "worker" ? t("decideWorkerText") : t("decideBuyerText"),
       input: "textarea",
-      inputPlaceholder: "Note for the record (at least 10 characters)",
+      inputPlaceholder: t("notePlaceholder", { min: n(MIN_NOTE) }),
       showCancelButton: true,
+      confirmButtonText: t("saveDecision"),
+      cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
-      inputValidator: (v) => (v.trim().length < 10 ? "Write at least 10 characters" : undefined),
+      inputValidator: (v) => (v.trim().length < MIN_NOTE ? t("noteTooShort", { min: n(MIN_NOTE) }) : undefined),
     });
     if (isConfirmed && value) decide.mutate({ id, winner, note: value });
   }
@@ -73,25 +88,25 @@ export default function AdminDisputesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-headline text-2xl font-bold text-primary">Disputes</h1>
-        <p className="text-primary/60 text-sm mt-1">Oldest first. Anything older than 48 hours is marked overdue.</p>
+        <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
+        <p className="text-primary/60 text-sm mt-1">{t("subtitle", { hours: n(OVERDUE_HOURS) })}</p>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {list.isLoading ? (
-          <p className="p-6 text-sm text-primary/40">Loading…</p>
+          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">No open disputes</p>
+          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-primary/50 border-b border-primary/5">
-                <th className="px-4 py-3">Task</th>
-                <th className="px-4 py-3">Worker</th>
-                <th className="px-4 py-3">Buyer</th>
-                <th className="px-4 py-3">Coins</th>
-                <th className="px-4 py-3">Age</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">{t("colTask")}</th>
+                <th className="px-4 py-3">{t("colWorker")}</th>
+                <th className="px-4 py-3">{t("colBuyer")}</th>
+                <th className="px-4 py-3">{t("colCoins")}</th>
+                <th className="px-4 py-3">{t("colAge")}</th>
+                <th className="px-4 py-3">{t("colStatus")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -101,14 +116,14 @@ export default function AdminDisputesPage() {
                   <td className="px-4 py-3">{r.submission?.taskTitle}</td>
                   <td className="px-4 py-3">{r.submission?.workerName}</td>
                   <td className="px-4 py-3">{r.submission?.taskBuyerName}</td>
-                  <td className="px-4 py-3">{r.submission?.payableAmount}</td>
+                  <td className="px-4 py-3">{r.submission ? n(r.submission.payableAmount) : null}</td>
                   <td className={`px-4 py-3 ${r.overdue ? "text-red-600 font-semibold" : ""}`}>
-                    {r.ageHours}h{r.overdue ? " overdue" : ""}
+                    {t(r.overdue ? "ageOverdue" : "age", { hours: n(r.ageHours) })}
                   </td>
-                  <td className="px-4 py-3">{r.status.replace("_", " ")}</td>
+                  <td className="px-4 py-3">{statusText(r.status)}</td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={() => setOpen(r._id)} className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary">
-                      Review
+                      {t("review")}
                     </button>
                   </td>
                 </tr>
@@ -125,45 +140,45 @@ export default function AdminDisputesPage() {
               <div>
                 <h2 className="font-bold text-primary text-lg">{d.task?.title}</h2>
                 <p className="text-xs text-primary/50">
-                  Appealed {format(new Date(d.dispute.createdAt), "MMM d, HH:mm")} · {d.submission?.payableAmount} coins held
+                  {t("appealedLine", { when: formatDateTime(d.dispute.createdAt, locale), coins: n(d.submission?.payableAmount ?? 0) })}
                 </p>
               </div>
-              <button onClick={() => setOpen(null)} className="text-primary/40 hover:text-primary" aria-label="Close">✕</button>
+              <button onClick={() => setOpen(null)} className="text-primary/40 hover:text-primary" aria-label={t("close")}>✕</button>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4 text-sm">
               <section className="space-y-1">
-                <h3 className="font-semibold text-primary">Task requirements</h3>
+                <h3 className="font-semibold text-primary">{t("taskRequirements")}</h3>
                 <p>{d.task?.details}</p>
-                <p className="text-primary/60"><b>Proof asked:</b> {d.task?.submissionInfo}</p>
+                <p className="text-primary/60"><b>{t("proofAsked")}</b> {d.task?.submissionInfo}</p>
               </section>
               <section className="space-y-1">
-                <h3 className="font-semibold text-primary">Worker&apos;s proof</h3>
+                <h3 className="font-semibold text-primary">{t("workerProof")}</h3>
                 <p>{d.submission?.details}</p>
                 {d.submission?.proofLinks?.map((u: string) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{u}</a>
                 ))}
                 {d.submission?.proofImageUrl && (
-                  <a href={d.submission.proofImageUrl} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">Proof image</a>
+                  <a href={d.submission.proofImageUrl} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{t("proofImage")}</a>
                 )}
               </section>
               <section className="space-y-1">
-                <h3 className="font-semibold text-primary">Buyer: {d.buyer.name}</h3>
-                <p><b>Rejected because:</b> {d.submission?.rejectionReason || "No reason given"}</p>
-                <p><b>Reply:</b> {d.dispute.buyerStatement || "None yet"}</p>
+                <h3 className="font-semibold text-primary">{t("buyerHeading", { name: d.buyer.name })}</h3>
+                <p><b>{t("rejectedBecause")}</b> {d.submission?.rejectionReason || t("noReason")}</p>
+                <p><b>{t("reply")}</b> {d.dispute.buyerStatement || t("noneYet")}</p>
                 <p className="text-xs text-primary/60">
-                  Rejection rate {pct(d.buyer.history.rejectionRate)} · overturned on appeal {pct(d.buyer.history.overturnedRate)}
-                  {d.buyer.history.harshReviewer && <b className="text-red-600"> · flagged: often overturned</b>}
+                  {t("buyerStats", { rejection: pct(d.buyer.history.rejectionRate), overturned: pct(d.buyer.history.overturnedRate) })}
+                  {d.buyer.history.harshReviewer && <b className="text-red-600"> · {t("flagged")}</b>}
                 </p>
               </section>
               <section className="space-y-1">
-                <h3 className="font-semibold text-primary">Worker: {d.worker.name}</h3>
-                <p><b>Appeal:</b> {d.dispute.workerStatement}</p>
+                <h3 className="font-semibold text-primary">{t("workerHeading", { name: d.worker.name })}</h3>
+                <p><b>{t("appeal")}</b> {d.dispute.workerStatement}</p>
                 {d.dispute.workerEvidence.map((u: string) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{u}</a>
                 ))}
                 <p className="text-xs text-primary/60">
-                  Approval rate {pct(d.worker.history.approvalRate)} · disputes won {d.worker.history.disputes.won}, lost {d.worker.history.disputes.lost}
+                  {t("workerStats", { approval: pct(d.worker.history.approvalRate), won: n(d.worker.history.disputes.won), lost: n(d.worker.history.disputes.lost) })}
                 </p>
               </section>
             </div>
@@ -172,14 +187,14 @@ export default function AdminDisputesPage() {
               <div className="flex gap-2 flex-wrap pt-2 border-t border-primary/5">
                 {d.dispute.status === "open" && (
                   <button onClick={() => claim.mutate(open)} disabled={readOnly} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg border border-primary/20 text-sm disabled:opacity-50">
-                    Start review
+                    {t("startReview")}
                   </button>
                 )}
                 <button onClick={() => choose(open, "worker")} disabled={readOnly} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg bg-primary text-white text-sm disabled:opacity-50">
-                  Worker wins
+                  {t("workerWins")}
                 </button>
                 <button onClick={() => choose(open, "buyer")} disabled={readOnly} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg bg-secondary text-white text-sm disabled:opacity-50">
-                  Buyer wins
+                  {t("buyerWins")}
                 </button>
               </div>
             )}
