@@ -10,13 +10,16 @@ import {
 } from "react-icons/md";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useApiError } from "@/lib/use-api-error";
+import { useTaskText } from "@/lib/use-task-text";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import { ITask } from "@/types";
 import Badge from "@/components/ui/Badge";
-import { format } from "date-fns";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import Image from "next/image";
@@ -46,11 +49,17 @@ const dangerTheme = {
 };
 
 export default function AdminTasksPage() {
+  const tr = useTranslations("adminTasks");
+  const ts = useTranslations("status");
+  const taskText = useTaskText();
+  const errorText = useApiError();
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const qc = useQueryClient();
-  const { readOnly, readOnlyTitle } = useReadOnly();
+  const { readOnly } = useReadOnly();
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-tasks", page, status],
@@ -66,20 +75,20 @@ export default function AdminTasksPage() {
   const blockMutation = useMutation({
     mutationFn: ({ id, newStatus }: { id: string; newStatus: string }) =>
       axios.patch("/api/v1/admin/tasks", { id, status: newStatus }),
-    onError: (err) => toast.error(apiErrorMessage(err, "Update failed")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const handleBlockToggle = (t: ITask) => {
     const isBlocked = t.status === "blocked";
     Swal.fire({
-      title: isBlocked ? "Unblock Task?" : "Block Task?",
+      title: isBlocked ? tr("unblockTitle") : tr("blockTitle"),
       text: isBlocked
-        ? "This will restore the task to open."
-        : "Workers won't be able to see this task.",
+        ? tr("unblockText")
+        : tr("blockText"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: isBlocked ? "Yes, unblock" : "Yes, block",
-      cancelButtonText: "Cancel",
+      confirmButtonText: isBlocked ? tr("yesUnblock") : tr("yesBlock"),
+      cancelButtonText: tr("cancel"),
       ...(isBlocked ? swalTheme : dangerTheme),
     }).then((r) => {
       if (r.isConfirmed)
@@ -96,14 +105,14 @@ export default function AdminTasksPage() {
   const handleArchiveToggle = (t: ITask) => {
     const isArchived = t.status === "archived";
     Swal.fire({
-      title: isArchived ? "Unarchive Task?" : "Archive Task?",
+      title: isArchived ? tr("unarchiveTitle") : tr("archiveTitle"),
       text: isArchived
-        ? "This will restore the task to open."
-        : "This will archive the task.",
+        ? tr("unarchiveText")
+        : tr("archiveText"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: isArchived ? "Yes, unarchive" : "Yes, archive",
-      cancelButtonText: "Cancel",
+      confirmButtonText: isArchived ? tr("yesUnarchive") : tr("yesArchive"),
+      cancelButtonText: tr("cancel"),
       ...swalTheme,
     }).then((r) => {
       if (r.isConfirmed)
@@ -122,10 +131,10 @@ export default function AdminTasksPage() {
       
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Manage Tasks
+          {tr("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Monitor and moderate all platform tasks
+          {tr("subtitle")}
         </p>
       </div>
 
@@ -136,9 +145,7 @@ export default function AdminTasksPage() {
           variant="outline"
           className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
         >
-            {status
-              ? status.charAt(0).toUpperCase() + status.slice(1)
-              : "All Status"}
+            {status ? ts(status) : tr("allStatus")}
           </Button>
           <DropdownPopover className="min-w-[160px] bg-transparent backdrop-blur-sm">
             <DropdownMenu
@@ -152,11 +159,11 @@ export default function AdminTasksPage() {
             >
               <DropdownSection>
                 {[
-                  { value: "", label: "All Status" },
-                  { value: "open", label: "Open" },
-                  { value: "closed", label: "Closed" },
-                  { value: "blocked", label: "Blocked" },
-                  { value: "archived", label: "Archived" },
+                  { value: "", label: tr("allStatus") },
+                  { value: "open", label: ts("open") },
+                  { value: "closed", label: ts("closed") },
+                  { value: "blocked", label: ts("blocked") },
+                  { value: "archived", label: ts("archived") },
                 ].map((o) => (
                   <DropdownItem key={o.value} id={o.value} textValue={o.label}>
                     <DropdownItemIndicator />
@@ -176,7 +183,7 @@ export default function AdminTasksPage() {
             className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/50 hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <MdClose className="text-sm" />
-            Clear
+            {tr("clear")}
           </button>
         )}
       </div>
@@ -199,7 +206,7 @@ export default function AdminTasksPage() {
         ) : tasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdTaskAlt className="text-5xl text-primary/20" />
-            <p className="text-primary/40 text-sm">No tasks found</p>
+            <p className="text-primary/40 text-sm">{tr("empty")}</p>
           </div>
         ) : (
           <div className="divide-y divide-primary/5">
@@ -219,8 +226,10 @@ export default function AdminTasksPage() {
                           {t.title}
                         </p>
                         <p className="text-xs text-primary/40 mt-0.5">
-                          by {t.buyerName} ·{" "}
-                          {format(new Date(t.completionDate), "MMM d, yyyy")}
+                          {tr("by", {
+                            name: t.buyerName,
+                            date: formatDate(t.completionDate, locale),
+                          })}
                         </p>
                       </div>
                     </div>
@@ -231,7 +240,7 @@ export default function AdminTasksPage() {
                       <div className="flex items-center gap-1 bg-primary/5 px-2.5 py-1.5 rounded-lg">
                         <MdGroup className="text-sm" />
                         <span className="text-xs font-semibold text-primary">
-                          {t.filledWorkers}/{t.requiredWorkers}
+                          {n(t.filledWorkers)}/{n(t.requiredWorkers)}
                         </span>
                       </div>
 
@@ -239,7 +248,7 @@ export default function AdminTasksPage() {
                       <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg">
                         <MdToll className="text-sm text-amber-500" />
                         <span className="text-xs font-bold text-primary">
-                          {t.payableAmount}
+                          {n(t.payableAmount)}
                         </span>
                       </div>
 
@@ -254,31 +263,31 @@ export default function AdminTasksPage() {
                           className="flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium bg-primary/5 text-primary hover:bg-primary/10 border border-primary/10 transition-colors flex items-center justify-center gap-1"
                         >
                           <MdCategory className="text-secondary text-xl" />
-                          {isExpanded ? "Hide" : "Details"}
+                          {isExpanded ? tr("hide") : tr("details")}
                         </button>
                         <button
                           onClick={() => handleBlockToggle(t)}
  disabled={readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? tr("readOnly") : undefined}
                                                     className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
                             t.status === "blocked"
                               ? "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
                               : "bg-red-50 text-red-600 hover:bg-red-100 border-red-200"
                           }`}
                         >
-                          {t.status === "blocked" ? "Unblock" : "Block"}
+                          {t.status === "blocked" ? tr("unblock") : tr("block")}
                         </button>
                         <button
                           onClick={() => handleArchiveToggle(t)}
  disabled={readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? tr("readOnly") : undefined}
                                                     className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
                             t.status === "archived"
                               ? "bg-secondary/10 text-secondary hover:bg-secondary/20 border-secondary/20"
                               : "bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border-yellow-200"
                           }`}
                         >
-                          {t.status === "archived" ? "Unarchive" : "Archive"}
+                          {t.status === "archived" ? tr("unarchive") : tr("archive")}
                         </button>
                       </div>
                     </div>
@@ -301,7 +310,7 @@ export default function AdminTasksPage() {
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                              Buyer
+                              {tr("buyer")}
                             </p>
                             <p className="text-primary font-medium text-sm truncate">
                               {t.buyerName}
@@ -312,54 +321,51 @@ export default function AdminTasksPage() {
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                              Reward
+                              {tr("reward")}
                             </p>
                             <p className="text-primary font-medium">
-                              {t.payableAmount} coins
+                              {tr("rewardValue", { count: n(t.payableAmount) })}
                             </p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                              Workers
+                              {tr("workers")}
                             </p>
                             <p className="text-primary font-medium">
-                              {t.filledWorkers} / {t.requiredWorkers}
+                              {n(t.filledWorkers)} / {n(t.requiredWorkers)}
                             </p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                              Deadline
+                              {tr("deadline")}
                             </p>
                             <p className="text-primary font-medium">
-                              {format(
-                                new Date(t.completionDate),
-                                "MMM d, yyyy",
-                              )}
+                              {formatDate(t.completionDate, locale)}
                             </p>
                           </div>
                           {t.category && (
                             <div className="bg-white rounded-lg p-3 border border-primary/5">
                               <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                                Category
+                                {tr("category")}
                               </p>
                               <p className="text-primary font-medium">
-                                {t.category}
+                                {taskText.category(t.category)}
                               </p>
                             </div>
                           )}
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
-                              Created
+                              {tr("created")}
                             </p>
                             <p className="text-primary font-medium">
-                              {format(new Date(t.createdAt), "MMM d, yyyy")}
+                              {formatDate(t.createdAt, locale)}
                             </p>
                           </div>
                         </div>
                         {t.details && (
                           <div className="bg-white rounded-lg p-4 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-2">
-                              Details
+                              {tr("detailsLabel")}
                             </p>
                             <p className="text-primary/80 text-sm leading-relaxed">
                               {t.details}
@@ -369,7 +375,7 @@ export default function AdminTasksPage() {
                         {t.submissionInfo && (
                           <div className="bg-white rounded-lg p-4 border border-primary/5">
                             <p className="text-primary/40 text-[10px] uppercase font-semibold mb-2">
-                              Submission Info
+                              {tr("submissionInfo")}
                             </p>
                             <p className="text-primary/80 text-sm leading-relaxed">
                               {t.submissionInfo}
@@ -390,6 +396,7 @@ export default function AdminTasksPage() {
       {pages > 1 && (
         <div className="flex justify-center gap-2 flex-wrap">
           <button
+            aria-label={tr("previous")}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
@@ -406,10 +413,11 @@ export default function AdminTasksPage() {
                   : "bg-white border border-primary/10 text-primary hover:border-secondary"
               }`}
             >
-              {p}
+              {n(p)}
             </button>
           ))}
           <button
+            aria-label={tr("next")}
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
