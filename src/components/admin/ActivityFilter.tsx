@@ -12,22 +12,19 @@ import {
 import { MdFilterList, MdExpandMore } from "react-icons/md";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Selection } from "@heroui/react";
+import { useTranslations } from "next-intl";
 
-const filters = [
-  { key: "all", label: "All Events" },
-  { key: "users", label: "New Users" },
-  { key: "tasks", label: "Task Events" },
-  { key: "submissions", label: "Submissions" },
-  { key: "withdrawals", label: "Withdrawals" },
-];
+const FILTER_KEYS = ["all", "users", "tasks", "submissions", "withdrawals"] as const;
 
 export default function ActivityFilter() {
+  const t = useTranslations("adminActivity.filter");
+  const filters = FILTER_KEYS.map((key) => ({ key, label: t(key) }));
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentFilter = searchParams.get("filter") || "all";
 
   const selectedLabel =
-    filters.find((f) => f.key === currentFilter)?.label || "All Events";
+    filters.find((f) => f.key === currentFilter)?.label || t("all");
 
   const handleAction = (keys: Selection) => {
     const key = Array.from(keys)[0] as string;
@@ -56,7 +53,7 @@ export default function ActivityFilter() {
       </div>
       <DropdownPopover className="min-w-[180px] bg-transparent backdrop-blur-sm">
         <DropdownMenu
-          aria-label="Filter activity"
+          aria-label={t("aria")}
           onSelectionChange={handleAction}
           selectedKeys={new Set([currentFilter])}
           selectionMode="single"
