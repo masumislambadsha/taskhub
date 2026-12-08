@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
-import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { MdChevronLeft, MdChevronRight, MdReplay } from "react-icons/md";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useLocale, useTranslations } from "next-intl";
+import { useApiError } from "@/lib/use-api-error";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 
 interface PaymentEventRow {
@@ -22,7 +24,13 @@ interface PaymentEventRow {
   replays: number;
 }
 
+const PROVIDER_NAMES: Record<string, string> = { stripe: "Stripe", bkash: "bKash", sslcommerz: "SSLCommerz" };
+
 export default function AdminPaymentEventsPage() {
+  const t = useTranslations("adminPaymentEvents");
+  const errorText = useApiError();
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const [page, setPage] = useState(1);
   const [provider, setProvider] = useState("");
   const [onlyFailed, setOnlyFailed] = useState(false);
@@ -45,11 +53,11 @@ export default function AdminPaymentEventsPage() {
         .post(`/api/v1/admin/payment-events/${id}/replay`)
         .then((r) => r.data),
     onSuccess: (result: { outcome: string }) => {
-      toast.success(`Replayed: ${result.outcome}`);
+      toast.success(t("replayed", { outcome: result.outcome }));
       qc.invalidateQueries({ queryKey: ["admin-payment-events"] });
       qc.invalidateQueries({ queryKey: ["admin-payments"] });
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Replay failed")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const events: PaymentEventRow[] = data?.events ?? [];
@@ -59,12 +67,9 @@ export default function AdminPaymentEventsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Payment Events
+          {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
-          Every webhook and callback from Stripe, bKash and SSLCommerz. Replaying
-          one is safe: a payment is never credited twice.
-        </p>
+        <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
       </div>
 
       <div className="flex gap-3 flex-wrap items-center">
@@ -76,7 +81,7 @@ export default function AdminPaymentEventsPage() {
           }}
           className="px-3 py-2 rounded-lg border border-primary/20 bg-white text-sm text-primary"
         >
-          <option value="">All providers</option>
+          <option value="">{t("allProviders")}</option>
           <option value="stripe">Stripe</option>
           <option value="bkash">bKash</option>
           <option value="sslcommerz">SSLCommerz</option>
@@ -90,25 +95,25 @@ export default function AdminPaymentEventsPage() {
               setPage(1);
             }}
           />
-          Only events that did not credit
+          {t("onlyFailed")}
         </label>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {isLoading ? (
-          <p className="p-6 text-sm text-primary/40">Loading…</p>
+          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
         ) : events.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">No events found</p>
+          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-primary/50 border-b border-primary/5">
-                <th className="px-4 py-3">Received</th>
-                <th className="px-4 py-3">Provider</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Outcome</th>
-                <th className="px-4 py-3">Deliveries</th>
-                <th className="px-4 py-3">Replays</th>
+                <th className="px-4 py-3">{t("colReceived")}</th>
+                <th className="px-4 py-3">{t("colProvider")}</th>
+                <th className="px-4 py-3">{t("colType")}</th>
+                <th className="px-4 py-3">{t("colOutcome")}</th>
+                <th className="px-4 py-3">{t("colDeliveries")}</th>
+                <th className="px-4 py-3">{t("colReplays")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -116,9 +121,9 @@ export default function AdminPaymentEventsPage() {
               {events.map((e) => (
                 <tr key={e._id} className="border-b border-primary/5 last:border-0">
                   <td className="px-4 py-3 whitespace-nowrap">
-                    {format(new Date(e.receivedAt), "MMM d, HH:mm")}
+                    {formatDateTime(e.receivedAt, locale)}
                   </td>
-                  <td className="px-4 py-3 capitalize">{e.provider}</td>
+                  <td className="px-4 py-3">{PROVIDER_NAMES[e.provider] ?? e.provider}</td>
                   <td className="px-4 py-3" title={e.eventId}>
                     {e.type}
                   </td>
@@ -132,19 +137,19 @@ export default function AdminPaymentEventsPage() {
                             : "text-primary/40"
                       }
                     >
-                      {e.outcome ?? "pending"}
+                      {e.outcome ?? t("pending")}
                     </span>
                   </td>
-                  <td className="px-4 py-3">{e.deliveries}</td>
-                  <td className="px-4 py-3">{e.replays}</td>
+                  <td className="px-4 py-3">{n(e.deliveries)}</td>
+                  <td className="px-4 py-3">{n(e.replays)}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => replay.mutate(e._id)}
                       disabled={readOnly || replay.isPending}
-                      title={readOnly ? readOnlyTitle : "Process this event again"}
+                      title={readOnly ? readOnlyTitle : t("replayTitle")}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary disabled:opacity-50"
                     >
-                      <MdReplay /> Replay
+                      <MdReplay /> {t("replay")}
                     </button>
                   </td>
                 </tr>
@@ -160,18 +165,18 @@ export default function AdminPaymentEventsPage() {
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
             className="p-2 rounded-lg border border-primary/20 disabled:opacity-40"
-            aria-label="Previous page"
+            aria-label={t("prev")}
           >
             <MdChevronLeft />
           </button>
           <span>
-            Page {page} of {pages}
+            {t("pageOf", { page: n(page), pages: n(pages) })}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
             className="p-2 rounded-lg border border-primary/20 disabled:opacity-40"
-            aria-label="Next page"
+            aria-label={t("next")}
           >
             <MdChevronRight />
           </button>
