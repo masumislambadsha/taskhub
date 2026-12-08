@@ -1,0 +1,51 @@
+name: Demo reset
+
+# Nightly: delete ONLY the demo accounts' data and seed it again (npm run demo:reset).
+# It needs a dedicated demo database. The script refuses to run unless DEMO_MODE=1 and the
+# database name contains "demo", so a production connection string makes it fail instead of
+# deleting anything. Without the DEMO_MONGODB_URI secret the job does nothing.
+on:
+  schedule:
+    - cron: "17 21 * * *" # 21:17 UTC, about 03:17 in Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEMO_MODE: "1"
+      MONGODB_URI: ${{ secrets.DEMO_MONGODB_URI }}
+      DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+      DEMO_BUYER_PASSWORD: ${{ secrets.DEMO_BUYER_PASSWORD }}
+      DEMO_WORKER_PASSWORD: ${{ secrets.DEMO_WORKER_PASSWORD }}
+    steps:
+      - name: Check the demo secrets exist
+        id: have
+        run: |
+          if [ -z "$MONGODB_URI" ]; then echo "DEMO_MONGODB_URI is not set: nothing to do."; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v5
+        if: steps.have.outputs.run == 'true'
+      - uses: actions/setup-node@v5
+        if: steps.have.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - name: Install dependencies
+        if: steps.have.outputs.run == 'true'
+        run: npm ci
+        env:
+          MONGOMS_DISABLE_POSTINSTALL: "1"
+      - name: Reset and seed the demo data
+        if: steps.have.outputs.run == 'true'
+        run: npm run demo:reset
