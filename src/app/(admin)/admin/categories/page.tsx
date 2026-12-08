@@ -4,7 +4,10 @@ import { MdAdd, MdCategory, MdClose, MdDelete, MdEdit, MdOpenInNew, MdTaskAlt, M
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { responseErrorMessage } from "@/lib/api-error";
+import { useLocale, useTranslations } from "next-intl";
+import { describeApiError } from "@/lib/error-codes";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 
 interface Category {
@@ -38,6 +41,10 @@ const ICON_OPTIONS = [
 ];
 
 export default function AdminCategoriesPage() {
+  const t = useTranslations("adminCategories");
+  const tErr = useTranslations("errors");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const [categories, setCategories] = useState<Category[]>([]);
   const [stats, setStats] = useState<Record<string, CategoryStats>>({});
   const [totalTasks, setTotalTasks] = useState(0);
@@ -50,7 +57,8 @@ export default function AdminCategoriesPage() {
   const [formIcon, setFormIcon] = useState("category");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const { readOnly, readOnlyTitle } = useReadOnly();
+  const { readOnly } = useReadOnly();
+  const readOnlyTitle = t("readOnlyTitle");
 
   async function loadCategories() {
     setLoading(true);
@@ -90,7 +98,7 @@ export default function AdminCategoriesPage() {
 
   async function handleSave() {
     if (!formName.trim()) {
-      setError("Name is required");
+      setError(t("nameRequired"));
       return;
     }
     setSaving(true);
@@ -107,7 +115,7 @@ export default function AdminCategoriesPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Failed to save");
+        setError(describeApiError(tErr, data.error, res.status));
         return;
       }
       setShowModal(false);
@@ -118,13 +126,14 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(cat: Category) {
-    if (!confirm(`Delete "${cat.name}"? This won't delete existing tasks.`))
+    if (!confirm(t("confirmDelete", { name: cat.name })))
       return;
     const res = await fetch(`/api/v1/admin/categories/${cat._id}`, {
       method: "DELETE",
     });
     if (!res.ok) {
-      toast.error(await responseErrorMessage(res, "Failed to delete category"));
+      const body = await res.json().catch(() => null);
+      toast.error(body?.error ? describeApiError(tErr, body.error, res.status) : t("deleteFailed"));
       return;
     }
     loadCategories();
@@ -135,10 +144,10 @@ export default function AdminCategoriesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">
-            Category Management
+            {t("title")}
           </h1>
           <p className="text-primary/60 text-sm mt-1">
-            Manage task categories and their performance
+            {t("subtitle")}
           </p>
         </div>
         <button
@@ -148,7 +157,7 @@ export default function AdminCategoriesPage() {
           className="disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg font-semibold text-sm hover:bg-primary/90 transition-colors shadow-sm self-start sm:self-auto sm:w-auto w-full"
         >
           <MdAdd className="text-sm" />
-          Add Category
+          {t("add")}
         </button>
       </div>
 
@@ -157,16 +166,16 @@ export default function AdminCategoriesPage() {
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdCategory className="text-secondary text-2xl" />
           <div className="text-2xl sm:text-3xl font-bold font-headline text-primary">
-            {categories.length}
+            {n(categories.length)}
           </div>
-          <div className="text-sm text-primary/60 mt-1">Total Categories</div>
+          <div className="text-sm text-primary/60 mt-1">{t("statCategories")}</div>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdTaskAlt className="text-sm" />
           <div className="text-2xl sm:text-3xl font-bold font-headline text-primary">
-            {totalTasks}
+            {n(totalTasks)}
           </div>
-          <div className="text-sm text-primary/60 mt-1">Total Tasks</div>
+          <div className="text-sm text-primary/60 mt-1">{t("statTasks")}</div>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdTrendingUp className="text-secondary text-2xl" />
@@ -174,28 +183,28 @@ export default function AdminCategoriesPage() {
             {Object.values(stats).sort((a, b) => b.count - a.count)[0]?._id ??
               "—"}
           </div>
-          <div className="text-sm text-primary/60 mt-1">Top Category</div>
+          <div className="text-sm text-primary/60 mt-1">{t("statTop")}</div>
         </div>
         <div className="bg-primary rounded-xl p-4 sm:p-6 border border-primary shadow-sm">
           <MdOpenInNew className="text-secondary text-2xl" />
           <div className="text-2xl sm:text-3xl font-bold font-headline text-white">
-            {Object.values(stats).reduce((s, c) => s + c.open, 0)}
+            {n(Object.values(stats).reduce((s, c) => s + c.open, 0))}
           </div>
-          <div className="text-sm text-white/70 mt-1">Open Tasks</div>
+          <div className="text-sm text-white/70 mt-1">{t("statOpen")}</div>
         </div>
       </div>
 
       
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
-          <h2 className="font-bold text-primary">All Categories</h2>
+          <h2 className="font-bold text-primary">{t("allCategories")}</h2>
           <span className="text-xs text-primary/40">
-            {categories.length} categories
+            {t("categoryCount", { count: categories.length })}
           </span>
         </div>
         {loading ? (
           <div className="px-4 sm:px-6 py-12 text-center text-primary/40">
-            Loading...
+            {t("loading")}
           </div>
         ) : (
           <div className="divide-y divide-primary/5">
@@ -219,9 +228,9 @@ export default function AdminCategoriesPage() {
                         {cat.name}
                       </p>
                       <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm shrink-0">
-                        <span className="text-primary/60">{count} tasks</span>
+                        <span className="text-primary/60">{t("tasks", { count })}</span>
                         <span className="text-secondary font-semibold">
-                          {open} open
+                          {t("open", { count: n(open) })}
                         </span>
                       </div>
                     </div>
@@ -232,12 +241,13 @@ export default function AdminCategoriesPage() {
                       />
                     </div>
                     <p className="text-xs text-primary/30 mt-1">
-                      {pct}% of all tasks
+                      {t("pctOfAll", { pct: n(pct) })}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => openEdit(cat)}
+                      aria-label={t("editAria", { name: cat.name })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
                       className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-primary/5 text-primary/40 hover:text-primary transition-colors"
@@ -246,6 +256,7 @@ export default function AdminCategoriesPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(cat)}
+                      aria-label={t("deleteAria", { name: cat.name })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
                       className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-red-50 text-primary/40 hover:text-red-500 transition-colors"
@@ -266,7 +277,7 @@ export default function AdminCategoriesPage() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-lg text-primary">
-                {editTarget ? "Edit Category" : "Add Category"}
+                {editTarget ? t("editTitle") : t("add")}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
@@ -279,20 +290,20 @@ export default function AdminCategoriesPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1">
-                  Name
+                  {t("name")}
                 </label>
                 <input
                   type="text"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. Graphic Design"
+                  placeholder={t("namePlaceholder")}
                   className="w-full border border-primary/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/40"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-primary mb-2">
-                  Icon
+                  {t("icon")}
                 </label>
                 <div className="grid grid-cols-5 gap-2">
                   {ICON_OPTIONS.map((icon) => (
@@ -321,7 +332,7 @@ export default function AdminCategoriesPage() {
                 onClick={() => setShowModal(false)}
                 className="flex-1 border border-primary/20 text-primary rounded-lg py-2.5 text-sm font-medium hover:bg-primary/5 transition-colors"
               >
-                Cancel
+                {t("cancel")}
               </button>
               <button
                 onClick={handleSave}
@@ -329,10 +340,10 @@ export default function AdminCategoriesPage() {
                 className="flex-1 bg-primary text-white rounded-lg py-2.5 text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60"
               >
                 {saving
-                  ? "Saving..."
+                  ? t("saving")
                   : editTarget
-                    ? "Save Changes"
-                    : "Add Category"}
+                    ? t("saveChanges")
+                    : t("add")}
               </button>
             </div>
           </div>
