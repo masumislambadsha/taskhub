@@ -396,3 +396,21 @@ test("the admin withdrawals and tasks pages follow the chosen language", async (
   await expect(page.getByText("সব অবস্থা").first()).toBeVisible();
   await context.close();
 });
+
+test("the admin worker-applications, fraud, audit and submissions pages follow the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "buyer", "admin-bn2");
+  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
+  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/admin/worker-applications");
+  await expect(page.getByText("ওয়ার্কার আবেদন").first()).toBeVisible();
+  await page.goto("/admin/fraud");
+  await expect(page.getByText("জালিয়াতির পতাকা").first()).toBeVisible();
+  await page.goto("/admin/audit");
+  await expect(page.getByText("অডিট লগ").first()).toBeVisible();
+  await expect(page.getByText("কে, কখন, কী করেছেন এবং কেন").first()).toBeVisible();
+  await page.goto("/admin/submissions");
+  await expect(page.getByText("সব জমা").first()).toBeVisible();
+  await expect(page.getByText("পর্যালোচনার অপেক্ষায়").first()).toBeVisible();
+  await context.close();
+});
