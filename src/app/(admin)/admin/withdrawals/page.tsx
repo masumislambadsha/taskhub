@@ -2,6 +2,7 @@
 import { MdChevronLeft, MdChevronRight, MdToll } from "react-icons/md";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import axios from "axios";
@@ -10,19 +11,25 @@ import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import { IWithdrawal } from "@/types";
 import Badge from "@/components/ui/Badge";
 import RiskReasons from "@/components/withdrawals/RiskReasons";
-import { apiErrorMessage } from "@/lib/api-error";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import EmptyState from "@/components/shared/EmptyState";
-import { format } from "date-fns";
 import toast from "react-hot-toast";
 import CountUp from "@/components/ui/CountUp";
 import Swal from "sweetalert2";
 
+// Matches MIN_REASON_LENGTH in the withdrawal flow, which the server enforces.
+const MIN_REASON = 5;
+
 export default function AdminWithdrawalsPage() {
+  const t = useTranslations("adminWithdrawals");
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
   const idem = useIdempotencyKeys();
   const [page, setPage] = useState(1);
   const qc = useQueryClient();
-  const { readOnly, readOnlyTitle } = useReadOnly();
+  const { readOnly } = useReadOnly();
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-withdrawals", page],
@@ -53,29 +60,27 @@ export default function AdminWithdrawalsPage() {
     onSuccess: (_, vars) => {
       idem.done(`${vars.id}:${vars.action}`);
       toast.success(
-        vars.action === "approve"
-          ? "Withdrawal approved!"
-          : "Withdrawal rejected",
+        vars.action === "approve" ? t("approved") : t("rejected"),
       );
       qc.invalidateQueries({ queryKey: ["admin-withdrawals"] });
     },
     onError: (err: unknown) => {
-      toast.error(axios.isAxiosError(err) ? errorText(err) : "Action failed");
+      toast.error(errorText(err));
     },
   });
 
   async function handleReject(w: IWithdrawal) {
     const { value: reason, isConfirmed } = await Swal.fire({
-      title: "Reject Withdrawal",
+      title: t("rejectTitle"),
       input: "textarea",
-      inputLabel: "Reason for rejection (required)",
-      inputPlaceholder: "Tell the worker why their withdrawal was rejected…",
+      inputLabel: t("rejectLabel"),
+      inputPlaceholder: t("rejectPlaceholder"),
       inputAttributes: { rows: "3" },
       inputValidator: (v) =>
-        (v ?? "").trim().length < 5 ? "Write a reason of at least 5 characters" : undefined,
+        (v ?? "").trim().length < MIN_REASON ? t("rejectShort", { min: n(MIN_REASON) }) : undefined,
       showCancelButton: true,
-      confirmButtonText: "Reject",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("reject"),
+      cancelButtonText: t("cancel"),
       confirmButtonColor: "#dc2626",
       cancelButtonColor: "#004030",
     });
@@ -91,22 +96,26 @@ export default function AdminWithdrawalsPage() {
     mutationFn: ({ id, transactionId }: { id: string; transactionId: string }) =>
       axios.post(`/api/v1/withdrawals/${id}/pay`, { transactionId }),
     onSuccess: () => {
-      toast.success("Marked as paid");
+      toast.success(t("paid"));
       qc.invalidateQueries({ queryKey: ["admin-withdrawals"] });
     },
-    onError: (err: unknown) => toast.error(apiErrorMessage(err, "Could not mark it paid")),
+    onError: (err: unknown) => toast.error(errorText(err)),
   });
 
   async function handlePay(w: IWithdrawal) {
     const { value, isConfirmed } = await Swal.fire({
-      title: "Mark as paid",
-      text: `Pay ${w.paymentSystem} ${w.accountNumber} the amount of $${w.amount}, then enter the transaction ID.`,
+      title: t("payTitle"),
+      text: t("payText", {
+        system: w.paymentSystem,
+        account: w.accountNumber,
+        amount: `$${formatNumber(w.amount, locale, { maximumFractionDigits: 2 })}`,
+      }),
       input: "text",
-      inputPlaceholder: "bKash, Nagad or bank transaction ID",
+      inputPlaceholder: t("payPlaceholder"),
       inputValidator: (v) =>
-        (v ?? "").trim().length < 3 ? "Enter the transaction ID" : undefined,
+        (v ?? "").trim().length < 3 ? t("payValidation") : undefined,
       showCancelButton: true,
-      confirmButtonText: "Mark paid",
+      confirmButtonText: t("payConfirm"),
       confirmButtonColor: "#1a4731",
     });
     if (isConfirmed && value) payMutation.mutate({ id: w._id, transactionId: value });
@@ -116,10 +125,10 @@ export default function AdminWithdrawalsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Manage Withdrawals
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          Process pending worker withdrawal requests
+          {t("subtitle")}
         </p>
       </div>
 
@@ -140,8 +149,8 @@ export default function AdminWithdrawalsPage() {
         ) : withdrawals.length === 0 ? (
           <EmptyState
             icon="account_balance"
-            title="No withdrawal requests"
-            description="Pending requests will appear here."
+            title={t("emptyTitle")}
+            description={t("emptyBody")}
           />
         ) : (
           <>
@@ -151,20 +160,20 @@ export default function AdminWithdrawalsPage() {
                 <thead className="bg-background border-b border-primary/5">
                   <tr>
                     {[
-                      "Worker",
-                      "Coins",
-                      "Amount",
-                      "Method",
-                      "Account",
-                      "Status",
-                      "Date",
-                      "Actions",
+                      "worker",
+                      "coins",
+                      "amount",
+                      "method",
+                      "account",
+                      "status",
+                      "date",
+                      "actions",
                     ].map((h) => (
                       <th
                         key={h}
                         className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
                       >
-                        {h}
+                        {t(`col.${h}`)}
                       </th>
                     ))}
                   </tr>
@@ -184,10 +193,10 @@ export default function AdminWithdrawalsPage() {
                         </p>
                       </td>
                       <td className="px-6 py-4 font-semibold text-primary">
-                        <CountUp value={w.coinRequested} />
+                        <CountUp value={w.coinRequested} locale={locale} />
                       </td>
                       <td className="px-6 py-4 font-semibold text-secondary">
-                        $<CountUp value={w.amount} decimals={2} />
+                        $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </td>
                       <td className="px-6 py-4 text-primary/60 capitalize">
                         {w.paymentSystem}
@@ -201,21 +210,21 @@ export default function AdminWithdrawalsPage() {
                           <RiskReasons withdrawal={w} />
                         )}
                         {w.externalTransactionId && (
-                          <p className="mt-1 text-[11px] text-primary/50">Ref {w.externalTransactionId}</p>
+                          <p className="mt-1 text-[11px] text-primary/50">{t("ref", { id: w.externalTransactionId })}</p>
                         )}
                       </td>
                       <td className="px-6 py-4 text-primary/40 text-xs whitespace-nowrap">
-                        {format(new Date(w.createdAt), "MMM d, yyyy")}
+                        {formatDate(w.createdAt, locale)}
                       </td>
                       <td className="px-6 py-4">
                         {w.status === "approved" && (
                           <button
                             onClick={() => handlePay(w)}
                             disabled={payMutation.isPending || readOnly}
-                            title={readOnly ? readOnlyTitle : undefined}
+                            title={readOnly ? t("readOnly") : undefined}
                             className="text-xs px-3 py-1.5 rounded-lg font-medium bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-60"
                           >
-                            Mark paid
+                            {t("markPaid")}
                           </button>
                         )}
                         {w.status === "pending" && (
@@ -228,18 +237,18 @@ export default function AdminWithdrawalsPage() {
                                 })
                               }
                               disabled={actionMutation.isPending || readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? t("readOnly") : undefined}
                               className="text-xs px-3 py-1.5 rounded-lg font-medium bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition-colors disabled:opacity-60"
                             >
-                              Approve
+                              {t("approve")}
                             </button>
                             <button
                               onClick={() => handleReject(w)}
                               disabled={actionMutation.isPending || readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? t("readOnly") : undefined}
                               className="text-xs px-3 py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
                             >
-                              Reject
+                              {t("reject")}
                             </button>
                           </div>
                         )}
@@ -275,19 +284,19 @@ export default function AdminWithdrawalsPage() {
                     <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg">
                       <MdToll className="text-sm text-amber-500" />
                       <span className="text-xs font-bold text-primary">
-                        <CountUp value={w.coinRequested} />
+                        <CountUp value={w.coinRequested} locale={locale} />
                       </span>
                     </div>
                     <div className="bg-secondary/10 px-2 py-1 rounded-lg">
                       <span className="text-xs font-extrabold text-secondary">
-                        $<CountUp value={w.amount} decimals={2} />
+                        $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </span>
                     </div>
                     <span className="text-xs text-primary/50 capitalize">
                       {w.paymentSystem}
                     </span>
                     <span className="text-xs text-primary/30">
-                      {format(new Date(w.createdAt), "MMM d, yyyy")}
+                      {formatDate(w.createdAt, locale)}
                     </span>
                   </div>
                   {w.status === "approved" && (
@@ -295,10 +304,10 @@ export default function AdminWithdrawalsPage() {
                       <button
                         onClick={() => handlePay(w)}
                         disabled={payMutation.isPending || readOnly}
-                        title={readOnly ? readOnlyTitle : undefined}
+                        title={readOnly ? t("readOnly") : undefined}
                         className="w-full text-xs py-1.5 rounded-lg font-medium bg-primary text-white disabled:opacity-60"
                       >
-                        Mark paid
+                        {t("markPaid")}
                       </button>
                     </div>
                   )}
@@ -312,18 +321,18 @@ export default function AdminWithdrawalsPage() {
                           })
                         }
                         disabled={actionMutation.isPending || readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? t("readOnly") : undefined}
                         className="flex-1 text-xs py-1.5 rounded-lg font-medium bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 transition-colors disabled:opacity-60"
                       >
-                        Approve
+                        {t("approve")}
                       </button>
                       <button
                         onClick={() => handleReject(w)}
                         disabled={actionMutation.isPending || readOnly}
- title={readOnly ? readOnlyTitle : undefined}
+ title={readOnly ? t("readOnly") : undefined}
                         className="flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
                       >
-                        Reject
+                        {t("reject")}
                       </button>
                     </div>
                   )}
@@ -338,6 +347,7 @@ export default function AdminWithdrawalsPage() {
       {pages > 1 && (
         <div className="flex justify-center gap-2 flex-wrap">
           <button
+            aria-label={t("previous")}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
@@ -354,10 +364,11 @@ export default function AdminWithdrawalsPage() {
                   : "bg-white border border-primary/10 text-primary hover:border-secondary"
               }`}
             >
-              {p}
+              {n(p)}
             </button>
           ))}
           <button
+            aria-label={t("next")}
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
