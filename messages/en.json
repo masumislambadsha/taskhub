@@ -2007,5 +2007,146 @@
     "nameRequired": "Name is required",
     "confirmDelete": "Delete \"{name}\"? This won't delete existing tasks.",
     "deleteFailed": "Failed to delete category"
+  },
+  "adminUsers": {
+    "title": "Manage Users",
+    "subtitle": "View and manage all platform users",
+    "allRoles": "All Roles",
+    "allStatus": "All Status",
+    "clear": "Clear",
+    "cols": {
+      "user": "User",
+      "role": "Role",
+      "coins": "Coins",
+      "status": "Status",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "empty": "No users found",
+    "joinedOn": "Joined {date}",
+    "suspend": "Suspend",
+    "activate": "Activate",
+    "delete": "Delete",
+    "readOnly": "Read-only demo: changes are disabled",
+    "ownRole": "You cannot change your own role",
+    "ownStatus": "You cannot change your own status",
+    "ownDelete": "You cannot delete your own account",
+    "prev": "Previous page",
+    "next": "Next page",
+    "toast": {
+      "updated": "User updated",
+      "deleted": "User deleted"
+    },
+    "swal": {
+      "roleTitle": "Change Role?",
+      "roleText": "Change {name}'s role to \"{role}\"?",
+      "roleConfirm": "Yes, change it",
+      "suspendTitle": "Suspend User?",
+      "suspendText": "{name} will lose access to the platform.",
+      "suspendConfirm": "Yes, suspend",
+      "activateTitle": "Activate User?",
+      "activateText": "{name} will regain access to the platform.",
+      "activateConfirm": "Yes, activate",
+      "deleteTitle": "Delete User?",
+      "deleteText": "This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone.",
+      "deleteConfirm": "Yes, delete"
+    }
+  },
+  "adminStats": {
+    "overview": "Performance Overview",
+    "title": "Advanced Analytics",
+    "inPeriod": "In Period",
+    "noData": "No data yet",
+    "other": "Other",
+    "tasks": "{count, plural, one {# task} other {# tasks}}",
+    "cards": {
+      "revenue": "Total Revenue",
+      "payments": "{count, plural, one {# payment} other {# payments}}",
+      "activeTasks": "Active Tasks",
+      "created": "{count} created",
+      "closed": "{count} closed",
+      "newUsers": "New Users",
+      "vsPrev": "{pct}% vs previous period",
+      "usersTotal": "{count} total",
+      "approvalRate": "Approval Rate",
+      "approved": "{count} approved",
+      "submissionsTotal": "{count} total"
+    },
+    "revenueTrend": {
+      "title": "Revenue Trend",
+      "sub": "Monthly revenue, last {count, plural, one {# month} other {# months}}"
+    },
+    "health": {
+      "title": "Platform Health",
+      "sub": "Live counts; the withdrawal total is for the selected period",
+      "coins": "Coin Circulation",
+      "pendingWithdrawals": "Pending Withdrawals",
+      "pendingSubmissions": "Pending Submissions",
+      "withdrawn": "Approved and Paid Withdrawals",
+      "workers": "Workers",
+      "buyers": "Buyers"
+    },
+    "volume": {
+      "title": "Task Volume",
+      "sub": "Tasks created per month, last {count, plural, one {# month} other {# months}}"
+    },
+    "category": {
+      "title": "Category Split",
+      "sub": "Top four categories in the selected period"
+    },
+    "funnel": {
+      "title": "Submission Funnel",
+      "sub": "From submitted to outcome",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "pending": "Pending Review",
+      "pctOfTotal": "{pct}% of total"
+    },
+    "gateways": {
+      "title": "Payment Gateways",
+      "sub": "Revenue split by payment method",
+      "empty": "No payment data yet",
+      "txns": "{count, plural, one {# transaction} other {# transactions}}",
+      "pctOfRevenue": "{pct}% of revenue"
+    },
+    "topWorkers": {
+      "title": "Top Workers",
+      "sub": "Highest earners in period"
+    },
+    "recent": {
+      "title": "Recent Payments",
+      "sub": "Latest successful transactions",
+      "empty": "No payments yet",
+      "coins": "{count, plural, one {# coin} other {# coins}}"
+    },
+    "topTasks": {
+      "title": "Top Performing Tasks",
+      "sub": "Most completed tasks by approval count",
+      "task": "Task",
+      "completions": "Completions",
+      "payout": "Total Payout",
+      "avg": "Avg per completion"
+    },
+    "chart": {
+      "payments": "{count, plural, one {# payment} other {# payments}}"
+    },
+    "filter": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "12m": "Last 12 months",
+      "mtd": "Month to date",
+      "ytd": "Year to date",
+      "custom": "Custom range",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "taskUnit": "Tasks"
   }
 }
