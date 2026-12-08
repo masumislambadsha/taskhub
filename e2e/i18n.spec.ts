@@ -394,6 +394,9 @@ test("the admin withdrawals and tasks pages follow the chosen language", async (
   await page.goto("/admin/tasks");
   await expect(page.getByRole("heading", { name: "টাস্ক ব্যবস্থাপনা" })).toBeVisible();
   await expect(page.getByText("সব অবস্থা").first()).toBeVisible();
+  await context.close();
+});
+
 test("the admin worker-applications, fraud, audit and submissions pages follow the chosen language", async ({ browser, request }) => {
   const user = await register(request, "buyer", "admin-bn2");
   await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
