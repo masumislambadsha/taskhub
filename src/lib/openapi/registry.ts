@@ -5,6 +5,7 @@ import { submissionSchema } from "@/lib/validators/submission";
 import { taskSchema } from "@/lib/validators/task";
 import { withdrawalSchema } from "@/lib/validators/withdrawal";
 import { payoutSchema, profileSchema, skillsSchema } from "@/lib/worker-verification";
+import { RESPONSES, type ResponseSpec } from "./responses";
 
 /** Who may call an operation. Mirrors docs/security-routes.md. */
 export type Auth = "public" | "session" | "worker" | "buyer" | "staff" | "bearer" | "apiKey";
@@ -23,6 +24,8 @@ export interface Operation {
   notes?: string;
   /** Multipart upload instead of JSON. */
   upload?: boolean;
+  /** What the operation answers with, field by field. Set from `RESPONSES` (responses.ts); left out means "described by status only". */
+  response?: ResponseSpec;
 }
 
 const idea = z.object({ idea: z.string().trim().min(10).max(500) });
@@ -159,6 +162,13 @@ export const OPERATIONS: Record<string, Operation> = {
   "GET /api/health": { tag: "Operations", summary: "Liveness: uptime and version", auth: "public" },
   "GET /api/health/ready": { tag: "Operations", summary: "Readiness: whether MongoDB and Redis answer", auth: "public" },
 };
+
+// Attach the response descriptions (written in responses.ts, next to the schemas they use).
+for (const [key, spec] of Object.entries(RESPONSES)) {
+  const op = OPERATIONS[key];
+  if (!op) throw new Error(`responses.ts describes "${key}", which is not in OPERATIONS`);
+  op.response = spec;
+}
 
 /** Routes that exist but are deliberately not in the public spec, with the reason. */
 export const EXCLUDED: Record<string, string> = {
