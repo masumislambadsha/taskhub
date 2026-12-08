@@ -1716,5 +1716,38 @@
     "needTitle": "Need tasks done?",
     "needBody": "Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve.",
     "post": "Post a Task"
+  },
+  "adminDashboard": {
+    "title": "Admin Dashboard",
+    "subtitle": "Platform overview and key metrics",
+    "workers": "Total Workers",
+    "buyers": "Total Buyers",
+    "coins": "Coins in System",
+    "revenue": "Total Revenue",
+    "recentUsers": "Recent Users",
+    "viewAll": "View all",
+    "pending": "Pending Withdrawals",
+    "none": "No pending withdrawals",
+    "withdrawal": "{coins} coins · ${amount}"
+  },
+  "adminOutbox": {
+    "queued": "Queued again",
+    "title": "Outbox",
+    "subtitle": "Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A row that fails 8 times stops here until you retry it.",
+    "filterAll": "Failed and waiting",
+    "state": {
+      "failed": "Failed",
+      "pending": "Waiting to send",
+      "sent": "Sent"
+    },
+    "counts": "{failed} failed · {pending} waiting · {sent} sent",
+    "loading": "Loading…",
+    "empty": "Nothing here",
+    "colQueued": "Queued",
+    "colType": "Type",
+    "colWhat": "What",
+    "colStatus": "Status",
+    "colAttempts": "Attempts",
+    "retry": "Retry"
   }
 }
