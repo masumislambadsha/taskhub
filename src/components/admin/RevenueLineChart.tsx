@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 interface Point {
   label: string;
@@ -14,6 +17,8 @@ interface Props {
 
 export default function RevenueLineChart({ data }: Props) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const t = useTranslations("adminStats");
+  const locale = useLocale() as Locale;
 
   const W = 600;
   const H = 180;
@@ -60,27 +65,25 @@ export default function RevenueLineChart({ data }: Props) {
         </defs>
 
         
-        {yTicks.map((t, i) => (
+        {yTicks.map((tick, i) => (
           <g key={i}>
             <line
               x1={PAD.left}
               x2={W - PAD.right}
-              y1={t.y}
-              y2={t.y}
+              y1={tick.y}
+              y2={tick.y}
               stroke="#e2e8f0"
               strokeWidth="1"
             />
             <text
               x={PAD.left - 6}
-              y={t.y + 4}
+              y={tick.y + 4}
               textAnchor="end"
               fontSize="9"
               fill="#94a3b8"
               fontWeight="600"
             >
-              {t.v >= 1000
-                ? `$${(t.v / 1000).toFixed(1)}k`
-                : `$${t.v.toFixed(0)}`}
+              ${formatNumber(tick.v, locale, { notation: "compact", maximumFractionDigits: 1 })}
             </text>
           </g>
         ))}
@@ -160,9 +163,9 @@ export default function RevenueLineChart({ data }: Props) {
           }}
         >
           <p className="font-bold">{data[hovered].label}</p>
-          <p className="text-white/80">${data[hovered].revenue.toFixed(2)}</p>
+          <p className="text-white/80">${formatNumber(data[hovered].revenue, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           <p className="text-white/60 text-[10px]">
-            {data[hovered].payments} payments
+            {t("chart.payments", { count: data[hovered].payments })}
           </p>
         </div>
       )}

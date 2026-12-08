@@ -11,12 +11,13 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { IUser, UserRole } from "@/types";
-import { roleLabel } from "@/lib/roles";
 import Badge from "@/components/ui/Badge";
-import { format } from "date-fns";
+import { useTranslations, useLocale } from "next-intl";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
+import { useApiError } from "@/lib/use-api-error";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
-import { apiErrorMessage } from "@/lib/api-error";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import { SkeletonTable } from "@/components/ui/Skeleton";
 import type { Selection } from "@heroui/react";
@@ -50,7 +51,14 @@ export default function AdminUsersPage() {
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
   const qc = useQueryClient();
-  const { readOnly, readOnlyTitle, userId } = useReadOnly();
+  const t = useTranslations("adminUsers");
+  const ts = useTranslations("status");
+  const tc = useTranslations("common");
+  const locale = useLocale() as Locale;
+  const errorText = useApiError();
+  const { readOnly, userId } = useReadOnly();
+  const readOnlyTitle = t("readOnly");
+  const roleName = (r: string) => (ts.has(r) ? ts(r) : r);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-users", page, role, status],
@@ -72,19 +80,19 @@ export default function AdminUsersPage() {
       update: Record<string, string>;
     }) => axios.patch(`/api/v1/admin/users/${id}`, update),
     onSuccess: () => {
-      toast.success("User updated");
+      toast.success(t("toast.updated"));
       qc.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Update failed")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => axios.delete(`/api/v1/admin/users/${id}`),
     onSuccess: () => {
-      toast.success("User deleted");
+      toast.success(t("toast.deleted"));
       qc.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (err) => toast.error(apiErrorMessage(err, "Delete failed")),
+    onError: (err) => toast.error(errorText(err)),
   });
 
   async function handleRoleChange(
@@ -93,12 +101,12 @@ export default function AdminUsersPage() {
     el: HTMLSelectElement,
   ) {
     const result = await Swal.fire({
-      title: "Change Role?",
-      text: `Change ${u.name}'s role to "${newRole}"?`,
+      title: t("swal.roleTitle"),
+      text: t("swal.roleText", { name: u.name, role: roleName(newRole) }),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "Yes, change it",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("swal.roleConfirm"),
+      cancelButtonText: tc("cancel"),
       ...swalTheme,
     });
     if (result.isConfirmed) {
@@ -111,14 +119,14 @@ export default function AdminUsersPage() {
   async function handleToggleStatus(u: IUser) {
     const isSuspending = u.status === "active";
     const result = await Swal.fire({
-      title: isSuspending ? "Suspend User?" : "Activate User?",
+      title: isSuspending ? t("swal.suspendTitle") : t("swal.activateTitle"),
       text: isSuspending
-        ? `${u.name} will lose access to the platform.`
-        : `${u.name} will regain access to the platform.`,
+        ? t("swal.suspendText", { name: u.name })
+        : t("swal.activateText", { name: u.name }),
       icon: isSuspending ? "warning" : "question",
       showCancelButton: true,
-      confirmButtonText: isSuspending ? "Yes, suspend" : "Yes, activate",
-      cancelButtonText: "Cancel",
+      confirmButtonText: isSuspending ? t("swal.suspendConfirm") : t("swal.activateConfirm"),
+      cancelButtonText: tc("cancel"),
       ...(isSuspending ? dangerTheme : swalTheme),
     });
     if (result.isConfirmed) {
@@ -131,12 +139,12 @@ export default function AdminUsersPage() {
 
   async function handleDelete(u: IUser) {
     const result = await Swal.fire({
-      title: "Delete User?",
-      text: `This will permanently delete ${u.name}. This cannot be undone.`,
+      title: t("swal.deleteTitle"),
+      text: t("swal.deleteText", { name: u.name }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("swal.deleteConfirm"),
+      cancelButtonText: tc("cancel"),
       ...dangerTheme,
     });
     if (result.isConfirmed) deleteMutation.mutate(u._id);
@@ -147,10 +155,10 @@ export default function AdminUsersPage() {
       
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Manage Users
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          View and manage all platform users
+          {t("subtitle")}
         </p>
       </div>
 
@@ -161,7 +169,7 @@ export default function AdminUsersPage() {
           variant="outline"
           className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
         >
-            {role ? roleLabel(role) : "All Roles"}
+            {role ? roleName(role) : t("allRoles")}
           </Button>
           <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
             <DropdownMenu
@@ -174,11 +182,11 @@ export default function AdminUsersPage() {
             >
               <DropdownSection>
                 {[
-                  { value: "", label: "All Roles" },
-                  { value: "worker", label: "Worker" },
-                  { value: "buyer", label: "Buyer" },
-                  { value: "admin", label: "Admin" },
-                  { value: "demo_admin", label: "Demo Admin" },
+                  { value: "", label: t("allRoles") },
+                  { value: "worker", label: roleName("worker") },
+                  { value: "buyer", label: roleName("buyer") },
+                  { value: "admin", label: roleName("admin") },
+                  { value: "demo_admin", label: roleName("demo_admin") },
                 ].map((o) => (
                   <DropdownItem key={o.value} id={o.value} textValue={o.label}>
                     <DropdownItemIndicator />
@@ -194,9 +202,7 @@ export default function AdminUsersPage() {
           variant="outline"
           className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-6 justify-between font-medium shadow-sm"
         >
-            {status
-              ? status.charAt(0).toUpperCase() + status.slice(1)
-              : "All Status"}
+            {status ? roleName(status) : t("allStatus")}
           </Button>
           <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
             <DropdownMenu
@@ -209,9 +215,9 @@ export default function AdminUsersPage() {
             >
               <DropdownSection>
                 {[
-                  { value: "", label: "All Status" },
-                  { value: "active", label: "Active" },
-                  { value: "suspended", label: "Suspended" },
+                  { value: "", label: t("allStatus") },
+                  { value: "active", label: ts("active") },
+                  { value: "suspended", label: ts("suspended") },
                 ].map((o) => (
                   <DropdownItem key={o.value} id={o.value} textValue={o.label}>
                     <DropdownItemIndicator />
@@ -232,7 +238,7 @@ export default function AdminUsersPage() {
             className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/50 hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <MdClose className="text-sm" />
-            Clear
+            {t("clear")}
           </button>
         )}
       </div>
@@ -243,12 +249,19 @@ export default function AdminUsersPage() {
           <SkeletonTable
             rows={8}
             cols={6}
-            headers={["User", "Role", "Coins", "Status", "Joined", "Actions"]}
+            headers={[
+              t("cols.user"),
+              t("cols.role"),
+              t("cols.coins"),
+              t("cols.status"),
+              t("cols.joined"),
+              t("cols.actions"),
+            ]}
           />
         ) : users.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdGroup className="text-5xl text-primary/20 block mb-2 mx-auto" />
-            <p className="text-primary/40 text-sm">No users found</p>
+            <p className="text-primary/40 text-sm">{t("empty")}</p>
           </div>
         ) : (
           <div className="divide-y divide-primary/5">
@@ -270,7 +283,7 @@ export default function AdminUsersPage() {
                       {u.email}
                     </p>
                     <p className="text-[10px] text-primary/30 mt-0.5 sm:hidden">
-                      Joined {format(new Date(u.createdAt), "MMM d, yyyy")}
+                      {t("joinedOn", { date: formatDate(u.createdAt, locale) })}
                     </p>
                   </div>
                 </div>
@@ -285,7 +298,7 @@ export default function AdminUsersPage() {
                       readOnly
                         ? readOnlyTitle
                         : u._id === userId
-                          ? "You cannot change your own role"
+                          ? t("ownRole")
                           : undefined
                     }
                   />
@@ -294,7 +307,7 @@ export default function AdminUsersPage() {
                   <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg">
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-xs font-bold text-primary">
-                      {u.coins}
+                      {formatNumber(u.coins, locale)}
                     </span>
                   </div>
 
@@ -310,7 +323,7 @@ export default function AdminUsersPage() {
                         readOnly
                           ? readOnlyTitle
                           : u._id === userId
-                            ? "You cannot change your own status"
+                            ? t("ownStatus")
                             : undefined
                       }
                       className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 text-xs py-1.5 rounded-lg font-medium transition-colors ${
@@ -319,7 +332,7 @@ export default function AdminUsersPage() {
                           : "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200"
                       }`}
                     >
-                      {u.status === "active" ? "Suspend" : "Activate"}
+                      {u.status === "active" ? t("suspend") : t("activate")}
                     </button>
                     <button
                       onClick={() => handleDelete(u)}
@@ -328,12 +341,12 @@ export default function AdminUsersPage() {
                         readOnly
                           ? readOnlyTitle
                           : u._id === userId
-                            ? "You cannot delete your own account"
+                            ? t("ownDelete")
                             : undefined
                       }
                       className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
                     >
-                      Delete
+                      {t("delete")}
                     </button>
                   </div>
                 </div>
@@ -349,6 +362,7 @@ export default function AdminUsersPage() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
+            aria-label={t("prev")}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
           >
             <MdChevronLeft className="text-xl" />
@@ -363,12 +377,13 @@ export default function AdminUsersPage() {
                   : "bg-white border border-primary/10 text-primary hover:border-secondary"
               }`}
             >
-              {p}
+              {formatNumber(p, locale)}
             </button>
           ))}
           <button
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
+            aria-label={t("next")}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
           >
             <MdChevronRight className="text-xl" />
@@ -389,6 +404,8 @@ function RoleDropdown({
   disabledReason?: string;
 }) {
   const ROLES: UserRole[] = ["worker", "buyer", "admin", "demo_admin"];
+  const ts = useTranslations("status");
+  const roleLabel = (r: string) => (ts.has(r) ? ts(r) : r);
   return (
     <span title={disabledReason}>
       <Dropdown>
