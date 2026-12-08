@@ -5,24 +5,16 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { Calendar, DateField, DatePicker, Label } from "@heroui/react";
 import { parseDate } from "@internationalized/date";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
-const PRESETS = [
-  { label: "Today", value: "today" },
-  { label: "Yesterday", value: "yesterday" },
-  { label: "Last 7 days", value: "7d" },
-  { label: "Last 30 days", value: "30d" },
-  { label: "Last 90 days", value: "90d" },
-  { label: "Last 12 months", value: "12m" },
-  { label: "Month to date", value: "mtd" },
-  { label: "Year to date", value: "ytd" },
-  { label: "Custom range", value: "custom" },
-];
-
-function getPresetLabel(value: string) {
-  return PRESETS.find((p) => p.value === value)?.label ?? "Last 30 days";
-}
+const PRESETS = ["today", "yesterday", "7d", "30d", "90d", "12m", "mtd", "ytd", "custom"];
 
 export default function StatsDateFilter() {
+  const t = useTranslations("adminStats.filter");
+  const locale = useLocale() as Locale;
+  const getPresetLabel = (value: string) => t(PRESETS.includes(value) ? value : "30d");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,7 +59,7 @@ export default function StatsDateFilter() {
 
   const displayLabel =
     preset === "custom" && fromParam && toParam
-      ? `${fromParam} – ${toParam}`
+      ? `${formatDate(fromParam, locale)} – ${formatDate(toParam, locale)}`
       : getPresetLabel(preset);
 
   return (
@@ -97,24 +89,24 @@ export default function StatsDateFilter() {
       {open && (
         <div className="absolute right-0 top-full mt-2 z-50 bg-transparent backdrop-blur-sm border border-primary/10 rounded-xl shadow-xl w-72 overflow-hidden">
           <div className="p-2">
-            {PRESETS.filter((p) => p.value !== "custom").map((p) => (
+            {PRESETS.filter((p) => p !== "custom").map((p) => (
               <button
-                key={p.value}
-                onClick={() => handlePresetClick(p.value)}
+                key={p}
+                onClick={() => handlePresetClick(p)}
                 className={`w-full text-left px-4 py-2.5 rounded-lg text-sm transition-colors ${
-                  localPreset === p.value && preset !== "custom"
+                  localPreset === p && preset !== "custom"
                     ? "bg-primary text-white font-semibold"
                     : "text-primary/70 hover:bg-slate-50"
                 }`}
               >
-                {p.label}
+                {t(p)}
               </button>
             ))}
           </div>
 
           <div className="border-t border-primary/5 p-4">
             <p className="text-[10px] uppercase tracking-widest font-bold text-primary/40 mb-3">
-              Custom range
+              {t("custom")}
             </p>
             <div className="flex flex-col gap-4">
               <div className="space-y-1">
@@ -128,7 +120,7 @@ export default function StatsDateFilter() {
                     }
                   }}
                 >
-                  <Label>From</Label>
+                  <Label>{t("from")}</Label>
                   <DateField.Group>
                     <DateField.Input>
                       {(segment) => <DateField.Segment segment={segment} />}
@@ -140,7 +132,7 @@ export default function StatsDateFilter() {
                     </DateField.Suffix>
                   </DateField.Group>
                   <DatePicker.Popover>
-                    <Calendar aria-label="Start date">
+                    <Calendar aria-label={t("startDate")}>
                       <Calendar.Header>
                         <Calendar.YearPickerTrigger>
                           <Calendar.YearPickerTriggerHeading />
@@ -182,7 +174,7 @@ export default function StatsDateFilter() {
                     }
                   }}
                 >
-                  <Label>To</Label>
+                  <Label>{t("to")}</Label>
                   <DateField.Group>
                     <DateField.Input>
                       {(segment) => <DateField.Segment segment={segment} />}
@@ -194,7 +186,7 @@ export default function StatsDateFilter() {
                     </DateField.Suffix>
                   </DateField.Group>
                   <DatePicker.Popover>
-                    <Calendar aria-label="End date">
+                    <Calendar aria-label={t("endDate")}>
                       <Calendar.Header>
                         <Calendar.YearPickerTrigger>
                           <Calendar.YearPickerTriggerHeading />
@@ -229,7 +221,7 @@ export default function StatsDateFilter() {
                 disabled={!from || !to}
                 className="mt-1 w-full bg-primary text-white text-sm font-semibold py-2 rounded-lg disabled:opacity-40 hover:bg-primary/90 transition-colors"
               >
-                Apply
+                {t("apply")}
               </button>
             </div>
           </div>

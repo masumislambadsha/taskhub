@@ -431,3 +431,19 @@ test("the admin activity, profile and categories pages follow the chosen languag
   await expect(page.getByText("সব ক্যাটাগরি").first()).toBeVisible();
   await context.close();
 });
+
+test("the admin users and stats pages follow the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "buyer", "admin-g5");
+  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
+  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  await page.goto("/admin/users");
+  await expect(page.getByRole("heading", { name: "ব্যবহারকারী ব্যবস্থাপনা" })).toBeVisible();
+  await expect(page.getByText("সব ভূমিকা").first()).toBeVisible();
+  await page.goto("/admin/stats");
+  await expect(page.getByRole("heading", { name: "বিস্তারিত বিশ্লেষণ" })).toBeVisible();
+  await expect(page.getByText("প্ল্যাটফর্মের অবস্থা").first()).toBeVisible();
+  await expect(page.getByText("জমার ধাপ").first()).toBeVisible();
+  await expect(page.getByText("শেষ ৩০ দিন").first()).toBeVisible();
+  await context.close();
+});
