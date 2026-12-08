@@ -11,13 +11,21 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { IPayment } from "@/types";
 import Badge from "@/components/ui/Badge";
-import { format } from "date-fns";
 import CountUp from "@/components/ui/CountUp";
 import toast from "react-hot-toast";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useLocale, useTranslations } from "next-intl";
+import { useApiError } from "@/lib/use-api-error";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 
+const GATEWAY_NAMES: Record<string, string> = { stripe: "Stripe", bkash: "bKash", sslcommerz: "SSLCommerz" };
+
 export default function AdminPaymentsPage() {
+  const t = useTranslations("adminPayments");
+  const errorText = useApiError();
+  const locale = useLocale() as Locale;
+  const n = (v: number) => formatNumber(v, locale);
   const [page, setPage] = useState(1);
   const [confirming, setConfirming] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -27,10 +35,10 @@ export default function AdminPaymentsPage() {
     setConfirming(paymentId);
     try {
       await axios.post("/api/v1/payments/admin-confirm", { paymentId });
-      toast.success("Payment confirmed");
+      toast.success(t("confirmed"));
       queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Failed to confirm payment"));
+      toast.error(errorText(err));
     } finally {
       setConfirming(null);
     }
@@ -52,10 +60,10 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">
-          Platform Payments
+          {t("title")}
         </h1>
         <p className="text-primary/60 text-sm mt-1">
-          {total} total transactions
+          {t("total", { total: n(total) })}
         </p>
       </div>
 
@@ -76,7 +84,7 @@ export default function AdminPaymentsPage() {
         ) : payments.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdReceiptLong className="text-5xl text-primary/20 block mb-3 mx-auto" />
-            <p className="text-primary/40 text-sm">No payments found</p>
+            <p className="text-primary/40 text-sm">{t("empty")}</p>
           </div>
         ) : (
           <>
@@ -86,12 +94,12 @@ export default function AdminPaymentsPage() {
                 <thead className="bg-background border-b border-primary/5">
                   <tr>
                     {[
-                      "User",
-                      "Coins",
-                      "Amount",
-                      "Gateway",
-                      "Status",
-                      "Date",
+                      t("colUser"),
+                      t("colCoins"),
+                      t("colAmount"),
+                      t("colGateway"),
+                      t("colStatus"),
+                      t("colDate"),
                       "",
                     ].map((h, i) => (
                       <th
@@ -115,20 +123,20 @@ export default function AdminPaymentsPage() {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-1 font-semibold text-primary">
                           <MdToll className="text-sm text-amber-500" />
-                          <CountUp value={p.coinsPurchased} />
+                          <CountUp value={p.coinsPurchased} locale={locale} />
                         </div>
                       </td>
                       <td className="px-6 py-4 font-semibold text-secondary">
-                        $<CountUp value={p.amount} decimals={2} />
+                        $<CountUp value={p.amount} decimals={2} locale={locale} />
                       </td>
-                      <td className="px-6 py-4 text-primary/60 capitalize">
-                        {p.gateway}
+                      <td className="px-6 py-4 text-primary/60">
+                        {GATEWAY_NAMES[p.gateway] ?? p.gateway}
                       </td>
                       <td className="px-6 py-4">
                         <Badge status={p.status} />
                       </td>
                       <td className="px-6 py-4 text-primary/50 whitespace-nowrap">
-                        {format(new Date(p.createdAt), "MMM d, yyyy")}
+                        {formatDate(p.createdAt, locale)}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {p.status === "pending" && (
@@ -138,7 +146,7 @@ export default function AdminPaymentsPage() {
  title={readOnly ? readOnlyTitle : undefined}
                             className="px-3 py-1.5 bg-secondary text-white text-xs font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors"
                           >
-                            {confirming === p._id ? "…" : "Confirm"}
+                            {confirming === p._id ? "…" : t("confirm")}
                           </button>
                         )}
                       </td>
@@ -163,9 +171,9 @@ export default function AdminPaymentsPage() {
                       <p className="text-sm text-primary font-medium truncate">
                         {p.userEmail}
                       </p>
-                      <p className="text-xs text-primary/40 capitalize">
-                        {p.gateway} ·{" "}
-                        {format(new Date(p.createdAt), "MMM d, yyyy")}
+                      <p className="text-xs text-primary/40">
+                        {GATEWAY_NAMES[p.gateway] ?? p.gateway} ·{" "}
+                        {formatDate(p.createdAt, locale)}
                       </p>
                     </div>
                     <Badge status={p.status} />
@@ -174,12 +182,12 @@ export default function AdminPaymentsPage() {
                     <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg">
                       <MdToll className="text-sm text-amber-500" />
                       <span className="text-xs font-bold text-primary">
-                        <CountUp value={p.coinsPurchased} />
+                        <CountUp value={p.coinsPurchased} locale={locale} />
                       </span>
                     </div>
                     <div className="bg-secondary/10 px-2 py-1 rounded-lg">
                       <span className="text-xs font-extrabold text-secondary">
-                        $<CountUp value={p.amount} decimals={2} />
+                        $<CountUp value={p.amount} decimals={2} locale={locale} />
                       </span>
                     </div>
                     {p.status === "pending" && (
@@ -189,7 +197,7 @@ export default function AdminPaymentsPage() {
  title={readOnly ? readOnlyTitle : undefined}
                         className="ml-auto px-3 py-1.5 bg-secondary text-white text-xs font-bold rounded-lg hover:bg-secondary/90 disabled:opacity-50 transition-colors"
                       >
-                        {confirming === p._id ? "…" : "Confirm"}
+                        {confirming === p._id ? "…" : t("confirm")}
                       </button>
                     )}
                   </div>
@@ -205,6 +213,7 @@ export default function AdminPaymentsPage() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
+            aria-label={t("prev")}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
           >
             <MdChevronLeft className="text-xl" />
@@ -215,12 +224,13 @@ export default function AdminPaymentsPage() {
               onClick={() => setPage(p)}
               className={`w-9 h-9 rounded-lg text-sm font-semibold transition-colors ${page === p ? "bg-primary text-white" : "bg-white border border-primary/10 text-primary hover:border-secondary"}`}
             >
-              {p}
+              {n(p)}
             </button>
           ))}
           <button
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page === pages}
+            aria-label={t("next")}
             className="w-9 h-9 rounded-lg text-sm font-semibold border border-primary/10 bg-white text-primary hover:border-secondary disabled:opacity-30 transition-colors flex items-center justify-center"
           >
             <MdChevronRight className="text-xl" />

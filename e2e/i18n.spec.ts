@@ -447,3 +447,19 @@ test("the admin users and stats pages follow the chosen language", async ({ brow
   await expect(page.getByText("শেষ ৩০ দিন").first()).toBeVisible();
   await context.close();
 });
+
+test("the admin payment events, payments and disputes pages follow the chosen language", async ({ browser, request }) => {
+  const user = await register(request, "buyer", "admin-pay-bn");
+  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
+  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await page.goto("/admin/payment-events");
+  await expect(page.getByRole("heading", { name: "পেমেন্ট ইভেন্ট" })).toBeVisible();
+  await expect(page.getByText("শুধু যেসব ইভেন্টে জমা হয়নি").first()).toBeVisible();
+  await page.goto("/admin/payments");
+  await expect(page.getByRole("heading", { name: "প্ল্যাটফর্মের পেমেন্ট" })).toBeVisible();
+  await page.goto("/admin/disputes");
+  await expect(page.getByRole("heading", { name: "বিরোধ" })).toBeVisible();
+  await expect(page.getByText("৪৮ ঘণ্টার বেশি পুরনো").first()).toBeVisible();
+  await context.close();
+});
