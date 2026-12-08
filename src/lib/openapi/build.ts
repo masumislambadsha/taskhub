@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OPERATIONS, type Auth, type Operation } from "./registry";
+import { errorBody, problemBody, type ResponseSpec } from "./responses";
 
 const HEADERS_IDEMPOTENCY = {
   name: "Idempotency-Key",
@@ -19,9 +20,46 @@ const AUTH_TEXT: Record<Auth, string> = {
   apiKey: "An API key as `Authorization: Bearer th_live_...`, with the scope named in the notes. Errors use the RFC 9457 `application/problem+json` format.",
 };
 
-function jsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const out = z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "any", io: "input" }) as Record<string, unknown>;
+/** Zod writes `additionalProperties: {}` for a loose object; say `true`, which is what it means. */
+function allowExtra(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(allowExtra);
+  if (node && typeof node === "object") {
+    return Object.fromEntries(
+      Object.entries(node).map(([k, v]) => [k, k === "additionalProperties" && v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0 ? true : allowExtra(v)]),
+    );
+  }
+  return node;
+}
+
+function jsonSchema(schema: z.ZodType, io: "input" | "output" = "input"): Record<string, unknown> {
+  const out = z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "any", io }) as Record<string, unknown>;
   delete out.$schema;
+  return allowExtra(out) as Record<string, unknown>;
+}
+
+const GENERIC_ERRORS: Record<string, string> = {
+  "400": "The request was not valid.",
+  "401": "Not signed in.",
+  "403": "Signed in, but not allowed.",
+  "429": "Rate limited. See the Retry-After header.",
+};
+
+/** The success answer, and the extra statuses an operation documents, from its `response` spec. */
+function responseObjects(spec: ResponseSpec | undefined) {
+  const out: Record<string, unknown> = {};
+  const status = String(spec?.status ?? 200);
+  if (!spec) {
+    out["200"] = { description: "Success. The body is JSON." };
+    return out;
+  }
+  const type = spec.contentType ?? "application/json";
+  out[status] = {
+    description: spec.description ?? "Success.",
+    ...(spec.schema ? { content: { [type]: { schema: jsonSchema(spec.schema, "output") } } } : {}),
+  };
+  for (const [code, extra] of Object.entries(spec.also ?? {})) {
+    out[code] = { description: extra.description, content: { [extra.contentType ?? "application/json"]: { schema: jsonSchema(extra.schema, "output") } } };
+  }
   return out;
 }
 
@@ -32,7 +70,7 @@ function pathParams(path: string) {
 function operationObject(key: string, op: Operation) {
   const [method, path] = key.split(" ");
   const security = op.auth === "public" ? [] : op.auth === "bearer" ? [{ bearerAuth: [] }] : op.auth === "apiKey" ? [{ apiKeyAuth: [] }] : [{ sessionCookie: [] }, { bearerAuth: [] }];
-  const errorBody = op.auth === "apiKey" ? { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } } : { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
+  const errorContent = op.auth === "apiKey" ? { "application/problem+json": { schema: { $ref: "#/components/schemas/Problem" } } } : { "application/json": { schema: { $ref: "#/components/schemas/Error" } } };
   const parameters = [
     ...pathParams(path),
     ...Object.entries(op.query ?? {}).map(([name, description]) => ({ name, in: "query", required: false, description, schema: { type: "string" } })),
@@ -43,11 +81,11 @@ function operationObject(key: string, op: Operation) {
     : op.body
       ? { required: true, content: { "application/json": { schema: jsonSchema(op.body) } } }
       : undefined;
-  const errors = {
-    "400": { description: "The request was not valid.", content: errorBody },
-    ...(op.auth !== "public" ? { "401": { description: "Not signed in.", content: errorBody } } : {}),
-    ...(["worker", "buyer", "staff", "apiKey"].includes(op.auth) ? { "403": { description: "Signed in, but not allowed.", content: errorBody } } : {}),
-    "429": { description: "Rate limited. See the Retry-After header.", headers: { "Retry-After": { schema: { type: "integer" } } }, content: errorBody },
+  const errors: Record<string, unknown> = {
+    "400": { description: GENERIC_ERRORS["400"], content: errorContent },
+    ...(op.auth !== "public" ? { "401": { description: GENERIC_ERRORS["401"], content: errorContent } } : {}),
+    ...(["worker", "buyer", "staff", "apiKey"].includes(op.auth) ? { "403": { description: GENERIC_ERRORS["403"], content: errorContent } } : {}),
+    "429": { description: GENERIC_ERRORS["429"], headers: { "Retry-After": { schema: { type: "integer" } } }, content: errorContent },
   };
   return [
     method.toLowerCase(),
@@ -59,7 +97,7 @@ function operationObject(key: string, op: Operation) {
       ...(parameters.length ? { parameters } : {}),
       ...(requestBody ? { requestBody } : {}),
       security,
-      responses: { "200": { description: "Success. The body is JSON." }, ...errors },
+      responses: { ...errors, ...responseObjects(op.response) },
       ...(op.auth === "staff" ? { "x-internal": true } : {}),
     },
   ] as const;
@@ -79,7 +117,7 @@ export function buildOpenApi(): Record<string, unknown> {
       title: "TaskHub API",
       version: "1.0.0",
       description:
-        "The HTTP API behind the TaskHub web and mobile apps. Money moves only through the coin ledger; calls that move coins accept an Idempotency-Key header. Request bodies are generated from the same Zod schemas the routes validate with where those are shared; the help, dispute and payment bodies are described here by hand. Responses are described by status only, not field by field.",
+        "The HTTP API behind the TaskHub web and mobile apps. Money moves only through the coin ledger; calls that move coins accept an Idempotency-Key header. Request bodies are generated from the same Zod schemas the routes validate with where those are shared; the help, dispute and payment bodies are described here by hand. Responses are described field by field for the operations that have a schema (see each operation); where a row is sent as stored, the listed fields are stable and others may appear. Operations without a response schema are described by status only.",
     },
     servers: [{ url: "/", description: "This server" }],
     tags: [...new Set(Object.values(OPERATIONS).map((o) => o.tag))].sort().map((name) => ({ name })),
@@ -91,8 +129,9 @@ export function buildOpenApi(): Record<string, unknown> {
         apiKeyAuth: { type: "http", scheme: "bearer", bearerFormat: "th_live_<64 hex characters>", description: "An API key made on the Developers screen or by POST /api/v1/api-keys." },
       },
       schemas: {
-        Problem: { type: "object", description: "RFC 9457 problem details.", properties: { type: { type: "string" }, title: { type: "string" }, status: { type: "integer" }, detail: { type: "string" }, code: { type: "string", description: "A stable value to switch on, for example invalid_key, insufficient_scope, rate_limited, validation_failed, insufficient_coins, not_found." } }, required: ["type", "title", "status", "code"] },
-        Error: { type: "object", properties: { error: { description: "A message, or field errors for a validation failure." } }, required: ["error"] } },
+        Problem: jsonSchema(problemBody, "output"),
+        Error: jsonSchema(errorBody, "output"),
+      },
     },
   };
 }
