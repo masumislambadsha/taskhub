@@ -6,6 +6,7 @@ import { replayPaymentEvent } from "@/lib/payments/events";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 export const POST = withRequestLogging(
   "/api/v1/admin/payment-events/[id]/replay",
@@ -18,12 +19,12 @@ export const POST = withRequestLogging(
 
     const { id } = await params;
     if (!mongoose.isValidObjectId(id))
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return apiError("NOT_FOUND", 404);
 
     try {
       const replay = await replayPaymentEvent(id, guard.userId);
       if (!replay.found)
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
+        return apiError("NOT_FOUND", 404);
       // The replay talks to the payment provider, so it cannot share a database
       // transaction; its entry is written as soon as it finishes.
       await recordAudit(auditContextFrom(req, guard), {

@@ -6,6 +6,7 @@ import { sendWithdrawalConfirmationEmail } from "@/lib/email";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /** Sends a fresh confirmation link (the old one stops working). Limited to 3 a minute. */
 export const POST = withRequestLogging(
@@ -15,7 +16,7 @@ export const POST = withRequestLogging(
     const demo = refuseDemoAdmin(session);
     if (demo) return demo;
     if (!session || session.user.role !== "worker")
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("UNAUTHORIZED", 401);
 
     const limit = await consume("withdraw_resend", session.user.id);
     if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
@@ -23,7 +24,7 @@ export const POST = withRequestLogging(
     await connectDB();
     const { id } = await params;
     const res = await reissueConfirmation({ withdrawalId: id, workerId: session.user.id });
-    if (!res.ok) return NextResponse.json({ error: "Not found, or already confirmed" }, { status: 404 });
+    if (!res.ok) return apiError("NOT_FOUND", 404, { error: "Not found, or already confirmed" });
 
     const url = `${process.env.NEXTAUTH_URL ?? ""}/worker/withdrawals/confirm?id=${id}&token=${res.confirmToken}`;
     try {
@@ -32,7 +33,7 @@ export const POST = withRequestLogging(
         paymentSystem: res.withdrawal.paymentSystem,
       });
     } catch {
-      return NextResponse.json({ error: "Could not send the email. Try again." }, { status: 502 });
+      return apiError("EMAIL_SEND_FAILED", 502);
     }
     return NextResponse.json({ ok: true });
   },

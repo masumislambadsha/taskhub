@@ -5,11 +5,12 @@ import { mfaProblem, mfaResponse } from "@/lib/admin-guard";
 import { maskEmailFields } from "@/lib/privacy";
 import { connectDB } from "@/lib/db";
 import Payment from "@/models/Payment";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   if (isAdminRole(session.user.role)) {
     const problem = await mfaProblem(session);

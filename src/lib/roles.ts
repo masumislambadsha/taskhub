@@ -62,14 +62,14 @@ export function requireAdmin(
   if (!session?.user || !isAdminRole(role)) {
     return {
       ok: false,
-      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      response: NextResponse.json({ error: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 }),
     };
   }
   if (access === "write" && !canManage(role)) {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: DEMO_ADMIN_READ_ONLY_MESSAGE },
+        { error: DEMO_ADMIN_READ_ONLY_MESSAGE, code: "DEMO_READ_ONLY" },
         { status: 403 },
       ),
     };
@@ -88,7 +88,7 @@ export function refuseDemoAdmin(
 ): NextResponse | null {
   if (isDemoAdmin(session?.user?.role)) {
     return NextResponse.json(
-      { error: DEMO_ADMIN_READ_ONLY_MESSAGE },
+      { error: DEMO_ADMIN_READ_ONLY_MESSAGE, code: "DEMO_READ_ONLY" },
       { status: 403 },
     );
   }

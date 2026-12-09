@@ -5,12 +5,13 @@ import { connectDB } from "@/lib/db";
 import Message from "@/models/Message";
 import Task from "@/models/Task";
 import User from "@/models/User";
+import { apiError } from "@/lib/api-errors";
 
 
 export async function GET() {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   await connectDB();
 

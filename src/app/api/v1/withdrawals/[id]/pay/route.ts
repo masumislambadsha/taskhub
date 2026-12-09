@@ -6,6 +6,7 @@ import { markWithdrawalPaid } from "@/lib/ledger/flows/withdrawals";
 import { auditContextFrom } from "@/lib/audit";
 import { drainOutboxQuietly } from "@/lib/outbox";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * The admin paid the worker by hand and enters the external transaction ID.
@@ -20,7 +21,7 @@ export const POST = withRequestLogging(
 
     const { transactionId } = (await req.json().catch(() => ({}))) as { transactionId?: unknown };
     if (typeof transactionId !== "string")
-      return NextResponse.json({ error: "transactionId is required" }, { status: 400 });
+      return apiError("VALIDATION_FAILED", 400, { error: "transactionId is required" });
 
     await connectDB();
     const res = await markWithdrawalPaid({
@@ -33,8 +34,8 @@ export const POST = withRequestLogging(
       if (res.reason === "frozen")
         return NextResponse.json({ error: "This withdrawal is frozen because the account was banned with a linked group. It cannot be paid." }, { status: 409 });
       return res.reason === "transaction_id_required"
-        ? NextResponse.json({ error: "Enter the bKash, Nagad or bank transaction ID" }, { status: 400 })
-        : NextResponse.json({ error: "Not found, or not approved yet" }, { status: 404 });
+        ? apiError("TRANSACTION_ID_REQUIRED", 400)
+        : apiError("NOT_FOUND", 404, { error: "Not found, or not approved yet" });
     }
     // The worker's notice was queued with the payment; send it now.
     await drainOutboxQuietly();

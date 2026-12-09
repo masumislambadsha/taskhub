@@ -2,6 +2,7 @@ import { approveSubmission, rejectSubmission } from "@/lib/ledger/flows/submissi
 import { drainOutboxQuietly } from "@/lib/outbox";
 import { cancelAutoApprove, scheduleDisputeWindow } from "@/lib/queue/auto-approve-queue";
 import { emitWebhookEvent } from "@/lib/webhooks";
+import type { ErrorCode } from "@/lib/error-codes";
 import type { ISubmissionDoc } from "@/models/Submission";
 
 /** What a webhook receiver is told about a submission. No email addresses. */
@@ -23,7 +24,7 @@ export function submissionEventData(s: Pick<ISubmissionDoc, "_id" | "taskId" | "
 
 export type DecisionResult =
   | { ok: true; submission: ISubmissionDoc }
-  | { ok: false; status: 404 | 409; message: string };
+  | { ok: false; status: 404 | 409; message: string; code: ErrorCode };
 
 /**
  * A buyer approves or rejects a submission of theirs. Used by the buyer's screen and by the API-key
@@ -37,15 +38,15 @@ export async function decideSubmission(args: { submissionId: string; buyerId: st
   if (action === "approve") {
     const result = await approveSubmission({ submissionId, buyerId });
     if (!result.ok) {
-      if (result.reason === "not_found") return { ok: false, status: 404, message: "Not found" };
-      if (result.reason === "worker_missing") return { ok: false, status: 409, message: "The worker's account no longer exists" };
-      return { ok: false, status: 409, message: "Task escrow is out of balance; contact support" };
+      if (result.reason === "not_found") return { ok: false, status: 404, message: "Not found", code: "NOT_FOUND" };
+      if (result.reason === "worker_missing") return { ok: false, status: 409, message: "The worker's account no longer exists", code: "WORKER_MISSING" };
+      return { ok: false, status: 409, message: "Task escrow is out of balance; contact support", code: "ESCROW_OUT_OF_BALANCE" };
     }
     submission = result.submission;
     await cancelAutoApprove(submissionId);
   } else {
     const result = await rejectSubmission({ submissionId, buyerId, reason: args.reason?.trim() || undefined });
-    if (!result.ok) return { ok: false, status: 404, message: "Not found" };
+    if (!result.ok) return { ok: false, status: 404, message: "Not found", code: "NOT_FOUND" };
     submission = result.submission;
     await cancelAutoApprove(submissionId);
     // The reward is held until the window ends. If Redis is down, the sweep settles it.
