@@ -6,6 +6,7 @@ import { drainOutboxQuietly } from "@/lib/outbox";
 import { workerWithdrawalView } from "@/lib/withdrawal-view";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /** The worker, signed in, confirms a withdrawal with the token from the email link. */
 export const POST = withRequestLogging(
@@ -15,11 +16,11 @@ export const POST = withRequestLogging(
     const demo = refuseDemoAdmin(session);
     if (demo) return demo;
     if (!session || session.user.role !== "worker")
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("UNAUTHORIZED", 401);
 
     const { token } = (await req.json().catch(() => ({}))) as { token?: unknown };
     if (typeof token !== "string" || !token)
-      return NextResponse.json({ error: "token is required" }, { status: 400 });
+      return apiError("VALIDATION_FAILED", 400, { error: "token is required" });
 
     await connectDB();
     const res = await confirmWithdrawal({

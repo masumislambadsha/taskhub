@@ -60,7 +60,7 @@ describe("requireAdmin", () => {
     expect(g.ok).toBe(false);
     if (!g.ok) {
       expect(g.response.status).toBe(403);
-      expect(await g.response.json()).toEqual({ error: "Demo admin is read-only" });
+      expect(await g.response.json()).toEqual({ error: "Demo admin is read-only", code: "DEMO_READ_ONLY" });
     }
   });
 
@@ -71,7 +71,7 @@ describe("requireAdmin", () => {
         expect(g.ok).toBe(false);
         if (!g.ok) {
           expect(g.response.status).toBe(401);
-          expect(await g.response.json()).toEqual({ error: "Unauthorized" });
+          expect(await g.response.json()).toEqual({ error: "Unauthorized", code: "UNAUTHORIZED" });
         }
       }
     }
@@ -82,7 +82,7 @@ describe("refuseDemoAdmin", () => {
   it("returns 403 for a demo admin and null for anyone else", async () => {
     const res = refuseDemoAdmin(as("demo_admin"));
     expect(res?.status).toBe(403);
-    expect(await res?.json()).toEqual({ error: "Demo admin is read-only" });
+    expect(await res?.json()).toEqual({ error: "Demo admin is read-only", code: "DEMO_READ_ONLY" });
     expect(refuseDemoAdmin(as("admin"))).toBeNull();
     expect(refuseDemoAdmin(as("worker"))).toBeNull();
     expect(refuseDemoAdmin(null)).toBeNull();

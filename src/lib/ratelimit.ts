@@ -154,7 +154,7 @@ export function rateLimitedResponse(retryAfterSeconds: number): NextResponse {
   const minutes = Math.ceil(retryAfterSeconds / 60);
   const wait = retryAfterSeconds < 60 ? `${retryAfterSeconds} second${retryAfterSeconds === 1 ? "" : "s"}` : `${minutes} minute${minutes === 1 ? "" : "s"}`;
   return NextResponse.json(
-    { error: `Too many requests. Try again in ${wait}.`, retryAfterSeconds },
+    { error: `Too many requests. Try again in ${wait}.`, code: "RATE_LIMITED", retryAfterSeconds },
     { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
   );
 }

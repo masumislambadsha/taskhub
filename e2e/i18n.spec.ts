@@ -463,3 +463,38 @@ test("the admin payment events, payments and disputes pages follow the chosen la
   await expect(page.getByText("৪৮ ঘণ্টার বেশি পুরনো").first()).toBeVisible();
   await context.close();
 });
+
+test("server error codes and form validation sentences show in Bangla, and the API still sends the English sentence", async ({ browser, request, page, context }) => {
+  // The API keeps the English sentence in `error` and adds a stable `code`.
+  const taken = await register(request, "worker", "bn-codes");
+  const dup = await request.post("/api/v1/auth/register", {
+    data: { name: taken.name, email: taken.email, password: "E2e-pass-1234", confirmPassword: "E2e-pass-1234", role: "worker" },
+    headers: { "x-device-id": `e2e-device-${unique("dup")}` },
+  });
+  expect(dup.status()).toBe(409);
+  expect(await dup.json()).toMatchObject({ error: "Email already registered", code: "EMAIL_TAKEN" });
+
+  // The registration form's Zod sentences are shown in Bangla.
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  await page.goto("/register?role=worker");
+  await page.locator('input[type="email"]').fill("x@y");
+  await page.locator('input[type="password"]').first().fill("1");
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByText("একটি সঠিক ইমেইল ঠিকানা লিখুন").first()).toBeVisible();
+  await expect(page.getByText("পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে").first()).toBeVisible();
+
+  // A wrong current password comes back as a code and is shown in Bangla.
+  await approveWorker(taken.email);
+  const { context: ctx, page: settings } = await signedIn(browser, taken);
+  await ctx.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  await settings.goto("/worker/settings");
+  await settings.waitForLoadState("networkidle");
+  const pw = settings.locator('input[type="password"]');
+  await pw.nth(1).fill("New-pass-1234");
+  await pw.nth(2).fill("New-pass-1234");
+  await pw.nth(0).fill("Wrong-pass-999");
+  await expect(pw.nth(0)).toHaveValue("Wrong-pass-999");
+  await settings.locator('form button[type="submit"]').first().click();
+  await expect(settings.getByText("আপনার বর্তমান পাসওয়ার্ড সঠিক নয়।").first()).toBeVisible();
+  await ctx.close();
+});

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { encode } from "next-auth/jwt";
+import { apiError } from "@/lib/api-errors";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -11,7 +12,7 @@ export async function GET() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
-      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+      return apiError("UNAUTHORIZED", 401, { error: "Not authenticated" });
     }
 
     const token = await encode({
@@ -40,6 +41,6 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Mobile token error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError("UNKNOWN", 500);
   }
 }

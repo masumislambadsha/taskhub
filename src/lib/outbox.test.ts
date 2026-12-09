@@ -14,7 +14,7 @@ import {
 } from "@/lib/payments/test-utils";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { approveSubmission, rejectSubmission } from "@/lib/ledger/flows/submissions";
-import { approveWithdrawal, confirmWithdrawal, requestWithdrawal } from "@/lib/ledger/flows/withdrawals";
+import { approveWithdrawal, confirmWithdrawal, rejectWithdrawal, requestWithdrawal } from "@/lib/ledger/flows/withdrawals";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import {
   CLAIM_LOCK_MS,
@@ -267,6 +267,23 @@ describe("the flows queue their notices with the change", () => {
     const keys = (await rows()).map((r) => r.idempotencyKey).sort();
     expect(keys).toEqual([`withdrawal-approved:${id}`, `withdrawal-confirmed:${id}`].sort());
     expect((await Withdrawal.findById(id))?.status).toBe("approved");
+  });
+
+  it("an admin's withdrawal rejection queues a translatable notice, with the admin's reason as a parameter", async () => {
+    const worker = await createUser(1000);
+    const w = { id: String(worker._id), name: "W", email: worker.email };
+    const req = await requestWithdrawal({ worker: w, coins: 200, paymentSystem: "bkash", accountNumber: "01700000000" });
+    if (!req.ok) throw new Error();
+    const id = String(req.withdrawal._id);
+    await confirmWithdrawal({ withdrawalId: id, workerId: w.id, token: req.confirmToken });
+    await rejectWithdrawal({ withdrawalId: id, reason: "Wrong account number" });
+    const queued = await rows({ idempotencyKey: `withdrawal-rejected:${id}` });
+    expect(queued).toHaveLength(1);
+    expect(queued[0].payload).toMatchObject({
+      message: "Your withdrawal request was rejected and the coins were returned. Reason: Wrong account number",
+      key: "withdrawalRejected",
+      params: { reason: "Wrong account number" },
+    });
   });
 
   it("a failed approval leaves no queued notice (the notice and the change succeed or fail together)", async () => {

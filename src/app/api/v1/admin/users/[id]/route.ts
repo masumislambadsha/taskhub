@@ -8,6 +8,7 @@ import { USER_ROLES } from "@/lib/roles";
 import { requireAdmin } from "@/lib/admin-guard";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { apiError } from "@/lib/api-errors";
 
 const USER_STATUSES = ["active", "suspended"] as const;
 
@@ -23,7 +24,7 @@ export async function PATCH(
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return apiError("INVALID_JSON", 400);
   }
   const { role, status } = body ?? {};
 
@@ -60,7 +61,7 @@ export async function PATCH(
 
   await connectDB();
   if (!mongoose.isValidObjectId(id)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   }
 
   const update: Record<string, unknown> = {};
@@ -105,7 +106,7 @@ export async function PATCH(
     }
     return updated;
   });
-  if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!user) return apiError("NOT_FOUND", 404);
 
   return NextResponse.json(user);
 }

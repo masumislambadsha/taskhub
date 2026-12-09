@@ -15,17 +15,18 @@ import { isAdminRole } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { mfaProblem, mfaResponse } from "@/lib/admin-guard";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   // A worker sees their own withdrawals and an admin role sees all of them.
   // Anyone else (a buyer, say) must not see payout details.
   const isWorker = session.user.role === "worker";
   if (!isWorker && !isAdminRole(session.user.role))
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return apiError("FORBIDDEN", 403);
   if (!isWorker) {
     const problem = await mfaProblem(session);
     if (problem) return mfaResponse(problem);
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
 export const POST = withRequestLogging("/api/v1/withdrawals", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "worker") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
 
   await connectDB();
@@ -112,14 +113,14 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
     });
     if (!result.ok) {
       const map = {
-        below_minimum: ["Minimum 200 coins required", 400],
+        below_minimum: ["BELOW_MINIMUM", 400],
         insufficient_coins: ["INSUFFICIENT_COINS", 400],
         daily_limit: ["DAILY_LIMIT_REACHED", 422],
-        weekly_limit: ["This is over the weekly withdrawal limit", 422],
+        weekly_limit: ["WEEKLY_LIMIT_REACHED", 422],
         worker_missing: ["UNAUTHORIZED", 401],
       } as const;
-      const [error, status] = map[result.reason];
-      return NextResponse.json({ error }, { status });
+      const [code, status] = map[result.reason];
+      return apiError(code, status);
     }
 
     // The link is only ever sent by email. If sending fails the worker can ask for another.

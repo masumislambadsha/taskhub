@@ -5,6 +5,7 @@ import Submission from "@/models/Submission";
 import { decideSubmission } from "@/lib/submission-actions";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
+import { apiError } from "@/lib/api-errors";
 
 export const PATCH = withRequestLogging("/api/v1/submissions/[id]/status", async function PATCH(
   req: NextRequest,
@@ -12,7 +13,7 @@ export const PATCH = withRequestLogging("/api/v1/submissions/[id]/status", async
 ) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
 
   return withIdempotency(req, session.user.id, async () => {
@@ -28,12 +29,12 @@ export const PATCH = withRequestLogging("/api/v1/submissions/[id]/status", async
         taskBuyerId: session.user.id,
         status: "pending",
       });
-      if (!exists) return NextResponse.json({ error: "Not found" }, { status: 404 });
-      return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+      if (!exists) return apiError("NOT_FOUND", 404);
+      return apiError("INVALID_ACTION", 400);
     }
 
     const result = await decideSubmission({ submissionId: id, buyerId: session.user.id, action, reason });
-    if (!result.ok) return NextResponse.json({ error: result.message }, { status: result.status });
+    if (!result.ok) return apiError(result.code, result.status, { error: result.message });
     const submission = result.submission;
     return NextResponse.json(submission);
   });

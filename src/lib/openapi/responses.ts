@@ -53,7 +53,7 @@ const okBody = z.strictObject({ ok: z.literal(true) });
 export const errorBody = z
   .looseObject({
     error: z.union([z.string(), z.looseObject({})]).describe("A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."),
-    code: z.string().optional().describe("Present on some answers, for example DEVICE_NOT_ALLOWED, LEVEL_TOO_LOW, DAILY_CAP, TOO_FAST."),
+    code: z.string().optional().describe("A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text."),
   })
   .describe("The error answer of the website's routes.");
 

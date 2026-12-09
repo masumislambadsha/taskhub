@@ -11,6 +11,7 @@ import { WORKER_INITIAL_COINS, BUYER_INITIAL_COINS } from "@/lib/constants";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { evaluateLinks, normalizeEmail, recordSighting } from "@/lib/fraud/signals";
 import { attachReferral } from "@/lib/referrals";
+import { apiError } from "@/lib/api-errors";
 
 export async function POST(req: NextRequest) {
   // Per IP and device: a shared carrier IP is not blocked by one person's signups,
@@ -33,16 +34,13 @@ export async function POST(req: NextRequest) {
 
   const existing = await User.findOne({ email });
   if (existing) {
-    return NextResponse.json(
-      { error: "Email already registered" },
-      { status: 409 },
-    );
+    return apiError("EMAIL_TAKEN", 409);
   }
 
   // One inbox, one account: a Gmail address with dots or a +tag is the same inbox.
   const emailNormalized = normalizeEmail(email);
   if (await User.exists({ emailNormalized })) {
-    return NextResponse.json({ error: "Email already registered" }, { status: 409 });
+    return apiError("EMAIL_TAKEN", 409);
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
@@ -58,10 +56,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     // Two sign-ups with the same email at once: the unique index picks one.
     if (isDuplicateKeyError(err)) {
-      return NextResponse.json(
-        { error: "Email already registered" },
-        { status: 409 },
-      );
+      return apiError("EMAIL_TAKEN", 409);
     }
     throw err;
   }
