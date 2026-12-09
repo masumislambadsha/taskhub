@@ -9,17 +9,32 @@ const PEAK = Number(__ENV.PEAK_VUS || 100);
 const WORDS = ["write", "review", "translate", "survey", "photo", "data", "test", "video"];
 const CATEGORIES = ["Writing", "Design", "Data Entry", "Testing"];
 
+// HOLD=60s runs one steady level instead of the ramp: 15 s up to PEAK_VUS, HOLD at PEAK_VUS, 5 s down. Run it at
+// several PEAK_VUS values; the highest one that passes the thresholds is the sustainable load.
+const HOLD = __ENV.HOLD;
+const ramp = [
+  { duration: "30s", target: Math.round(PEAK / 4) },
+  { duration: "1m", target: Math.round(PEAK / 2) },
+  { duration: "1m", target: PEAK },
+  { duration: "30s", target: 0 },
+];
+const steady = [
+  { duration: "15s", target: PEAK },
+  { duration: HOLD || "60s", target: PEAK },
+  { duration: "5s", target: 0 },
+];
+
 export const options = {
   // Ramp up until errors or p95 break the thresholds; the last stage that passed is the sustainable load.
-  stages: [
-    { duration: "30s", target: Math.round(PEAK / 4) },
-    { duration: "1m", target: Math.round(PEAK / 2) },
-    { duration: "1m", target: PEAK },
-    { duration: "30s", target: 0 },
-  ],
+  stages: HOLD ? steady : ramp,
   thresholds: {
     http_req_failed: ["rate<0.01"],
     http_req_duration: ["p(95)<300"],
+    // Never fail; they only make k6 report each request type on its own in the summary.
+    "http_req_duration{name:task-list}": ["max>=0"],
+    "http_req_duration{name:task-search}": ["max>=0"],
+    "http_req_duration{name:task-filter}": ["max>=0"],
+    "http_req_duration{name:task-detail}": ["max>=0"],
   },
 };
 

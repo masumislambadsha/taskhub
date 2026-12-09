@@ -25,7 +25,10 @@ beforeEach(() => {
 for a in "$@"; do case "$a" in --archive=*) out="\${a#--archive=}";; --config=*) cfg="\${a#--config=}";; esac; done
 cat "$cfg" >> "${calls}.cfg"; stat -c %a "$cfg" >> "${calls}.perm"
 head -c "\${DUMP_BYTES:-5000}" /dev/zero > "$out"`);
-  stub("mongorestore", `echo "mongorestore $*" >> "${calls}"`);
+  stub("mongorestore", `echo "mongorestore $*" >> "${calls}"
+for a in "$@"; do case "$a" in --config=*) cfg="\${a#--config=}";; esac; done
+cat "$cfg" >> "${calls}.restorecfg"
+if [ -n "\${RESTORE_ZERO:-}" ]; then echo "2026-01-01T00:00:00.000+0000	0 document(s) restored successfully. 0 document(s) failed to restore."; fi`);
   // `aws ... s3 ls` prints $LISTING; cp and rm are recorded.
   stub("aws", `echo "aws $*" >> "${calls}"
 case " $* " in
@@ -131,5 +134,42 @@ describe("restore-mongo.sh", () => {
     expect(run("restore-mongo.sh", ["latest"], env()).status).not.toBe(0);
     expect(run("restore-mongo.sh", [], env({ RESTORE_URI: "mongodb://x/y" })).status).not.toBe(0);
     void execFileSync;
+  });
+});
+
+describe("restore-mongo.sh database mapping", () => {
+  const file = () => {
+    const f = path.join(dir, "x.archive.gz");
+    fs.writeFileSync(f, "x");
+    return f;
+  };
+
+  // Found in the local restore drill: with the database name in the URI, mongorestore filtered on it, the archive
+  // held `taskhub`, and 0 documents were restored with exit code 0. The name must go through --nsFrom and --nsTo.
+  it("restores the archive's database into the database named in RESTORE_URI, with no database name in the URI it passes on", () => {
+    const r = run("restore-mongo.sh", [file()], env({ RESTORE_URI: "mongodb://user:pw@localhost:27018/taskhub_restore_test?directConnection=true" }));
+    expect(r.status, r.stderr).toBe(0);
+    expect(log()).toContain("--nsFrom=taskhub.* --nsTo=taskhub_restore_test.*");
+    const cfg = fs.readFileSync(`${calls}.restorecfg`, "utf8");
+    expect(cfg).toContain('uri: "mongodb://user:pw@localhost:27018/?directConnection=true"');
+    expect(cfg).not.toContain("taskhub_restore_test");
+  });
+
+  it("takes the archive's database name from RESTORE_SOURCE_DB", () => {
+    const r = run("restore-mongo.sh", [file()], env({ RESTORE_URI: "mongodb://localhost/check", RESTORE_SOURCE_DB: "prod" }));
+    expect(r.status, r.stderr).toBe(0);
+    expect(log()).toContain("--nsFrom=prod.* --nsTo=check.*");
+  });
+
+  it("fails when mongorestore says it restored nothing", () => {
+    const r = run("restore-mongo.sh", [file()], env({ RESTORE_URI: "mongodb://localhost/restore_test", RESTORE_ZERO: "1" }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("restored 0 documents");
+  });
+
+  it("refuses a RESTORE_URI that names no database", () => {
+    const r = run("restore-mongo.sh", [file()], env({ RESTORE_URI: "mongodb://localhost:27017" }));
+    expect(r.status).toBe(2);
+    expect(log()).not.toContain("mongorestore");
   });
 });
