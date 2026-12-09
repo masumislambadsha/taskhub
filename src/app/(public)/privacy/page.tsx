@@ -81,8 +81,24 @@ const SECTIONS = [
     ],
   },
   {
-    icon: "person_check",
+    icon: "devices",
     number: "06",
+    title: "Device & IP Signals",
+    badge: "Fraud Checks",
+    badgeColor: "bg-rose-50 text-rose-700",
+    content:
+      "To find one person running many accounts, we record which device and network each account is used from when you sign up, sign in, submit work and request a withdrawal. This is used for fraud and abuse checks only (spotting several accounts run by one person, limiting sign-ups from one device, and withholding referral rewards between linked accounts), never for advertising or analytics, and it is never shown to other users. A match is a lead for a human reviewer, not a verdict: only an admin suspends an account.",
+    bullets: [
+      "A random device ID that we create in your browser (kept in local storage and in a cookie named th_did for about 13 months, and sent to us with your requests). It is a random value, not a hardware fingerprint, and it is stored as is. Clearing your browser data creates a new one.",
+      "Your IP address, stored only as a keyed (HMAC-SHA-256) hash with a secret that we keep. The hash lets us tell whether two accounts used the same network; we cannot read the address back from it.",
+      "Your browser's user agent text (browser and operating system), and where the sighting happened: sign-up, sign-in, submission or withdrawal.",
+      "Retention: each record is deleted automatically 90 days after that device was last seen on your account. A fraud flag raised from these records, and the reviewer's decision on it, is kept as a record of the review and is not covered by the 90 days.",
+      "Who sees it: the raw records are not shown in the admin screens, which only show a flag naming the accounts involved. Other users never see any of it.",
+    ],
+  },
+  {
+    icon: "person_check",
+    number: "07",
     title: "Your Rights",
     badge: "Your Control",
     badgeColor: "bg-teal-50 text-teal-700",
@@ -98,7 +114,7 @@ const SECTIONS = [
   },
   {
     icon: "history",
-    number: "07",
+    number: "08",
     title: "Data Retention",
     badge: "Retention",
     badgeColor: "bg-slate-100 text-slate-700",
@@ -113,7 +129,7 @@ const SECTIONS = [
   },
   {
     icon: "child_care",
-    number: "08",
+    number: "09",
     title: "Children's Privacy",
     badge: "Age Policy",
     badgeColor: "bg-red-50 text-red-700",
@@ -123,7 +139,7 @@ const SECTIONS = [
   },
   {
     icon: "update",
-    number: "09",
+    number: "10",
     title: "Policy Updates",
     badge: "Changes",
     badgeColor: "bg-indigo-50 text-indigo-700",
@@ -133,7 +149,7 @@ const SECTIONS = [
   },
   {
     icon: "support_agent",
-    number: "10",
+    number: "11",
     title: "Contact & Data Requests",
     badge: "Contact",
     badgeColor: "bg-secondary/10 text-secondary",
@@ -187,7 +203,7 @@ export default function PrivacyPage() {
             we collect, why we collect it, and how you can control it.
           </p>
           <p className="text-white/30 text-xs mt-4">
-            Last updated: January 1, 2024
+            Last updated: December 8, 2026
           </p>
         </div>
       </section>

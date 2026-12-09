@@ -54,6 +54,14 @@ export interface IWithdrawalDoc extends Document {
   rejectionReason?: string;
   cancelledAt?: Date;
   cancelReason?: string;
+  /**
+   * Set when an admin banned a group of linked accounts (roadmap 3.2). A frozen withdrawal
+   * cannot be confirmed, approved or paid, and the 24-hour expiry skips it. Its coins stay in
+   * `system:payouts_pending` (no money moves); an admin can still reject it, which returns them.
+   */
+  frozenAt?: Date;
+  frozenBy?: string;
+  freezeReason?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -99,6 +107,9 @@ const WithdrawalSchema = new Schema<IWithdrawalDoc>(
     rejectionReason: { type: String },
     cancelledAt: { type: Date },
     cancelReason: { type: String },
+    frozenAt: { type: Date },
+    frozenBy: { type: String },
+    freezeReason: { type: String },
   },
   { timestamps: true },
 );
