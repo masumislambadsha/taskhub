@@ -169,7 +169,7 @@ export default function NewTaskPage() {
       setValue("draftedWithAI", true);
       setAiNote(t("aiReady", { coins: n(d.suggestedRewardCoins), reason: d.rewardReason, minutes: n(d.estimatedMinutes) }));
     } catch (err) {
-      toast.error(axios.isAxiosError(err) ? (err.response?.data?.error ?? t("aiFailed")) : t("aiFailed"));
+      toast.error(axios.isAxiosError(err) && err.response ? errorText(err) : t("aiFailed"));
     } finally {
       setDrafting(false);
     }

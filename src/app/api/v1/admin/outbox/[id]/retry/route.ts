@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { drainOutboxQuietly, retryOutboxRow } from "@/lib/outbox";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /** Puts a failed row back in the queue with a fresh set of attempts, and tries it now. Audit-logged. */
 export const POST = withRequestLogging(
@@ -14,11 +15,11 @@ export const POST = withRequestLogging(
     const guard = await requireAdmin(await auth(), "write");
     if (!guard.ok) return guard.response;
     const { id } = await params;
-    if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (!mongoose.isValidObjectId(id)) return apiError("NOT_FOUND", 404);
 
     await connectDB();
     if (!(await retryOutboxRow(id))) {
-      return NextResponse.json({ error: "Not found, or not failed" }, { status: 404 });
+      return apiError("NOT_FOUND", 404, { error: "Not found, or not failed" });
     }
     await recordAudit(auditContextFrom(req, guard), {
       action: "outbox.retry",

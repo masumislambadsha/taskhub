@@ -6,6 +6,7 @@ import Task from "@/models/Task";
 import { deleteFundedTask, updateFundedTask } from "@/lib/ledger/flows/tasks";
 import { redactEmailFields } from "@/lib/privacy";
 import { taskSchema } from "@/lib/validators/task";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(
   _req: NextRequest,
@@ -14,9 +15,9 @@ export async function GET(
   await connectDB();
   const { id } = await params;
   if (!mongoose.isValidObjectId(id))
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   const task = await Task.findById(id).lean();
-  if (!task) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!task) return apiError("NOT_FOUND", 404);
   const session = await auth();
   const [safe] = redactEmailFields([task], ["buyerEmail"], session?.user, "buyerId");
   return NextResponse.json(safe);
@@ -28,12 +29,12 @@ export async function PUT(
 ) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
   await connectDB();
   const { id } = await params;
   if (!mongoose.isValidObjectId(id))
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
 
   const body = await req.json();
   const parsed = taskSchema.safeParse(body);
@@ -52,11 +53,8 @@ export async function PUT(
     if (result.reason === "insufficient_coins")
       return NextResponse.json({ error: "INSUFFICIENT_COINS" }, { status: 400 });
     if (result.reason === "escrow_insufficient")
-      return NextResponse.json(
-        { error: "Task escrow is out of balance; contact support" },
-        { status: 409 },
-      );
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return apiError("ESCROW_OUT_OF_BALANCE", 409);
+    return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json(result.task);
 }
@@ -67,20 +65,14 @@ export async function DELETE(
 ) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
   await connectDB();
   const { id } = await params;
   if (!mongoose.isValidObjectId(id))
-    return NextResponse.json(
-      { error: "Not found or not deletable" },
-      { status: 404 },
-    );
+    return apiError("TASK_NOT_DELETABLE", 404);
   const result = await deleteFundedTask({ taskId: id, buyerId: session.user.id });
   if (!result.ok)
-    return NextResponse.json(
-      { error: "Not found or not deletable" },
-      { status: 404 },
-    );
+    return apiError("TASK_NOT_DELETABLE", 404);
   return NextResponse.json({ ok: true });
 }

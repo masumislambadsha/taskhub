@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import Category from "@/models/Category";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { apiError } from "@/lib/api-errors";
 
 export async function DELETE(
   req: NextRequest,
@@ -33,7 +34,7 @@ export async function DELETE(
     return removed;
   });
   if (!deleted) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json({ success: true });
 }
@@ -49,7 +50,7 @@ export async function PATCH(
   const { id } = await params;
   const { name, icon } = await req.json();
   if (!name?.trim()) {
-    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    return apiError("NAME_REQUIRED", 400);
   }
   const audit = auditContextFrom(req, guard);
   const updated = await inLedgerTransaction(async (session) => {
@@ -74,7 +75,7 @@ export async function PATCH(
     return next;
   });
   if (!updated) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json({ category: updated });
 }

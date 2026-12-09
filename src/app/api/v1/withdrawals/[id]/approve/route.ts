@@ -10,6 +10,7 @@ import { drainOutboxQuietly } from "@/lib/outbox";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { auditContextFrom } from "@/lib/audit";
+import { apiError } from "@/lib/api-errors";
 
 export const PATCH = withRequestLogging("/api/v1/withdrawals/[id]/approve", async function PATCH(
   req: NextRequest,
@@ -38,11 +39,8 @@ export const PATCH = withRequestLogging("/api/v1/withdrawals/[id]/approve", asyn
             { status: 409 },
           );
         if (result.reason === "insufficient_coins")
-          return NextResponse.json(
-            { error: "Worker has insufficient coins" },
-            { status: 400 },
-          );
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
+          return apiError("WORKER_INSUFFICIENT_COINS", 400);
+        return apiError("NOT_FOUND", 404);
       }
       withdrawal = result.withdrawal;
     } else {
@@ -53,8 +51,8 @@ export const PATCH = withRequestLogging("/api/v1/withdrawals/[id]/approve", asyn
       });
       if (!result.ok)
         return result.reason === "reason_required"
-          ? NextResponse.json({ error: "A reason of at least 5 characters is required" }, { status: 400 })
-          : NextResponse.json({ error: "Not found" }, { status: 404 });
+          ? apiError("REASON_REQUIRED", 400)
+          : apiError("NOT_FOUND", 404);
       withdrawal = result.withdrawal;
     }
 

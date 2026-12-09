@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { readDocument, verifyDocumentSignature } from "@/lib/worker-verification";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Streams one ID document or selfie. Only a full admin (never the demo admin), only
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ file
   }
   await connectDB();
   const doc = await readDocument(fileId);
-  if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!doc) return apiError("NOT_FOUND", 404);
   await recordAudit(auditContextFrom(req, { userId: guard.userId, role: guard.role }), {
     action: "worker_document.view",
     targetType: "worker_document",

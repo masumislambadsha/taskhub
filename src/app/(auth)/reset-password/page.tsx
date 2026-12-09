@@ -6,9 +6,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
+import { describeApiError } from "@/lib/error-codes";
 
 function ResetPasswordForm() {
   const t = useTranslations("auth.reset");
+  const tErr = useTranslations("errors");
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token");
@@ -37,8 +39,8 @@ function ResetPasswordForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(describeApiError(tErr, data.error, res.status, data.code));
       setDone(true);
       setTimeout(() => router.push("/login"), 2500);
     } catch (err: unknown) {

@@ -5,11 +5,12 @@ import { workerStatusOf } from "@/lib/worker-verification";
 import { MAX_APPLICATION_ATTEMPTS } from "@/models/WorkerApplication";
 import WorkerApplication from "@/models/WorkerApplication";
 import User from "@/models/User";
+import { apiError } from "@/lib/api-errors";
 
 /** The worker's own application: status, what is filled in, and why it was rejected. Never returns file contents. */
 export async function GET() {
   const session = await auth();
-  if (!session || session.user.role !== "worker") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   await connectDB();
   const [status, app, user] = await Promise.all([
     workerStatusOf(session.user.id),
