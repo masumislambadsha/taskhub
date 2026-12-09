@@ -10,6 +10,7 @@ import { inLedgerTransaction } from "@/lib/ledger/run";
 import { queueNotification } from "@/lib/outbox";
 import User from "@/models/User";
 import WorkerApplication, { MAX_APPLICATION_ATTEMPTS, type IWorkerApplicationDoc } from "@/models/WorkerApplication";
+import { apiError } from "@/lib/api-errors";
 
 export type WorkerStatus = "unverified" | "pending" | "approved" | "rejected";
 const BUCKET = "worker_docs";
@@ -39,7 +40,7 @@ export async function requireApprovedWorker(userId: string): Promise<NextRespons
       : status === "rejected"
         ? "Your application was not approved. Open Verification to fix it and apply again."
         : "Finish your verification to start earning.";
-  return NextResponse.json({ error: message, code: "WORKER_NOT_APPROVED", status }, { status: 403 });
+  return apiError("WORKER_NOT_APPROVED", 403, { error: message, status, params: { status } });
 }
 
 // ---------------------------------------------------------------- the form steps
@@ -255,6 +256,9 @@ export async function decideApplication(args: {
             decision === "approved"
               ? "Your worker application was approved. You can start earning now."
               : `Your worker application was not approved: ${reason}. You can fix it and apply again.`,
+          // The reason is what the admin typed; it is shown as written in either language.
+          key: decision === "approved" ? "workerApproved" : "workerRejected",
+          ...(decision === "approved" ? {} : { params: { reason: reason ?? "" } }),
           actionRoute: decision === "approved" ? "/worker/tasks" : "/worker/verification",
           type: decision === "approved" ? "success" : "warning",
         },

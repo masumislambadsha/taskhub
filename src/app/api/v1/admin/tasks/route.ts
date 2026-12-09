@@ -6,6 +6,7 @@ import Task from "@/models/Task";
 import { maskEmailFields } from "@/lib/privacy";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
@@ -69,6 +70,6 @@ export async function PATCH(req: NextRequest) {
     }
     return updated;
   });
-  if (!task) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!task) return apiError("NOT_FOUND", 404);
   return NextResponse.json(task);
 }

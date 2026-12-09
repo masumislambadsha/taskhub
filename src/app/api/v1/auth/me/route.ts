@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decode } from "next-auth/jwt";
+import { apiError } from "@/lib/api-errors";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
   try {
     const authHeader = req.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("UNAUTHORIZED", 401);
     }
 
     const token = authHeader.slice(7);
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
       secret: process.env.NEXTAUTH_SECRET!,
     });
     if (!decoded || !decoded.id) {
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+      return apiError("INVALID_TOKEN", 401);
     }
 
     return NextResponse.json({
@@ -34,6 +35,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     console.error("Token decode error:", error);
-    return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    return apiError("INVALID_TOKEN", 401);
   }
 }

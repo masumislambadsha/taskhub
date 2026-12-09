@@ -10,6 +10,7 @@ import {
 } from "@/lib/payments/stripe";
 import { logger } from "@/lib/logger";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Called by the buyer's browser after returning from a gateway. It never
@@ -20,12 +21,12 @@ import { withRequestLogging } from "@/lib/with-request-logging";
 export const POST = withRequestLogging("/api/v1/payments/confirm", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   const body = await req.json().catch(() => null);
   const paymentId = body?.paymentId;
   if (typeof paymentId !== "string" || !mongoose.isValidObjectId(paymentId))
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
 
   await connectDB();
 
@@ -34,7 +35,7 @@ export const POST = withRequestLogging("/api/v1/payments/confirm", async functio
     userId: session.user.id,
   });
   if (!payment)
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
 
   if (payment.status === "pending" && payment.gateway === "stripe") {
     const stripeSessionId = storedStripeSessionId(payment);
@@ -61,10 +62,7 @@ export const POST = withRequestLogging("/api/v1/payments/confirm", async functio
           { err, paymentId, userId: session.user.id, stripeSessionId },
           "payment confirm: could not check Stripe session",
         );
-        return NextResponse.json(
-          { error: "Could not verify payment with Stripe" },
-          { status: 502 },
-        );
+        return apiError("PAYMENT_NOT_VERIFIED", 502);
       }
       payment = (await Payment.findById(payment._id)) ?? payment;
     }

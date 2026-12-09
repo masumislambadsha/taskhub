@@ -6,6 +6,7 @@ import User from "@/models/User";
 import { requireAdmin } from "@/lib/admin-guard";
 import { resetMfa } from "@/lib/mfa";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Lost phone: an admin who has verified and just stepped up can clear another
@@ -26,13 +27,13 @@ export async function POST(
     return NextResponse.json({ error: "Ask another admin to reset your two-factor" }, { status: 400 });
   }
   if (!mongoose.isValidObjectId(id)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   }
 
   await connectDB();
   const target = await User.findById(id).select("role email").lean();
   if (!target || target.role !== "admin") {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return apiError("NOT_FOUND", 404);
   }
   const removed = await resetMfa(id);
   if (!removed) {

@@ -225,8 +225,8 @@ async function endAndReturn(args: {
   audit?: AuditContext;
   auditAction?: string;
   reason?: string;
-  /** The worker is told, except when they cancelled it themselves. */
-  notice?: string;
+  /** The worker is told, except when they cancelled it themselves. `message` is the English text; `key` and `params` are the translatable form. */
+  notice?: { message: string; key: string; params?: Record<string, string | number> };
 }): Promise<EndWithdrawalResult> {
   if (!mongoose.isValidObjectId(args.withdrawalId)) return { ok: false, reason: "not_found" };
   return inLedgerTransaction(async (session): Promise<EndWithdrawalResult> => {
@@ -261,7 +261,9 @@ async function endAndReturn(args: {
         {
           toUserId: String(withdrawal.workerId),
           toEmail: withdrawal.workerEmail,
-          message: args.notice,
+          message: args.notice.message,
+          key: args.notice.key,
+          params: args.notice.params,
           actionRoute: args.to === "rejected" ? "/worker/messages" : "/worker/withdrawals",
           type: "warning",
         },
@@ -314,7 +316,7 @@ export async function rejectWithdrawal(args: {
     audit: args.audit,
     auditAction: "withdrawal.reject",
     reason,
-    notice: `Your withdrawal request was rejected and the coins were returned. Reason: ${reason}`,
+    notice: { message: `Your withdrawal request was rejected and the coins were returned. Reason: ${reason}`, key: "withdrawalRejected", params: { reason } },
   });
 }
 
@@ -339,7 +341,7 @@ export async function expireUnconfirmedWithdrawals(now: Date = new Date()): Prom
       from: ["awaiting_confirmation"],
       to: "cancelled",
       set: { cancelledAt: now, cancelReason: "not confirmed within 24 hours" },
-      notice: "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
+      notice: { message: "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.", key: "withdrawalExpired" },
     });
     if (res.ok) cancelled.push(String(_id));
   }

@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { IDEA_MAX_CHARS, writeTaskDraft } from "@/lib/ai/task-writer";
 import { rateLimitedResponse } from "@/lib/ratelimit";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 const bodySchema = z.object({ idea: z.string().trim().min(10, "Describe the idea in a few words").max(IDEA_MAX_CHARS) });
 
@@ -12,7 +13,7 @@ const bodySchema = z.object({ idea: z.string().trim().min(10, "Describe the idea
 export const POST = withRequestLogging("/api/v1/tasks/draft", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -29,8 +30,8 @@ export const POST = withRequestLogging("/api/v1/tasks/draft", async function POS
       return rateLimitedResponse(out.retryAfterSeconds);
     case "disabled":
     case "budget":
-      return NextResponse.json({ error: "The AI writer is not available right now. You can fill in the form yourself." }, { status: 503 });
+      return apiError("AI_UNAVAILABLE", 503);
     default:
-      return NextResponse.json({ error: "The AI could not write a draft this time. Please try again or fill in the form yourself." }, { status: 502 });
+      return apiError("AI_FAILED", 502);
   }
 });

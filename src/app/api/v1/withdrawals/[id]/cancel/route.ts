@@ -5,6 +5,7 @@ import { cancelWithdrawal } from "@/lib/ledger/flows/withdrawals";
 import { workerWithdrawalView } from "@/lib/withdrawal-view";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 /** The worker cancels their request before an admin approves it; the coins come back. */
 export const POST = withRequestLogging(
@@ -14,10 +15,10 @@ export const POST = withRequestLogging(
     const demo = refuseDemoAdmin(session);
     if (demo) return demo;
     if (!session || session.user.role !== "worker")
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return apiError("UNAUTHORIZED", 401);
     await connectDB();
     const res = await cancelWithdrawal({ withdrawalId: (await params).id, workerId: session.user.id });
-    if (!res.ok) return NextResponse.json({ error: "This request can no longer be cancelled" }, { status: 404 });
+    if (!res.ok) return apiError("CANNOT_CANCEL", 404);
     return NextResponse.json(workerWithdrawalView(res.withdrawal));
   },
 );

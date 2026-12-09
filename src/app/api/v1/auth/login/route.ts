@@ -4,6 +4,7 @@ import { loginSchema } from "@/lib/validators/auth";
 import { authorizeCredentials, LoginRateLimited } from "@/lib/credentials-login";
 import { rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
+import { apiError } from "@/lib/api-errors";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -36,11 +37,11 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       if (err instanceof LoginRateLimited) return rateLimitedResponse(err.retryAfterSeconds);
       if (err instanceof Error && err.message === "Account suspended") {
-        return NextResponse.json({ error: "Account suspended" }, { status: 403 });
+        return apiError("ACCOUNT_SUSPENDED", 403);
       }
       throw err;
     }
-    if (!user) return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    if (!user) return apiError("INVALID_CREDENTIALS", 401);
 
     const token = await encode({
       salt: getJwtSalt(),
@@ -54,6 +55,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     logger.error({ err: error }, "mobile login failed");
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError("UNKNOWN", 500);
   }
 }
