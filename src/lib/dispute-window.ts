@@ -8,6 +8,8 @@ export const DEFAULT_DISPUTE_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
  */
 export function disputeWindowMs(): number {
   const raw = process.env.DISPUTE_WINDOW_MS;
-  const value = raw === undefined ? NaN : Number(raw);
+  // An empty value (the `NAME=` line copied from .env.example) means "not set"; Number("") is 0,
+  // which would approve every submission at once.
+  const value = raw === undefined || raw.trim() === "" ? NaN : Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : DEFAULT_DISPUTE_WINDOW_MS;
 }
