@@ -1,9 +1,20 @@
 /**
- * Security headers for every response (applied in next.config.ts).
+ * Security headers.
  *
- * The CSP limits where scripts, connections, frames and forms can go. It still allows inline
- * scripts and styles, because Next.js writes small inline bootstrap scripts and a nonce-based
- * policy has not been set up: that is the weak point of this policy, and it is listed in
+ * The static ones (framing, sniffing, referrer, permissions, HSTS) are applied to every response
+ * from next.config.ts. The Content-Security-Policy is built per request in `src/proxy.ts`,
+ * because its script rule carries a fresh nonce:
+ *
+ *   script-src 'self' 'nonce-<random>' 'strict-dynamic'
+ *
+ * Only scripts that carry the request's nonce run (Next.js adds it to its own scripts, and the
+ * root layout adds it to the theme script), and `'strict-dynamic'` lets those scripts load the
+ * chunks they need. An injected `<script>` or `onerror=` handler has no nonce and is blocked.
+ *
+ * Styles stay `'unsafe-inline'` on purpose: React server-renders `style="..."` attributes (HeroUI,
+ * framer-motion, Tailwind arbitrary values) and nonces do not apply to attributes, and some
+ * libraries add `<style>` tags at runtime without a nonce. A style injection is a much smaller risk
+ * than a script injection, and breaking the layout of every page is not worth that trade. See
  * docs/security.md. Everything else is strict: no plugins, no framing, same-origin forms,
  * connections only to this site, the realtime server, the image host and Sentry.
  */
@@ -11,6 +22,20 @@ export interface HeaderEnv {
   production: boolean;
   /** The realtime server's URL (NEXT_PUBLIC_SOCKET_URL), if any. */
   socketUrl?: string;
+}
+
+export interface CspEnv extends HeaderEnv {
+  /** The per-request nonce from `generateNonce()`. Without one, inline scripts stay blocked. */
+  nonce?: string;
+}
+
+/** A fresh, unguessable nonce: 16 random bytes, base64. Works in the Node and Edge runtimes. */
+export function generateNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
 }
 
 function origin(url: string | undefined): string | null {
@@ -27,7 +52,7 @@ function withWebsocket(o: string): string[] {
   return [o, o.replace(/^http/, "ws")];
 }
 
-export function contentSecurityPolicy(env: HeaderEnv): string {
+export function contentSecurityPolicy(env: CspEnv): string {
   const socket = origin(env.socketUrl);
   const connect = [
     "'self'",
@@ -40,7 +65,12 @@ export function contentSecurityPolicy(env: HeaderEnv): string {
   ];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(env.production ? [] : ["'unsafe-eval'"])],
+    "script-src": [
+      "'self'",
+      ...(env.nonce ? [`'nonce-${env.nonce}'`, "'strict-dynamic'"] : []),
+      // Next.js dev mode evaluates code for error overlays and hot reload; production never needs it.
+      ...(env.production ? [] : ["'unsafe-eval'"]),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
@@ -57,9 +87,9 @@ export function contentSecurityPolicy(env: HeaderEnv): string {
     .join("; ");
 }
 
+/** The headers that do not change per request. The CSP is not here: `src/proxy.ts` sets it with a nonce. */
 export function securityHeaders(env: HeaderEnv): Array<{ key: string; value: string }> {
   return [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(env) },
     // Two years, including subdomains. Only in production, where the site is served over HTTPS.
     ...(env.production ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
     { key: "X-Frame-Options", value: "DENY" },

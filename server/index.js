@@ -7,7 +7,7 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const Sentry = require("@sentry/node");
 
-const { ALLOWED_ORIGINS, PORT } = require("./config/env");
+const { ALLOWED_ORIGINS, PORT, MAX_SOCKET_MESSAGE_BYTES, MAX_JSON_BODY } = require("./config/env");
 const { connectDB } = require("./config/db");
 const logger = require("./config/logger");
 const registerSocketHandlers = require("./socket");
@@ -23,12 +23,13 @@ const { conversationPartners } = require("./controllers/messageController");
 const healthRouter = require("./routes/health");
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: MAX_JSON_BODY }));
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
+  maxHttpBufferSize: MAX_SOCKET_MESSAGE_BYTES,
   cors: {
     origin: ALLOWED_ORIGINS,
     methods: ["GET", "POST"],
