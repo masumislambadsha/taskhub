@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
   compiler: {
     styledComponents: true,
   },
+  experimental: {
+    // When a proxy runs, Next.js buffers each request body (and silently cuts it at this size).
+    // The biggest body any route accepts is the 6 MiB upload limit in src/lib/body-limits.ts, so
+    // keep this just above it instead of the 10 MB default.
+    proxyClientMaxBodySize: "8mb",
+  },
   async headers() {
     return [
       // The service worker must always be re-checked, or an old copy could stay installed.

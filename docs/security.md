@@ -8,6 +8,8 @@ What the assets and attack paths are, what a review of this codebase found, what
 2. The routes with no session, admin or signature check were read in full, as were the owner-scoped routes that touch money (task edit and delete, submission approval).
 3. Dependencies were audited with `npm audit` in the web app and in the realtime server.
 4. Response headers were checked, and the browser tests were run against the result.
+5. Every place that sets CORS headers or reads a request body (the API routes, the realtime server, Nginx) was read, and the limits were written down and tested (see "Request size and CORS").
+6. The Content-Security-Policy was moved to a per-request nonce and loaded in headless Chromium against a production build (see "Content security policy").
 
 Not done: a penetration test, a review of every server component and page, fuzzing, a review of the infrastructure (the VPS, Nginx, Atlas), or a review of the mobile app (a separate repository).
 
@@ -34,6 +36,62 @@ Not done: a penetration test, a review of every server component and page, fuzzi
 | 5 | High | **16 vulnerable production dependencies**, 4 critical (Next.js denial of service, Auth.js, Mongoose prototype pollution, next-auth), plus 9 in the realtime server | `npm audit` | Updated (Next.js 16.5, Mongoose, zod, axios, sharp, others); 3 high remain in one chain that cannot be fixed and is documented below | Whole unit suite and the browser tests ran on the new versions; `audit-gate.test.ts` |
 | 6 | Medium | **No security headers** from the application: no CSP, HSTS, framing protection or permissions policy | `next.config.ts` | `src/lib/security-headers.ts`, applied to every response | `security-headers.test.ts`; `e2e/headers.spec.ts` loads real pages under the policy and fails on any violation |
 | 7 | Low | Errors logged with `console.error` in auth routes (unstructured, no request ID) | the three routes above | Structured logger | covered by the route tests |
+| 8 | Medium | **Inline scripts were allowed** by the CSP (`script-src 'unsafe-inline'`), so any markup injection became code execution | `src/lib/security-headers.ts` before this change | Per-request nonce with `'strict-dynamic'` set by `src/proxy.ts` (details below) | `security-headers.test.ts`, `src/proxy.test.ts`; `e2e/headers.spec.ts` checks a fresh nonce per response, no violations on real pages, and that an injected `onerror` handler does not run |
+| 9 | Medium | **Uploads, webhooks and token sign-in read the whole request body before checking its size.** The image upload called `formData()` and only then compared the file with 5 MB; no route had a body limit except Nginx's 10 MB, so a direct request to a web container could use memory without limit | `uploads/imgbb`, `worker/application/document`, `auth/login`, the Stripe webhook, the SSLCommerz callbacks, and the JSON routes (`req.json()` has no limit) | `Content-Length` limits per route enforced in `src/proxy.ts` and again inside the six routes that read raw bodies; chunked bodies without a length are refused (411); Nginx lowered to 7 MB | `body-limits.test.ts` (including a test that fails when a new route reads a raw body without the check), `proxy.test.ts`, `uploads/imgbb/route.test.ts` |
+| 10 | Low | **`Access-Control-Allow-Origin: *` on every `/api/` response**, including cookie-authenticated routes (the roadmap said "CORS limited to known origins") | the old `src/middleware.ts` | Only the MCP, OpenAPI, health and external-API routes stay open; everything else answers only this site's origin and `CORS_ALLOWED_ORIGINS` | `cors.test.ts`, `proxy.test.ts` |
+
+## Content security policy
+
+Built per request by `src/proxy.ts` (`contentSecurityPolicy()` in `src/lib/security-headers.ts`):
+
+```
+default-src 'self'; script-src 'self' 'nonce-<random>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' <realtime http+ws> https://api.imgbb.com https://*.ingest.sentry.io ...;
+media-src 'self' blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+```
+
+- **Scripts:** a 16-byte random nonce per request (`generateNonce()`, base64). The proxy puts it in the policy and in an `x-nonce` request header; Next.js reads it from the policy and adds it to its own scripts, and the root layout adds it to the theme script. `'strict-dynamic'` lets those trusted scripts load further chunks, so no host list is needed for scripts. There is no `'unsafe-inline'` for scripts; `'unsafe-eval'` is added in development only. Inline event handlers (`onerror=...`) have no nonce and are blocked.
+- **Styles stay permissive** (`'unsafe-inline'`), for the reason in the open-items list: inline `style` attributes cannot carry nonces. This is a deliberate, documented trade, not an oversight.
+- **What was checked against the policy** (all by reading the code, plus the browser run below): the realtime socket (`connect-src` has the socket URL and its `ws(s)` twin), Sentry (the SDK ships in the bundle; only `connect-src` for its ingest hosts), the service worker (`worker-src 'self'`; it is a first-party file), Stripe, bKash and SSLCommerz (the app sends the buyer to the provider with a full-page navigation or an HTTP redirect, and the providers send the buyer back with a top-level POST or redirect; neither is governed by `script-src` or `connect-src`; `form-action 'self'` is unchanged), next-intl (server-side only; no scripts), HeroUI and framer-motion (no inline scripts; their inline styles are why styles stay permissive).
+- **Two things the browser run found and I fixed:** (1) Zod probes for `new Function` before it builds a fast parser; under a policy without `'unsafe-eval'` the probe is caught but the browser still reports a `securitypolicyviolation` on every page that loads a form schema. Zod is now set to `jitless` in `src/instrumentation-client.ts`, so the browser never tries (browser-side validation parses small objects; the server is unaffected). The old test only matched the words "refused to execute/load/connect/apply", so it never saw this; the new one listens for the `securitypolicyviolation` event itself. (2) `/api/docs` was `force-static`; a prerendered page cannot carry a per-request nonce, so its Next.js scripts were blocked and it stayed on the loading screen. It is now `force-dynamic` (it still contains no scripts of its own).
+- **Where the policy is not applied:** the proxy skips `_next/static` and `_next/image` (scripts and pictures, not documents) and `favicon.*`; every other path, including `public/` files and API responses, gets the header.
+- **Cost:** pages cannot be cached as static HTML at a CDN (they were not, since the layout reads the language cookie). Prefetches are not excluded from the proxy; they each get a nonce, which costs a few microseconds.
+- **Not covered:** Trusted Types, `require-trusted-types-for` and a `report-uri`/`report-to` endpoint (violations are only visible in the browser console and in the e2e test).
+
+## Request size and CORS
+
+Every place that sets CORS headers or reads a request body (`src/app/api`, the realtime server, Nginx) was read for this review.
+
+**CORS** (before: `*` on everything, set in `middleware.ts`; now `src/lib/cors.ts`, applied by `src/proxy.ts`):
+
+| Where | Policy |
+|---|---|
+| `/api/mcp`, `/api/openapi`, `/api/health`, `/api/v1/external/*` | `Access-Control-Allow-Origin: *`, no credentials. Meant to be called from other sites with a bearer token or none (MCP clients, API-key callers, probes). |
+| Every other `/api/` route | Only this site's own origin (`NEXT_PUBLIC_APP_URL`, `NEXTAUTH_URL`) and the origins in `CORS_ALLOWED_ORIGINS` (comma separated) are echoed back, with `Vary: Origin`. Other origins get no CORS headers, so their browsers refuse to read the answer. A preflight from an unlisted origin gets 204 without them. |
+| Any route | `Access-Control-Allow-Credentials` is never sent. The mobile app and servers do not use CORS and are unaffected. |
+| Realtime server (`server/index.js`) | Express `cors` and Socket.io both use `ALLOWED_ORIGINS` (localhost:3000, the old Vercel URL, `NEXT_PUBLIC_APP_URL`) with credentials; it was already an exact list. Unchanged. |
+
+If a browser-based client on another origin must call the private routes, add its origin to `CORS_ALLOWED_ORIGINS` on the web container.
+
+**Request size** (`src/lib/body-limits.ts`; every number below is in the code and under test):
+
+| Layer | Limit | Applies to | What happens past it |
+|---|---|---|---|
+| Nginx (`deploy/nginx/taskhub.conf`) | `client_max_body_size 7m` (was 10m) | everything through the site | Nginx answers 413 before Node sees it |
+| Next.js proxy buffering (`experimental.proxyClientMaxBodySize`) | 8 MB (was the 10 MB default) | every request the proxy matches | the buffered copy is cut at the limit (the route would then see a partial body); never reached for a legitimate request, because the checks below refuse earlier |
+| `src/proxy.ts`, all `/api/` writes (`POST`, `PUT`, `PATCH`, `DELETE`) | **1 MiB** by `Content-Length` | all JSON routes (the largest legitimate JSON body is a few KiB) | 413 `PAYLOAD_TOO_LARGE`; a malformed length gets 400; a body with `Transfer-Encoding: chunked` and no length gets 411 |
+| same | **6 MiB** | `/api/v1/uploads/imgbb`, `/api/v1/worker/application/document` | as above. Inside the route the file is also capped at 5 MiB (`MAX_IMAGE_BYTES`, `MAX_DOC_BYTES`) and checked by its first bytes |
+| same | **4 MiB** | `/api/v1/tasks/bulk` (CSV in JSON; the schema allows 2,000,000 characters) | as above |
+| the six routes that read a raw body (`uploads/imgbb`, `worker/application/document`, `auth/login`, Stripe webhook, SSLCommerz `ipn` and `success`) | the same numbers, checked again with `rejectOversizedBody` before `formData()` or `text()` | public or pre-authentication endpoints | the same 413/411/400, even if the proxy is bypassed |
+| Realtime server | Socket.io `maxHttpBufferSize` **64 KB** (the library default is 1 MB); Express JSON **10 kb** (default 100 kb) | chat messages are at most 2,000 characters and call signaling a few KB; the only HTTP routes are GETs | a larger socket message closes the connection; a larger JSON body gets 413 (`server/test/limits.test.js`) |
+
+Why `Content-Length` is enough: Node's HTTP parser delivers exactly the declared number of bytes, so a client cannot send more than it declared, and a request with no length is refused. The remaining weakness is slow bodies (a client that declares 1 MiB and sends it very slowly); that is Nginx's job (`client_body_timeout`, default 60 seconds) and was not tested.
+
+Routes that do not read a body are unaffected. The JSON routes validate the content with Zod schemas that have their own field limits; the two upload routes and the bulk CSV are the only places where a large legitimate body exists.
+
+## Container image scan
+
+`.github/workflows/ci.yml` job `image-scan`: builds the web image (`target: web`, loaded into the runner's Docker), then runs `aquasecurity/trivy-action@v0.36.0` (a full version tag; it pins its own helper action to a commit and installs Trivy v0.70.0) with `severity: HIGH,CRITICAL`, `ignore-unfixed: true` and `exit-code: 1`, so the job fails on any high or critical vulnerability for which a fixed version exists. Accepted findings go in `security/trivy-ignore.yaml` (Trivy's YAML ignore format: `id`, `statement`, `expired_at`); an expired entry stops suppressing the finding. `src/lib/image-scan.test.ts` keeps the settings from drifting (pinned tag, severity, exit code, every entry has a reason and a future expiry). **This has not been run**: there is no Docker or network access to Trivy's database in the environment where this was written, so there is no list of findings and the first CI run is the first real result.
 
 CI now also: runs `npm run audit:gate` (fails on any high or critical advisory that is not in `security/audit-allowlist.json` with a reason and a review date; an expired or unused entry also fails), runs a small secret scanner (`npm run secrets:scan`, well-known credential formats over every tracked file), and Dependabot opens weekly update PRs.
 
@@ -43,9 +101,12 @@ These came from earlier work and are described in the README's "Problems found a
 
 ## Open, accepted or not verified
 
-- **The CSP allows inline scripts and styles** (`'unsafe-inline'`), because Next.js writes small inline bootstrap scripts and nonces are not set up. Everything else in the policy is strict. Moving to nonces is the fix.
+- **The CSP still allows inline styles** (`style-src 'unsafe-inline'`). Scripts are strict (see "Content security policy" below), but React server-renders `style="..."` attributes (HeroUI, framer-motion, Tailwind arbitrary values), nonces cannot be put on attributes, and some libraries add `<style>` tags at runtime without a nonce, so a nonce-only style policy would break layout on most pages. An attacker who can inject markup could restyle a page (hide or overlay a button) but not run code. Fixing it properly means moving every inline style into classes or external CSS; not done.
+- **The nonce policy forces dynamic rendering.** Every page is rendered per request (it already was: the root layout reads the language cookie), so no page can be statically cached on a CDN. Partial prerendering is incompatible with nonces and is not used.
+- **CORS and request-size limits were reviewed once, by reading the code** (below). `Content-Length` is what the limit checks; there is no load test of oversized or slow-loris bodies.
 - **Three high advisories remain** in `socket.io-client` → `engine.io-client` → `ws`. They concern the Node build of `ws`. The web app uses the client in the browser, where the native WebSocket is used and `ws` is not in the bundle; npm's only suggested fix is a downgrade to 4.2.0. They are in `security/audit-allowlist.json` with a review date (2027-03-01), after which CI fails until someone looks again. Tests and the e2e runner use the Node build, which is development only.
-- **No container image scan, and the secret scanner is narrow.** Scanning built images for vulnerabilities was not added (it would need its own allowlist). A first attempt to use the Trivy action failed in CI because the version I pinned did not exist and I could not look up tags, so the repository has a small in-house scanner for ten well-known formats instead; it finds far fewer kinds of secret than GitHub's or Trivy's.
+- **The container image scan was run only by CI, never by me.** CI has an `image-scan` job (Trivy action v0.36.0, a tag I confirmed exists with `git ls-remote`, which the first attempt had not) that builds the web image and fails on HIGH or CRITICAL vulnerabilities that have a fix. I could not run Trivy, Docker or the workflow here. The first CI run failed, which is what the scan is for: the first CI run found 6 fixed HIGH findings in the Debian base (libpam, libzstd, zlib) and 35 in Node packages (34 HIGH and 1 CRITICAL, in cross-spawn, tar, pacote, sigstore, brace-expansion, ip-address and picomatch). Those package names are npm's own bundled dependencies, so the Dockerfile now runs `apt-get upgrade` and removes npm from the web and worker images (nothing in them runs npm: the healthcheck and the command use `node`); the next CI run's scan passed with an empty allow-list. That the Node findings were all npm's own copies is inferred from the package names and from the scan passing once npm was removed; I did not open the image to check. `security/trivy-ignore.yaml` is empty; any future entry needs a reason and an expiry date. Only the web image is scanned; the worker is built from the same base and dependencies, and the realtime image is not scanned. Scanning does not cover the VPS, only what is in the image.
+- **The secret scanner is narrow.** The repository has a small in-house scanner for ten well-known formats; it finds far fewer kinds of secret than GitHub's or Trivy's.
 - **Sessions cannot be revoked.** Sessions and the mobile token are stateless JWTs, so a password reset does not sign out other devices, and a mobile token lives until it expires.
 - **Password policy is a 6-character minimum**, with no breached-password check.
 - **CSRF protection relies on `SameSite=Lax` session cookies** and JSON bodies for state-changing API calls; there are no separate CSRF tokens outside Auth.js's own endpoints.
