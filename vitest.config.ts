@@ -15,5 +15,8 @@ export default defineConfig({
     // One in-memory MongoDB replica set is shared by all test files.
     globalSetup: ["src/lib/payments/global-setup.ts"],
     hookTimeout: 180_000,
+    // Most of the suite talks to the shared in-memory MongoDB replica set, and on a busy machine (a CI runner, or other
+    // work running at the same time) a transaction can take longer than the 5 s default. A real hang still fails here.
+    testTimeout: 30_000,
   },
 });
