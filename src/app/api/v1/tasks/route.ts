@@ -1,5 +1,7 @@
 import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { cachedJson } from "@/lib/response-cache";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
@@ -44,14 +46,28 @@ export async function GET(req: NextRequest) {
   if (category) query.category = category;
   if (minPayout > 0) query.payableAmount = { $gte: minPayout };
 
-  const [tasks, total] = await Promise.all([
-    Task.find(query)
-      .sort(sort)
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean(),
-    Task.countDocuments(query),
-  ]);
+  const fetchPage = async () => {
+    const [rows, count] = await Promise.all([
+      Task.find(query)
+        .sort(sort)
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      Task.countDocuments(query),
+    ]);
+    return { tasks: rows, total: count };
+  };
+
+  // The public list is the same for everyone with the same filters and targeting (device and level), and every
+  // request counted the matching tasks (a scan for a text search): load testing showed that was most of MongoDB's
+  // CPU. Cache the raw page for a few seconds, shared between the web instances through Redis. A new task shows up
+  // within TASK_LIST_CACHE_SECONDS (default 15); submitting still checks the task itself. "Mine" is never cached.
+  const ttl = buyerOnly ? 0 : Number(process.env.TASK_LIST_CACHE_SECONDS || 15);
+  const { tasks, total } = await cachedJson(
+    `tasks:${createHash("sha256").update(JSON.stringify({ query, sort, page, limit })).digest("hex").slice(0, 24)}`,
+    ttl,
+    fetchPage,
+  );
 
   return NextResponse.json({
     tasks: redactEmailFields(tasks, ["buyerEmail"], session?.user, "buyerId"),
