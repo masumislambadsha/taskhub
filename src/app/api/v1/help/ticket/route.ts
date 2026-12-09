@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import SupportTicket from "@/models/SupportTicket";
+import { apiError } from "@/lib/api-errors";
 
 const body = z.object({
   message: z.string().trim().min(5).max(2000),
@@ -13,9 +14,9 @@ const body = z.object({
 /** "Talk to a human": a support ticket with the help chat attached. Limited to 5 an hour. */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Write a short message for support" }, { status: 400 });
+  if (!parsed.success) return apiError("MESSAGE_REQUIRED", 400);
   const limit = await consume("support_ticket", session.user.id);
   if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   await connectDB();

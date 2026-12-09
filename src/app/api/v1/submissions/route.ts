@@ -8,7 +8,6 @@ import Task from "@/models/Task";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import { requireApprovedWorker } from "@/lib/worker-verification";
 import { levelName } from "@/lib/trust";
-import { DAILY_CAP_MESSAGE } from "@/lib/earning-limits";
 import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
 import { submitWork } from "@/lib/ledger/flows/submissions";
 import { submissionSchema } from "@/lib/validators/submission";
@@ -20,11 +19,12 @@ import { emitWebhookEvent } from "@/lib/webhooks";
 import { submissionEventData } from "@/lib/submission-actions";
 import { scheduleAiProofCheck, scheduleAutoApprove, scheduleProofHash } from "@/lib/queue/auto-approve-queue";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   await connectDB();
   const { searchParams } = new URL(req.url);
@@ -80,7 +80,7 @@ export async function GET(req: NextRequest) {
 export const POST = withRequestLogging("/api/v1/submissions", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "worker") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
 
   // Only approved workers may earn (roadmap 3.7). Checked on the server, in the database, not from the session.
@@ -115,18 +115,14 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
       if (gate?.devices?.length) {
         const device = deviceFromUserAgent(req.headers.get("user-agent"));
         if (!gate.devices.includes(device)) {
-          return NextResponse.json(
-            { error: "DEVICE_NOT_ALLOWED", code: "DEVICE_NOT_ALLOWED", allowed: gate.devices },
-            { status: 403 },
-          );
+          return apiError("DEVICE_NOT_ALLOWED", 403, { allowed: gate.devices });
         }
       }
       if (gate?.minLevel) {
         if (workerLevel < gate.minLevel) {
-          return NextResponse.json(
-            { error: `This task needs level ${levelName(gate.minLevel)} or higher. Your level is ${levelName(workerLevel)}.`, code: "LEVEL_TOO_LOW" },
-            { status: 403 },
-          );
+          return apiError("LEVEL_TOO_LOW", 403, {
+            error: `This task needs level ${levelName(gate.minLevel)} or higher. Your level is ${levelName(workerLevel)}.`,
+          });
         }
       }
     }
@@ -141,24 +137,22 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
       data: parsed.data,
     });
     if (!result.ok && result.reason === "daily_cap") {
-      return NextResponse.json(
-        { error: DAILY_CAP_MESSAGE, code: "DAILY_CAP", cap: result.cap, used: result.used, resetsAt: result.resetsAt },
-        { status: 403 },
-      );
+      return apiError("DAILY_CAP", 403, { cap: result.cap, used: result.used, resetsAt: result.resetsAt });
     }
     if (!result.ok && result.reason === "too_fast") {
-      return NextResponse.json(
-        { error: `Spend a little more time on this task first. You can submit in ${result.waitSeconds} seconds.`, code: "TOO_FAST", waitSeconds: result.waitSeconds },
-        { status: 400 },
-      );
+      return apiError("TOO_FAST", 400, {
+        error: `Spend a little more time on this task first. You can submit in ${result.waitSeconds} seconds.`,
+        waitSeconds: result.waitSeconds,
+        params: { seconds: result.waitSeconds },
+      });
     }
     if (!result.ok) {
-      const error = {
-        not_available: "Task not available",
-        pending_exists: "Submission already pending review",
-        full: "Task is full",
-      }[result.reason];
-      return NextResponse.json({ error }, { status: 400 });
+      const code = {
+        not_available: "TASK_NOT_AVAILABLE",
+        pending_exists: "SUBMISSION_PENDING",
+        full: "TASK_FULL",
+      }[result.reason] as "TASK_NOT_AVAILABLE" | "SUBMISSION_PENDING" | "TASK_FULL";
+      return apiError(code, 400);
     }
     const { submission, task } = result;
 

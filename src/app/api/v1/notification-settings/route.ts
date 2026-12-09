@@ -4,11 +4,12 @@ import { connectDB } from "@/lib/db";
 import { refuseDemoAdmin } from "@/lib/roles";
 import User from "@/models/User";
 import { prefsSchema, resolvePrefs } from "@/lib/web-push";
+import { apiError } from "@/lib/api-errors";
 
 /** Which kinds of push notification this user wants, with the defaults filled in. */
 export async function GET() {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   await connectDB();
   const user = await User.findById(session.user.id).select("notificationPrefs").lean();
   return NextResponse.json({ prefs: resolvePrefs(user?.notificationPrefs) });
@@ -16,7 +17,7 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   const refused = refuseDemoAdmin(session);
   if (refused) return refused;
   const parsed = prefsSchema.safeParse(await req.json().catch(() => null));

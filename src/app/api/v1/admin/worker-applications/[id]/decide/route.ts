@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { auditContextFrom } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { decideApplication } from "@/lib/worker-verification";
+import { apiError } from "@/lib/api-errors";
 
 /** Approve or reject. Needs the admin's two-factor step-up and writes an audit entry in the same transaction. A rejection needs a reason. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     ctx: auditContextFrom(req, { userId: guard.userId, role: guard.role }),
   });
   if (res.ok) return NextResponse.json({ ok: true });
-  if (res.reason === "reason_required") return NextResponse.json({ error: "Give a reason of at least 5 characters." }, { status: 400 });
-  if (res.reason === "not_pending") return NextResponse.json({ error: "Already decided." }, { status: 409 });
-  return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (res.reason === "reason_required") return apiError("REASON_REQUIRED", 400, { error: "Give a reason of at least 5 characters." });
+  if (res.reason === "not_pending") return apiError("ALREADY_DECIDED", 409);
+  return apiError("NOT_FOUND", 404);
 }

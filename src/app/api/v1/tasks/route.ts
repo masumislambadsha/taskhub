@@ -10,6 +10,7 @@ import { taskSchema } from "@/lib/validators/task";
 import { redactEmailFields } from "@/lib/privacy";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET(req: NextRequest) {
   await connectDB();
@@ -63,7 +64,7 @@ export async function GET(req: NextRequest) {
 export const POST = withRequestLogging("/api/v1/tasks", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
 
   return withIdempotency(req, session.user.id, async () => {

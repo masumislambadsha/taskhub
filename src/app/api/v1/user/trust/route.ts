@@ -4,17 +4,18 @@ import { connectDB } from "@/lib/db";
 import { recomputeTrust } from "@/lib/trust-data";
 import { LEVELS, explainTrust, levelName } from "@/lib/trust";
 import User from "@/models/User";
+import { apiError } from "@/lib/api-errors";
 
 /** The worker's own score, explained: components, level, history and what would move them up. */
 export async function GET() {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (session.user.role !== "worker") return NextResponse.json({ error: "Only workers have a trust level" }, { status: 403 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
+  if (session.user.role !== "worker") return apiError("TRUST_WORKERS_ONLY", 403);
   await connectDB();
 
   // Fresh when the worker looks at it.
   const res = await recomputeTrust(session.user.id);
-  if (!res) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!res) return apiError("NOT_FOUND", 404);
   const user = await User.findById(session.user.id).select("trustHistory").lean();
   return NextResponse.json({
     score: res.result.score,

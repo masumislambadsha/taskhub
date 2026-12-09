@@ -5,11 +5,12 @@ import { connectDB } from "@/lib/db";
 import { refuseDemoAdmin } from "@/lib/roles";
 import PushSubscription from "@/models/PushSubscription";
 import { MAX_DEVICES_PER_USER, subscriptionSchema } from "@/lib/web-push";
+import { apiError } from "@/lib/api-errors";
 
 /** Saves this device's push subscription. The same device again just updates it. */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   const refused = refuseDemoAdmin(session);
   if (refused) return refused;
   const parsed = subscriptionSchema.safeParse(await req.json().catch(() => null));
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
 /** Removes this device's subscription (only your own). */
 export async function DELETE(req: NextRequest) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = z.object({ endpoint: z.string().max(1000) }).safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "INVALID_SUBSCRIPTION" }, { status: 400 });
   await connectDB();

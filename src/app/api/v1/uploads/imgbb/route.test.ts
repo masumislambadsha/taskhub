@@ -115,6 +115,6 @@ describe("POST /api/v1/uploads/imgbb", () => {
     fetchSpy.mockResolvedValueOnce(new Response("boom", { status: 500 }));
     const res = await POST(upload(PNG));
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ error: "Upload failed" });
+    expect(await res.json()).toEqual({ error: "Upload failed", code: "UPLOAD_FAILED" });
   });
 });

@@ -11,6 +11,7 @@ import {
 } from "@/lib/validators/withdrawal";
 import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
+import { useValidationText } from "@/lib/use-validation-text";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
 import { IWithdrawal } from "@/types";
@@ -72,13 +73,7 @@ export default function WorkerWithdrawalsPage() {
     },
   });
 
-  // The shared Zod schema carries English sentences; these are the ones this form can show.
-  const VALIDATION: Record<string, string> = {
-    "Minimum 200 coins required": "minCoins",
-    "Select a payment method": "needMethod",
-    "Account number is required": "needAccount",
-  };
-  const validation = (m?: string) => (m && VALIDATION[m] ? t(`validation.${VALIDATION[m]}`) : m);
+  const validation = useValidationText();
 
   const coinRequested = watch("coinRequested") || 0;
   const paymentSystem = watch("paymentSystem") || "stripe";

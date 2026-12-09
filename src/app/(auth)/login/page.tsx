@@ -10,6 +10,7 @@ import { loginSchema, LoginFormData } from "@/lib/validators/auth";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
+import { useValidationText } from "@/lib/use-validation-text";
 import { MdVisibility, MdVisibilityOff, MdPerson } from "react-icons/md";
 
 const DEMO_ACCOUNTS = [
@@ -20,6 +21,7 @@ const DEMO_ACCOUNTS = [
 
 function LoginForm() {
   const t = useTranslations("auth.login");
+  const v = useValidationText();
   const params = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -130,7 +132,7 @@ function LoginForm() {
             />
             {errors.email && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.email.message}
+                {v(errors.email.message)}
               </p>
             )}
           </div>
@@ -168,7 +170,7 @@ function LoginForm() {
             </div>
             {errors.password && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.password.message}
+                {v(errors.password.message)}
               </p>
             )}
           </div>

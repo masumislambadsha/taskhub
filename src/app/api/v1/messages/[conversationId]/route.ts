@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { isParticipant, parseConversationId } from "@/lib/conversation";
 import Message from "@/models/Message";
+import { apiError } from "@/lib/api-errors";
 
 interface Props {
   params: Promise<{ conversationId: string }>;
@@ -12,19 +13,16 @@ interface Props {
 export async function GET(_req: Request, { params }: Props) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   const { conversationId } = await params;
   if (!parseConversationId(conversationId)) {
-    return NextResponse.json(
-      { error: "Invalid conversation ID" },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_FAILED", 400, { error: "Invalid conversation ID" });
   }
 
   const userId = session.user.id;
   if (!isParticipant(conversationId, userId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return apiError("FORBIDDEN", 403);
   }
 
   await connectDB();

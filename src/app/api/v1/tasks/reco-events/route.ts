@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import RecoEvent from "@/models/RecoEvent";
+import { apiError } from "@/lib/api-errors";
 
 const body = z.object({
   list: z.enum(["recommended", "latest"]),
@@ -14,9 +15,9 @@ const body = z.object({
 /** Logs which list a task was shown in and clicked from, so "Recommended" can be compared with "Latest". */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session || session.user.role !== "worker") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid event" }, { status: 400 });
+  if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: "Invalid event" });
   await connectDB();
   await RecoEvent.insertMany(parsed.data.taskIds.map((taskId) => ({ userId: session.user.id, list: parsed.data.list, type: parsed.data.type, taskId })), { ordered: false });
   return NextResponse.json({ ok: true });

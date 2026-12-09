@@ -61,8 +61,8 @@ beforeEach(async () => {
   vi.clearAllMocks();
 });
 
-const READ_ONLY = { error: "Demo admin is read-only" };
-const UNAUTHORIZED = { error: "Unauthorized" };
+const READ_ONLY = { error: "Demo admin is read-only", code: "DEMO_READ_ONLY" };
+const UNAUTHORIZED = { error: "Unauthorized", code: "UNAUTHORIZED" };
 
 const as = (user: { _id: unknown; role: string }) =>
   authMock.mockResolvedValue({ user: { id: String(user._id), role: user.role } });

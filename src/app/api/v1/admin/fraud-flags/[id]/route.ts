@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import FraudFlag from "@/models/FraudFlag";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Reviews a flag: dismiss it (it never fires again for that pair, because flags
@@ -17,7 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   const body = await req.json().catch(() => null);
   const status = body?.status;
-  if (!mongoose.isValidObjectId(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!mongoose.isValidObjectId(id)) return apiError("NOT_FOUND", 404);
   if (status !== "dismissed" && status !== "confirmed") {
     return NextResponse.json({ error: "status must be dismissed or confirmed" }, { status: 400 });
   }
@@ -38,7 +39,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         await recordAudit(ctx, { action: `fraud_flag.${status}`, targetType: "fraud_flag", targetId: id, after: { status, type: res.type } }, session);
       }
     });
-    if (!done) return NextResponse.json({ error: "Not found or already reviewed" }, { status: 404 });
+    if (!done) return apiError("NOT_FOUND", 404, { error: "Not found or already reviewed" });
     return NextResponse.json({ ok: true });
   } finally {
     await session.endSession();

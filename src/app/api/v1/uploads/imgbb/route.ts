@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
+import { apiError } from "@/lib/api-errors";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -39,13 +40,10 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   const user = session?.user as { id?: string; role?: string } | undefined;
   if (!user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
   if (user.role === "demo_admin") {
-    return NextResponse.json(
-      { error: "Demo admin is read-only" },
-      { status: 403 },
-    );
+    return apiError("DEMO_READ_ONLY", 403);
   }
 
   const limit = await consume("upload", user.id);
@@ -54,30 +52,24 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.IMGBB_API_KEY;
   if (!apiKey) {
     logger.error("IMGBB_API_KEY is not set");
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return apiError("UPLOAD_FAILED", 500);
   }
 
   let image: FormDataEntryValue | null;
   try {
     image = (await req.formData()).get("image");
   } catch {
-    return NextResponse.json({ error: "Invalid form data" }, { status: 400 });
+    return apiError("VALIDATION_FAILED", 400, { error: "Invalid form data" });
   }
   if (!(image instanceof File)) {
-    return NextResponse.json({ error: "No image" }, { status: 400 });
+    return apiError("FILE_REQUIRED", 400, { error: "No image" });
   }
   if (image.size === 0 || image.size > MAX_IMAGE_BYTES) {
-    return NextResponse.json(
-      { error: "Image must be under 5MB" },
-      { status: 413 },
-    );
+    return apiError("IMAGE_TOO_LARGE", 413);
   }
   const bytes = new Uint8Array(await image.slice(0, 12).arrayBuffer());
   if (!sniffImageType(bytes)) {
-    return NextResponse.json(
-      { error: "Only JPEG, PNG, GIF or WebP images are allowed" },
-      { status: 415 },
-    );
+    return apiError("IMAGE_TYPE_NOT_ALLOWED", 415);
   }
 
   // The key goes in the request body, not the URL, so it never shows up in logs.
@@ -93,16 +85,16 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     logger.error({ err }, "imgbb upload request failed");
-    return NextResponse.json({ error: "Upload failed" }, { status: 502 });
+    return apiError("UPLOAD_FAILED", 502);
   }
   if (!res.ok) {
-    return NextResponse.json({ error: "Upload failed" }, { status: 502 });
+    return apiError("UPLOAD_FAILED", 502);
   }
 
   const data = await res.json().catch(() => null);
   const url = data?.data?.url;
   if (typeof url !== "string") {
-    return NextResponse.json({ error: "Upload failed" }, { status: 502 });
+    return apiError("UPLOAD_FAILED", 502);
   }
   return NextResponse.json({ url });
 }
