@@ -9,7 +9,12 @@ import { PASSWORD, register, unique } from "./helpers";
 async function tryPassword(page: Page, email: string, password: string) {
   await page.getByPlaceholder("you@example.com").fill(email);
   await page.getByPlaceholder("••••••••").fill(password);
-  await Promise.all([page.waitForResponse((r) => r.url().includes("/api/auth/callback/credentials")), page.locator("form button[type=submit]").click()]);
+  // A click before the page is hydrated is a plain form submit and never makes this request, so the wait has its own
+  // short timeout: a real problem fails in seconds instead of running into the five-minute test limit.
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes("/api/auth/callback/credentials"), { timeout: 30_000 }),
+    page.locator("form button[type=submit]").click(),
+  ]);
 }
 
 test("the sixth sign-in attempt is refused with the wait, in English", async ({ browser, request }) => {
@@ -17,6 +22,7 @@ test("the sixth sign-in attempt is refused with the wait, in English", async ({ 
   const ctx = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": `10.7.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}` } });
   const page = await ctx.newPage();
   await page.goto("/login");
+  await page.waitForLoadState("networkidle"); // hydrated: the form submit is handled by the page, not the browser
 
   for (let i = 1; i <= 5; i++) {
     await tryPassword(page, user.email, `Wrong-pass-${i}`);
@@ -37,6 +43,7 @@ test("the same refusal is shown in Bangla", async ({ browser, request }) => {
   });
   const page = await ctx.newPage();
   await page.goto("/login");
+  await page.waitForLoadState("networkidle"); // hydrated: the form submit is handled by the page, not the browser
   await expect(page.getByRole("heading", { name: "আবার স্বাগতম" })).toBeVisible();
 
   for (let i = 1; i <= 5; i++) {
