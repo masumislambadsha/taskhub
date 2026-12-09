@@ -1,16 +1,27 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { Authenticator, db, makeAdmin, signedIn } from "./helpers";
 
 /**
  * Admin two-factor, with the production default (it is ON in the e2e stack). A password alone gets an admin
  * nowhere: first sign-in must enrol an authenticator, and every later sign-in must present a code.
  */
+/**
+ * Opening an admin page without two-factor makes the app redirect to /admin/security, which cancels the
+ * original navigation (net::ERR_ABORTED). That is the behaviour under test, so only that error is ignored
+ * here; the assertion on the final URL that follows is the real check, and any other error still fails.
+ */
+async function openAdmin(page: Page, path: string): Promise<void> {
+  await page.goto(path, { waitUntil: "commit" }).catch((err) => {
+    if (!String(err).includes("ERR_ABORTED")) throw err;
+  });
+}
+
 test("an admin must set up two-factor, then enter a valid code at every sign-in", async ({ browser, request }) => {
   const admin = await makeAdmin(request);
 
   // First sign-in: the password works, but the admin area stays closed until two-factor exists.
   const first = await signedIn(browser, admin);
-  await first.page.goto("/admin/dashboard", { waitUntil: "commit" });
+  await openAdmin(first.page, "/admin/dashboard");
   await expect(first.page).toHaveURL(/\/admin\/security/);
   await expect(first.page.getByRole("heading", { name: "Set up two-factor" })).toBeVisible();
   const setupRequired = await first.page.request.get("/api/v1/withdrawals");
@@ -29,13 +40,13 @@ test("an admin must set up two-factor, then enter a valid code at every sign-in"
   expect((await first.page.request.get("/api/v1/withdrawals")).status()).toBe(200);
 
   // The secret is stored encrypted, not as the key the authenticator holds.
-  const cred = await (await db()).collection("mfacredentials").findOne({ enabledAt: { $exists: true }, "secret.data": { $exists: true } });
+  const cred = await (await db()).collection("mfa_credentials").findOne({ enabledAt: { $exists: true }, "secret.data": { $exists: true } });
   expect(cred).not.toBeNull();
   expect(JSON.stringify(cred)).not.toContain(key);
 
   // A new sign-in (a new session) has the right password and is still shut out until a code is entered.
   const second = await signedIn(browser, admin);
-  await second.page.goto("/admin/dashboard", { waitUntil: "commit" });
+  await openAdmin(second.page, "/admin/dashboard");
   await expect(second.page).toHaveURL(/\/admin\/security/);
   await expect(second.page.getByRole("heading", { name: "Enter your code" })).toBeVisible();
   const needsCode = await second.page.request.get("/api/v1/withdrawals");
@@ -57,7 +68,7 @@ test("an admin must set up two-factor, then enter a valid code at every sign-in"
 
   // A code works once: a third sign-in cannot reuse the one just spent.
   const third = await signedIn(browser, admin);
-  await third.page.goto("/admin/security");
+  await openAdmin(third.page, "/admin/security");
   await third.page.getByPlaceholder("123456").fill(device.lastCode);
   await third.page.getByRole("button", { name: "Verify" }).click();
   await expect(third.page.getByText("That code is not right")).toBeVisible();
