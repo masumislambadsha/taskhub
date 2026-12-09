@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { approveWorker, db, register, signedIn, unique } from "./helpers";
+import { adminSignedIn, approveWorker, register, signedIn, unique } from "./helpers";
+
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 
 /** Roadmap 5.1: switching language keeps you on the same page and is remembered. */
 test("the login page switches to Bangla in place and remembers it", async ({ page }) => {
@@ -28,7 +30,7 @@ test("the browser's language is used when there is no cookie", async ({ browser 
 });
 
 test("the registration and password-reset pages follow the chosen language", async ({ page, context }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/register");
   await expect(page.getByRole("heading", { name: "টাস্কহাবে যোগ দিন" })).toBeVisible();
   await page.goto("/forgot-password");
@@ -42,7 +44,7 @@ test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ b
     const user = await register(request, role);
     if (role === "worker") await approveWorker(user.email);
     const { context, page } = await signedIn(browser, user);
-    await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+    await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
     await page.goto(`/${role}/dashboard`);
     await expect(page.getByText("আবার স্বাগতম").first()).toBeVisible();
     await expect(page.getByText("সারসংক্ষেপ").or(page.getByText("পারফরম্যান্স")).first()).toBeVisible();
@@ -51,7 +53,7 @@ test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ b
 });
 
 test("the landing page follows the chosen language, including the FAQ", async ({ page, context }) => {
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("মাইক্রো টাস্ক করে আয় করুন");
   await expect(page.getByText("আমি আমার আয় কীভাবে উত্তোলন করব?")).toBeVisible();
@@ -63,7 +65,7 @@ test("the worker submissions page follows the chosen language", async ({ browser
   const user = await register(request, "worker");
   await approveWorker(user.email);
   const { context, page } = await signedIn(browser, user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/submissions");
   await expect(page.getByRole("heading", { name: "আমার সাবমিশন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "অপেক্ষমাণ" })).toBeVisible();
@@ -94,7 +96,7 @@ test("the worker task list and task page follow the chosen language", async ({ b
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/tasks");
   await expect(page.getByText("আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন").first()).toBeVisible();
   await page.goto(`/worker/tasks/${task._id}`);
@@ -107,7 +109,7 @@ test("the worker earnings, withdrawals and confirmation pages follow the chosen 
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/earnings");
   await expect(page.getByRole("heading", { name: "আয়ের পোর্টাল" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "সাম্প্রতিক কয়েন লেনদেন" })).toBeVisible();
@@ -122,7 +124,7 @@ test("the worker earnings, withdrawals and confirmation pages follow the chosen 
 test("the worker verification and settings pages follow the chosen language", async ({ browser, request }) => {
   const worker = await register(request, "worker");
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/verification");
   await expect(page.getByRole("heading", { name: "যাচাইকরণ" })).toBeVisible();
   await expect(page.getByText("১. আপনার সম্পর্কে").first()).toBeVisible();
@@ -137,7 +139,7 @@ test("the worker profile page follows the chosen language", async ({ browser, re
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/profile");
   await expect(page.getByRole("heading", { name: "দক্ষতার ব্যাজ" })).toBeVisible();
   await expect(page.getByText("নতুন", { exact: true }).first()).toBeVisible();
@@ -150,7 +152,7 @@ test("the messages page follows the chosen language", async ({ browser, request 
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/messages");
   await expect(page.getByRole("heading", { name: "বার্তা" })).toBeVisible();
   await expect(page.getByText("এখনও কোনো কথোপকথন নেই").first()).toBeVisible();
@@ -174,7 +176,7 @@ test("the buyer task list, task page and submissions page follow the chosen lang
   });
   expect(created.status(), await created.text()).toBe(201);
   const task = await created.json();
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/buyer/tasks");
   await expect(page.getByRole("heading", { name: "আমার টাস্ক" })).toBeVisible();
   await page.goto(`/buyer/tasks/${task._id}`);
@@ -189,7 +191,7 @@ test("the buyer task list, task page and submissions page follow the chosen lang
 test("the buyer coins, payments, disputes and profile pages follow the chosen language", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const { context, page } = await signedIn(browser, buyer);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/buyer/coins");
   await expect(page.getByRole("heading", { name: "কয়েন কিনুন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "এখনই কিনুন" }).first()).toBeVisible();
@@ -220,7 +222,7 @@ test("the buyer new-task, edit and bulk-upload pages follow the chosen language"
     headers: { "idempotency-key": unique("task") },
   });
   const task = await created.json();
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/buyer/tasks/new");
   await expect(page.getByRole("heading", { name: "নতুন টাস্ক পোস্ট করুন" })).toBeVisible();
   await expect(page.getByText("এআই দিয়ে লিখুন (ঐচ্ছিক)").first()).toBeVisible();
@@ -236,7 +238,7 @@ test("the shared worker widgets follow the chosen language", async ({ browser, r
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
   const { context, page } = await signedIn(browser, worker);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/dashboard");
   await expect(page.getByLabel("নোটিফিকেশন").first()).toBeVisible();
   await expect(page.getByText("আপনার স্তর: নতুন").first()).toBeVisible();
@@ -265,8 +267,8 @@ test("the public task list and task page follow the chosen language", async ({ b
   const task = await created.json();
   await context.close();
 
-  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const visitor = await browser.newContext({ baseURL: BASE_URL });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await visitor.newPage();
   await p.goto("/tasks");
   await expect(p.getByRole("heading", { name: "আপনার পরবর্তী টাস্ক খুঁজুন" })).toBeVisible();
@@ -281,8 +283,8 @@ test("the public task list and task page follow the chosen language", async ({ b
 });
 
 test("the public leaderboard follows the chosen language", async ({ browser }) => {
-  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const visitor = await browser.newContext({ baseURL: BASE_URL });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await visitor.newPage();
   await p.goto("/leaderboard");
   await expect(p.getByText("সেরা আয়কারীরা").first()).toBeVisible();
@@ -292,8 +294,8 @@ test("the public leaderboard follows the chosen language", async ({ browser }) =
 });
 
 test("the public contact page follows the chosen language", async ({ browser }) => {
-  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const visitor = await browser.newContext({ baseURL: BASE_URL });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await visitor.newPage();
   await p.goto("/contact");
   await expect(p.getByRole("heading", { name: "আপনার প্রকল্প নিয়ে কথা বলা যাক" })).toBeVisible();
@@ -303,8 +305,8 @@ test("the public contact page follows the chosen language", async ({ browser }) 
 });
 
 test("the public support page follows the chosen language", async ({ browser }) => {
-  const visitor = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const visitor = await browser.newContext({ baseURL: BASE_URL });
+  await visitor.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await visitor.newPage();
   await p.goto("/support");
   await expect(p.getByText("সাহায্য করতে পারি?").first()).toBeVisible();
@@ -314,7 +316,7 @@ test("the public support page follows the chosen language", async ({ browser }) 
 });
 
 test("the FAQ follows the chosen language and no longer makes the removed claims", async ({ browser }) => {
-  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const en = await browser.newContext({ baseURL: BASE_URL });
   const e = await en.newPage();
   await e.goto("/faq");
   await e.getByRole("button", { name: /Workers|For Workers/ }).first().click();
@@ -324,8 +326,8 @@ test("the FAQ follows the chosen language and no longer makes the removed claims
   await expect(e.getByText("thousands of dollars")).toHaveCount(0);
   await en.close();
 
-  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const bn = await browser.newContext({ baseURL: BASE_URL });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await bn.newPage();
   await p.goto("/faq");
   await expect(p.getByText("আমাদের কাছে উত্তর আছে।").first()).toBeVisible();
@@ -335,7 +337,7 @@ test("the FAQ follows the chosen language and no longer makes the removed claims
 });
 
 test("the How it works page follows the chosen language and no longer shows the unbacked payout time", async ({ browser }) => {
-  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const en = await browser.newContext({ baseURL: BASE_URL });
   const e = await en.newPage();
   await e.goto("/how-it-works");
   await expect(e.getByText("Withdrawal confirmation link").first()).toBeVisible();
@@ -343,8 +345,8 @@ test("the How it works page follows the chosen language and no longer shows the 
   await expect(e.getByText("Average processing time")).toHaveCount(0);
   await en.close();
 
-  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const bn = await browser.newContext({ baseURL: BASE_URL });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await bn.newPage();
   await p.goto("/how-it-works");
   await expect(p.getByText("নকশায় সহজ।").first()).toBeVisible();
@@ -354,15 +356,15 @@ test("the How it works page follows the chosen language and no longer shows the 
 });
 
 test("the About page follows the chosen language and no longer shows made-up usage figures", async ({ browser }) => {
-  const en = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const en = await browser.newContext({ baseURL: BASE_URL });
   const e = await en.newPage();
   await e.goto("/about");
   await expect(e.getByText("Withdrawal confirmation link").first()).toBeVisible();
   for (const gone of ["10K+", "3K+", "500+", "Tasks Completed", "Active Workers"]) await expect(e.getByText(gone)).toHaveCount(0);
   await en.close();
 
-  const bn = await browser.newContext({ baseURL: "http://localhost:3100" });
-  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const bn = await browser.newContext({ baseURL: BASE_URL });
+  await bn.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   const p = await bn.newPage();
   await p.goto("/about");
   await expect(p.getByText("আমাদের গল্প").first()).toBeVisible();
@@ -371,10 +373,8 @@ test("the About page follows the chosen language and no longer shows made-up usa
 });
 
 test("the admin dashboard and outbox follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-bn");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/dashboard");
   await expect(page.getByRole("heading", { name: "অ্যাডমিন ড্যাশবোর্ড" })).toBeVisible();
   await expect(page.getByText("মোট কর্মী").first()).toBeVisible();
@@ -384,10 +384,8 @@ test("the admin dashboard and outbox follow the chosen language", async ({ brows
 });
 
 test("the admin withdrawals and tasks pages follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-bn-2");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/withdrawals");
   await expect(page.getByRole("heading", { name: "উত্তোলন ব্যবস্থাপনা" })).toBeVisible();
   await expect(page.getByText("উত্তোলনের অনুরোধ দেখুন").first()).toBeVisible();
@@ -398,10 +396,8 @@ test("the admin withdrawals and tasks pages follow the chosen language", async (
 });
 
 test("the admin worker-applications, fraud, audit and submissions pages follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-bn2");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/worker-applications");
   await expect(page.getByText("ওয়ার্কার আবেদন").first()).toBeVisible();
   await page.goto("/admin/fraud");
@@ -416,10 +412,8 @@ test("the admin worker-applications, fraud, audit and submissions pages follow t
 });
 
 test("the admin activity, profile and categories pages follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-bn3");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/activity");
   await expect(page.getByRole("heading", { name: "কার্যকলাপের লগ" })).toBeVisible();
   await expect(page.getByText("সাম্প্রতিক কার্যকলাপ").first()).toBeVisible();
@@ -433,10 +427,8 @@ test("the admin activity, profile and categories pages follow the chosen languag
 });
 
 test("the admin users and stats pages follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-g5");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? BASE_URL }]);
   await page.goto("/admin/users");
   await expect(page.getByRole("heading", { name: "ব্যবহারকারী ব্যবস্থাপনা" })).toBeVisible();
   await expect(page.getByText("সব ভূমিকা").first()).toBeVisible();
@@ -449,10 +441,8 @@ test("the admin users and stats pages follow the chosen language", async ({ brow
 });
 
 test("the admin payment events, payments and disputes pages follow the chosen language", async ({ browser, request }) => {
-  const user = await register(request, "buyer", "admin-pay-bn");
-  await (await db()).collection("users").updateOne({ email: user.email }, { $set: { role: "admin" } });
-  const { context, page } = await signedIn(browser, { ...user, role: "admin" } as unknown as typeof user);
-  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: "http://localhost:3100" }]);
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/payment-events");
   await expect(page.getByRole("heading", { name: "পেমেন্ট ইভেন্ট" })).toBeVisible();
   await expect(page.getByText("শুধু যেসব ইভেন্টে জমা হয়নি").first()).toBeVisible();
