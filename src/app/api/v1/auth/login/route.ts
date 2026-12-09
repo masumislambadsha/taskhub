@@ -5,6 +5,7 @@ import { authorizeCredentials, LoginRateLimited } from "@/lib/credentials-login"
 import { rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
 import { apiError } from "@/lib/api-errors";
+import { rejectOversizedBody } from "@/lib/body-limits";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -18,6 +19,8 @@ function getJwtSalt(): string {
  * would let anyone guess passwords without limit.
  */
 export async function POST(req: NextRequest) {
+  const tooLarge = rejectOversizedBody(req);
+  if (tooLarge) return tooLarge;
   try {
     const text = await req.text();
     let body: unknown = {};

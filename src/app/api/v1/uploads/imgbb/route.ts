@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
 import { apiError } from "@/lib/api-errors";
+import { rejectOversizedBody } from "@/lib/body-limits";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -37,6 +38,9 @@ function sniffImageType(b: Uint8Array): string | null {
 }
 
 export async function POST(req: NextRequest) {
+  // Before anything reads the body: `formData()` would buffer all of it.
+  const tooLarge = rejectOversizedBody(req);
+  if (tooLarge) return tooLarge;
   const session = await auth();
   const user = session?.user as { id?: string; role?: string } | undefined;
   if (!user?.id) {

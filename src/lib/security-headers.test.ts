@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, securityHeaders } from "./security-headers";
+import { contentSecurityPolicy, generateNonce, securityHeaders } from "./security-headers";
 
 const dir = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
 
@@ -31,16 +31,51 @@ describe("content security policy", () => {
     expect(dir(dev, "connect-src")).toContain("ws://localhost:*");
   });
 
+  it("allows only scripts with the request's nonce, and never 'unsafe-inline' for scripts", () => {
+    const nonce = generateNonce();
+    const csp = contentSecurityPolicy({ production: true, nonce });
+    const script = dir(csp, "script-src");
+    expect(script).toBe(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`);
+    expect(script).not.toContain("unsafe-inline");
+    expect(script).not.toContain("unsafe-eval");
+    // Without a nonce no inline script can run at all (not even a nonce-less fallback).
+    expect(dir(contentSecurityPolicy({ production: true }), "script-src")).toBe("script-src 'self'");
+  });
+
+  it("keeps style-src permissive on purpose (server-rendered style attributes cannot carry a nonce)", () => {
+    expect(dir(prod, "style-src")).toContain("'unsafe-inline'");
+  });
+
   it("ignores a socket URL that is not a URL", () => {
     expect(dir(contentSecurityPolicy({ production: true, socketUrl: "not a url" }), "connect-src")).not.toContain("not a url");
+  });
+});
+
+describe("nonce", () => {
+  it("is different on every call, long enough to be unguessable, and a valid base64 token", () => {
+    const seen = new Set(Array.from({ length: 200 }, () => generateNonce()));
+    expect(seen.size).toBe(200);
+    for (const n of seen) {
+      expect(n).toMatch(/^[A-Za-z0-9+/]{22}==$/); // 16 bytes
+      // Next.js rejects a nonce with characters that could break out of the attribute.
+      expect(n).not.toMatch(/[\s"'<>&;]/);
+    }
+  });
+
+  it("appears in the policy exactly once per call and differs between policies", () => {
+    const a = contentSecurityPolicy({ production: true, nonce: generateNonce() });
+    const b = contentSecurityPolicy({ production: true, nonce: generateNonce() });
+    expect(a).not.toBe(b);
+    expect(a.match(/'nonce-/g)).toHaveLength(1);
   });
 });
 
 describe("security headers", () => {
   const names = (production: boolean) => securityHeaders({ production }).map((h) => h.key);
 
-  it("always sends the framing, sniffing, referrer, permissions and CSP headers", () => {
-    for (const key of ["Content-Security-Policy", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]) {
+  it("always sends the framing, sniffing, referrer and permissions headers (the CSP is per request, in the proxy)", () => {
+    expect(names(true)).not.toContain("Content-Security-Policy");
+    for (const key of ["X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy"]) {
       expect(names(false)).toContain(key);
       expect(names(true)).toContain(key);
     }
