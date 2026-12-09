@@ -125,6 +125,14 @@ export async function adminSignedIn(browser: Browser, request: APIRequestContext
   const admin = await makeAdmin(request);
   const { context, page } = await signedIn(browser, admin);
   const { authenticator } = await enrollMfa(page.request);
+  // Signing in lands on /admin/dashboard, which sends an admin without two-factor on to /admin/security. That chain may
+  // still be running when enrolment finishes, and if it lands later it interrupts the test's next navigation. Let it
+  // settle, then open the dashboard (retrying if a navigation is interrupted) so the caller starts from a settled page.
+  await page.waitForLoadState("networkidle");
+  await expect(async () => {
+    await page.goto("/admin/dashboard");
+    await expect(page).toHaveURL(/\/admin\/dashboard/, { timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
   return { admin, context, page, authenticator };
 }
 
