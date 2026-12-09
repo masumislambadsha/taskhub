@@ -16,18 +16,33 @@ npm run test:e2e -- --repeat-each=10   # a flakiness check
 - `main-flow.spec.ts`: a buyer posts a task (50 coins, 30 held in escrow); a new worker sees the verification banner and is refused on the server until approved; the worker submits proof through the form; the buyer approves; the worker's balance rises by exactly the reward and approving again changes nothing.
 - `chat.spec.ts`: two browsers; the message arrives live, the sender sees two blue ticks when the other tab has it open, the other person shows as online, a reply arrives without reloading, and closing the tab shows "Last seen".
 - `accounts.spec.ts`: two accounts on one device are not flagged, a third is flagged against the others; the same Gmail inbox (dots, `+tag`) cannot register twice.
+- `admin-mfa.spec.ts`: an admin with only a password is sent to the two-factor setup page and the API answers `MFA_SETUP_REQUIRED`; enrolling through the page (manual key, six-digit code, then the recovery codes are shown) opens the admin area; the secret is stored encrypted, not as the key the authenticator holds; a new sign-in is shut out until a valid code is entered, and a wrong code is refused.
+- `withdrawal.spec.ts`: a worker requests a withdrawal, confirms it from the emailed link (read from the fake mail service below), an admin approves and then marks it paid; statuses, balances and the worker's notifications are checked.
+- `disputes.spec.ts`: two tests. The admin decides for the worker (the held reward is paid from escrow, the buyer's overturned count and the worker's won count rise) and for the buyer (no payout, the slot reopens, the worker's lost count rises). Each person is told in their own words, and deciding twice is refused.
+- `rate-limit.spec.ts`: the sixth sign-in attempt is refused with the wait, in English and in Bangla, and the token sign-in API answers 429 with `Retry-After` and a readable message.
+- `topup.spec.ts`: a buyer buys 150 coins through the fake Stripe API and the coins arrive exactly once (the app checks the session with the API before crediting, as with the real one).
+- `linked-accounts.spec.ts`: three accounts through the real sign-up form in one browser share a device ID, the third is flagged, and an admin bans the group from the fraud screen.
+- `i18n.spec.ts`: the Bangla pages (public, worker, buyer and admin screens) show Bangla headings and digits; the admin tests sign in with two-factor.
 
 ## What is not covered, and shortcuts taken
 
-- The admin screens need two-factor, which the e2e stack turns off (`MFA_ENFORCED=false`), so approving a worker is done in the database instead of through the admin page. The admin 2FA flow, withdrawals with the emailed link, auto-approve timing, disputes and the rate-limit message have no browser test yet.
-- Buyer top-up through a fake payment provider does not exist; buyers start with 50 coins. Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
+- Admin two-factor is now ON in the e2e stack, as in production: `adminSignedIn` (in `e2e/helpers.ts`) makes an admin by changing the role in the database, signs in through the form and enrols two-factor through the app's own endpoints. Approving a **worker** is still done in the database (`approveWorker`), not through the admin page. Auto-approve timing (`AUTO_APPROVE_AFTER_MS`) has no browser test yet.
+- Buyer top-up runs against a fake Stripe API that the runner starts (see below), not the real Stripe; bKash and SSLCommerz have no fake. Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
 - The nightly real Stripe test-mode payment is not set up.
 
 ## Notes from building them
 
+**Fake services.** `e2e/run.ts` starts two small servers next to the app. A fake Resend API keeps every email in memory (the app is pointed at it with `RESEND_BASE_URL`, so the real email code runs and tests read the mail with `mailTo()`), and a fake Stripe API implements only what buyer top-up uses. The Stripe address is honoured by `src/lib/stripe.ts` only when `E2E_STRIPE_API_URL` is set, the key starts with `sk_test_` and the address is plain-HTTP loopback with a port; a live key can never be redirected (`src/lib/stripe.test.ts`), and the variable is set nowhere except the runner. Their ports default to the web port plus 2 and plus 3 (`E2E_MAIL_PORT`, `E2E_STRIPE_PORT`).
+
+**Ports and base URL.** Set `E2E_WEB_PORT` and `E2E_SOCKET_PORT` to run beside another stack; specs that set cookies read `E2E_BASE_URL` instead of assuming port 3100.
+
+**The runner used to leave servers behind.** It started the app through `npx` and killed only that child, so the `next-server` grandchild kept running with the port and a database that was already gone; the next run's health check then reached that stale server and every request answered 500, or timed out at five minutes. Each service now runs in its own process group and the group is killed (`killTree` in `e2e/run.ts`); two back-to-back runs were checked to work.
+
 Each simulated person gets their own `X-Real-IP`, as real people have, so the per-IP login limit (30 per 15 minutes) is not shared between them; the limits stay switched on. Data is unique per run, so repeats and reruns do not depend on each other.
 
 ## Results
+
+All 12 spec files (43 tests) were run together once against a production build (`E2E_BUILD=1`) on the machine this was written on: 43 passed in 1.9 minutes. That run was not repeated, so there is still no repeat count or CI history for the newer specs. The paragraph below is the earlier measurement of the first three specs.
 
 Run 10 times in a row (`--repeat-each=10`, 30 test runs) against the dev server on the machine this was built on: 30 passed. Against a production build, one run of all three passed. CI runs them once per push; no CI history exists yet, so the "10 in a row in CI" target is not met or measured.
 
