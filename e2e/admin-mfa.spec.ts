@@ -10,7 +10,7 @@ test("an admin must set up two-factor, then enter a valid code at every sign-in"
 
   // First sign-in: the password works, but the admin area stays closed until two-factor exists.
   const first = await signedIn(browser, admin);
-  await first.page.goto("/admin/dashboard");
+  await first.page.goto("/admin/dashboard", { waitUntil: "commit" });
   await expect(first.page).toHaveURL(/\/admin\/security/);
   await expect(first.page.getByRole("heading", { name: "Set up two-factor" })).toBeVisible();
   const setupRequired = await first.page.request.get("/api/v1/withdrawals");
@@ -35,7 +35,7 @@ test("an admin must set up two-factor, then enter a valid code at every sign-in"
 
   // A new sign-in (a new session) has the right password and is still shut out until a code is entered.
   const second = await signedIn(browser, admin);
-  await second.page.goto("/admin/dashboard");
+  await second.page.goto("/admin/dashboard", { waitUntil: "commit" });
   await expect(second.page).toHaveURL(/\/admin\/security/);
   await expect(second.page.getByRole("heading", { name: "Enter your code" })).toBeVisible();
   const needsCode = await second.page.request.get("/api/v1/withdrawals");
