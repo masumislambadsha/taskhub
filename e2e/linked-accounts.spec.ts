@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { db, PASSWORD, register, signedIn, unique, userDoc } from "./helpers";
+import { adminSignedIn, db, PASSWORD, signedIn, register, unique, userDoc } from "./helpers";
 
 /**
  * One person making several accounts in one browser (roadmap 3.2), through the real sign-up form:
@@ -57,9 +57,9 @@ test("accounts made in one browser share a device ID, the third is flagged, and 
   await expect.poll(flags).toBe(2); // the third account is flagged against each of the others
 
   // An admin bans the group from the fraud screen.
-  const adminUser = await register(request, "worker", "linkedadmin");
-  await (await db()).collection("users").updateOne({ email: adminUser.email }, { $set: { role: "admin" } });
-  const admin = await signedIn(browser, { ...adminUser, role: "admin" as never });
+  const a = await adminSignedIn(browser, request);
+  const adminUser = a.admin;
+  const admin = { page: a.page, context: a.context };
   await admin.page.goto("/admin/fraud");
   const row = admin.page.locator("tr", { hasText: people[2].name }).first();
   await expect(row).toBeVisible();
