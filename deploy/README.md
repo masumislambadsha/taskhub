@@ -403,5 +403,5 @@ RESTORE_URI="mongodb+srv://.../taskhub_restore_test" ./scripts/restore-mongo.sh 
 MONGODB_URI="mongodb+srv://.../taskhub_restore_test" npm run ledger:reconcile
 ```
 
-The restore is only proven when the reconcile report says `ok`. The script refuses a `RESTORE_URI` equal to
-`MONGODB_URI` unless `I_KNOW_THIS_IS_PRODUCTION=yes` is set. Write the date of the last successful drill here: _not yet done_.
+The restore is only proven when the reconcile report says `ok`. The script restores the archive's database (`RESTORE_SOURCE_DB`, default `taskhub`) into the database named in `RESTORE_URI`, refuses a `RESTORE_URI` with no database name, and fails if `mongorestore` reports 0 documents (an earlier version restored nothing and still exited 0). It also refuses a `RESTORE_URI` equal to
+`MONGODB_URI` unless `I_KNOW_THIS_IS_PRODUCTION=yes` is set. Date of the last successful drill: **2026-12-09, local only**: real scripts and real `mongodump` and `mongorestore`, a stand-in `aws` command that copies to a directory (no real bucket), into a second fresh MongoDB server; 353,702 documents (187 MB), backup 1.5 s, restore 5.9 s, reconcile `ok` on the restored copy ([docs/local-measurements.md](../docs/local-measurements.md)). The drill against the real bucket and the real Atlas cluster is still not done.
