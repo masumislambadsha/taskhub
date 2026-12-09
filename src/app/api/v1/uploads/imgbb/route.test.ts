@@ -40,6 +40,19 @@ describe("POST /api/v1/uploads/imgbb", () => {
     authMock.mockReset();
   });
 
+  it("refuses a request that declares a body over the limit before reading it", async () => {
+    const req = upload(PNG);
+    const headers = new Headers(req.headers);
+    headers.set("content-length", String(7 * 1024 * 1024));
+    const formData = vi.fn();
+    const big = new NextRequest(req.url, { method: "POST", headers, body: await req.arrayBuffer() });
+    big.formData = formData;
+    const res = await POST(big);
+    expect(res.status).toBe(413);
+    expect(formData).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("refuses an anonymous upload and never calls imgbb", async () => {
     authMock.mockResolvedValue(null);
     const res = await POST(upload(PNG));

@@ -1,0 +1,14 @@
+# Accepted findings for the container image scan (the `image-scan` job in .github/workflows/ci.yml).
+#
+# The scan fails on any HIGH or CRITICAL vulnerability that has a fix available. A finding goes
+# here only when it cannot be fixed by updating the base image or a dependency, or when it does
+# not apply to how the image is used. Every entry needs:
+#   id          the CVE or advisory id
+#   statement   why it is accepted (what was checked, and by whom)
+#   expired_at  a review date; Trivy stops ignoring the finding after it, so the scan fails
+#               again until someone looks and renews or removes the entry
+#   paths       (optional) limit the entry to one package path
+# `npm run audit:gate` has its own list for npm advisories (security/audit-allowlist.json).
+#
+# Empty on purpose: the scan had not been run when this file was written.
+vulnerabilities: []

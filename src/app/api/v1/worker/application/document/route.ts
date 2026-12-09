@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { rejectOversizedBody } from "@/lib/body-limits";
 import { uploadDocument } from "@/lib/worker-verification";
 import { apiError } from "@/lib/api-errors";
 
 /** Uploads the ID document (image or PDF) or the selfie (image) into private storage. `?kind=id|selfie`, multipart field `file`. */
 export async function POST(req: NextRequest) {
+  // Before anything reads the body: `formData()` would buffer all of it.
+  const tooLarge = rejectOversizedBody(req);
+  if (tooLarge) return tooLarge;
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const kind = new URL(req.url).searchParams.get("kind");
