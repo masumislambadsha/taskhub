@@ -67,3 +67,6 @@ monitoring/secrets/
 .claude/worktrees/
 playwright-report/
 test-results/
+load/.work-sessions.json
+load/chat-users.csv
+.deploy/
