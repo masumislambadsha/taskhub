@@ -9,11 +9,12 @@ import { PASSWORD, register, unique } from "./helpers";
 async function tryPassword(page: Page, email: string, password: string) {
   await page.getByPlaceholder("you@example.com").fill(email);
   await page.getByPlaceholder("••••••••").fill(password);
-  // A click before the page is hydrated is a plain form submit and never makes this request, so the wait has its own
-  // short timeout: a real problem fails in seconds instead of running into the five-minute test limit.
+  // The wait has its own short timeout, so a real problem fails in seconds instead of running into the five-minute test limit.
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/auth/callback/credentials"), { timeout: 30_000 }),
-    page.locator("form button[type=submit]").click(),
+    // Enter in the password field, not a click on the button: after a few failures the error toasts stack on top of
+    // the button and a click lands on a toast.
+    page.getByPlaceholder("••••••••").press("Enter"),
   ]);
 }
 
