@@ -3,11 +3,15 @@
 #   docker compose -f compose.yml -f compose.loadtest.yml --profile loadtest run --rm k6 run /load/browse.js
 # Use a fake payment provider and a throwaway database. Never load test Stripe or bKash.
 services:
+  # EARNING_CAPS: the per-level daily earning cap would stop the load test's workers after a few submissions
+  # (a new worker may earn only a few tasks' worth per day), so it is lifted here and nowhere else.
   web1:
+    environment: { EARNING_CAPS: "1000000,1000000,1000000,1000000" }
     deploy:
       resources:
         limits: { cpus: "1.0", memory: 1g }
   web2:
+    environment: { EARNING_CAPS: "1000000,1000000,1000000,1000000" }
     deploy:
       resources:
         limits: { cpus: "1.0", memory: 1g }

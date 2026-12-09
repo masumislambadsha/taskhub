@@ -1,22 +1,29 @@
 # Artillery "chat" scenario: many Socket.io clients sending messages.
-# Needs a token per user (see load/README.md). Run:
+# Needs a token per user: `npm run load:work-setup` then `npm run load:chat-setup` (see load/README.md). Run:
 #   docker compose --profile loadtest run --rm artillery run /load/chat.yml
 config:
   target: "{{ $processEnvironment.SOCKET_URL }}"
-  engines:
-    socketio-v3: {}
   socketio:
     transports: ["websocket"]
   phases:
-    - { duration: 30, arrivalRate: 5, name: warm up }
-    - { duration: 60, arrivalRate: 20, name: sustained }
+    # A virtual user lives about 20 seconds (20 messages, one per second), so 5 arrivals per second is about 100
+    # connected sockets and 100 messages per second. Keep the number of simultaneous users at or below the rows in
+    # chat-users.csv: two sockets of the same user share the server's limit of 20 messages per 10 seconds.
+    - { duration: 20, arrivalRate: 2, name: warm up }
+    - { duration: 60, arrivalRate: 5, name: sustained }
   payload:
     path: "./chat-users.csv" # token,conversationId,taskId,receiverId
     fields: [token, conversationId, taskId, receiverId]
   ensure:
     maxErrorRate: 1
 scenarios:
-  - engine: socketio-v3
+  - engine: socketio # built into Artillery 2 (socket.io-client v4); there is no "socketio-v3" engine
+    # The realtime server reads the identity only from the signed token in the handshake. It is set here, not under
+    # config.socketio: Artillery 2.0.21 renders the config once at start, when {{ token }} is still unknown, and
+    # sends an empty `auth`; scenario-level options are rendered per virtual user.
+    socketio:
+      auth:
+        token: "{{ token }}"
     flow:
       - emit:
           channel: "join:conversation"

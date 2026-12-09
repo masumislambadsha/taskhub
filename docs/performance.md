@@ -43,3 +43,16 @@ The wallet history query already had a good index from the ledger work, and the 
 ## Caveats
 
 In-memory MongoDB on a 4-core VM, not production hardware, with data that fits in memory. Absolute times will differ; the documents-examined column is the stable evidence. Unused indexes were not audited (that needs a few days of real traffic and `$indexStats`).
+
+## Load test on a sandbox VM (k6, through Nginx)
+
+The "count" row above (every list request also counts the open tasks) turned out to be the main cost under load. Measured with k6 on the Docker stack (2 web containers of 1 CPU, 10,000 open tasks, MongoDB 9.0.8, all on one shared 4-CPU, 15.7 GB sandbox VM, not production hardware; one run per level, 60 s each, p95 threshold 300 ms):
+
+| | 1 web container | 2 web containers |
+|---|---|---|
+| Before: highest passing level | 225 requests/s (p95 210 ms) | 380 requests/s (p95 183 ms) |
+| Before: first failing level | 238 requests/s (p95 442 ms) | 400 requests/s (p95 455 ms) |
+| After the 15 s Redis cache of the list pages: highest passing level | 327 requests/s (p95 94 ms) | 589 requests/s (p95 32 ms) |
+| After: first failing level | 324 requests/s (p95 583 ms) | 637 requests/s (p95 357 ms) |
+
+MongoDB CPU at the 2-container levels: about 104 to 116% before, 6 to 7% after. Full tables, the work and chat scenarios, and the method: [local-measurements.md](local-measurements.md). The cache means a new task can take up to 15 s to appear in the public list.
