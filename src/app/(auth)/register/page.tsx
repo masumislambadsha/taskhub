@@ -11,6 +11,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
+import { useValidationText } from "@/lib/use-validation-text";
 import { getDeviceId } from "@/lib/device-id";
 import { useTranslations } from "next-intl";
 
@@ -49,6 +50,7 @@ const Divider = ({ label = "or" }: { label?: string }) => (
 function RegisterForm() {
   const t = useTranslations("auth.register");
   const errorText = useApiError();
+  const v = useValidationText();
   const router = useRouter();
   const params = useSearchParams();
   const [step, setStep] = useState(params.get("role") ? 2 : 1);
@@ -231,7 +233,7 @@ function RegisterForm() {
               placeholder={t("namePlaceholder")}
             />
             {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
+              <p className="text-red-500 text-xs mt-1">{v(errors.name.message)}</p>
             )}
           </div>
 
@@ -247,7 +249,7 @@ function RegisterForm() {
             />
             {errors.email && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.email.message}
+                {v(errors.email.message)}
               </p>
             )}
           </div>
@@ -277,7 +279,7 @@ function RegisterForm() {
             </div>
             {errors.password && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.password.message}
+                {v(errors.password.message)}
               </p>
             )}
           </div>
@@ -307,7 +309,7 @@ function RegisterForm() {
             </div>
             {errors.confirmPassword && (
               <p className="text-red-500 text-xs mt-1">
-                {errors.confirmPassword.message}
+                {v(errors.confirmPassword.message)}
               </p>
             )}
           </div>

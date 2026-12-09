@@ -7,6 +7,7 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
 import { hashResetToken } from "@/lib/reset-token";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Sends a reset link. The answer is the same whether or not the address has an account (and
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!email || email.length > 254) {
-    return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    return apiError("EMAIL_REQUIRED", 400);
   }
 
   const [byIp, byEmail] = await Promise.all([consume("password_reset_ip", clientIp(req.headers)), consume("password_reset", email)]);

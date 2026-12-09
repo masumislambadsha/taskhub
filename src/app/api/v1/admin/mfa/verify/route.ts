@@ -5,6 +5,7 @@ import { verifyMfa } from "@/lib/mfa";
 import { mfaConfigError, readCode, requireMfaSubject } from "@/lib/mfa-route";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Checks an authenticator code or a recovery code. This both finishes login
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   const subject = requireMfaSubject(session);
   if (!subject.ok) return subject.response;
   const code = await readCode(req);
-  if (!code) return NextResponse.json({ error: "A code is required" }, { status: 400 });
+  if (!code) return apiError("VALIDATION_FAILED", 400, { error: "A code is required" });
   // Shared by every instance, on top of the lockout stored with the credential.
   const limit = await consume("mfa", subject.userId);
   if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);

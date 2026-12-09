@@ -8,13 +8,15 @@ import { drainOutboxQuietly } from "@/lib/outbox";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withIdempotency } from "@/lib/idempotency";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import type { ErrorCode } from "@/lib/error-codes";
+import { apiError } from "@/lib/api-errors";
 
 /** A worker's disputes, or a buyer's disputes about their rejections. */
 export async function GET() {
   const session = await auth();
   const role = session?.user?.role;
   if (!session || (role !== "worker" && role !== "buyer"))
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   await connectDB();
   const disputes = await Dispute.find(
     role === "worker" ? { workerId: session.user.id } : { buyerId: session.user.id },
@@ -31,13 +33,13 @@ export async function GET() {
   });
 }
 
-const ERRORS: Record<string, [string, number]> = {
-  not_found: ["Not found", 404],
-  window_closed: ["The time to appeal this rejection has ended", 409],
-  already_disputed: ["This rejection has already been appealed", 409],
-  statement_too_short: ["Explain why the rejection is unfair (at least 30 characters)", 400],
-  too_many_open: ["You can have at most 3 appeals open at once", 409],
-  invalid_evidence: ["Evidence must be up to 5 image links", 400],
+const ERRORS: Record<string, [ErrorCode, number]> = {
+  not_found: ["NOT_FOUND", 404],
+  window_closed: ["APPEAL_WINDOW_CLOSED", 409],
+  already_disputed: ["ALREADY_APPEALED", 409],
+  statement_too_short: ["APPEAL_TOO_SHORT", 400],
+  too_many_open: ["TOO_MANY_APPEALS", 409],
+  invalid_evidence: ["INVALID_EVIDENCE", 400],
 };
 
 export const POST = withRequestLogging("/api/v1/disputes", async function POST(req: NextRequest) {
@@ -45,17 +47,17 @@ export const POST = withRequestLogging("/api/v1/disputes", async function POST(r
   const demo = refuseDemoAdmin(session);
   if (demo) return demo;
   if (!session || session.user.role !== "worker")
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   return withIdempotency(req, session.user.id, async () => {
     let body: { submissionId?: unknown; statement?: unknown; evidence?: unknown };
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+      return apiError("INVALID_JSON", 400);
     }
     if (typeof body.submissionId !== "string" || typeof body.statement !== "string")
-      return NextResponse.json({ error: "submissionId and statement are required" }, { status: 400 });
+      return apiError("VALIDATION_FAILED", 400, { error: "submissionId and statement are required" });
     const evidence = Array.isArray(body.evidence) ? body.evidence : [];
 
     await connectDB();
@@ -66,8 +68,8 @@ export const POST = withRequestLogging("/api/v1/disputes", async function POST(r
       evidence: evidence as string[],
     });
     if (!res.ok) {
-      const [error, status] = ERRORS[res.reason];
-      return NextResponse.json({ error }, { status });
+      const [code, status] = ERRORS[res.reason];
+      return apiError(code, status);
     }
 
     // The buyer's notice was queued with the appeal; send it now.

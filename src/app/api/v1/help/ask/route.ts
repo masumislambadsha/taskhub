@@ -5,13 +5,14 @@ import { connectDB } from "@/lib/db";
 import { answerQuestion, QUESTION_MAX_CHARS } from "@/lib/help/answer";
 import { rateLimitedResponse } from "@/lib/ratelimit";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { apiError } from "@/lib/api-errors";
 
 const body = z.object({ question: z.string().trim().min(3, "Ask a question").max(QUESTION_MAX_CHARS) });
 
 /** The help bot. Answers come only from the help articles, with citations, or it says it does not know. */
 export const POST = withRequestLogging("/api/v1/help/ask", async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid question" }, { status: 400 });
   await connectDB();
@@ -23,8 +24,8 @@ export const POST = withRequestLogging("/api/v1/help/ask", async function POST(r
       return rateLimitedResponse(out.retryAfterSeconds);
     case "disabled":
     case "budget":
-      return NextResponse.json({ error: "The help assistant is not available right now. You can contact support." }, { status: 503 });
+      return apiError("AI_UNAVAILABLE", 503, { error: "The help assistant is not available right now. You can contact support." });
     default:
-      return NextResponse.json({ error: "Something went wrong. Please try again or contact support." }, { status: 502 });
+      return apiError("AI_FAILED", 502, { error: "Something went wrong. Please try again or contact support." });
   }
 });

@@ -5,11 +5,12 @@ import { connectDB } from "@/lib/db";
 import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "@/lib/earning-limits";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import Submission from "@/models/Submission";
+import { apiError } from "@/lib/api-errors";
 
 /** What the worker may still take today (earned or waiting for review counts), and when it resets. */
 export async function GET() {
   const session = await auth();
-  if (!session || session.user.role !== "worker") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   await connectDB();
   const now = new Date();
   const level = await ensureTrustLevel(session.user.id);

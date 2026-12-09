@@ -7,6 +7,7 @@ import Task from "@/models/Task";
 import { TASK_CATEGORIES } from "@/lib/constants";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { apiError } from "@/lib/api-errors";
 
 async function seedDefaultCategories() {
   const count = await Category.countDocuments();
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
   await connectDB();
   const { name, icon } = await req.json();
   if (!name?.trim()) {
-    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    return apiError("NAME_REQUIRED", 400);
   }
   const existing = await Category.findOne({ name: name.trim() });
   if (existing) {

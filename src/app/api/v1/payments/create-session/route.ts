@@ -8,18 +8,19 @@ import { createBkashPayment } from "@/lib/bkash";
 import { initSSLCommerz } from "@/lib/sslcommerz";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
+import { apiError } from "@/lib/api-errors";
 
 export const POST = withRequestLogging("/api/v1/payments/create-session", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
   }
 
   return withIdempotency(req, session.user.id, async () => {
     const { packageId, gateway } = await req.json();
     const pkg = COIN_PACKAGES.find((p) => p.id === packageId);
     if (!pkg)
-      return NextResponse.json({ error: "Invalid package" }, { status: 400 });
+      return apiError("INVALID_PACKAGE", 400);
 
     await connectDB();
 
@@ -114,6 +115,6 @@ export const POST = withRequestLogging("/api/v1/payments/create-session", async 
       }
     }
 
-    return NextResponse.json({ error: "Invalid gateway" }, { status: 400 });
+    return apiError("INVALID_GATEWAY", 400);
   });
 });

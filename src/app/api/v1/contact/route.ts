@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import Contact from "@/models/Contact";
 import { contactSchema } from "@/lib/validators/contact";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
+import { apiError } from "@/lib/api-errors";
 
 /** The public contact form. Limited to 5 messages an hour per IP, so it cannot be used to flood the inbox. */
 export async function POST(req: NextRequest) {
@@ -13,10 +14,7 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid request body" },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_FAILED", 400, { error: "Invalid request body" });
   }
 
   const parsed = contactSchema.safeParse(body);

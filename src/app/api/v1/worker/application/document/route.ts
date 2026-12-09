@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { uploadDocument } from "@/lib/worker-verification";
+import { apiError } from "@/lib/api-errors";
 
 /** Uploads the ID document (image or PDF) or the selfie (image) into private storage. `?kind=id|selfie`, multipart field `file`. */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session || session.user.role !== "worker") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const kind = new URL(req.url).searchParams.get("kind");
-  if (kind !== "id" && kind !== "selfie") return NextResponse.json({ error: "kind must be id or selfie" }, { status: 400 });
+  if (kind !== "id" && kind !== "selfie") return apiError("VALIDATION_FAILED", 400, { error: "kind must be id or selfie" });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ error: "Attach a file" }, { status: 400 });
+  if (!(file instanceof File)) return apiError("FILE_REQUIRED", 400);
   await connectDB();
   const res = await uploadDocument(session.user.id, kind, Buffer.from(await file.arrayBuffer()));
   if (res.ok) return NextResponse.json({ ok: true });

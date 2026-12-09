@@ -5,11 +5,12 @@ import { refuseDemoAdmin } from "@/lib/roles";
 import User from "@/models/User";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET() {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   await connectDB();
   const [user, tasksPosted, workersHired] = await Promise.all([
@@ -28,14 +29,14 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   const session = await auth();
   if (!session)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("UNAUTHORIZED", 401);
 
   const refused = refuseDemoAdmin(session);
   if (refused) return refused;
 
   const { name, image, about } = await req.json();
   if (!name?.trim())
-    return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    return apiError("NAME_REQUIRED", 400);
 
   await connectDB();
   await User.findByIdAndUpdate(session.user.id, {

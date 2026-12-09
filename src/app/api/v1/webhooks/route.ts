@@ -3,10 +3,11 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { createEndpoint } from "@/lib/webhooks";
 import WebhookEndpoint from "@/models/WebhookEndpoint";
+import { apiError } from "@/lib/api-errors";
 
 export async function GET() {
   const session = await auth();
-  if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "buyer") return apiError("UNAUTHORIZED", 401);
   await connectDB();
   return NextResponse.json({ endpoints: await WebhookEndpoint.find({ userId: session.user.id }).sort({ createdAt: -1 }).select("url events active createdAt").lean() });
 }
@@ -14,9 +15,9 @@ export async function GET() {
 /** Registers an endpoint. The signing secret is in this answer only. The URL must be public https (no localhost or private addresses). */
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session || session.user.role !== "buyer") return apiError("UNAUTHORIZED", 401);
   const body = await req.json().catch(() => null);
-  if (typeof body?.url !== "string" || !Array.isArray(body?.events)) return NextResponse.json({ error: "Send a url and a list of events" }, { status: 400 });
+  if (typeof body?.url !== "string" || !Array.isArray(body?.events)) return apiError("VALIDATION_FAILED", 400, { error: "Send a url and a list of events" });
   await connectDB();
   const res = await createEndpoint(session.user.id, body.url, body.events.filter((e: unknown): e is string => typeof e === "string"));
   if (!res.ok) {

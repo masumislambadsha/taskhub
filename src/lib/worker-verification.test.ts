@@ -188,6 +188,7 @@ describe("deciding", () => {
     expect(stored?.workerReviewedBy).toBe("admin-1");
     expect(await AuditLog.countDocuments({ action: "worker_application.approved", targetId: applicationId })).toBe(1);
     expect(await Outbox.countDocuments({ idempotencyKey: `worker-application:${applicationId}:1:approved` })).toBe(1);
+    expect((await Outbox.findOne({ idempotencyKey: `worker-application:${applicationId}:1:approved` }))?.payload).toMatchObject({ key: "workerApproved" });
     expect(await decideApplication({ applicationId, decision: "rejected", reason: "changed my mind", ctx: adminCtx })).toEqual({ ok: false, reason: "not_pending" });
     expect(await AuditLog.countDocuments({ targetType: "worker_application" })).toBe(1);
   });
@@ -199,6 +200,7 @@ describe("deciding", () => {
     expect(await decideApplication({ applicationId, decision: "rejected", reason: "The ID photo is cut off", ctx: adminCtx })).toEqual({ ok: true });
     expect(await workerStatusOf(String(w._id))).toBe("rejected");
     expect((await User.findById(w._id).lean())?.workerRejectionReason).toBe("The ID photo is cut off");
+    expect((await Outbox.findOne({ idempotencyKey: `worker-application:${applicationId}:1:rejected` }))?.payload).toMatchObject({ key: "workerRejected", params: { reason: "The ID photo is cut off" } });
     expect((await WorkerApplication.findOne({ userId: w._id }).lean())?.purgeAfter).toBeInstanceOf(Date);
     expect(await decideApplication({ applicationId: "nope", decision: "approved", ctx: adminCtx })).toEqual({ ok: false, reason: "not_found" });
   });

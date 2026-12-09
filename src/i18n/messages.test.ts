@@ -17,7 +17,7 @@ function flatten(o: Record<string, unknown>, prefix = ""): Record<string, string
   }
   return out;
 }
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join(",");
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort().join(",");
 
 describe("message files", () => {
   const e = flatten(en);
