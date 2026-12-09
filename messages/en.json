@@ -1886,7 +1886,10 @@
     "this": "this",
     "other": "other",
     "dismiss": "Dismiss",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "banGroup": "Ban group and freeze withdrawals",
+    "banGroupConfirm": "Suspend every account linked to {name} through these flags and freeze their open withdrawals? No money moves: the coins stay reserved until a withdrawal is rejected. Admin accounts are skipped. This is recorded in the audit log.",
+    "banned": "{suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen"
   },
   "adminAudit": {
     "title": "Audit Log",
