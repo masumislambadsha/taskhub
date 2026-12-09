@@ -51,6 +51,15 @@ ARG GIT_SHA=
 ENV NODE_ENV=production \
     WORKER_HEALTH_PORT=4100 \
     GIT_SHA=$GIT_SHA
+# Runtime hardening, found by the image scan (the CI `image-scan` job): patch the base image's OS packages (the
+# scan's first run reported fixed HIGH findings in libpam, libzstd and zlib), and remove npm. This image only runs
+# `node`, and npm ships its own copies of tar, pacote, sigstore, cross-spawn and others that the scan reports but
+# nothing here ever executes. The healthcheck and CMD use `node`, so nothing at runtime needs npm.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist/worker ./dist/worker
 USER node
@@ -68,6 +77,15 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
     GIT_SHA=$GIT_SHA
+# Runtime hardening, found by the image scan (the CI `image-scan` job): patch the base image's OS packages (the
+# scan's first run reported fixed HIGH findings in libpam, libzstd and zlib), and remove npm. This image only runs
+# `node`, and npm ships its own copies of tar, pacote, sigstore, cross-spawn and others that the scan reports but
+# nothing here ever executes. The healthcheck and CMD use `node`, so nothing at runtime needs npm.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

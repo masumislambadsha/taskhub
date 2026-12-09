@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { receivePaymentEvent } from "@/lib/payments/events";
 import { logger } from "@/lib/logger";
+import { rejectOversizedBody } from "@/lib/body-limits";
 
 const BASE = process.env.NEXTAUTH_URL!;
 
 export async function POST(req: NextRequest) {
+  const tooLarge = rejectOversizedBody(req);
+  if (tooLarge) return tooLarge;
   try {
     const formData = await req.formData();
     const data = Object.fromEntries(formData) as Record<string, string>;
