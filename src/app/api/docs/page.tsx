@@ -1,6 +1,8 @@
 import { buildOpenApi } from "@/lib/openapi/build";
 
-export const dynamic = "force-static";
+// Rendered per request, not at build time: a prerendered page cannot carry the per-request nonce that the
+// Content-Security-Policy requires on Next.js's own scripts, and without them the page never leaves its loading state.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "TaskHub API" };
 
 type Op = { tags: string[]; summary: string; description?: string; parameters?: Array<{ name: string; in: string; description?: string }>; requestBody?: { content: Record<string, { schema: unknown }> }; security: unknown[] };

@@ -3,8 +3,12 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { receivePaymentEvent, stripePayload } from "@/lib/payments/events";
 import { withRequestLogging } from "@/lib/with-request-logging";
+import { rejectOversizedBody } from "@/lib/body-limits";
 
 export const POST = withRequestLogging("/api/v1/payments/stripe/webhook", async function POST(req: NextRequest) {
+  // Public endpoint: refuse a huge body before reading it, then check the signature.
+  const tooLarge = rejectOversizedBody(req);
+  if (tooLarge) return tooLarge;
   const body = await req.text();
   const sig = req.headers.get("stripe-signature")!;
 
