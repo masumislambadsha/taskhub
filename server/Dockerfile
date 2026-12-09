@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # TaskHub realtime server (Express + Socket.io). Plain JavaScript, no build step.
-FROM node:22-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3001
