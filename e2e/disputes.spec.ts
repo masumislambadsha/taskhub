@@ -93,10 +93,13 @@ test("admin decides for the worker: the reward is paid from escrow and the buyer
   expect(after.buyer.history.overturnedRate).toBe(1);
 
   // Both people are told, and deciding again is refused (nothing is paid twice).
-  for (const who of [s.w, s.b]) {
+  for (const [who, text] of [
+    [s.w, "decided the dispute in your favour"],
+    [s.b, "decided the dispute in the worker's favour"],
+  ] as const) {
     await expect
       .poll(async () => (await notificationsOf(who.page)).map((n) => n.message), { timeout: 30_000 })
-      .toEqual(expect.arrayContaining([expect.stringContaining("decided the dispute in the worker's favour")]));
+      .toEqual(expect.arrayContaining([expect.stringContaining(text)]));
   }
   const twice = await s.a.page.request.post(`/api/v1/admin/disputes/${s.disputeId}/decide`, {
     data: { winner: "buyer", note: "Trying to flip the decision." },
@@ -133,10 +136,13 @@ test("admin decides for the buyer: no payout, the slot reopens and the worker's 
   expect(after.worker.history.disputes).toEqual({ won: 0, lost: 1, withdrawn: 0 });
   expect(after.buyer.history.disputes).toEqual({ overturned: 0, upheld: 1, withdrawn: 0 });
 
-  for (const who of [s.w, s.b]) {
+  for (const [who, text] of [
+    [s.w, "decided the dispute in the buyer's favour"],
+    [s.b, "decided the dispute in your favour"],
+  ] as const) {
     await expect
       .poll(async () => (await notificationsOf(who.page)).map((n) => n.message), { timeout: 30_000 })
-      .toEqual(expect.arrayContaining([expect.stringContaining("decided the dispute in the buyer's favour")]));
+      .toEqual(expect.arrayContaining([expect.stringContaining(text)]));
   }
 
   for (const c of [s.b, s.w, s.a]) await c.context.close();
