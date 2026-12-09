@@ -23,11 +23,29 @@ const secret = "e2e-secret-e2e-secret-e2e-secret-123456";
 const children: ChildProcess[] = [];
 
 function start(name: string, cmd: string, args: string[], env: Record<string, string>): ChildProcess {
-  const p = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  const p = spawn(cmd, args, { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], detached: true });
   p.stdout?.on("data", (d) => process.env.E2E_VERBOSE && process.stdout.write(`[${name}] ${d}`));
   p.stderr?.on("data", (d) => process.env.E2E_VERBOSE && process.stderr.write(`[${name}] ${d}`));
   children.push(p);
   return p;
+}
+
+/**
+ * Stops a service and everything it started. The app is launched through `npx`, so killing only the child left the
+ * `next-server` grandchild running: it kept the port, with a database that was already gone, and the next run's health
+ * check then hit that stale server and saw 500s. Each service runs in its own process group, so the group is killed.
+ */
+function killTree(c: ChildProcess, signal: NodeJS.Signals): void {
+  try {
+    if (c.pid) process.kill(-c.pid, signal);
+    else c.kill(signal);
+  } catch {
+    try {
+      c.kill(signal);
+    } catch {
+      // already gone
+    }
+  }
 }
 
 async function waitFor(url: string, ms = 180_000): Promise<void> {
@@ -167,7 +185,7 @@ async function startFakeStripe(): Promise<void> {
 
 function stopAll() {
   for (const s of servers) s.close();
-  for (const c of children) c.kill("SIGKILL");
+  for (const c of children) killTree(c, "SIGKILL");
 }
 for (const sig of ["SIGINT", "SIGTERM", "exit"] as const) process.on(sig, () => stopAll());
 
@@ -217,7 +235,7 @@ async function main() {
     pw.on("exit", (c) => resolve(c ?? 1));
   });
 
-  for (const c of children) c.kill("SIGTERM");
+  for (const c of children) killTree(c, "SIGTERM");
   for (const s of servers) s.close();
   await mongod.stop();
   process.exit(code);
@@ -225,6 +243,6 @@ async function main() {
 
 main().catch((e) => {
   console.error(e);
-  for (const c of children) c.kill("SIGTERM");
+  for (const c of children) killTree(c, "SIGTERM");
   process.exit(1);
 });
