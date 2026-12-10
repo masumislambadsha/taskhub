@@ -63,9 +63,9 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     submissions: redactEmailFields(
       submissions.map((s) => {
-        const { aiCheck, ...rest } = s as typeof s & { aiCheck?: { badge: string | null; problems: string[] } };
+        const { aiCheck, ...rest } = s as typeof s & { aiCheck?: { badge: string | null; problems: string[]; usernameCheck?: string; detectedUsername?: string | null; statedUsername?: string | null } };
         if (session.user.role !== "buyer") return rest; // workers never see the AI check
-        return { ...rest, possibleDuplicateProof: flagged.has(String(s._id)), aiBadge: aiCheck?.badge ?? null, aiProblems: aiCheck?.badge === "problem" ? aiCheck.problems : [] };
+        return { ...rest, possibleDuplicateProof: flagged.has(String(s._id)), aiBadge: aiCheck?.badge ?? null, aiProblems: aiCheck?.badge === "problem" ? aiCheck.problems : [], aiUsernameMismatch: aiCheck?.usernameCheck === "mismatch" ? { visible: aiCheck.detectedUsername ?? "", stated: aiCheck.statedUsername ?? "" } : null };
       }),
       ["workerEmail"],
       session.user,

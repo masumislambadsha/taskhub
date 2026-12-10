@@ -86,4 +86,31 @@ describe("fraud flag routes", () => {
     expect(results.map((r) => r.status).sort()).toEqual([200, 404]);
     expect(await AuditLog.countDocuments({ targetType: "fraud_flag" })).toBe(1);
   });
+
+  it("lists a task policy flag with the task title, the category and the reason", async () => {
+    const Task = (await import("@/models/Task")).default;
+    const task = await Task.create({
+      title: "Five star review please",
+      details: "Write a fake review for my shop",
+      buyerId: oid(),
+      buyerName: "B",
+      buyerEmail: "b@x.test",
+      requiredWorkers: 1,
+      payableAmount: 5,
+      completionDate: new Date(),
+      submissionInfo: "Screenshot of the review",
+    });
+    await FraudFlag.create({
+      userId: task.buyerId,
+      taskId: task._id,
+      type: "task_policy",
+      severity: "medium",
+      evidence: { policyCategory: "fake_reviews", policyReason: "Asks for a fake review.", confidence: 0.8 },
+    });
+    const body = await (await GET(new NextRequest("http://x/api"))).json();
+    expect(body.flags).toHaveLength(1);
+    expect(body.flags[0]).toMatchObject({ type: "task_policy", taskTitle: "Five star review please", submission: null, evidence: { policyCategory: "fake_reviews" } });
+    const id = body.flags[0]._id;
+    expect((await patch(id, { status: "dismissed" })).status).toBe(200);
+  });
 });

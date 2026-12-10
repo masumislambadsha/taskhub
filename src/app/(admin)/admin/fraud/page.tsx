@@ -16,13 +16,14 @@ interface SubInfo {
 }
 interface Flag {
   _id: string;
-  type: "duplicate_proof" | "shared_device" | "self_dealing";
+  type: "duplicate_proof" | "shared_device" | "self_dealing" | "task_policy";
   accountLevel?: boolean;
   severity: "low" | "medium" | "high";
   createdAt: string;
   userName: string | null;
   otherUserName: string | null;
-  evidence: { distance?: number; sameWorker?: boolean; role?: "copy" | "original"; accounts?: number };
+  taskTitle?: string | null;
+  evidence: { distance?: number; sameWorker?: boolean; role?: "copy" | "original"; accounts?: number; usernamesDiffer?: boolean; policyCategory?: string; policyReason?: string };
   submission: SubInfo | null;
   otherSubmission: SubInfo | null;
 }
@@ -99,11 +100,13 @@ export default function AdminFraudPage() {
                       <span className="block text-xs text-primary/40">{f.evidence.role === "original" ? t("earlier") : t("later")}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">{f.submission?.taskTitle ?? "-"}</td>
+                  <td className="px-4 py-3">{f.submission?.taskTitle ?? f.taskTitle ?? "-"}</td>
                   <td className="px-4 py-3">
-                    {f.evidence.sameWorker ? t("ownEarlier") : f.otherUserName}
+                    {f.type === "task_policy" ? t(`policyCategory.${f.evidence.policyCategory ?? "other"}`) : f.evidence.sameWorker ? t("ownEarlier") : f.otherUserName}
                     <span className="block text-xs text-primary/40">
-                      {f.type === "shared_device"
+                      {f.type === "task_policy"
+                        ? f.evidence.policyReason
+                        : f.type === "shared_device"
                         ? t("accounts", { count: f.evidence.accounts ?? 0 })
                         : f.type === "self_dealing"
                           ? t("selfDealing")
@@ -111,6 +114,7 @@ export default function AdminFraudPage() {
                             ? t("identical")
                             : t("bitsDiffer", { distance: n(f.evidence.distance ?? 0), bits: n(64) })}
                     </span>
+                    {f.evidence.usernamesDiffer && <span className="block text-xs text-amber-700">{t("usernamesDiffer")}</span>}
                   </td>
                   <td className="px-4 py-3 space-x-2">
                     {f.submission?.proofImageUrl && (

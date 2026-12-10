@@ -26,6 +26,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
   scheduleAiProofCheck: vi.fn(async () => true),
   scheduleWorkerPrereview: vi.fn(async () => true),
   scheduleEmbedTask: vi.fn(async () => true),
+  scheduleAiTaskPolicy: vi.fn(async () => false),
   scheduleDisputeWindow: vi.fn(async () => true),
   cancelDisputeWindow: vi.fn(async () => undefined),
   cancelAutoApprove: vi.fn(async () => undefined),
@@ -209,7 +210,7 @@ describe("real handler output matches the documented response schemas", () => {
 
     as(buyer, "buyer");
     const theirs = await check("GET /api/v1/submissions", await run(subsGet, req("/api/v1/submissions")));
-    expect(theirs.submissions[0]).toMatchObject({ possibleDuplicateProof: false, aiBadge: null, aiProblems: [] });
+    expect(theirs.submissions[0]).toMatchObject({ possibleDuplicateProof: false, aiBadge: null, aiProblems: [], aiUsernameMismatch: null });
     expect(theirs.submissions[0]).not.toHaveProperty("workerEmail"); // the buyer does not get the worker's email
     const rejected = await check("PATCH /api/v1/submissions/{id}/status", await run(statusPatch, req("/x", { method: "PATCH", body: { action: "reject", reason: "Not what I asked for" } }), CTX({ id: sub._id })));
     expect(rejected.status).toBe("rejected");

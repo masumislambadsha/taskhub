@@ -15,6 +15,7 @@ import { emitWebhookEvent } from "@/lib/webhooks";
 import { submissionEventData } from "@/lib/submission-actions";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { runProofCheck } from "@/lib/ai/proof-check";
+import { runTaskPolicyCheck } from "@/lib/ai/task-policy";
 import { recomputeStaleTrust } from "@/lib/trust-data";
 import { checkSubmissionProof, sweepUnhashedProofs } from "@/lib/fraud/duplicate-proof";
 import { notifyOverdueDisputes } from "@/lib/dispute-sla";
@@ -32,6 +33,7 @@ import {
   OUTBOX_EVERY_MS,
   PROOF_HASH_JOB,
   AI_PROOF_CHECK_JOB,
+  AI_TASK_POLICY_JOB,
   AI_WORKER_PREREVIEW_JOB,
   EMBED_TASK_JOB,
   AUTO_APPROVE_QUEUE,
@@ -117,6 +119,13 @@ async function runAutoApproveJob(job: Job): Promise<unknown> {
     if (!id) return { skipped: "no submissionId" };
     const res = await runProofCheck(id);
     if (res.status === "failed") throw new Error(`AI proof check failed: ${res.reason}`);
+    return { status: res.status };
+  }
+  if (job.name === AI_TASK_POLICY_JOB) {
+    const id = (job.data as { taskId?: string }).taskId;
+    if (!id) return { skipped: "no taskId" };
+    const res = await runTaskPolicyCheck(id);
+    if (res.status === "failed") throw new Error(`AI task policy check failed: ${res.reason}`);
     return { status: res.status };
   }
   if (job.name === AI_WORKER_PREREVIEW_JOB) {

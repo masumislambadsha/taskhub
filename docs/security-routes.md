@@ -99,7 +99,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/tasks/draft` | POST | session |  |
 | `/api/v1/tasks/reco-events` | POST | session |  |
 | `/api/v1/tasks/recommended` | GET | session |  |
-| `/api/v1/tasks` | GET,POST | GET public, POST buyer session | GET lists open tasks to anyone (buyer emails are redacted for other users); POST needs a buyer, is idempotent and funds the task in a ledger transaction. |
+| `/api/v1/tasks` | GET,POST | GET public, POST buyer session | GET lists open tasks to anyone (buyer emails are redacted for other users); POST needs a buyer, is idempotent and funds the task in a ledger transaction. When AI is configured it also queues an `ai-task-policy` job (roadmap 3.6) that never delays or blocks the post and shows the buyer nothing; a flagged task only gets an open `task_policy` fraud flag for admin review. Tests: `task-policy.test.ts`. |
 | `/api/v1/tasks/search` | GET | session |  |
 | `/api/v1/uploads/imgbb` | POST | session |  |
 | `/api/v1/user/change-password` | POST | session |  |

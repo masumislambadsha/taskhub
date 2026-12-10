@@ -79,7 +79,7 @@ export async function blockReason(referral: Pick<IReferralDoc, "referrerId" | "r
   if (users.length < 2) return "account_missing";
   if (users.some((u) => u.status !== "active")) return "account_suspended";
 
-  const flagged = await FraudFlag.exists({ userId: { $in: [a, b] }, status: { $in: ["open", "confirmed"] } });
+  const flagged = await FraudFlag.exists({ userId: { $in: [a, b] }, type: { $ne: "task_policy" }, status: { $in: ["open", "confirmed"] } });
   if (flagged) return "fraud_flag";
   const linked = await FraudFlag.exists({ status: { $ne: "dismissed" }, type: { $in: ["shared_device", "self_dealing"] }, $or: [{ userId: a, "evidence.otherUserId": b }, { userId: b, "evidence.otherUserId": a }] });
   if (linked) return "linked_accounts";

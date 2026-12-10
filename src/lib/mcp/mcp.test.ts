@@ -22,6 +22,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
   scheduleAiProofCheck: vi.fn(async () => true),
   scheduleWorkerPrereview: vi.fn(async () => true),
   scheduleEmbedTask: vi.fn(async () => true),
+  scheduleAiTaskPolicy: vi.fn(async () => false),
   scheduleDisputeWindow: vi.fn(async () => true),
   cancelDisputeWindow: vi.fn(async () => undefined),
   cancelAutoApprove: vi.fn(async () => undefined),
