@@ -488,3 +488,20 @@ test("server error codes and form validation sentences show in Bangla, and the A
   await expect(settings.getByText("আপনার বর্তমান পাসওয়ার্ড সঠিক নয়।").first()).toBeVisible();
   await ctx.close();
 });
+
+test("the public help and blog pages follow the chosen language", async ({ browser }) => {
+  const context = await browser.newContext();
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  const page = await context.newPage();
+  await page.goto("/help");
+  await expect(page.getByText("সাহায্য", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("কয়েন ও দাম").first()).toBeVisible();
+  // A help article is shown from its Bangla file, with Bangla digits.
+  await page.goto("/help/withdrawals");
+  await expect(page.getByText("ন্যূনতম পরিমাণ ও সীমা").first()).toBeVisible();
+  await expect(page.getByText("২০০ কয়েন").first()).toBeVisible();
+  await page.goto("/blog");
+  await expect(page.getByText("আধুনিক টাস্ক অর্থনীতির জন্য কিছু কথা").first()).toBeVisible();
+  await expect(page.getByText("বিশেষ লেখা").first()).toBeVisible();
+  await context.close();
+});

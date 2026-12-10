@@ -2352,5 +2352,29 @@
       "safety": "Safety, fraud and accounts",
       "faq": "Frequently asked questions"
     }
+  },
+  "blog": {
+    "badge": "TaskHub Blog",
+    "title": "Insights for the modern task economy",
+    "subtitle": "Practical guides for workers, buyers, and anyone building a career around flexible digital work.",
+    "englishOnly": "The articles are written in English.",
+    "featured": "Featured",
+    "readTime": "{minutes} min read",
+    "readArticle": "Read article",
+    "read": "Read",
+    "by": "By the TaskHub team",
+    "allArticles": "All articles",
+    "keyTakeaways": "Key takeaways",
+    "ctaTitle": "Ready to put this into practice?",
+    "ctaBody": "Create a free TaskHub account and start today.",
+    "getStarted": "Get Started",
+    "moreToRead": "More to read",
+    "tags": {
+      "Workers": "Workers",
+      "Guides": "Guides",
+      "Buyers": "Buyers",
+      "Finance": "Finance",
+      "Community": "Community"
+    }
   }
 }
