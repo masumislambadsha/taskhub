@@ -5,7 +5,7 @@ direct path is blocked. The server only passes the signals; nothing is recorded 
 
 ## How a call goes
 
-1. Either person taps the call buttons in a conversation. They show only while the other person is online, and the
+1. Either person taps the call buttons in the header of an open conversation (Messages page, reached from a task's "Message Buyer" link or the conversation list). The buttons are always shown so that calls can be found, but they are disabled, with a hint, unless the other person is online, and the
    server only allows a call when **both people have already sent a message** in that conversation.
 2. The browser asks for the microphone (and camera) *before* ringing, so a refusal never rings the other person.
 3. The realtime server (`server/lib/calls.js`) marks both people busy (in Redis, so it holds across instances) and
