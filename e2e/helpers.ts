@@ -37,11 +37,11 @@ export async function login(page: Page, user: TestUser): Promise<void> {
 }
 
 /** A signed-in browser context for the user (each role gets its own, so sessions never mix). */
-export async function signedIn(browser: Browser, user: TestUser): Promise<{ context: BrowserContext; page: Page }> {
+export async function signedIn(browser: Browser, user: TestUser, opts: { baseURL?: string } = {}): Promise<{ context: BrowserContext; page: Page }> {
   // Every simulated person gets their own IP, as real people have, so the per-IP login limit is
   // not shared between them. The limits themselves stay switched on.
   const ip = `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${1 + (randomBytes(1)[0] % 250)}`;
-  const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": ip } });
+  const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": ip }, ...(opts.baseURL ? { baseURL: opts.baseURL } : {}) });
   const page = await context.newPage();
   await login(page, user);
   return { context, page };

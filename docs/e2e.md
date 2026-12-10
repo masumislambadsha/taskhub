@@ -22,13 +22,19 @@ npm run test:e2e -- --repeat-each=10   # a flakiness check
 - `rate-limit.spec.ts`: the sixth sign-in attempt is refused with the wait, in English and in Bangla, and the token sign-in API answers 429 with `Retry-After` and a readable message.
 - `topup.spec.ts`: a buyer buys 150 coins through the fake Stripe API and the coins arrive exactly once (the app checks the session with the API before crediting, as with the real one).
 - `linked-accounts.spec.ts`: three accounts through the real sign-up form in one browser share a device ID, the third is flagged, and an admin bans the group from the fraud screen.
+- `auto-approve.spec.ts`: a worker submits, nobody reviews, the buyer's list counts down, and at the end of the window the BullMQ worker approves it: the submission is `approved` by `system`, the worker is paid exactly once (balances, one `submission_payout` ledger transaction with the `approve:<id>` key, one audit entry), the worker and the buyer are each notified once, and a late manual approval is refused. It takes about 1.7 minutes (window 90 s, `E2E_AUTO_APPROVE_AFTER_MS`).
+- `linked-accounts.spec.ts` also checks the device cookie: the server's httpOnly `th_device` cookie wins over a different `x-device-id` header, which only serves clients with no cookie.
 - `i18n.spec.ts`: the Bangla pages (public, worker, buyer and admin screens) show Bangla headings and digits; the admin tests sign in with two-factor.
 
 ## What is not covered, and shortcuts taken
 
-- Admin two-factor is now ON in the e2e stack, as in production: `adminSignedIn` (in `e2e/helpers.ts`) makes an admin by changing the role in the database, signs in through the form and enrols two-factor through the app's own endpoints. Approving a **worker** is still done in the database (`approveWorker`), not through the admin page. Auto-approve timing (`AUTO_APPROVE_AFTER_MS`) has no browser test yet.
+- Admin two-factor is now ON in the e2e stack, as in production: `adminSignedIn` (in `e2e/helpers.ts`) makes an admin by changing the role in the database, signs in through the form and enrols two-factor through the app's own endpoints. Approving a **worker** is still done in the database (`approveWorker`), not through the admin page. Auto-approve is tested in the browser only against the second stack described below; the main stack has no queue.
 - Buyer top-up runs against a fake Stripe API that the runner starts (see below), not the real Stripe; bKash and SSLCommerz have no fake. Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
 - The nightly real Stripe test-mode payment is not set up.
+
+## The auto-approve stack
+
+With `E2E_BUILD=1` (or `E2E_AUTO_APPROVE=1`; `E2E_AUTO_APPROVE=0` turns it off and the spec is skipped) the runner also starts `redis-server` (needs the binary on the path; CI installs it with apt) on port web+11, the BullMQ worker (`src/worker/index.ts`, health port web+12) and a second `next start` on port web+10, all on the same database, with `REDIS_URL` and `AUTO_APPROVE_AFTER_MS=90000`. The main app keeps no `REDIS_URL` and the 72-hour window, so the other specs behave as before; this was checked by the full suite passing with the switch on. It needs the production build because two dev servers cannot share one `.next` folder. The worker's tolerance means the job can fire up to 60 s before the exact time, which the spec allows for. Not done: the stack is not run with the dev server.
 
 ## Notes from building them
 

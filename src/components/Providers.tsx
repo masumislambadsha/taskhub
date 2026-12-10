@@ -8,26 +8,18 @@ import { Toaster } from "react-hot-toast";
 import { useEffect, useState } from "react";
 import { registerServiceWorker } from "@/lib/push-client";
 import SmoothScroll from "./SmoothScroll";
-import axios from "axios";
-import { getDeviceId } from "@/lib/device-id";
-
-// Every API call carries this browser's device ID, for the multiple-account checks.
-let deviceHeaderInstalled = false;
-function installDeviceHeader() {
-  if (deviceHeaderInstalled || typeof window === "undefined") return;
-  deviceHeaderInstalled = true;
-  axios.interceptors.request.use((config) => {
-    config.headers.set("x-device-id", getDeviceId());
-    return config;
-  });
-}
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  installDeviceHeader();
   const [queryClient] = useState(() => new QueryClient());
   // The service worker (offline page, push) is only installed in production builds.
   useEffect(() => {
     if (process.env.NODE_ENV === "production") void registerServiceWorker();
+    // The device ID used to live in local storage; it is now an httpOnly cookie the server sets.
+    try {
+      window.localStorage.removeItem("taskhub-device-id");
+    } catch {
+      // storage blocked: nothing to remove
+    }
   }, []);
 
   return (
