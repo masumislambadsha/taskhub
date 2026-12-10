@@ -949,7 +949,9 @@
     "reasonLabel": "Reason for rejection (optional)",
     "reasonPlaceholder": "Tell the worker why their submission was rejected…",
     "reject": "Reject",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "aiUsername": "Username differs",
+    "aiUsernameHint": "The screenshot seems to show \"{visible}\", but the worker wrote \"{stated}\". The AI can misread names, so look at the screenshot yourself. You still decide."
   },
   "buyerCoins": {
     "paid": "Payment successful! Coins added.",
@@ -1962,7 +1964,8 @@
     "type": {
       "duplicate_proof": "Duplicate proof",
       "shared_device": "Shared device",
-      "self_dealing": "Self-dealing"
+      "self_dealing": "Self-dealing",
+      "task_policy": "Task policy"
     },
     "earlier": "earlier submission",
     "later": "later submission",
@@ -1977,7 +1980,16 @@
     "confirm": "Confirm",
     "banGroup": "Ban group and freeze withdrawals",
     "banGroupConfirm": "Suspend every account linked to {name} through these flags and freeze their open withdrawals? No money moves: the coins stay reserved until a withdrawal is rejected. Admin accounts are skipped. This is recorded in the audit log.",
-    "banned": "{suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen"
+    "banned": "{suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen",
+    "usernamesDiffer": "The two screenshots show different usernames, so this may be an honest look-alike (severity lowered)",
+    "policyCategory": {
+      "fake_reviews": "Fake reviews or ratings",
+      "account_farming": "Creating or farming accounts",
+      "illegal": "Illegal",
+      "harassment": "Harassment",
+      "platform_tos": "Breaks another platform's terms",
+      "other": "Other policy concern"
+    }
   },
   "adminAudit": {
     "title": "Audit Log",
@@ -2452,7 +2464,8 @@
       "task-writer": "Task writer",
       "worker-prereview": "Worker pre-review",
       "help-bot": "Help bot",
-      "navigator": "Navigator"
+      "navigator": "Navigator",
+      "task-policy": "Task policy check"
     }
   }
 }

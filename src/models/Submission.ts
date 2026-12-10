@@ -20,6 +20,10 @@ export interface ISubmissionDoc extends Document {
     problems: string[];
     requirements?: Array<{ requirement: string; met: boolean; evidence: string }>;
     detectedUsername?: string | null;
+    /** The handle the worker stated in their answer or links, as read by the model. */
+    statedUsername?: string | null;
+    /** The server's comparison of the two names. A signal for the buyer and admins only. */
+    usernameCheck?: "match" | "mismatch" | "unknown";
     model: string;
     checkedAt: Date;
   };

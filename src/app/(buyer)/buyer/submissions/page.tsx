@@ -131,6 +131,14 @@ export default function BuyerSubmissionsPage() {
                           {t("aiProblem")}
                         </span>
                       )}
+                      {s.aiUsernameMismatch && (
+                        <span
+                          className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold align-middle"
+                          title={t("aiUsernameHint", { visible: s.aiUsernameMismatch.visible, stated: s.aiUsernameMismatch.stated })}
+                        >
+                          {t("aiUsername")}
+                        </span>
+                      )}
                       {s.possibleDuplicateProof && (
                         <span
                           className="ml-2 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-semibold align-middle"

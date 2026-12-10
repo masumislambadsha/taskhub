@@ -3,6 +3,7 @@ import { logger } from "@/lib/logger";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import { hammingDistance, hashImage, type ImageHashes } from "./image-hash";
+import { applyUsernameEvidence } from "./username-evidence";
 
 const log = logger.child({ module: "duplicate-proof" });
 
@@ -102,9 +103,10 @@ export type ProofCheckResult =
  * same worker reusing one screenshot is flagged as well. An exact file match is
  * high severity, a near match medium.
  *
- * Not done here: comparing the visible username (roadmap 3.5), so tasks where
- * everyone screenshots the same page can produce false flags; the strict
- * threshold keeps that rare.
+ * Usernames (roadmap 3.5): when the AI proof check has already read a different
+ * username in each screenshot, the flag is lowered to "low" (see username-evidence.ts);
+ * when it runs later it applies the same thing. With no AI check, or a name that
+ * could not be read, nothing changes, so look-alike proofs can still be flagged.
  */
 export async function checkSubmissionProof(
   submissionId: string,
@@ -152,7 +154,14 @@ export async function checkSubmissionProof(
       if (res.upsertedCount) flagsCreated++;
     }
   }
-  if (flagsCreated) log.info({ submissionId, matches: matches.length, flagsCreated }, "duplicate proof flagged");
+  if (flagsCreated) {
+    log.info({ submissionId, matches: matches.length, flagsCreated }, "duplicate proof flagged");
+    try {
+      await applyUsernameEvidence(submissionId);
+    } catch (err) {
+      log.warn({ err, submissionId }, "could not apply username evidence");
+    }
+  }
   return { status: "checked", hashes, matches, flagsCreated };
 }
 

@@ -1,4 +1,4 @@
-import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
+import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { cachedJson } from "@/lib/response-cache";
@@ -106,6 +106,8 @@ export const POST = withRequestLogging("/api/v1/tasks", async function POST(req:
     const task = created.task;
     // Embed it for semantic search in the worker; the sweep covers a lost job.
     await scheduleEmbedTask(String(task._id));
+    // The AI policy check runs in the worker (off unless AI is configured); the buyer never waits for it and never sees its result.
+    await scheduleAiTaskPolicy(String(task._id));
 
     return NextResponse.json(task, { status: 201 });
   });

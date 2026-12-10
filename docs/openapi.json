@@ -5264,6 +5264,30 @@
                               "type": "string"
                             }
                           },
+                          "aiUsernameMismatch": {
+                            "description": "Buyers only, in the list. Set when the username the AI read in the screenshot differs from the one the worker stated; a signal, never a decision.",
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "visible": {
+                                    "type": "string"
+                                  },
+                                  "stated": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "visible",
+                                  "stated"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"
@@ -5548,6 +5572,30 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "aiUsernameMismatch": {
+                      "description": "Buyers only, in the list. Set when the username the AI read in the screenshot differs from the one the worker stated; a signal, never a decision.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "visible": {
+                              "type": "string"
+                            },
+                            "stated": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "visible",
+                            "stated"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "createdAt": {
                       "type": "string",
@@ -9434,6 +9482,30 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "aiUsernameMismatch": {
+                      "description": "Buyers only, in the list. Set when the username the AI read in the screenshot differs from the one the worker stated; a signal, never a decision.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "visible": {
+                              "type": "string"
+                            },
+                            "stated": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "visible",
+                            "stated"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "createdAt": {
                       "type": "string",
