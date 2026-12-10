@@ -110,7 +110,7 @@ export default function WorkerProfileClient({
           ) : (
             <div className="w-24 h-24 rounded-full bg-white/10 ring-4 ring-white/20 flex items-center justify-center">
               <MdAccountCircle
-                className="text-white/50"
+                className="text-white/70"
                 style={{ fontSize: 48 }}
               />
             </div>
@@ -122,9 +122,9 @@ export default function WorkerProfileClient({
         <h1 className="font-headline text-xl font-extrabold text-white tracking-tight z-10">
           {currentName}
         </h1>
-        <p className="text-white/50 text-xs mt-1 z-10">{email}</p>
+        <p className="text-white/70 text-xs mt-1 z-10">{email}</p>
         <div className="flex gap-2 flex-wrap justify-center mt-3 z-10">
-          <span className="bg-secondary/20 text-secondary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
+          <span className="bg-secondary/20 text-mint px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
             {t(`levels.${level}`)}
           </span>
           {isTop && (
@@ -136,7 +136,7 @@ export default function WorkerProfileClient({
         {!editing && (
           <button
             onClick={() => setEditing(true)}
-            className="mt-5 z-10 flex items-center gap-1.5 text-xs font-semibold text-white/60 hover:text-white transition-colors"
+            className="mt-5 z-10 flex items-center gap-1.5 text-xs font-semibold text-white/70 hover:text-white transition-colors"
           >
             <MdEdit className="text-sm" />
             {t("edit")}
@@ -150,7 +150,7 @@ export default function WorkerProfileClient({
           <h3 className="font-bold text-primary text-sm mb-4">{t("edit")}</h3>
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-primary/60 mb-1">
+              <label className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("fullName")}
               </label>
               <input
@@ -161,23 +161,23 @@ export default function WorkerProfileClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-primary/60 mb-1">
+              <label className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("email")}
               </label>
               <input
                 type="email"
                 defaultValue={email}
                 disabled
-                className="w-full border border-primary/10 rounded-lg px-3 py-2.5 text-sm bg-background/60 text-primary/40 cursor-not-allowed"
+                className="w-full border border-primary/10 rounded-lg px-3 py-2.5 text-sm bg-background/60 text-primary/70 cursor-not-allowed"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-primary/60 mb-1">
+              <label className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-lg px-3 py-2.5 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-sm text-secondary" />
-                <span className="text-primary/50 text-xs truncate">
+                <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("upload")}
                 </span>
                 <input
@@ -215,7 +215,7 @@ export default function WorkerProfileClient({
                   setPreviewUrl(image);
                   setError(null);
                 }}
-                className="px-4 py-2.5 rounded-lg font-semibold text-sm text-primary/60 hover:bg-primary/5 transition-colors border border-primary/10"
+                className="px-4 py-2.5 rounded-lg font-semibold text-sm text-primary/70 hover:bg-primary/5 transition-colors border border-primary/10"
               >
                 {t("cancel")}
               </button>

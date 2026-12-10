@@ -32,7 +32,7 @@ function ConfirmForm() {
   }
 
   if (!id || !token) {
-    return <p className="text-sm text-primary/60">{t("incomplete")}</p>;
+    return <p className="text-sm text-primary/70">{t("incomplete")}</p>;
   }
   return (
     <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-primary/5 p-8 space-y-4">

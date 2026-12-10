@@ -86,7 +86,7 @@ function LoginForm() {
         <h1 className="font-headline text-2xl font-bold text-primary mb-2">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mb-8">
+        <p className="text-primary/70 text-sm mb-8">
           {t("subtitle")}
         </p>
 
@@ -97,7 +97,7 @@ function LoginForm() {
         )}
 
         <div className="mb-6">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary/40 mb-3">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary/70 mb-3">
             <MdPerson className="text-base" />
             {t("demo")}
           </p>
@@ -114,12 +114,12 @@ function LoginForm() {
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-primary/40 mt-2">
+          <p className="text-[11px] text-primary/70 mt-2">
             {t("demoHint")}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
               {t("email")}
@@ -158,7 +158,7 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
                 aria-label={showPassword ? t("hide") : t("show")}
               >
                 {showPassword ? (
@@ -188,7 +188,7 @@ function LoginForm() {
             <div className="w-full border-t border-primary/10" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-white px-3 text-xs text-primary/40">or</span>
+            <span className="bg-white px-3 text-xs text-primary/70">or</span>
           </div>
         </div>
 
@@ -217,7 +217,7 @@ function LoginForm() {
           {t("google")}
         </button>
 
-        <p className="text-center text-sm text-primary/60 mt-6">
+        <p className="text-center text-sm text-primary/70 mt-6">
           {t("noAccount")}{" "}
           <Link
             href="/register"

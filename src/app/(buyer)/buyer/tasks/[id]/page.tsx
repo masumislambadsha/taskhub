@@ -49,7 +49,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           <div className="flex items-center gap-3 mb-2">
             <Link
               href="/buyer/tasks"
-              className="text-primary/40 hover:text-primary transition-colors"
+              className="text-primary/70 hover:text-primary transition-colors"
             >
               <MdArrowBack className="text-xl" />
             </Link>
@@ -58,7 +58,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {task.title}
           </h1>
-          <p className="text-primary/50 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {t("posted", { date: formatDate(task.createdAt as unknown as string, locale) })} ·{" "}
             {t("deadlineOn", { date: formatDate(task.completionDate, locale) })}
           </p>
@@ -96,7 +96,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
               {n(s.value)}
             </div>
             <div
-              className={`text-xs mt-1 ${s.accent ? "text-white/60" : "text-primary/50"}`}
+              className={`text-xs mt-1 ${s.accent ? "text-white/70" : "text-primary/70"}`}
             >
               {s.label}
             </div>
@@ -137,7 +137,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
                 key={d.label}
                 className="flex justify-between items-center text-sm"
               >
-                <span className="text-primary/50">{d.label}</span>
+                <span className="text-primary/70">{d.label}</span>
                 <span className="font-semibold text-primary">{d.value}</span>
               </div>
             ))}
@@ -145,7 +145,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
 
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-6">
             <h2 className="font-bold text-primary mb-3">{t("description")}</h2>
-            <p className="text-sm text-primary/60 leading-relaxed">
+            <p className="text-sm text-primary/70 leading-relaxed">
               {task.details}
             </p>
           </div>
@@ -155,7 +155,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
               <h2 className="font-bold text-primary mb-3">
                 {t("instructions")}
               </h2>
-              <p className="text-sm text-primary/60 leading-relaxed">
+              <p className="text-sm text-primary/70 leading-relaxed">
                 {task.submissionInfo}
               </p>
             </div>
@@ -175,7 +175,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
               </Link>
             </div>
             {submissions.length === 0 ? (
-              <div className="p-10 text-center text-primary/40 text-sm">
+              <div className="p-10 text-center text-primary/70 text-sm">
                 {t("none")}
               </div>
             ) : (
@@ -189,7 +189,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
                       <p className="font-medium text-primary text-sm">
                         {s.workerName}
                       </p>
-                      <p className="text-xs text-primary/40 mt-0.5 truncate">
+                      <p className="text-xs text-primary/70 mt-0.5 truncate">
                         {s.details.slice(0, 80)}...
                       </p>
                       <p className="text-xs text-primary/30 mt-1">

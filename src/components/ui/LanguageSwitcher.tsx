@@ -32,7 +32,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
           disabled={pending}
           aria-pressed={l === locale}
           onClick={() => change(l)}
-          className={`px-2.5 py-1.5 transition-colors ${l === locale ? "bg-primary text-white" : "text-primary/70 hover:bg-primary/5"}`}
+          className={`px-2.5 py-1.5 transition-colors ${l === locale ? "bg-primary text-white" : "text-primary/80 hover:bg-primary/5"}`}
         >
           {LOCALE_NAMES[l]}
         </button>

@@ -82,7 +82,7 @@ export default async function LeaderboardPage() {
             <br />
             <span className="text-secondary/80">{t("titleAccent")}</span>
           </h1>
-          <p className="text-white/50 text-sm max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-sm max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
         </div>
@@ -111,7 +111,7 @@ export default async function LeaderboardPage() {
               <p className="font-bold text-primary text-xs sm:text-sm truncate">
                 {topWorkers[1].workerName}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-primary/40 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] text-primary/70 mt-0.5">
                 {t("tasks", { n: n(topWorkers[1].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
@@ -141,7 +141,7 @@ export default async function LeaderboardPage() {
               <p className="font-bold text-white text-sm truncate">
                 {topWorkers[0].workerName}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-white/40 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] text-white/70 mt-0.5">
                 {t("tasks", { n: n(topWorkers[0].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-sm">
@@ -150,7 +150,7 @@ export default async function LeaderboardPage() {
               <p className="text-[10px] sm:text-[11px] text-white/30">
                 {coinsToUsdWithdraw(topWorkers[0].totalCoins)}
               </p>
-              <span className="inline-block mt-3 bg-secondary/20 text-secondary text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+              <span className="inline-block mt-3 bg-secondary/20 text-mint text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                 {t("topEarner")}
               </span>
             </div>
@@ -174,7 +174,7 @@ export default async function LeaderboardPage() {
               <p className="font-bold text-primary text-xs sm:text-sm truncate">
                 {topWorkers[2].workerName}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-primary/40 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] text-primary/70 mt-0.5">
                 {t("tasks", { n: n(topWorkers[2].totalTasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
@@ -194,7 +194,7 @@ export default async function LeaderboardPage() {
           <h2 className="font-headline font-bold text-primary">
             {t("full")}
           </h2>
-          <span className="text-[11px] text-primary/40 font-medium">
+          <span className="text-[11px] text-primary/70 font-medium">
             {t("topCount", { n: n(topWorkers.length) })}
           </span>
         </div>
@@ -250,7 +250,7 @@ export default async function LeaderboardPage() {
                   <p className="font-bold text-primary text-sm truncate">
                     {w.workerName}
                   </p>
-                  <p className="text-xs text-primary/40">
+                  <p className="text-xs text-primary/70">
                     {t("approved", { n: n(w.totalTasks) })}
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export default async function LeaderboardPage() {
                   <p className="font-headline font-extrabold text-secondary text-sm">
                     {t("coins", { n: n(w.totalCoins) })}
                   </p>
-                  <p className="text-xs text-primary/40">
+                  <p className="text-xs text-primary/70">
                     {coinsToUsdWithdraw(w.totalCoins)}
                   </p>
                 </div>
@@ -270,7 +270,7 @@ export default async function LeaderboardPage() {
             {topWorkers.length === 0 && (
               <div className="px-6 py-16 text-center">
                 <MdLeaderboard className="text-5xl text-primary/20 block mb-3 mx-auto" />
-                <p className="text-primary/40 text-sm">
+                <p className="text-primary/70 text-sm">
                   {t("empty")}
                 </p>
               </div>
@@ -286,7 +286,7 @@ export default async function LeaderboardPage() {
             <h3 className="font-headline text-xl font-extrabold text-white mb-1">
               {t("cta")}
             </h3>
-            <p className="text-white/50 text-sm">
+            <p className="text-white/70 text-sm">
               {t("ctaBody")}
             </p>
           </div>

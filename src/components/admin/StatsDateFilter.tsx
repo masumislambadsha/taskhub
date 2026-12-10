@@ -69,18 +69,18 @@ export default function StatsDateFilter() {
         className="flex items-center gap-2 px-4 py-2 bg-white border border-primary/10 rounded-lg text-xs sm:text-sm text-primary/70 shadow-sm hover:border-primary/30 transition-colors"
       >
         <MdCalendarToday
-          className="text-primary/40"
+          className="text-primary/70"
           style={{ fontSize: "16px" }}
         />
         <span className="font-medium">{displayLabel}</span>
         {open ? (
           <MdExpandLess
-            className="text-primary/40"
+            className="text-primary/70"
             style={{ fontSize: "16px" }}
           />
         ) : (
           <MdExpandMore
-            className="text-primary/40"
+            className="text-primary/70"
             style={{ fontSize: "16px" }}
           />
         )}
@@ -105,7 +105,7 @@ export default function StatsDateFilter() {
           </div>
 
           <div className="border-t border-primary/5 p-4">
-            <p className="text-[10px] uppercase tracking-widest font-bold text-primary/40 mb-3">
+            <p className="text-[10px] uppercase tracking-widest font-bold text-primary/70 mb-3">
               {t("custom")}
             </p>
             <div className="flex flex-col gap-4">

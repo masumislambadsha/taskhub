@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
             <h1 className="font-headline text-2xl font-bold text-primary">
               {t("checkInbox")}
             </h1>
-            <p className="text-primary/60 text-sm leading-relaxed">
+            <p className="text-primary/70 text-sm leading-relaxed">
               {t.rich("sentTo", { email, b: (c) => <span className="font-semibold text-primary">{c}</span> })}
             </p>
             <Link
@@ -58,12 +58,12 @@ export default function ForgotPasswordPage() {
               <h1 className="font-headline text-2xl font-bold text-primary mb-2">
                 {t("title")}
               </h1>
-              <p className="text-primary/60 text-sm">
+              <p className="text-primary/70 text-sm">
                 {t("subtitle")}
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-primary mb-1.5">
                   {t("email")}
@@ -86,7 +86,7 @@ export default function ForgotPasswordPage() {
               </button>
             </form>
 
-            <p className="text-center text-sm text-primary/60 mt-6">
+            <p className="text-center text-sm text-primary/70 mt-6">
               {t("remember")}{" "}
               <Link
                 href="/login"

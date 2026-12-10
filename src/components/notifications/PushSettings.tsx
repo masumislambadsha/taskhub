@@ -59,7 +59,7 @@ export default function PushSettings() {
           {t.rich("iosHint", { b: (c) => <strong>{c}</strong> })}
         </p>
       )}
-      {!supported && !iosHint && <p className="text-xs text-primary/50">{t("unsupported")}</p>}
+      {!supported && !iosHint && <p className="text-xs text-primary/70">{t("unsupported")}</p>}
       <button
         type="button"
         onClick={toggle}

@@ -39,7 +39,7 @@ export default function CallOverlay() {
     return (
       <div role="alertdialog" aria-label={t("ended")} className="fixed inset-x-4 bottom-4 z-[110] mx-auto max-w-sm rounded-2xl bg-white p-4 shadow-2xl">
         <p className="text-sm text-primary">{t(`reason_${state.reason ?? "hangup"}`, { name })}</p>
-        {state.reason === "permission_denied" && <p className="mt-1 text-xs text-primary/60">{t("permissionHelp")}</p>}
+        {state.reason === "permission_denied" && <p className="mt-1 text-xs text-primary/70">{t("permissionHelp")}</p>}
         <button type="button" onClick={() => callStore.dismiss()} className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">{t("ok")}</button>
       </div>
     );
@@ -49,7 +49,7 @@ export default function CallOverlay() {
     return (
       <div role="alertdialog" aria-label={t("incoming", { name })} className="fixed inset-x-4 bottom-4 z-[110] mx-auto max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
         <p className="font-semibold text-primary">{t(state.video ? "incomingVideo" : "incomingVoice", { name })}</p>
-        <p className="mt-1 text-xs text-primary/60">{t("permissionNote")}</p>
+        <p className="mt-1 text-xs text-primary/70">{t("permissionNote")}</p>
         <div className="mt-4 flex gap-3">
           <button type="button" onClick={() => callStore.accept()} className={`${btn} bg-emerald-600 text-white`}>{t("accept")}</button>
           <button type="button" onClick={() => callStore.reject()} className={`${btn} bg-red-600 text-white`}>{t("decline")}</button>

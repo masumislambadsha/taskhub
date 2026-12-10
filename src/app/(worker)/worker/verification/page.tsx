@@ -76,14 +76,14 @@ export default function VerificationPage() {
     onError: (err) => toast.error(errorText(err)),
   });
 
-  if (!data) return <p className="text-sm text-primary/40">{t("loading")}</p>;
+  if (!data) return <p className="text-sm text-primary/70">{t("loading")}</p>;
   const editable = data.status === "unverified" || data.status === "rejected";
 
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("intro")}
         </p>
       </div>
@@ -117,7 +117,7 @@ export default function VerificationPage() {
           </Section>
 
           <Section saved={t("savedLabel")} title={t("s2")} done={data.steps.idDocument}>
-            <p className="text-sm text-primary/60">{t("idHelp")}</p>
+            <p className="text-sm text-primary/70">{t("idHelp")}</p>
             <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => e.target.files?.[0] && upload.mutate({ kind: "id", file: e.target.files[0] })} />
           </Section>
 

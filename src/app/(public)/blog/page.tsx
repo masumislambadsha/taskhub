@@ -21,10 +21,10 @@ export default async function BlogPage() {
         <h1 className="font-headline text-4xl sm:text-5xl font-extrabold text-primary tracking-tight leading-tight">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-base sm:text-lg font-light max-w-2xl mx-auto mt-4">
+        <p className="text-primary/70 text-base sm:text-lg font-light max-w-2xl mx-auto mt-4">
           {t("subtitle")}
         </p>
-        {locale === "bn" && <p className="text-primary/50 text-sm mt-2">{t("englishOnly")}</p>}
+        {locale === "bn" && <p className="text-primary/70 text-sm mt-2">{t("englishOnly")}</p>}
       </div>
 
       {featured && (
@@ -44,7 +44,7 @@ export default async function BlogPage() {
               </p>
             </div>
             <div className="p-8 md:p-12 flex flex-col justify-center">
-              <div className="flex items-center gap-4 text-xs text-primary/40 mb-4">
+              <div className="flex items-center gap-4 text-xs text-primary/70 mb-4">
                 <span className="flex items-center gap-1.5">
                   <MdCalendarMonth />
                   {day(featured.date)}
@@ -57,7 +57,7 @@ export default async function BlogPage() {
               <h2 lang="en" className="font-headline text-2xl md:text-3xl font-bold text-primary mb-3 leading-snug">
                 {featured.title}
               </h2>
-              <p lang="en" className="text-primary/60 font-light leading-relaxed mb-6">
+              <p lang="en" className="text-primary/70 font-light leading-relaxed mb-6">
                 {featured.excerpt}
               </p>
               <div className="flex items-center justify-between">
@@ -89,7 +89,7 @@ export default async function BlogPage() {
                 </span>
               </div>
               <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center gap-3 text-[11px] text-primary/40 mb-3">
+                <div className="flex items-center gap-3 text-[11px] text-primary/70 mb-3">
                   <span className="flex items-center gap-1">
                     <MdCalendarMonth />
                     {day(post.date)}
@@ -102,7 +102,7 @@ export default async function BlogPage() {
                 <h3 lang="en" className="font-headline text-lg font-bold text-primary mb-2 leading-snug group-hover:text-secondary transition-colors line-clamp-2">
                   {post.title}
                 </h3>
-                <p lang="en" className="text-sm text-primary/60 font-light leading-relaxed line-clamp-3 mb-4">
+                <p lang="en" className="text-sm text-primary/70 font-light leading-relaxed line-clamp-3 mb-4">
                   {post.excerpt}
                 </p>
                 <span className="mt-auto flex items-center gap-1.5 text-sm font-bold text-primary group-hover:text-secondary transition-colors">

@@ -70,7 +70,7 @@ export default function BuyerSubmissionsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -93,22 +93,22 @@ export default function BuyerSubmissionsPage() {
             <table className="w-full text-sm">
               <thead className="bg-background border-b border-primary/5">
                 <tr>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("worker")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("task")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("payout")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("submitted")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("autoApprove")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("actions")}
                   </th>
                 </tr>
@@ -148,7 +148,7 @@ export default function BuyerSubmissionsPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-primary/60 max-w-xs truncate">
+                    <td className="px-6 py-4 text-primary/70 max-w-xs truncate">
                       {s.taskTitle}
                     </td>
                     <td className="px-6 py-4">
@@ -157,10 +157,10 @@ export default function BuyerSubmissionsPage() {
                         {n(s.payableAmount)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-primary/50">
+                    <td className="px-6 py-4 text-primary/70">
                       {formatDate(s.createdAt, locale)}
                     </td>
-                    <td className="px-6 py-4 text-xs text-primary/60 whitespace-nowrap">
+                    <td className="px-6 py-4 text-xs text-primary/70 whitespace-nowrap">
                       {countdownMessage(tc, autoApproveCountdownParts(s.autoApproveAt), n)}
                     </td>
                     <td className="px-6 py-4">
@@ -211,7 +211,7 @@ export default function BuyerSubmissionsPage() {
                 onClick={() => {
                   setSelected(null);
                 }}
-                className="text-primary/40 hover:text-primary"
+                className="text-primary/70 hover:text-primary"
               >
                 <MdClose className="text-sm" />
               </button>

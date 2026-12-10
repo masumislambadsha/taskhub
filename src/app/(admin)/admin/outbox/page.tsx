@@ -49,7 +49,7 @@ export default function AdminOutboxPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -65,7 +65,7 @@ export default function AdminOutboxPage() {
           <option value="pending">{t("state.pending")}</option>
           <option value="sent">{t("state.sent")}</option>
         </select>
-        <span className="text-primary/60">
+        <span className="text-primary/70">
           {t("counts", { failed: n(counts.failed ?? 0), pending: n(counts.pending ?? 0), sent: n(counts.sent ?? 0) })}
         </span>
       </div>
@@ -74,13 +74,13 @@ export default function AdminOutboxPage() {
         {error ? (
           <p className="p-6 text-sm text-red-600">{errorText(error)}</p>
         ) : isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colQueued")}</th>
                 <th className="px-4 py-3">{t("colType")}</th>
                 <th className="px-4 py-3">{t("colWhat")}</th>

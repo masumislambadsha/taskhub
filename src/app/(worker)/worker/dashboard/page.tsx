@@ -114,7 +114,7 @@ export default async function WorkerDashboard() {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {t("welcome", { name: session!.user.name?.split(" ")[0] ?? "" })}
           </h1>
-          <p className="text-primary/60 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {formatDate(new Date(), locale, { dateStyle: undefined, weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
@@ -152,13 +152,13 @@ export default async function WorkerDashboard() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-bold text-primary">{t("earningsWeek")}</h2>
-              <p className="text-xs text-primary/50 mt-0.5">
+              <p className="text-xs text-primary/70 mt-0.5">
                 Coins earned per day (approved)
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
               +{chartData.reduce((s, d) => s + d.coins, 0)}
-              <span className="text-sm font-normal text-primary/40 ml-1">
+              <span className="text-sm font-normal text-primary/70 ml-1">
                 coins
               </span>
             </span>
@@ -181,7 +181,7 @@ export default async function WorkerDashboard() {
                     style={{ height: `${(d.coins / maxCoins) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-primary/40 font-medium">
+                <span className="text-[10px] text-primary/70 font-medium">
                   {d.label}
                 </span>
               </div>
@@ -195,7 +195,7 @@ export default async function WorkerDashboard() {
 
           <div>
             <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-primary/60">{t("approvalRate")}</span>
+              <span className="text-primary/70">{t("approvalRate")}</span>
               <span className="font-bold text-primary">{approvalRate}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
@@ -211,7 +211,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-amber-700">
                 {totalEarnings}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-amber-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("lifetimeCoins")}
               </p>
             </div>
@@ -219,7 +219,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-blue-700">
                 {pendingEarnings}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-blue-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-blue-700 font-bold mt-0.5">
                 {t("pendingCoins")}
               </p>
             </div>
@@ -227,7 +227,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-red-700">
                 {rejected}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-red-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
               </p>
             </div>
@@ -235,7 +235,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-secondary">
                 ${coinsToUsdWithdraw(totalEarnings)}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-secondary/60 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-secondary font-bold mt-0.5">
                 {t("totalUsd")}
               </p>
             </div>
@@ -259,7 +259,7 @@ export default async function WorkerDashboard() {
           {recentSubmissions.length === 0 ? (
             <div className="py-14 text-center">
               <MdAssignment className="text-4xl text-primary/20 block mb-3 mx-auto" />
-              <p className="text-primary/40 text-sm">{t("noSubmissions")}</p>
+              <p className="text-primary/70 text-sm">{t("noSubmissions")}</p>
               <Link
                 href="/worker/tasks"
                 className="mt-4 inline-block text-secondary text-sm font-semibold hover:underline"
@@ -278,7 +278,7 @@ export default async function WorkerDashboard() {
                     <p className="font-medium text-primary text-sm truncate">
                       {s.taskTitle}
                     </p>
-                    <p className="text-xs text-primary/40 mt-0.5">
+                    <p className="text-xs text-primary/70 mt-0.5">
                       {formatDate(s.createdAt, locale)}
                     </p>
                   </div>
@@ -306,7 +306,7 @@ export default async function WorkerDashboard() {
               <p className="text-3xl font-headline font-bold mt-1">
                 {t("coinsCount", { n: formatNumber(coins, locale) })}
               </p>
-              <p className="text-white/60 text-xs mt-0.5">
+              <p className="text-white/70 text-xs mt-0.5">
                 ≈ ${coinsToUsdWithdraw(coins)} USD
               </p>
               <Link
@@ -333,7 +333,7 @@ export default async function WorkerDashboard() {
                   }}
                 />
               </div>
-              <p className="text-amber-700/70 text-xs mt-2">
+              <p className="text-amber-800 text-xs mt-2">
                 {t("moreNeeded", { n: formatNumber(MIN_WITHDRAWAL_COINS - coins, locale) })}
               </p>
             </div>
@@ -381,7 +381,7 @@ export default async function WorkerDashboard() {
                     <p className="font-semibold text-primary text-sm">
                       {a.label}
                     </p>
-                    <p className="text-xs text-primary/40 truncate">{a.desc}</p>
+                    <p className="text-xs text-primary/70 truncate">{a.desc}</p>
                   </div>
                   <MdChevronRight className="text-primary/20 ml-auto text-sm" />
                 </Link>

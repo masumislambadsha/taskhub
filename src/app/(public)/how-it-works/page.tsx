@@ -65,7 +65,7 @@ export default async function HowItWorksPage() {
         <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-none mb-6">
@@ -73,7 +73,7 @@ export default async function HowItWorksPage() {
             <br />
             <span className="text-secondary">{t("titleB")}</span>
           </h1>
-          <p className="text-white/60 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
           <div className="flex flex-wrap justify-center gap-4 mt-10">
@@ -105,7 +105,7 @@ export default async function HowItWorksPage() {
               <p className="font-headline text-sm sm:text-base font-extrabold text-primary">
                 {t(`facts.${f.key}.label`, params)}
               </p>
-              <p className="text-[11px] text-primary/40 mt-1">{t(`facts.${f.key}.sub`)}</p>
+              <p className="text-[11px] text-primary/70 mt-1">{t(`facts.${f.key}.sub`)}</p>
             </div>
           ))}
         </div>
@@ -141,7 +141,7 @@ export default async function HowItWorksPage() {
                 </span>
               </div>
               <h3 className="font-bold text-primary mb-2">{t(`buyerSteps.${s.key}.title`)}</h3>
-              <p className="text-sm text-primary/55 leading-relaxed">
+              <p className="text-sm text-primary/70 leading-relaxed">
                 {t(`buyerSteps.${s.key}.desc`, params)}
               </p>
             </div>
@@ -184,7 +184,7 @@ export default async function HowItWorksPage() {
                 </span>
               </div>
               <h3 className="font-bold text-primary mb-2">{t(`workerSteps.${s.key}.title`)}</h3>
-              <p className="text-sm text-primary/55 leading-relaxed">
+              <p className="text-sm text-primary/70 leading-relaxed">
                 {t(`workerSteps.${s.key}.desc`, params)}
               </p>
             </div>
@@ -196,13 +196,13 @@ export default async function HowItWorksPage() {
       <section className="max-w-5xl mx-auto px-4 md:px-8 py-15 md:py-32">
         <div className="bg-primary rounded-3xl p-6 sm:p-10 md:p-14">
           <div className="text-center mb-8 sm:mb-10">
-            <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
+            <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
               {t("economy")}
             </span>
             <h2 className="font-headline text-2xl sm:text-3xl font-extrabold text-white tracking-tighter">
               {t("pricing")}
             </h2>
-            <p className="text-white/50 text-sm mt-2 max-w-lg mx-auto">
+            <p className="text-white/70 text-sm mt-2 max-w-lg mx-auto">
               {t("spread")}
             </p>
           </div>
@@ -212,14 +212,14 @@ export default async function HowItWorksPage() {
               <p className="font-headline text-xl sm:text-2xl font-extrabold text-white">
                 {t("buyLine", params)}
               </p>
-              <p className="text-white/40 text-xs mt-1">{t("facts.buy.sub")}</p>
+              <p className="text-white/70 text-xs mt-1">{t("facts.buy.sub")}</p>
             </div>
             <div className="bg-secondary/20 rounded-2xl p-5 sm:p-6 text-center flex flex-col items-center justify-center">
               <MdSwapHoriz className="text-secondary text-3xl mb-3 block" />
               <p className="font-headline text-lg font-extrabold text-white">
                 {t("fee")}
               </p>
-              <p className="text-white/40 text-xs mt-1">
+              <p className="text-white/70 text-xs mt-1">
                 {t("feeSub")}
               </p>
             </div>
@@ -228,13 +228,13 @@ export default async function HowItWorksPage() {
               <p className="font-headline text-xl sm:text-2xl font-extrabold text-white">
                 {t("withdrawLine", params)}
               </p>
-              <p className="text-white/40 text-xs mt-1">
+              <p className="text-white/70 text-xs mt-1">
                 {t("facts.withdraw.sub")}
               </p>
             </div>
           </div>
           <div className="bg-white/5 rounded-2xl p-5 sm:p-6">
-            <p className="text-white/60 text-sm text-center leading-relaxed">
+            <p className="text-white/70 text-sm text-center leading-relaxed">
               {t("example", params)}
             </p>
           </div>
@@ -259,7 +259,7 @@ export default async function HowItWorksPage() {
             >
               {(() => { const Icon = iconMap[m.icon] ?? MdCategory; return <Icon className="text-xl text-secondary" />; })()}
               <p className="font-bold text-primary">{m.name}</p>
-              <p className="text-xs text-primary/40 mt-1">{t(`payments.${m.key}`)}</p>
+              <p className="text-xs text-primary/70 mt-1">{t(`payments.${m.key}`)}</p>
             </div>
           ))}
         </div>
@@ -274,7 +274,7 @@ export default async function HowItWorksPage() {
               <h3 className="font-headline text-xl font-bold text-primary mb-2">
                 {t("readyTitle")}
               </h3>
-              <p className="text-sm text-primary/60 leading-relaxed">
+              <p className="text-sm text-primary/80 leading-relaxed">
                 {t("readyBody", params)}
               </p>
             </div>
@@ -292,7 +292,7 @@ export default async function HowItWorksPage() {
               <h3 className="font-headline text-xl font-bold text-white mb-2">
                 {t("needTitle")}
               </h3>
-              <p className="text-sm text-white/60 leading-relaxed">
+              <p className="text-sm text-white/70 leading-relaxed">
                 {t("needBody")}
               </p>
             </div>

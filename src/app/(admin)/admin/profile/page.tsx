@@ -139,11 +139,11 @@ export default function AdminProfilePage() {
                 {isDemoAdmin(session?.user?.role) ? tStatus("demo_admin") : t("administrator")}
               </span>
             </div>
-            <p className="text-sm text-primary/50 mt-0.5">
+            <p className="text-sm text-primary/70 mt-0.5">
               {session?.user?.email}
             </p>
             {about && (
-              <p className="text-sm text-primary/60 mt-2 max-w-md">{about}</p>
+              <p className="text-sm text-primary/70 mt-2 max-w-md">{about}</p>
             )}
           </div>
           {!editing && (
@@ -170,7 +170,7 @@ export default function AdminProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-primary">
             {n(stats.users)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-primary/70 font-bold mt-1">
             {t("statUsers")}
           </p>
         </div>
@@ -179,7 +179,7 @@ export default function AdminProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-primary">
             {n(stats.pendingWithdrawals)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-primary/70 font-bold mt-1">
             {t("statPending")}
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function AdminProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-white">
             {n(stats.coinsInCirculation)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-white/70 font-bold mt-1">
             {t("statCoins")}
           </p>
         </div>
@@ -202,7 +202,7 @@ export default function AdminProfilePage() {
           {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("fullName")}
               </label>
               <input
@@ -213,23 +213,23 @@ export default function AdminProfilePage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("email")}
               </label>
               <input
                 type="email"
                 defaultValue={session?.user?.email ?? ""}
                 disabled
-                className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm bg-primary/5 cursor-not-allowed text-primary/40"
+                className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm bg-primary/5 cursor-not-allowed text-primary/70"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
-                <span className="text-primary/50 text-xs truncate">
+                <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("uploadImage")}
                 </span>
                 <input
@@ -241,7 +241,7 @@ export default function AdminProfilePage() {
               </label>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("about")}
               </label>
               <textarea
@@ -278,7 +278,7 @@ export default function AdminProfilePage() {
                 setPreviewUrl(null);
                 setError(null);
               }}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/50 hover:bg-primary/5 transition-colors"
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/70 hover:bg-primary/5 transition-colors"
             >
               {t("cancel")}
             </button>

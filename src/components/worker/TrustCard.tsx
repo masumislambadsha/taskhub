@@ -46,9 +46,9 @@ export default function TrustCard() {
     <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-4" aria-label={t("label")}>
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <h2 className="font-headline text-lg font-bold text-primary">
-          {t("level", { name: levelName(data.levelName) })} <span className="text-primary/50 font-normal">({n(data.score)}/{n(100)})</span>
+          {t("level", { name: levelName(data.levelName) })} <span className="text-primary/70 font-normal">({n(data.score)}/{n(100)})</span>
         </h2>
-        <p className="text-xs text-primary/50">
+        <p className="text-xs text-primary/70">
           {data.levels.map((l) => `${levelName(l.name)} ${n(l.min)}+`).join(" · ")}
         </p>
       </div>
@@ -68,23 +68,21 @@ export default function TrustCard() {
           <div className="h-1.5 rounded-full bg-primary/10 mt-1">
             <div className="h-full rounded-full bg-amber-500" style={{ width: `${Math.min(100, (limits.used / limits.cap) * 100)}%` }} />
           </div>
-          <p className="text-xs text-primary/50 mt-1">
+          <p className="text-xs text-primary/70 mt-1">
             {limits.remaining > 0 ? t("left", { n: n(limits.remaining) }) : t("reached")}
           </p>
         </div>
       )}
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
         {PARTS.map(([key, max]) => (
-          <div key={key}>
-            <div className="flex justify-between text-primary/70">
-              <dt>{t(`parts.${key}`)}</dt>
-              <dd>
-                {n(data.components[key])} / {n(max)}
-              </dd>
-            </div>
-            <div className="h-1.5 rounded-full bg-primary/10 mt-1">
+          <div key={key} className="grid grid-cols-[1fr_auto] text-primary/70">
+            <dt>{t(`parts.${key}`)}</dt>
+            <dd>
+              {n(data.components[key])} / {n(max)}
+            </dd>
+            <dd aria-hidden="true" className="col-span-2 h-1.5 rounded-full bg-primary/10 mt-1">
               <div className="h-full rounded-full bg-secondary" style={{ width: `${Math.min(100, (data.components[key] / max) * 100)}%` }} />
-            </div>
+            </dd>
           </div>
         ))}
       </dl>
