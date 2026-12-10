@@ -8,7 +8,7 @@ import Task from "@/models/Task";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
-import { buildContext, percentile, rewardStatsByCategory, summarize, SYSTEM_PROMPT, taskDraftSchema, writeTaskDraft } from "./task-writer";
+import { buildContext, parseDraftText, percentile, POLICY_ALLOWED, POLICY_RULES, rewardStatsByCategory, summarize, SYSTEM_PROMPT, taskDraftSchema, writeTaskDraft } from "./task-writer";
 
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
@@ -132,6 +132,41 @@ describe("writeTaskDraft", () => {
       expect((await writeTaskDraft("u1", "a perfectly fine idea here", { client: fake(res).client })).status).toBe("failed");
     }
     expect(taskDraftSchema.safeParse({ ...goodDraft, steps: [] }).success).toBe(true);
+  });
+
+  it("a refusal the way the prompt asks for it (reason set, other fields empty) is a policy result, not a failure", async () => {
+    const refusal = { title: "", category: "", steps: [], proofRequirements: [], suggestedRewardCoins: 1, rewardReason: "", estimatedMinutes: 0, suggestedWorkers: 1, minLevel: 0, policyIssue: "Fake reviews presented as genuine." };
+    expect(taskDraftSchema.safeParse(refusal).success).toBe(false); // the full schema alone would reject it
+    const { client } = fake(answer(refusal));
+    expect(await writeTaskDraft("u1", "write fake reviews from many accounts", { client })).toEqual({ status: "policy", policyIssue: "Fake reviews presented as genuine." });
+    expect((await AiUsage.findOne({}).lean())?.verdict).toBe("policy");
+    expect(parseDraftText(JSON.stringify({ policyIssue: "only the reason" }))).toEqual({ kind: "policy", policyIssue: "only the reason" });
+  });
+
+  it("output that is not a refusal and not a valid draft is still rejected", () => {
+    const empty = { title: "", category: "", steps: [], proofRequirements: [], suggestedRewardCoins: 1, rewardReason: "", estimatedMinutes: 0, suggestedWorkers: 1, minLevel: 0 };
+    for (const bad of [
+      { ...empty, policyIssue: null }, // empty title and no reason
+      { ...empty, policyIssue: "" },
+      { ...empty, policyIssue: "   " },
+      { ...goodDraft, minLevel: 9, policyIssue: null },
+      { ...goodDraft, title: "" , policyIssue: null },
+      { policyIssue: 5 },
+      [],
+      "text",
+      null,
+    ]) {
+      expect(parseDraftText(JSON.stringify(bad)).kind).toBe("invalid");
+    }
+    expect(parseDraftText("not json").kind).toBe("invalid");
+    expect(parseDraftText(JSON.stringify(goodDraft))).toMatchObject({ kind: "draft" });
+  });
+
+  it("the prompt says ordinary engagement tasks are allowed, while keeping the genuine safety rules", () => {
+    expect(POLICY_ALLOWED).toMatch(/following or subscribing/);
+    expect(SYSTEM_PROMPT).toContain(POLICY_ALLOWED);
+    for (const word of ["fake reviews", "impersonating", "harassment", "stolen", "illegal", "payment fraud"]) expect(POLICY_RULES).toContain(word);
+    expect(POLICY_RULES).not.toMatch(/terms of service/);
   });
 
   it("an API error is a failed draft", async () => {

@@ -16,7 +16,7 @@ import { resetMemoryLimits } from "@/lib/ratelimit";
 import { hashEmbedder } from "@/lib/search/embeddings";
 import evalSet from "../../../content/help-eval.json";
 import evalBn from "../../../content/help-eval-bn.json";
-import { answerQuestion, DECLINE_TEXT, DECLINE_TEXT_BN, declineTextFor, NO_ANSWER_MARKER, runTool, SYSTEM_PROMPT, TOOLS } from "./answer";
+import { answerLanguageLine, answerQuestion, DECLINE_TEXT, DECLINE_TEXT_BN, declineTextFor, NO_ANSWER_MARKER, runTool, SYSTEM_PROMPT, TOOLS } from "./answer";
 import { chunkArticle, titleOf } from "./chunk";
 import { HELP_DIR, ingestHelp } from "./ingest";
 import { retrieve } from "./retrieve";
@@ -168,6 +168,29 @@ describe("answerQuestion", () => {
     expect(declineTextFor("আমার উত্তোলন কেন আটকে আছে?")).toBe(DECLINE_TEXT_BN);
     expect(await answerQuestion("u1", "আজকের আবহাওয়া কেমন?", { client: fake(reply([{ type: "text", text: NO_ANSWER_MARKER }])).client, retrieveFn: async () => [] })).toMatchObject({ declined: true, text: DECLINE_TEXT_BN });
     expect(SYSTEM_PROMPT).toMatch(/Bangla script/);
+  });
+
+  it("names the answer language from the question's script, in the user turn and in the system prompt", async () => {
+    expect(SYSTEM_PROMPT).toMatch(/language of the QUESTION, never in the language of the documents/);
+    expect(SYSTEM_PROMPT).toMatch(/Answer language:/);
+    expect(answerLanguageLine("How many coins can I withdraw in a day?")).toMatch(/English/);
+    expect(answerLanguageLine("How many coins can I withdraw in a day?")).not.toMatch(/\bBangla script\)/);
+    expect(answerLanguageLine("একদিনে কত কয়েন তুলতে পারি?")).toMatch(/Bangla \(the question is in Bangla script\)/);
+    // An English question gets English even when the retrieved passage is Bangla (translations only, no English chunks).
+    const banglaChunk = { ...chunk("withdrawals", "Minimum and limits"), lang: "bn" as const, text: "একদিনে সর্বোচ্চ ২,০০০ কয়েন তোলা যায়।" };
+    for (const [q, expected] of [
+      ["How many coins can I withdraw in a day?", /Answer language: English/],
+      ["একদিনে কত কয়েন তুলতে পারি?", /Answer language: Bangla/],
+    ] as const) {
+      const { client, create } = fake(reply([doc("ok", 0)]));
+      await answerQuestion("u1", q, { client, retrieveFn: async () => [banglaChunk] });
+      const req = (create.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+      const content = (req.messages as Array<{ content: Array<{ type: string; text?: string }> }>)[0].content;
+      const last = content[content.length - 1];
+      expect(last.type).toBe("text");
+      expect(last.text).toMatch(expected);
+      expect(last.text).toContain(q);
+    }
   });
 
   it("declines when the model says NO_ANSWER, when nothing is retrieved (no model call), and when an answer cites nothing", async () => {
