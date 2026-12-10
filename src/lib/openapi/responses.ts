@@ -304,6 +304,7 @@ export const RESPONSES: Record<string, ResponseSpec> = {
   "GET /api/v1/user/privacy": { schema: z.strictObject({ hideLastSeen: z.boolean() }) },
   "PATCH /api/v1/user/privacy": { schema: z.strictObject({ hideLastSeen: z.boolean() }) },
   "GET /api/v1/socket-token": { schema: z.strictObject({ token: z.string(), expiresIn: z.number().describe("Seconds.") }) },
+  "POST /api/v1/csp-report": { status: 204, description: "The report was well formed (it may have been ignored if it was not a CSP violation)." },
   "POST /api/v1/contact": { status: 201, schema: z.strictObject({ success: z.literal(true), message: z.string() }) },
 
   // ---- tasks
