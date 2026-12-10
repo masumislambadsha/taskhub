@@ -18,6 +18,15 @@ export function getVersion(): string {
   return sha ? sha.slice(0, 7) : "dev";
 }
 
+/**
+ * True once the process has received SIGTERM or SIGINT and is draining (set by scripts/web-server.cjs, the image's
+ * entry point, which shares this process). The readiness route then answers 503, so a load balancer that checks it
+ * stops sending traffic while the requests that are already running finish.
+ */
+export function isShuttingDown(): boolean {
+  return (globalThis as Record<symbol, unknown>)[Symbol.for("taskhub.shuttingDown")] === true;
+}
+
 export function getUptimeSeconds(): number {
   return Math.round(process.uptime());
 }

@@ -6,6 +6,7 @@ import { rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
 import { apiError } from "@/lib/api-errors";
 import { rejectOversizedBody } from "@/lib/body-limits";
+import { isDatabaseError, serviceUnavailableResponse } from "@/lib/auth-unavailable";
 
 function getJwtSalt(): string {
   const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
@@ -57,6 +58,11 @@ export async function POST(req: NextRequest) {
       user: { id: user.id, name: user.name, email: user.email, photoUrl: user.image, role: user.role, coins: user.coins },
     });
   } catch (error) {
+    // The database could not check the credentials: say "try again", not "wrong password" or "server error".
+    if (isDatabaseError(error)) {
+      logger.warn({ err: error }, "mobile login: database unavailable");
+      return serviceUnavailableResponse();
+    }
     logger.error({ err: error }, "mobile login failed");
     return apiError("UNKNOWN", 500);
   }

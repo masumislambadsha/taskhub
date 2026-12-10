@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { logger } from "@/lib/logger";
 import { observeRequest } from "@/lib/metrics";
+import { AuthUnavailableError } from "@/lib/auth-session";
+import { serviceUnavailableResponse } from "@/lib/auth-unavailable";
 
 type RouteHandler<C> = (
   req: NextRequest,
@@ -39,6 +41,14 @@ export function withRequestLogging<C = unknown>(
       );
       return res;
     } catch (err) {
+      if (err instanceof AuthUnavailableError) {
+        // The session check could not reach the database: 503 with Retry-After, never 401 or 500.
+        const res = serviceUnavailableResponse();
+        res.headers.set("x-request-id", requestId);
+        observeRequest(route, req.method, 503, (Date.now() - start) / 1000);
+        log.warn({ durationMs: Date.now() - start }, "session check unavailable (database)");
+        return res;
+      }
       observeRequest(route, req.method, 500, (Date.now() - start) / 1000);
       log.error(
         { err, durationMs: Date.now() - start },

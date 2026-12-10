@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -7,7 +8,7 @@ import { PLATFORM_TEMPLATES, saveTemplateSchema } from "@/lib/task-templates";
 const MAX_TEMPLATES = 50;
 
 /** The platform's templates, then the buyer's own. */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   await connectDB();
@@ -19,7 +20,7 @@ export async function GET() {
 }
 
 /** Save a task's fields as a template. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const parsed = saveTemplateSchema.safeParse(await req.json().catch(() => null));
@@ -31,3 +32,6 @@ export async function POST(req: NextRequest) {
   const t = await TaskTemplate.create({ ownerId: session.user.id, name: parsed.data.name, data: parsed.data.data });
   return NextResponse.json({ id: String(t._id), name: t.name, data: t.data }, { status: 201 });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const POST = withAuthGuard(handlePOST);

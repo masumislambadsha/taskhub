@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -8,7 +9,7 @@ import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { apiError } from "@/lib/api-errors";
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const session = await auth();
   const guard = await requireAdmin(session, "read");
   if (!guard.ok) return guard.response;
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
   });
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
   const session = await auth();
   const guard = await requireAdmin(session, "write");
   if (!guard.ok) return guard.response;
@@ -73,3 +74,6 @@ export async function PATCH(req: NextRequest) {
   if (!task) return apiError("NOT_FOUND", 404);
   return NextResponse.json(task);
 }
+
+export const GET = withAuthGuard(handleGET);
+export const PATCH = withAuthGuard(handlePATCH);

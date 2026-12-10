@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -7,7 +8,7 @@ import { maskEmailFields } from "@/lib/privacy";
 import Payment from "@/models/Payment";
 import Withdrawal from "@/models/Withdrawal";
 
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   const guard = await requireAdmin(session, "read");
   if (!guard.ok) return guard.response;
@@ -41,3 +42,5 @@ export async function GET() {
     recentUsers: maskEmailFields(recentUsers, ["email"], guard.viewer),
   });
 }
+
+export const GET = withAuthGuard(handleGET);

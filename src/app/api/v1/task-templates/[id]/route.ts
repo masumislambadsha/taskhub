@@ -1,10 +1,11 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import TaskTemplate from "@/models/TaskTemplate";
 
-export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleDELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const { id } = await params;
@@ -14,3 +15,5 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   if (res.deletedCount === 0) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   return NextResponse.json({ ok: true });
 }
+
+export const DELETE = withAuthGuard(handleDELETE);

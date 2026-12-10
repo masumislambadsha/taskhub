@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -12,7 +13,7 @@ const body = z.object({
 });
 
 /** "Talk to a human": a support ticket with the help chat attached. Limited to 5 an hour. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
@@ -23,3 +24,5 @@ export async function POST(req: NextRequest) {
   const ticket = await SupportTicket.create({ userId: session.user.id, email: session.user.email ?? "", ...parsed.data });
   return NextResponse.json({ ok: true, ticketId: String(ticket._id) }, { status: 201 });
 }
+
+export const POST = withAuthGuard(handlePOST);
