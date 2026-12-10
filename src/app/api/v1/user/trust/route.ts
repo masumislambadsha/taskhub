@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -7,7 +8,7 @@ import User from "@/models/User";
 import { apiError } from "@/lib/api-errors";
 
 /** The worker's own score, explained: components, level, history and what would move them up. */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   if (session.user.role !== "worker") return apiError("TRUST_WORKERS_ONLY", 403);
@@ -28,3 +29,5 @@ export async function GET() {
     history: user?.trustHistory ?? [],
   });
 }
+
+export const GET = withAuthGuard(handleGET);

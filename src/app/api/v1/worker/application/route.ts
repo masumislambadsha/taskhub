@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -8,7 +9,7 @@ import User from "@/models/User";
 import { apiError } from "@/lib/api-errors";
 
 /** The worker's own application: status, what is filled in, and why it was rejected. Never returns file contents. */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   await connectDB();
@@ -30,3 +31,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withAuthGuard(handleGET);

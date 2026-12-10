@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -7,7 +8,7 @@ import ApiKey from "@/models/ApiKey";
 import { apiError } from "@/lib/api-errors";
 
 /** Your API keys (never the key itself, only its start and what it may do). */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return apiError("UNAUTHORIZED", 401);
   await connectDB();
@@ -16,7 +17,7 @@ export async function GET() {
 }
 
 /** Makes a key. The full key is in this answer and nowhere else: only its hash is stored, so a lost key is replaced, not recovered. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return apiError("UNAUTHORIZED", 401);
   const refused = refuseDemoAdmin(session);
@@ -31,3 +32,6 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ id: res.id, key: res.key, prefix: res.prefix, scopes: res.scopes, note: "Copy the key now. It is not shown again." }, { status: 201, headers: { "cache-control": "no-store" } });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const POST = withAuthGuard(handlePOST);

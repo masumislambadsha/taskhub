@@ -11,7 +11,7 @@ const { ALLOWED_ORIGINS, PORT, MAX_SOCKET_MESSAGE_BYTES, MAX_JSON_BODY } = requi
 const { connectDB } = require("./config/db");
 const logger = require("./config/logger");
 const registerSocketHandlers = require("./socket");
-const { attachRedisAdapter, createShutdown } = require("./lib/scale");
+const { attachRedisAdapter, createShutdown, trackConnections } = require("./lib/scale");
 const { createChatLimiter } = require("./lib/rate-limit");
 const Redis = require("ioredis");
 const mongoose = require("mongoose");
@@ -27,6 +27,8 @@ app.use(express.json({ limit: MAX_JSON_BODY }));
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 
 const httpServer = http.createServer(app);
+// Every TCP connection, so shutdown can end one that never answers the WebSocket close handshake.
+const connections = trackConnections(httpServer);
 
 const io = new Server(httpServer, {
   maxHttpBufferSize: MAX_SOCKET_MESSAGE_BYTES,
@@ -91,6 +93,7 @@ httpServer.listen(PORT, () => {
 const shutdown = createShutdown({
   io,
   httpServer,
+  connections,
   closers: [() => presence.stop(), () => chatLimiter.close(), () => adapter?.close(), () => presenceRedis?.disconnect()],
 });
 process.on("SIGTERM", () => void shutdown("SIGTERM"));

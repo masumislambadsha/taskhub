@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -6,7 +7,7 @@ import { uploadDocument } from "@/lib/worker-verification";
 import { apiError } from "@/lib/api-errors";
 
 /** Uploads the ID document (image or PDF) or the selfie (image) into private storage. `?kind=id|selfie`, multipart field `file`. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   // Before anything reads the body: `formData()` would buffer all of it.
   const tooLarge = rejectOversizedBody(req);
   if (tooLarge) return tooLarge;
@@ -27,3 +28,5 @@ export async function POST(req: NextRequest) {
   }[res.reason] as [number, string];
   return NextResponse.json({ error }, { status });
 }
+
+export const POST = withAuthGuard(handlePOST);

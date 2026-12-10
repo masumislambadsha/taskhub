@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -10,7 +11,7 @@ import { apiError } from "@/lib/api-errors";
  * Returns `{ items: [{ id, type, amount, createdAt, taskId?, paymentId?,
  * withdrawalId?, submissionId? }], nextCursor }`.
  */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -34,3 +35,5 @@ export async function GET(req: NextRequest) {
     throw err;
   }
 }
+
+export const GET = withAuthGuard(handleGET);

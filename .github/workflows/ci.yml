@@ -69,6 +69,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # The web image's entry point (graceful shutdown), plain node.
+      - name: Web server wrapper tests
+        run: npm run test:web-server
+
       - name: Unit tests
         run: npm test
         env:

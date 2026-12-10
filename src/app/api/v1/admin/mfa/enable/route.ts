@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -8,7 +9,7 @@ import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { apiError } from "@/lib/api-errors";
 
 /** Confirms enrollment with a code from the authenticator app. Returns the recovery codes, once. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   const subject = requireMfaSubject(session);
   if (!subject.ok) return subject.response;
@@ -42,3 +43,5 @@ export async function POST(req: NextRequest) {
   });
   return NextResponse.json({ recoveryCodes: res.recoveryCodes });
 }
+
+export const POST = withAuthGuard(handlePOST);

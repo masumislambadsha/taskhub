@@ -17,8 +17,8 @@ const eslintConfig = defineConfig([
     "mobile/**",
   ]),
   {
-    // The realtime server is plain CommonJS, so require() is correct there.
-    files: ["server/**/*.js"],
+    // The realtime server and the web image entry point (scripts/web-server.cjs) are plain CommonJS, so require() is correct there.
+    files: ["server/**/*.js", "scripts/**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 ]);

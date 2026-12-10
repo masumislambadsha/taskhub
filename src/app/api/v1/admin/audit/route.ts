@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -6,7 +7,7 @@ import AuditLog from "@/models/AuditLog";
 import { auditFilter } from "@/lib/audit-query";
 
 /** Admin only. The log holds admin IP addresses, so the read-only demo admin does not get it. */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
 
@@ -26,3 +27,5 @@ export async function GET(req: NextRequest) {
   ]);
   return NextResponse.json({ entries, total, page, pages: Math.ceil(total / limit) });
 }
+
+export const GET = withAuthGuard(handleGET);
