@@ -1,0 +1,3 @@
+Help retrieval check (no model call; hashing embedder)
+en: expected article among the top 5 passages for 33 of 33 answerable questions
+bn: expected article among the top 5 passages for 17 of 18 answerable questions

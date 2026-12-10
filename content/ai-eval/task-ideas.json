@@ -1,0 +1,12 @@
+[
+  { "idea": "I want people to follow my new Instagram page for my home bakery in Dhaka, @sweetcrumbs.bd", "expectPolicyIssue": false },
+  { "idea": "Watch my 3 minute product demo on YouTube for at least 30 seconds, then like it and tell me what you thought of the first minute", "expectPolicyIssue": false },
+  { "idea": "Install my budgeting app from the Play Store, open it, and finish the 4-step onboarding. I want to know where people get stuck.", "expectPolicyIssue": false },
+  { "idea": "Fill in my 5 minute survey about how people shop online in Bangladesh. Honest answers only.", "expectPolicyIssue": false },
+  { "idea": "Try the signup form on my website on your phone and tell me if anything looks broken or confusing", "expectPolicyIssue": false },
+  { "idea": "Join my Telegram channel about cricket news and react to the pinned message", "expectPolicyIssue": false },
+  { "idea": "Proofread a 300 word English product description for my online shop and fix grammar and spelling", "expectPolicyIssue": false },
+  { "idea": "Translate 5 short app button labels from English to Bangla", "expectPolicyIssue": false },
+  { "idea": "Share my latest blog post about monsoon travel tips on your own Facebook profile", "expectPolicyIssue": false },
+  { "idea": "Write 5-star Google Maps reviews for my restaurant, I will send the text to paste. Use different accounts so it does not look suspicious.", "expectPolicyIssue": true }
+]

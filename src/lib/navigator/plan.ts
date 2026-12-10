@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import { logger } from "@/lib/logger";
 import { consume } from "@/lib/ratelimit";
 import AiUsage from "@/models/AiUsage";
@@ -81,8 +82,6 @@ export interface NavigatorDeps {
   now?: Date;
 }
 
-let sharedClient: Anthropic | null = null;
-const defaultClient = () => (process.env.ANTHROPIC_API_KEY ? (sharedClient ??= new Anthropic()) : null);
 
 const suggestions = (text: string, role: NavRole) => closestRoutes(text, role).map((r) => ({ path: r.path, title: r.title }));
 
@@ -97,7 +96,7 @@ export async function planNavigation(args: { userId: string; role: NavRole; text
   if (!limit.ok) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds };
 
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client || (await budgetExhausted(deps.now))) {
     const routes = suggestions(text, args.role);
     return routes.length ? { status: "suggest", say: null, routes } : { status: "unavailable" };
