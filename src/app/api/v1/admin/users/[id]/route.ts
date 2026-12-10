@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { apiError } from "@/lib/api-errors";
 
 const USER_STATUSES = ["active", "suspended"] as const;
 
-export async function PATCH(
+async function handlePATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -111,7 +112,7 @@ export async function PATCH(
   return NextResponse.json(user);
 }
 
-export async function DELETE(
+async function handleDELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -135,3 +136,6 @@ export async function DELETE(
   });
   return NextResponse.json({ ok: true });
 }
+
+export const PATCH = withAuthGuard(handlePATCH);
+export const DELETE = withAuthGuard(handleDELETE);

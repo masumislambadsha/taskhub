@@ -22,12 +22,57 @@ type LeanUser = {
   status?: string;
 };
 
+/**
+ * The database could not answer the session check (no primary during an election, a timeout, a dropped connection).
+ * This is NOT "not signed in": the session may be fine. It must never be turned into an authenticated request either,
+ * so `auth()` throws it and the API answers 503 with Retry-After (src/lib/auth-unavailable.ts).
+ */
+export class AuthUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super("The session could not be checked: the database is unavailable");
+    this.name = "AuthUnavailableError";
+    this.cause = cause;
+  }
+}
+
+/** Set on the token (and on the session) while the database could not be reached. Never means "verified". */
+export const AUTH_UNAVAILABLE_CLAIM = "authUnavailable";
+
 async function findActiveUser(id: unknown): Promise<LeanUser | null> {
+  // A missing or malformed id is an invalid session, not a database problem.
   if (typeof id !== "string" || !mongoose.isValidObjectId(id)) return null;
-  await connectDB();
-  const user = (await User.findById(id).lean()) as LeanUser | null;
+  let user: LeanUser | null;
+  try {
+    await connectDB();
+    user = (await User.findById(id).lean()) as LeanUser | null;
+  } catch (err) {
+    throw new AuthUnavailableError(err);
+  }
   if (!user || user.status === "suspended") return null;
   return user;
+}
+
+/** The session callback's mapping, kept here so the fail-closed rule can be tested. */
+export function applyTokenToSession<S extends { user?: Record<string, unknown> }>(
+  session: S,
+  token: JWT | null | undefined,
+): S & { authUnavailable?: boolean } {
+  const out = session as S & { authUnavailable?: boolean };
+  if (token && session.user) {
+    session.user.id = token.id as string;
+    session.user.role = token.role as string;
+    session.user.sid = token.sid as string | undefined;
+    session.user.coins = token.coins as number;
+    session.user.image = (token.picture as string) ?? session.user.image;
+    if ((token as Record<string, unknown>)[AUTH_UNAVAILABLE_CLAIM] === true) out.authUnavailable = true;
+  }
+  return out;
+}
+
+/** Throws unless the session was verified against the database. Fail closed: a flagged session is never returned. */
+export function assertSessionVerified<S>(session: S): S {
+  if (session && (session as { authUnavailable?: boolean }).authUnavailable === true) throw new AuthUnavailableError();
+  return session;
 }
 
 /**
@@ -43,8 +88,18 @@ export async function refreshToken(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _event?: { trigger?: string; session?: unknown },
 ): Promise<JWT | null> {
-  const user = await findActiveUser(token.id);
+  let user: LeanUser | null;
+  try {
+    user = await findActiveUser(token.id);
+  } catch (err) {
+    if (!(err instanceof AuthUnavailableError)) throw err;
+    // Keep the browser's cookie (the session may be fine) but mark the token: nothing in it is trusted until the next
+    // successful check, because `assertSessionVerified` refuses a flagged session.
+    (token as Record<string, unknown>)[AUTH_UNAVAILABLE_CLAIM] = true;
+    return token;
+  }
   if (!user) return null;
+  delete (token as Record<string, unknown>)[AUTH_UNAVAILABLE_CLAIM];
   token.role = user.role;
   token.coins = user.coins;
   token.name = user.name;

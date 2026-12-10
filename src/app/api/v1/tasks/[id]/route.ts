@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { redactEmailFields } from "@/lib/privacy";
 import { taskSchema } from "@/lib/validators/task";
 import { apiError } from "@/lib/api-errors";
 
-export async function GET(
+async function handleGET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -23,7 +24,7 @@ export async function GET(
   return NextResponse.json(safe);
 }
 
-export async function PUT(
+async function handlePUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -59,7 +60,7 @@ export async function PUT(
   return NextResponse.json(result.task);
 }
 
-export async function DELETE(
+async function handleDELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -76,3 +77,7 @@ export async function DELETE(
     return apiError("TASK_NOT_DELETABLE", 404);
   return NextResponse.json({ ok: true });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const PUT = withAuthGuard(handlePUT);
+export const DELETE = withAuthGuard(handleDELETE);

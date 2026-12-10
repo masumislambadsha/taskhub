@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -12,7 +13,7 @@ import { apiError } from "@/lib/api-errors";
  * are unique per pair) or confirm it. A flag can only leave "open" once, and the
  * decision and its audit entry are written together.
  */
-export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
   const { id } = await params;
@@ -45,3 +46,5 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     await session.endSession();
   }
 }
+
+export const PATCH = withAuthGuard(handlePATCH);

@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -9,7 +10,7 @@ import { toCsv } from "@/lib/csv";
 const MAX_ROWS = 10_000;
 
 /** Admin only. Exports the entries matching the same filters as the list, newest first, up to 10,000. */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
 
@@ -39,3 +40,5 @@ export async function GET(req: NextRequest) {
     },
   });
 }
+
+export const GET = withAuthGuard(handleGET);

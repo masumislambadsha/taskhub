@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -9,7 +10,7 @@ import User from "@/models/User";
  * Worker applications waiting for review, longest waiting first. Needs a full admin:
  * the read-only demo admin is refused, because applications hold personal data.
  */
-export async function GET() {
+async function handleGET() {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
   await connectDB();
@@ -26,3 +27,5 @@ export async function GET() {
     })),
   });
 }
+
+export const GET = withAuthGuard(handleGET);
