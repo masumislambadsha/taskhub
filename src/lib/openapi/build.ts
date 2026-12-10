@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { OPERATIONS, type Auth, type Operation } from "./registry";
 import { errorBody, problemBody, type ResponseSpec } from "./responses";
+import { ROUTE_STATUSES } from "./route-statuses";
+import { STATUS_TEXT } from "./statuses";
 
 const HEADERS_IDEMPOTENCY = {
   name: "Idempotency-Key",
@@ -36,13 +38,6 @@ function jsonSchema(schema: z.ZodType, io: "input" | "output" = "input"): Record
   delete out.$schema;
   return allowExtra(out) as Record<string, unknown>;
 }
-
-const GENERIC_ERRORS: Record<string, string> = {
-  "400": "The request was not valid.",
-  "401": "Not signed in.",
-  "403": "Signed in, but not allowed.",
-  "429": "Rate limited. See the Retry-After header.",
-};
 
 /** The success answer, and the extra statuses an operation documents, from its `response` spec. */
 function responseObjects(spec: ResponseSpec | undefined) {
@@ -81,12 +76,18 @@ function operationObject(key: string, op: Operation) {
     : op.body
       ? { required: true, content: { "application/json": { schema: jsonSchema(op.body) } } }
       : undefined;
-  const errors: Record<string, unknown> = {
-    "400": { description: GENERIC_ERRORS["400"], content: errorContent },
-    ...(op.auth !== "public" ? { "401": { description: GENERIC_ERRORS["401"], content: errorContent } } : {}),
-    ...(["worker", "buyer", "staff", "apiKey"].includes(op.auth) ? { "403": { description: GENERIC_ERRORS["403"], content: errorContent } } : {}),
-    "429": { description: GENERIC_ERRORS["429"], headers: { "Retry-After": { schema: { type: "integer" } } }, content: errorContent },
-  };
+  // The statuses the route's code can really answer with (ROUTE_STATUSES, read from the source by
+  // scripts/openapi-statuses.ts), except those the operation's own response spec already describes.
+  const described = responseObjects(op.response);
+  const errors: Record<string, unknown> = {};
+  for (const status of ROUTE_STATUSES[key] ?? []) {
+    if (String(status) in described) continue;
+    errors[String(status)] = {
+      description: STATUS_TEXT[status] ?? `Error ${status}.`,
+      ...(status === 429 || status === 503 ? { headers: { "Retry-After": { schema: { type: "integer" } } } } : {}),
+      content: errorContent,
+    };
+  }
   return [
     method.toLowerCase(),
     {
@@ -97,7 +98,7 @@ function operationObject(key: string, op: Operation) {
       ...(parameters.length ? { parameters } : {}),
       ...(requestBody ? { requestBody } : {}),
       security,
-      responses: { ...errors, ...responseObjects(op.response) },
+      responses: { ...errors, ...described },
       ...(op.auth === "staff" ? { "x-internal": true } : {}),
     },
   ] as const;
