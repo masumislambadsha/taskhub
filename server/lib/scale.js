@@ -34,20 +34,41 @@ function attachRedisAdapter(io, redisUrl) {
  * sockets, so clients reconnect (through Nginx) to the other instance, then
  * close Redis and exit. A timer forces the exit if something hangs.
  */
-function createShutdown({ io, httpServer, closers = [], exit = (code) => process.exit(code), timeoutMs = 10_000 }) {
+function createShutdown({
+  io,
+  httpServer,
+  connections,
+  closers = [],
+  exit = (code) => process.exit(code),
+  timeoutMs = 10_000,
+  destroyAfterMs = 2_000,
+}) {
   let started = false;
   return async function shutdown(signal) {
     if (started) return;
     started = true;
     logger.info({ signal }, "signal received, shutting down");
+    // Backstop only: the steps below normally finish in well under a second.
     const force = setTimeout(() => {
       logger.error("shutdown timed out, forcing exit");
       exit(1);
     }, timeoutMs);
     force.unref?.();
+    // Why this exists: io.close() ends every WebSocket with the close handshake, and the HTTP server's close callback
+    // only fires once every TCP connection is gone. A peer (or a proxy) that never answers the close frame keeps its
+    // connection until the ws library gives up after 30 s, which is longer than any stop timeout, so the old code sat
+    // here until the forced exit. After a short grace the remaining connections are destroyed: their clients
+    // reconnect, and they would have been dropped by the exit anyway.
+    const destroy = setTimeout(() => {
+      if (!connections || connections.size === 0) return;
+      logger.warn({ remaining: connections.size }, "closing connections that did not finish the close handshake");
+      for (const socket of connections) socket.destroy();
+    }, destroyAfterMs);
+    destroy.unref?.();
     try {
-      // io.close() disconnects every client and closes the HTTP server.
+      // io.close() disconnects every client and closes the HTTP server (no new connections).
       await new Promise((resolve) => io.close(() => resolve()));
+      clearTimeout(destroy);
       for (const close of closers) await close();
       clearTimeout(force);
       logger.info("shutdown complete");
@@ -60,4 +81,14 @@ function createShutdown({ io, httpServer, closers = [], exit = (code) => process
   };
 }
 
-module.exports = { attachRedisAdapter, createShutdown };
+/** Remembers every TCP connection of the server (upgraded WebSockets included), so shutdown can end stragglers. */
+function trackConnections(httpServer) {
+  const connections = new Set();
+  httpServer.on("connection", (socket) => {
+    connections.add(socket);
+    socket.once("close", () => connections.delete(socket));
+  });
+  return connections;
+}
+
+module.exports = { attachRedisAdapter, createShutdown, trackConnections };
