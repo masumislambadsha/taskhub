@@ -6,7 +6,7 @@ Date of the runs: 2026-12-10. This is the first time the repo's AI features (`sr
 
 ## What was added
 
-- `src/lib/ai/providers/groq.ts`: an adapter with the shape `Pick<Anthropic, "messages">` (only `messages.create`, no streaming). It turns the Anthropic-style request into a Groq (OpenAI-compatible) request and the answer back into the Anthropic shape the features read (`content` blocks of `text` or `tool_use`, `usage`, `stop_reason`). Errors carry `status` (429, 4xx, 5xx) and `retryAfterSeconds`; a timeout, a connection failure and a body that is not valid JSON are errors too. A 429 or 5xx is retried after `Retry-After` (up to `GROQ_MAX_RETRIES`, default 2; a request's own `maxRetries` wins, so the policy check's `maxRetries: 0` is honoured).
+- `src/lib/ai/providers/groq.ts`: an adapter with the shape `Pick<Anthropic, "messages">` (`messages.create` and, added later, `messages.stream`; see [help-streaming.md](help-streaming.md)). It turns the Anthropic-style request into a Groq (OpenAI-compatible) request and the answer back into the Anthropic shape the features read (`content` blocks of `text` or `tool_use`, `usage`, `stop_reason`). Errors carry `status` (429, 4xx, 5xx) and `retryAfterSeconds`; a timeout, a connection failure and a body that is not valid JSON are errors too. A 429 or 5xx is retried after `Retry-After` (up to `GROQ_MAX_RETRIES`, default 2; a request's own `maxRetries` wins, so the policy check's `maxRetries: 0` is honoured).
 - `src/lib/ai/client.ts`: `AI_PROVIDER=groq` selects the adapter; anything else keeps `new Anthropic()`. The features are "on" only when `AI_MODEL` and the selected provider's key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`) are set. The six per-feature `defaultClient()` copies and the three queue checks use it. Default behaviour is unchanged and no existing test was edited.
 - Settings: `GROQ_API_KEY`, `GROQ_BASE_URL` (default `https://api.groq.com/openai/v1`, also how the tests point at a local fake server), `GROQ_VISION_MODEL` (default `qwen/qwen3.8-27b`; used automatically when a request holds an image, otherwise `AI_MODEL`), `GROQ_TIMEOUT_MS` (default 60000), `GROQ_MAX_RETRIES`, `GROQ_REASONING_EFFORT` (gpt-oss, default `low`) and `GROQ_QWEN_REASONING_EFFORT` (qwen3, default `none`).
 - Tests: `src/lib/ai/providers/groq.test.ts` runs the adapter against a local `node:http` server: request translation (system, text, image, tools, structured output), response translation, image blocks selecting the vision model, a 429 with Retry-After (retried, and not retried when `maxRetries` is 0), a timeout, a refused connection, a non-JSON body, malformed JSON written by the model, and client selection.
@@ -18,7 +18,7 @@ Date of the runs: 2026-12-10. This is the first time the repo's AI features (`sr
 - **Prompt caching** (`cache_control`) is ignored. Groq applies its own automatic prefix caching on some models and reports it as `cached_tokens`; the adapter reports that as `cache_read_input_tokens`. Anthropic's explicit caching, its minimum-length rule and its cost effect were not exercised.
 - **Effort and thinking** (`output_config.effort`) are ignored. The adapter sets the lowest reasoning setting the model offers instead.
 - **Structured output** is sent as a JSON schema (`response_format`, non-strict); Groq's models followed it in these runs. If a model rejected `json_schema`, the adapter retries once with plain JSON mode (this path is unit-tested but did not occur in the real runs).
-- Not exercised at all: the Anthropic server-side fallback beta, the Message Batches API, the model refusing through `stop_reason: "refusal"`, streaming, and the worker pre-review (see below).
+- Not exercised at all: the Anthropic server-side fallback beta, the Message Batches API, the model refusing through `stop_reason: "refusal"`, and the worker pre-review (streaming was exercised later, see "Streamed help answer" below) (see below).
 
 ## Commands
 
@@ -87,9 +87,30 @@ Positive = flagged by the repo's rule (`violation` true and confidence at least 
 - Latency of the model call: median 17337 ms, max 23291 ms (the vision model is slow on this tier; the plan's "about 30 seconds" was not tested with queueing). Tokens: 91758 input (none cached), 8921 output; median 2397 input per call.
 - The images are clean, text-heavy, computer-drawn pages with one fixed layout. They do not contain real phone screenshots, compression, edits, reused images, other languages, or hostile text, so this is the easy case.
 
+### Streamed help answer (`openai/gpt-oss-120b`, 6 questions, through `POST /api/v1/help/stream` and `/ask`)
+
+**Measured with `openai/gpt-oss-120b` on Groq's free tier, not Claude, n=6, one run, against `next dev` on this sandbox (the first request to each route was a warm-up and is not counted).** `npm run ai:eval:help-stream`; rows in `docs/ai-eval-results/help-stream.json`. Questions 1 to 3 are the first three English questions of `content/help-eval.json`, 4 to 6 the first three of `content/help-eval-bn.json`. Each question was asked through the stream route first and then the plain route.
+
+| # | Lang | First delta (ms) | Stream total (ms) | Deltas | Plain total (ms) | Same citations | Same decline flag | Answer in the question's language (both) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | en | 839 | 876 | 8 | 865 | yes | yes | yes |
+| 2 | en | 541 | 589 | 16 | 504 | yes | yes | yes |
+| 3 | en | 309 | 362 | 15 | 554 | yes | yes | yes |
+| 4 | bn | 478 | 524 | 14 | 7646 | yes | yes | yes |
+| 5 | bn | 7702 | 7764 | 22 | 7574 | yes | yes | yes |
+| 6 | bn | 7704 | 7745 | 12 | 3955 | yes | yes | yes |
+
+What this shows and does not show:
+
+- The streamed result matched the plain one on citations, decline flag and language for all 6 questions. The wording was not compared word for word (the model is not deterministic), and `done.text` equalled the text assembled from the deltas for every non-declined answer.
+- **The first word arrived only 37 to 62 ms before the last one in all 6 runs.** With this model on this tier the answers are one or two short sentences and the delay before the first token (reasoning and the network through the sandbox proxy) is almost all of the total, so streaming gave no visible gain here. A gain would show only for longer answers, which this question set does not produce.
+- Rows 4, 5 and 6 each have a call near 7.6 s (row 4 the plain call, row 5 both, row 6 the stream). Those are probably Groq free-tier 429 waits (the adapter honours `Retry-After`, up to 6 retries in this script), but the script does not record retries, so I cannot say it for certain. Do not read them as typical latency. No percentile or comparison of the two routes is claimed: the order (stream first, then plain), the dev server, the shared sandbox and Groq's prompt cache all affect single timings.
+- Not measured: Anthropic's own SDK path (fake-client tests only), long answers, an answer that uses the tools, a stream through Nginx, and many users at once.
+
+
 ## What could not be exercised
 
 - **Worker pre-review** (`worker-prereview.ts`): it needs an ID document and optionally a selfie as images and returns `no_image` otherwise; there is no text-only path. I did not fabricate ID documents, so it was not run. ROADMAP 3.7 stays "not run against a real model".
 - **Navigator** (ROADMAP 5.8): not run.
-- Anthropic-native citations, explicit prompt caching, effort levels, the server-side fallback beta, batches, streaming: not available through Groq (see above).
+- Anthropic-native citations, explicit prompt caching, effort levels, the server-side fallback beta, batches: not available through Groq (see above). Streaming with Anthropic's own SDK (`client.messages.stream`) is covered only by tests with fake clients; it was not run against Anthropic's API.
 - Real worker proofs, real buyer ideas, real help questions, a semantic embedder, a Bangla review by a native speaker, and any run with Claude.
