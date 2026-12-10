@@ -43,8 +43,9 @@ const AFTER_PAUSE = 1300; // time to look at the result
 const OVERLAY = `
 (() => {
   const KEY = "__demoCaption";
+  if (!location.protocol.startsWith("http")) return;
   function build() {
-    if (document.getElementById("demo-caption")) return;
+    if (document.getElementById("demo-caption") || !document.documentElement) return;
     const root = document.documentElement;
     const style = document.createElement("style");
     style.id = "demo-overlay-style";
@@ -98,8 +99,9 @@ class Tour {
 
   /** Moves the visible cursor to the element in a few steps, then clicks. */
   async click(target: Locator): Promise<void> {
-    await target.scrollIntoViewIfNeeded();
-    await this.page.waitForTimeout(250);
+    // Centre it: the caption bar sits at the bottom of the screen and must not cover what is clicked.
+    await target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "smooth" }));
+    await this.page.waitForTimeout(700);
     const box = await target.boundingBox();
     if (!box) throw new StepError("element has no box to click");
     await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 18 });
@@ -125,7 +127,6 @@ class Tour {
 
 async function signIn(tour: Tour, base: string, email: string, password: string, area: RegExp): Promise<void> {
   const { page } = tour;
-  await tour.goto(`${base}/login`);
   await tour.type(page.getByPlaceholder("you@example.com"), email);
   await tour.type(page.getByPlaceholder("••••••••"), password);
   await tour.click(page.locator("form button[type=submit]"));
@@ -174,7 +175,23 @@ async function main(): Promise<void> {
       storageState,
     });
     await ctx.addInitScript(OVERLAY);
+    if (process.env.DEMO_VERBOSE) {
+      await ctx.addInitScript(() => {
+        addEventListener("DOMContentLoaded", () => {
+          new MutationObserver((ms) => ms.forEach((m) => {
+            m.addedNodes.forEach((n) => console.log("added", (n as HTMLElement).className?.toString().slice(0, 60)));
+            m.removedNodes.forEach((n) => console.log("removed", (n as HTMLElement).className?.toString().slice(0, 60)));
+          })).observe(document.body, { childList: true });
+          document.addEventListener("submit", (e) => console.log("submit event", e.defaultPrevented));
+          document.addEventListener("click", (e) => console.log("click", (e.target as HTMLElement).tagName, ((e.target as HTMLElement).textContent ?? "").slice(0, 30)), true);
+        });
+      });
+    }
     const page = await ctx.newPage();
+    if (process.env.DEMO_VERBOSE) {
+      page.on("console", (m) => console.error(`[browser ${m.type()}] ${m.text()}`));
+      page.on("pageerror", (e) => console.error(`[browser pageerror] ${e.message}`));
+    }
     return { ctx, page, tour: new Tour(scene, page) };
   };
   const finish = async (index: number, c: Ctx): Promise<void> => {
@@ -219,6 +236,7 @@ async function main(): Promise<void> {
       const c = await open(SCENES[1], "10.40.0.2");
       currentTour = c.tour;
       const { tour, page } = c;
+      await tour.goto(`${base}/login`);
       await tour.say();
       await signIn(tour, base, DEMO_BUYER.email, passwords.buyer, /\/buyer\//);
       await tour.expectText("Demo Buyer");
@@ -238,11 +256,18 @@ async function main(): Promise<void> {
       await expect(option, "category option Social Media not found").toBeVisible();
       await tour.click(option);
       await expect(page.getByRole("button", { name: "Social Media" }), "category was not selected").toBeVisible();
-      // Deadline: the date field takes digits for month, day and year.
-      const due = new Date(Date.now() + 7 * 86400000);
-      const mmddyyyy = `${String(due.getMonth() + 1).padStart(2, "0")}${String(due.getDate()).padStart(2, "0")}${due.getFullYear()}`;
-      await tour.click(page.getByRole("spinbutton", { name: /month/i }).first());
-      await page.keyboard.type(mmddyyyy, { delay: 120 });
+      // Deadline: pick a day a week from now in the calendar popover (typing the digits does not set the form value).
+      const dueLabel = new Date(Date.now() + 7 * 86400000).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      await tour.click(page.locator("[class*=date-input-group__suffix] button").first());
+      const day = page.getByRole("gridcell", { name: dueLabel });
+      await expect(day, `calendar day "${dueLabel}" not found`).toBeVisible();
+      await tour.hold(700);
+      await tour.click(day);
+      await expect(page.getByRole("spinbutton", { name: /year/i }).first(), "deadline was not set").toHaveText(String(new Date(Date.now() + 7 * 86400000).getFullYear()));
+      // Both device boxes are ticked on purpose: with none ticked the form's validation fails silently
+      // ("devices: expected array, received boolean"), a bug in the app that this recording does not hide or fix.
+      await tour.click(page.getByLabel("Phone or tablet"));
+      await tour.click(page.getByLabel("Computer"));
       const workers = page.locator("input[type=number]").nth(1);
       await tour.click(workers);
       await workers.fill(String(SLOTS));
@@ -253,7 +278,7 @@ async function main(): Promise<void> {
       await tour.say();
       const total = SLOTS * REWARD;
       await tour.click(page.getByRole("button", { name: new RegExp(`Post Task \\(${total} coins\\)`) }));
-      await expect(page.locator(".swal2-confirm"), "confirm dialog did not appear").toBeVisible();
+      await expect(page.locator(".swal2-confirm"), "confirm dialog did not appear").toBeVisible({ timeout: 15_000 });
       await tour.hold(1500);
       await tour.click(page.locator(".swal2-confirm"));
       await page.waitForURL(/\/buyer\/tasks\/[0-9a-f]{24}/, { timeout: 30_000 });
@@ -273,13 +298,14 @@ async function main(): Promise<void> {
       const c = await open(SCENES[2], "10.40.0.3");
       currentTour = c.tour;
       const { tour, page } = c;
+      await tour.goto(`${base}/login`);
       await tour.say();
       await signIn(tour, base, WORKER.email, passwords.worker, /\/worker\//);
       await tour.expectText("Demo Worker");
       await tour.click(page.getByRole("link", { name: "Browse Tasks" }).first());
       await page.waitForURL(/\/worker\/tasks/);
       await tour.say();
-      await tour.type(page.getByPlaceholder("Search tasks..."), "Subscribe to our channel");
+      await tour.type(page.getByPlaceholder(/Search tasks/), "Subscribe to our channel");
       await tour.expectText(title);
       await tour.hold(1200);
       await tour.say();
@@ -314,7 +340,6 @@ async function main(): Promise<void> {
       await expect(row, "the submission to review is not listed for the buyer").toBeVisible({ timeout: 30_000 });
       await tour.hold(1200);
       const workerBefore = await coinsOf(WORKER.email);
-      const buyerCoins = await coinsOf(DEMO_BUYER.email);
       await tour.say();
       await tour.click(row.getByRole("button", { name: "Review" }));
       await expect(page.getByRole("button", { name: "Approve" }), "review dialog has no Approve button").toBeVisible();
@@ -328,7 +353,7 @@ async function main(): Promise<void> {
       await c.ctx.clearCookies();
       await c.ctx.addCookies(workerState.cookies);
       await tour.goto(`${base}/worker/earnings`);
-      await tour.say(`worker balance ${workerBefore} to ${workerAfter} coins; buyer still ${await coinsOf(DEMO_BUYER.email)}, was ${buyerCoins}`);
+      await tour.say(`worker ${workerBefore} to ${workerAfter} coins; buyer stays at ${await coinsOf(DEMO_BUYER.email)}, it was held in escrow already`);
       await tour.hold(3200);
       await finish(3, c);
     }
@@ -338,16 +363,19 @@ async function main(): Promise<void> {
       const c = await open(SCENES[4], "10.40.0.5");
       currentTour = c.tour;
       const { tour, page } = c;
+      await tour.goto(`${base}/login`);
       await tour.say();
       await signIn(tour, base, DEMO_ADMIN.email, passwords.admin, /\/admin\//);
       await tour.expectText("Read-only demo");
       await tour.say();
       await tour.hold(2200);
       await tour.goto(`${base}/admin/support`);
+      await expect(page.getByText(/^Loading/), "admin page is still loading").toHaveCount(0, { timeout: 20_000 });
       await expect(page.getByRole("heading", { name: "Support" }), "Support page heading missing").toBeVisible();
       await tour.say();
       await tour.hold(2200);
       await tour.goto(`${base}/admin/ai-spend`);
+      await expect(page.getByText(/^Loading/), "admin page is still loading").toHaveCount(0, { timeout: 20_000 });
       await expect(page.getByRole("heading", { name: /AI/i }).first(), "AI Spend page heading missing").toBeVisible();
       await tour.say();
       await tour.hold(2600);
@@ -393,7 +421,7 @@ async function main(): Promise<void> {
       const video = page.getByRole("button", { name: "Video call" });
       await expect(voice, "voice call button missing").toBeEnabled({ timeout: 30_000 });
       await expect(video, "video call button missing").toBeEnabled();
-      await tour.say("the buyer's reply came from a second browser, in real time");
+      await tour.say();
       await page.mouse.move((await voice.boundingBox())!.x + 10, (await voice.boundingBox())!.y + 10, { steps: 20 });
       await tour.hold(1200);
       await page.mouse.move((await video.boundingBox())!.x + 10, (await video.boundingBox())!.y + 10, { steps: 20 });
@@ -402,7 +430,8 @@ async function main(): Promise<void> {
       await finish(5, c);
     }
   } catch (err) {
-    await currentTour?.page.screenshot({ path: join(WORK_DIR, "failure.png") }).catch(() => undefined);
+    if (process.env.DEMO_VERBOSE) console.error(await currentTour?.page.evaluate(() => [...document.querySelectorAll(".text-red-500,[role=alert],.Toastify,[class*=toast]")].map((e) => e.textContent).join("; ") + " | submit disabled: " + (document.querySelector("form button[type=submit]") as HTMLButtonElement | null)?.disabled).catch(() => "?"));
+    await currentTour?.page.screenshot({ path: join(WORK_DIR, "failure.png"), fullPage: true }).catch(() => undefined);
     throw err;
   } finally {
     await browser.close().catch(() => undefined);
