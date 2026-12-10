@@ -473,26 +473,30 @@ export default function MessagesUI({
             </p>
           )}
         </div>
-        {presence[activeConv.otherUserId]?.online && myId && (
+        {myId && (
           <div className="ml-auto flex items-center gap-1">
-            <button
-              type="button"
-              aria-label={callT("voiceCall")}
-              title={callT("voiceCall")}
-              onClick={() => callStore.start(myId, activeConv.conversationId, false, activeConv.otherUserName)}
-              className="p-2 rounded-lg hover:bg-primary/5 text-primary"
-            >
-              <MdCall className="text-xl" />
-            </button>
-            <button
-              type="button"
-              aria-label={callT("videoCall")}
-              title={callT("videoCall")}
-              onClick={() => callStore.start(myId, activeConv.conversationId, true, activeConv.otherUserName)}
-              className="p-2 rounded-lg hover:bg-primary/5 text-primary"
-            >
-              <MdVideocam className="text-xl" />
-            </button>
+            {/* Always shown, so people can find calls; they ring only while the other person is online (docs/calls.md). */}
+            {(
+              [
+                { video: false, label: callT("voiceCall"), Icon: MdCall },
+                { video: true, label: callT("videoCall"), Icon: MdVideocam },
+              ] as const
+            ).map(({ video, label, Icon }) => {
+              const peerOnline = !!presence[activeConv.otherUserId]?.online;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  title={peerOnline ? label : `${label}: ${callT("offlineHint", { name: activeConv.otherUserName })}`}
+                  disabled={!peerOnline}
+                  onClick={() => callStore.start(myId, activeConv.conversationId, video, activeConv.otherUserName)}
+                  className="p-2 rounded-lg hover:bg-primary/5 text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                >
+                  <Icon className="text-xl" />
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
