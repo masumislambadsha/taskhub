@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { requireAdmin, mfaProblem, mfaResponse } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
@@ -29,7 +30,7 @@ export const POST = withRequestLogging(
     const limitParam = searchParams.get("limit");
     const limit = limitParam === null ? undefined : Number(limitParam);
     if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
-      return NextResponse.json({ error: "limit must be a positive integer" }, { status: 400 });
+      return apiError("INVALID_LIMIT", 400);
     }
 
     await connectDB();
