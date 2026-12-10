@@ -38,7 +38,7 @@ export default function RecommendedTasks() {
               className="flex justify-between gap-3 py-2 text-sm text-primary hover:text-secondary"
             >
               <span className="truncate">{t.title}</span>
-              <span className="shrink-0 text-primary/60">{tr("coins", { n: formatNumber(t.payableAmount, locale) })}</span>
+              <span className="shrink-0 text-primary/70">{tr("coins", { n: formatNumber(t.payableAmount, locale) })}</span>
             </Link>
           </li>
         ))}

@@ -67,7 +67,7 @@ export default function FaqPage() {
         <div className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
@@ -75,11 +75,11 @@ export default function FaqPage() {
             <br />
             <span className="text-secondary">{t("titleB")}</span>
           </h1>
-          <p className="text-white/50 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}{" "}
             <Link
               href="/support"
-              className="text-secondary font-semibold hover:underline"
+              className="text-mint font-semibold hover:underline"
             >
               {t("contactSupport")}
             </Link>
@@ -110,7 +110,7 @@ export default function FaqPage() {
                 {t(`categories.${c.key}.label`)}
               </p>
               <p
-                className={`text-[11px] mt-1 leading-snug ${activeCategory === i ? "text-white/50" : "text-primary/40"}`}
+                className={`text-[11px] mt-1 leading-snug ${activeCategory === i ? "text-white/70" : "text-primary/70"}`}
               >
                 {t(`categories.${c.key}.desc`)}
               </p>
@@ -163,7 +163,7 @@ export default function FaqPage() {
               </button>
               {open === i && (
                 <div className="px-4 sm:px-7 pb-6 sm:pl-19 border-t border-primary/5">
-                  <p className="text-primary/60 text-sm leading-relaxed pt-4">
+                  <p className="text-primary/70 text-sm leading-relaxed pt-4">
                     {t(`items.${cat.key}.${item}.a`, params)}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export default function FaqPage() {
             <h3 className="font-headline text-2xl font-extrabold text-white mb-2">
               {t("stillTitle")}
             </h3>
-            <p className="text-white/50 text-sm max-w-md leading-relaxed">
+            <p className="text-white/70 text-sm max-w-md leading-relaxed">
               {t("stillBody")}
             </p>
           </div>

@@ -157,7 +157,7 @@ export default function AdminUsersPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
         <Dropdown>
            <Button
           variant="outline"
-          className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
+          className="bg-white border-primary/10 text-primary/70 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
         >
             {role ? roleName(role) : t("allRoles")}
           </Button>
@@ -200,7 +200,7 @@ export default function AdminUsersPage() {
         <Dropdown>
            <Button
           variant="outline"
-          className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-6 justify-between font-medium shadow-sm"
+          className="bg-white border-primary/10 text-primary/70 h-10 px-4 pr-6 justify-between font-medium shadow-sm"
         >
             {status ? roleName(status) : t("allStatus")}
           </Button>
@@ -235,7 +235,7 @@ export default function AdminUsersPage() {
               setStatus("");
               setPage(1);
             }}
-            className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/50 hover:text-primary transition-colors flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/70 hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <MdClose className="text-sm" />
             {t("clear")}
@@ -261,7 +261,7 @@ export default function AdminUsersPage() {
         ) : users.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdGroup className="text-5xl text-primary/20 block mb-2 mx-auto" />
-            <p className="text-primary/40 text-sm">{t("empty")}</p>
+            <p className="text-primary/70 text-sm">{t("empty")}</p>
           </div>
         ) : (
           <div className="divide-y divide-primary/5">
@@ -279,7 +279,7 @@ export default function AdminUsersPage() {
                     <p className="font-semibold text-primary text-sm truncate">
                       {u.name}
                     </p>
-                    <p className="text-xs text-primary/40 truncate">
+                    <p className="text-xs text-primary/70 truncate">
                       {u.email}
                     </p>
                     <p className="text-[10px] text-primary/30 mt-0.5 sm:hidden">

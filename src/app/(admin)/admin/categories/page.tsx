@@ -146,7 +146,7 @@ export default function AdminCategoriesPage() {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {t("title")}
           </h1>
-          <p className="text-primary/60 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {t("subtitle")}
           </p>
         </div>
@@ -168,14 +168,14 @@ export default function AdminCategoriesPage() {
           <div className="text-2xl sm:text-3xl font-bold font-headline text-primary">
             {n(categories.length)}
           </div>
-          <div className="text-sm text-primary/60 mt-1">{t("statCategories")}</div>
+          <div className="text-sm text-primary/70 mt-1">{t("statCategories")}</div>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdTaskAlt className="text-sm" />
           <div className="text-2xl sm:text-3xl font-bold font-headline text-primary">
             {n(totalTasks)}
           </div>
-          <div className="text-sm text-primary/60 mt-1">{t("statTasks")}</div>
+          <div className="text-sm text-primary/70 mt-1">{t("statTasks")}</div>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdTrendingUp className="text-secondary text-2xl" />
@@ -183,7 +183,7 @@ export default function AdminCategoriesPage() {
             {Object.values(stats).sort((a, b) => b.count - a.count)[0]?._id ??
               "—"}
           </div>
-          <div className="text-sm text-primary/60 mt-1">{t("statTop")}</div>
+          <div className="text-sm text-primary/70 mt-1">{t("statTop")}</div>
         </div>
         <div className="bg-primary rounded-xl p-4 sm:p-6 border border-primary shadow-sm">
           <MdOpenInNew className="text-secondary text-2xl" />
@@ -198,12 +198,12 @@ export default function AdminCategoriesPage() {
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
           <h2 className="font-bold text-primary">{t("allCategories")}</h2>
-          <span className="text-xs text-primary/40">
+          <span className="text-xs text-primary/70">
             {t("categoryCount", { count: categories.length })}
           </span>
         </div>
         {loading ? (
-          <div className="px-4 sm:px-6 py-12 text-center text-primary/40">
+          <div className="px-4 sm:px-6 py-12 text-center text-primary/70">
             {t("loading")}
           </div>
         ) : (
@@ -228,7 +228,7 @@ export default function AdminCategoriesPage() {
                         {cat.name}
                       </p>
                       <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm shrink-0">
-                        <span className="text-primary/60">{t("tasks", { count })}</span>
+                        <span className="text-primary/70">{t("tasks", { count })}</span>
                         <span className="text-secondary font-semibold">
                           {t("open", { count: n(open) })}
                         </span>
@@ -250,7 +250,7 @@ export default function AdminCategoriesPage() {
                       aria-label={t("editAria", { name: cat.name })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
-                      className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-primary/5 text-primary/40 hover:text-primary transition-colors"
+                      className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-primary/5 text-primary/70 hover:text-primary transition-colors"
                     >
                       <MdEdit className="text-sm" />
                     </button>
@@ -259,7 +259,7 @@ export default function AdminCategoriesPage() {
                       aria-label={t("deleteAria", { name: cat.name })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
-                      className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-red-50 text-primary/40 hover:text-red-500 transition-colors"
+                      className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-red-50 text-primary/70 hover:text-red-500 transition-colors"
                     >
                       <MdDelete className="text-sm" />
                     </button>
@@ -281,7 +281,7 @@ export default function AdminCategoriesPage() {
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-primary/40 hover:text-primary"
+                className="text-primary/70 hover:text-primary"
               >
                 <MdClose className="text-sm" />
               </button>
@@ -314,7 +314,7 @@ export default function AdminCategoriesPage() {
                       className={`p-2 rounded-lg border flex items-center justify-center transition-colors ${
                         formIcon === icon
                           ? "border-secondary bg-secondary/10 text-secondary"
-                          : "border-primary/10 hover:border-secondary/40 text-primary/50"
+                          : "border-primary/10 hover:border-secondary/40 text-primary/70"
                       }`}
                       title={icon}
                     >

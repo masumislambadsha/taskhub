@@ -54,7 +54,7 @@ function Ticks({ state }: { state: "sent" | "delivered" | "read" }) {
   const label = t(`tick.${state}`);
   return (
     <span
-      className={`ml-1 ${state === "read" ? "text-sky-500" : "text-primary/40"}`}
+      className={`ml-1 ${state === "read" ? "text-sky-500" : "text-primary/70"}`}
       title={label}
       aria-label={label}
     >
@@ -373,10 +373,10 @@ export default function MessagesUI({
         <h2 className="font-headline text-lg font-bold text-primary">
           {t("title")}
         </h2>
-        <p className="text-xs text-primary/40 mt-0.5">
+        <p className="text-xs text-primary/70 mt-0.5">
           {role === "buyer" ? t("buyerSubtitle") : t("workerSubtitle")}
         </p>
-        <label className="mt-2 flex items-center gap-2 text-[11px] text-primary/50 cursor-pointer">
+        <label className="mt-2 flex items-center gap-2 text-[11px] text-primary/70 cursor-pointer">
           <input
             type="checkbox"
             checked={privacy?.hideLastSeen ?? false}
@@ -390,7 +390,7 @@ export default function MessagesUI({
         {conversations.length === 0 ? (
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <MdChatBubbleOutline className="text-primary/20 text-4xl block mb-2" />
-            <p className="text-sm text-primary/40">{t("none")}</p>
+            <p className="text-sm text-primary/70">{t("none")}</p>
             <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerEmptyHint")}</p>
           </div>
         ) : (
@@ -426,7 +426,7 @@ export default function MessagesUI({
                   <p className="text-xs text-secondary font-medium truncate mt-0.5">
                     {conv.taskTitle}
                   </p>
-                  <p className="text-xs text-primary/50 truncate mt-0.5">
+                  <p className="text-xs text-primary/70 truncate mt-0.5">
                     {conv.lastMessage}
                   </p>
                 </div>
@@ -467,7 +467,7 @@ export default function MessagesUI({
           </p>
           {presenceLabel(presence[activeConv.otherUserId], t, locale) && (
             <p
-              className={`text-[11px] truncate ${presence[activeConv.otherUserId]?.online ? "text-emerald-600 font-medium" : "text-primary/40"}`}
+              className={`text-[11px] truncate ${presence[activeConv.otherUserId]?.online ? "text-emerald-600 font-medium" : "text-primary/70"}`}
             >
               {presenceLabel(presence[activeConv.otherUserId], t, locale)}
             </p>
@@ -603,7 +603,7 @@ export default function MessagesUI({
     <div className="flex-1 flex items-center justify-center h-full">
       <div className="text-center flex flex-col items-center justify-center">
         <MdForum className="text-primary/10 text-6xl block mb-3" />
-        <p className="text-primary/40 font-medium">{t("select")}</p>
+        <p className="text-primary/70 font-medium">{t("select")}</p>
         <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerSelectHint")}</p>
       </div>
     </div>

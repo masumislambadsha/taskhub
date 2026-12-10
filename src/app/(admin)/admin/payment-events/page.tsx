@@ -69,7 +69,7 @@ export default function AdminPaymentEventsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
+        <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
       </div>
 
       <div className="flex gap-3 flex-wrap items-center">
@@ -101,13 +101,13 @@ export default function AdminPaymentEventsPage() {
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : events.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colReceived")}</th>
                 <th className="px-4 py-3">{t("colProvider")}</th>
                 <th className="px-4 py-3">{t("colType")}</th>
@@ -134,7 +134,7 @@ export default function AdminPaymentEventsPage() {
                           ? "text-green-700"
                           : e.outcome
                             ? "text-red-600"
-                            : "text-primary/40"
+                            : "text-primary/70"
                       }
                     >
                       {e.outcome ?? t("pending")}

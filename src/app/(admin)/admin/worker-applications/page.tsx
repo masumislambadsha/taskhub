@@ -72,17 +72,17 @@ export default function WorkerApplicationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
+        <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
       </div>
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {list.error ? (
           <p className="p-6 text-sm text-red-600">{errorText(list.error)}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{list.isLoading ? t("loading") : t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{list.isLoading ? t("loading") : t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colWorker")}</th>
                 <th className="px-4 py-3">{t("colWaiting")}</th>
                 <th className="px-4 py-3">{t("colAttempt")}</th>
@@ -94,7 +94,7 @@ export default function WorkerApplicationsPage() {
                 <tr key={r._id} className="border-b border-primary/5 last:border-0">
                   <td className="px-4 py-3">
                     {r.user.name}
-                    <span className="block text-xs text-primary/40">{r.user.email}</span>
+                    <span className="block text-xs text-primary/70">{r.user.email}</span>
                   </td>
                   <td className="px-4 py-3">{t("hours", { hours: n(r.waitingHours) })}</td>
                   <td className="px-4 py-3">{n(r.attempts)}</td>

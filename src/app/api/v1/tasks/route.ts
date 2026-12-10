@@ -17,12 +17,16 @@ import { apiError } from "@/lib/api-errors";
 export async function GET(req: NextRequest) {
   await connectDB();
   const { searchParams } = new URL(req.url);
-  const page = parseInt(searchParams.get("page") ?? "1");
-  const limit = parseInt(searchParams.get("limit") ?? "12");
-  const search = searchParams.get("search") || "";
+  // Numbers that are not numbers fall back to the defaults, and a page is at most 100 tasks (found by the OWASP ZAP API scan).
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1") || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") ?? "12") || 12));
+  // A NUL byte is not allowed in a MongoDB regular expression (it answered 500), so control characters are dropped.
+  const search = (searchParams.get("search") || "").replace(/[\u0000-\u001f\u007f]/g, "");
   const category = searchParams.get("category") || "";
-  const minPayout = parseInt(searchParams.get("minPayout") || "0");
-  const sort = searchParams.get("sort") || "-createdAt";
+  const minPayout = parseInt(searchParams.get("minPayout") || "0") || 0;
+  // Only known fields may be sorted on: any other text made Mongoose throw (a 500 found by the OWASP ZAP API scan).
+  const requestedSort = searchParams.get("sort") ?? "";
+  const sort = /^-?(createdAt|payableAmount|completionDate|title|requiredWorkers)$/.test(requestedSort) ? requestedSort : "-createdAt";
 
   const buyerOnly = searchParams.get("buyerOnly");
   const session = await auth();
@@ -42,7 +46,7 @@ export async function GET(req: NextRequest) {
       { $or: [{ minLevel: { $exists: false } }, { minLevel: { $lte: me?.trust?.level ?? 0 } }] },
     ];
   }
-  if (search) query.title = { $regex: search, $options: "i" };
+  if (search) query.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" }; // literal text, not a pattern
   if (category) query.category = category;
   if (minPayout > 0) query.payableAmount = { $gte: minPayout };
 

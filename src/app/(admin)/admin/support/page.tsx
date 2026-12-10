@@ -49,7 +49,7 @@ export default function AdminSupportPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
+        <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
       </div>
       <div className="flex gap-2">
         {tabBtn("tickets", t("tabTickets"))}
@@ -133,20 +133,20 @@ function Tickets({ locale }: { locale: Locale }) {
           <option value="open">{t("status.open")}</option>
           <option value="closed">{t("status.closed")}</option>
         </select>
-        <span className="text-primary/60">{t("ticketCounts", { open: n(counts.open), closed: n(counts.closed) })}</span>
+        <span className="text-primary/70">{t("ticketCounts", { open: n(counts.open), closed: n(counts.closed) })}</span>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {error ? (
           <p className="p-6 text-sm text-red-600">{errorText(error)}</p>
         ) : isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : tickets.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("emptyTickets")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("emptyTickets")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colTime")}</th>
                 <th className="px-4 py-3">{t("colEmail")}</th>
                 <th className="px-4 py-3">{t("colMessage")}</th>
@@ -178,7 +178,7 @@ function Tickets({ locale }: { locale: Locale }) {
       {openId && (
         <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-4" aria-label={t("detailTitle")}>
           {detail.isLoading ? (
-            <p className="text-sm text-primary/40">{t("loading")}</p>
+            <p className="text-sm text-primary/70">{t("loading")}</p>
           ) : detail.error ? (
             <p className="text-sm text-red-600">{errorText(detail.error)}</p>
           ) : ticket ? (
@@ -186,7 +186,7 @@ function Tickets({ locale }: { locale: Locale }) {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <h2 className="font-headline text-lg font-bold text-primary">{t("detailTitle")}</h2>
-                  <p className="text-xs text-primary/50">
+                  <p className="text-xs text-primary/70">
                     {ticket.email} · {formatDateTime(ticket.createdAt, locale)} · <span className="font-mono">{ticket.userId}</span>
                   </p>
                 </div>
@@ -205,12 +205,12 @@ function Tickets({ locale }: { locale: Locale }) {
               <div>
                 <h3 className="text-sm font-semibold text-primary mb-2">{t("conversation")}</h3>
                 {(ticket.conversation ?? []).length === 0 ? (
-                  <p className="text-sm text-primary/40">{t("noConversation")}</p>
+                  <p className="text-sm text-primary/70">{t("noConversation")}</p>
                 ) : (
                   <ul className="space-y-2">
                     {ticket.conversation!.map((m, i) => (
                       <li key={i} className={`text-sm rounded-lg p-3 ${m.role === "user" ? "bg-primary/5" : "bg-secondary/10"}`}>
-                        <div className="text-xs text-primary/50 mb-1">{t(`role.${m.role}`)}</div>
+                        <div className="text-xs text-primary/70 mb-1">{t(`role.${m.role}`)}</div>
                         <div className="whitespace-pre-wrap">{m.text}</div>
                       </li>
                     ))}
@@ -274,20 +274,20 @@ function FeedbackList({ locale }: { locale: Locale }) {
           <option value="answered">{t("botAnswered")}</option>
           <option value="declined">{t("botDeclined")}</option>
         </select>
-        <span className="text-primary/60">{t("feedbackCounts", { up: n(counts.helpful), down: n(counts.notHelpful) })}</span>
+        <span className="text-primary/70">{t("feedbackCounts", { up: n(counts.helpful), down: n(counts.notHelpful) })}</span>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {error ? (
           <p className="p-6 text-sm text-red-600">{errorText(error)}</p>
         ) : isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("emptyFeedback")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("emptyFeedback")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colTime")}</th>
                 <th className="px-4 py-3">{t("colQuestion")}</th>
                 <th className="px-4 py-3">{t("colHelpful")}</th>
@@ -312,8 +312,8 @@ function FeedbackList({ locale }: { locale: Locale }) {
                   {openId === r._id && (
                     <tr className="border-b border-primary/5 bg-primary/[0.02]">
                       <td colSpan={5} className="px-4 py-3 space-y-2 text-sm">
-                        <div><span className="text-xs text-primary/50">{t("colQuestion")}</span><div className="whitespace-pre-wrap">{r.question}</div></div>
-                        <div><span className="text-xs text-primary/50">{t("colAnswer")}</span><div className="whitespace-pre-wrap">{r.answer}</div></div>
+                        <div><span className="text-xs text-primary/70">{t("colQuestion")}</span><div className="whitespace-pre-wrap">{r.question}</div></div>
+                        <div><span className="text-xs text-primary/70">{t("colAnswer")}</span><div className="whitespace-pre-wrap">{r.answer}</div></div>
                       </td>
                     </tr>
                   )}

@@ -90,7 +90,7 @@ export default function TermsPage() {
         <div className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             Legal
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
@@ -98,7 +98,7 @@ export default function TermsPage() {
             <br />
             <span className="text-secondary">Service</span>
           </h1>
-          <p className="text-white/50 text-sm mt-4 max-w-xl leading-relaxed">
+          <p className="text-white/70 text-sm mt-4 max-w-xl leading-relaxed">
             These terms govern your use of TaskHub. Please read them carefully —
             they explain your rights, responsibilities, and how our coin economy
             works.
@@ -121,7 +121,7 @@ export default function TermsPage() {
               <p className="font-headline text-base font-extrabold text-primary">
                 {h.label}
               </p>
-              <p className="text-[11px] text-primary/40 mt-1 font-medium">
+              <p className="text-[11px] text-primary/70 mt-1 font-medium">
                 {h.sub}
               </p>
             </div>
@@ -137,7 +137,7 @@ export default function TermsPage() {
             <p className="font-bold text-primary mb-1">
               Plain-language summary
             </p>
-            <p className="text-sm text-primary/60 leading-relaxed">
+            <p className="text-sm text-primary/70 leading-relaxed">
               TaskHub connects buyers and workers through a coin-based economy.
               Buyers fund tasks; workers complete them and earn coins they can
               cash out. We charge a spread between buy and sell rates as our
@@ -168,7 +168,7 @@ export default function TermsPage() {
                       {s.title}
                     </h2>
                   </div>
-                  <p className="text-xs sm:text-sm text-primary/60 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
                     {s.content}
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export default function TermsPage() {
             <h3 className="font-headline text-2xl font-extrabold text-white mb-2">
               Questions about these terms?
             </h3>
-            <p className="text-white/50 text-sm max-w-md leading-relaxed">
+            <p className="text-white/70 text-sm max-w-md leading-relaxed">
               Our support team is happy to clarify anything. You can also review
               our Privacy Policy to understand how we handle your data.
             </p>

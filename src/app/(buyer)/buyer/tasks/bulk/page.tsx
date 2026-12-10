@@ -64,7 +64,7 @@ export default function BulkTasksPage() {
         </Link>
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-          <p className="text-primary/60 text-sm">{t("subtitle")}</p>
+          <p className="text-primary/70 text-sm">{t("subtitle")}</p>
         </div>
       </div>
 

@@ -127,7 +127,7 @@ export default function AdminWithdrawalsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -171,7 +171,7 @@ export default function AdminWithdrawalsPage() {
                     ].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                       >
                         {t(`col.${h}`)}
                       </th>
@@ -188,7 +188,7 @@ export default function AdminWithdrawalsPage() {
                         <p className="font-medium text-primary">
                           {w.workerName}
                         </p>
-                        <p className="text-xs text-primary/40">
+                        <p className="text-xs text-primary/70">
                           {w.workerEmail}
                         </p>
                       </td>
@@ -198,10 +198,10 @@ export default function AdminWithdrawalsPage() {
                       <td className="px-6 py-4 font-semibold text-secondary">
                         $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </td>
-                      <td className="px-6 py-4 text-primary/60 capitalize">
+                      <td className="px-6 py-4 text-primary/70 capitalize">
                         {w.paymentSystem}
                       </td>
-                      <td className="px-6 py-4 text-primary/60 font-mono max-w-[120px] truncate">
+                      <td className="px-6 py-4 text-primary/70 font-mono max-w-[120px] truncate">
                         {w.accountNumber}
                       </td>
                       <td className="px-6 py-4">
@@ -210,10 +210,10 @@ export default function AdminWithdrawalsPage() {
                           <RiskReasons withdrawal={w} />
                         )}
                         {w.externalTransactionId && (
-                          <p className="mt-1 text-[11px] text-primary/50">{t("ref", { id: w.externalTransactionId })}</p>
+                          <p className="mt-1 text-[11px] text-primary/70">{t("ref", { id: w.externalTransactionId })}</p>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-primary/40 text-xs whitespace-nowrap">
+                      <td className="px-6 py-4 text-primary/70 text-xs whitespace-nowrap">
                         {formatDate(w.createdAt, locale)}
                       </td>
                       <td className="px-6 py-4">
@@ -274,7 +274,7 @@ export default function AdminWithdrawalsPage() {
                       <p className="font-semibold text-primary text-sm truncate">
                         {w.workerName}
                       </p>
-                      <p className="text-xs text-primary/40 truncate">
+                      <p className="text-xs text-primary/70 truncate">
                         {w.workerEmail}
                       </p>
                     </div>
@@ -292,7 +292,7 @@ export default function AdminWithdrawalsPage() {
                         $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </span>
                     </div>
-                    <span className="text-xs text-primary/50 capitalize">
+                    <span className="text-xs text-primary/70 capitalize">
                       {w.paymentSystem}
                     </span>
                     <span className="text-xs text-primary/30">
