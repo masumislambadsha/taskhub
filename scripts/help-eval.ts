@@ -1,5 +1,5 @@
 /**
- * `npm run help:eval`: runs content/help-eval.json (40 questions) through the real help
+ * `npm run help:eval`: runs content/help-eval.json (40 English questions) and content/help-eval-bn.json (Bangla questions) through the real help
  * bot and prints correctness. It needs AI_MODEL, ANTHROPIC_API_KEY, an AI budget and its
  * prices, a database with ingested articles, and it spends real money, so it asks for
  * HELP_EVAL_CONFIRM=1. Answerable questions pass when the answer is not a decline and
@@ -25,7 +25,10 @@ async function main() {
   if (process.env.HELP_EVAL_CONFIRM !== "1") throw new Error("This calls the real API and costs money. Set HELP_EVAL_CONFIRM=1.");
   if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is not set.");
   await mongoose.connect(process.env.MONGODB_URI);
-  const qs: Q[] = JSON.parse(await readFile("content/help-eval.json", "utf8"));
+  const qs: Q[] = [
+    ...JSON.parse(await readFile("content/help-eval.json", "utf8")),
+    ...JSON.parse(await readFile("content/help-eval-bn.json", "utf8")),
+  ];
   let pass = 0;
   let invented = 0;
   const failures: string[] = [];

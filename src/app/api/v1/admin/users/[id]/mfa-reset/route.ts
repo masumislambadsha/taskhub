@@ -24,7 +24,7 @@ export async function POST(
 
   const { id } = await params;
   if (id === guard.userId) {
-    return NextResponse.json({ error: "Ask another admin to reset your two-factor" }, { status: 400 });
+    return apiError("MFA_RESET_SELF", 400);
   }
   if (!mongoose.isValidObjectId(id)) {
     return apiError("NOT_FOUND", 404);
@@ -37,7 +37,7 @@ export async function POST(
   }
   const removed = await resetMfa(id);
   if (!removed) {
-    return NextResponse.json({ error: "That admin has no two-factor set up" }, { status: 404 });
+    return apiError("MFA_NOT_SET_UP", 404);
   }
   await recordAudit(auditContextFrom(req, guard), {
     action: "mfa.reset",

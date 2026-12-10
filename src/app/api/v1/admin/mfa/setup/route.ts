@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { beginEnrollment } from "@/lib/mfa";
@@ -19,7 +20,7 @@ export async function POST() {
     throw err;
   }
   if (!res.ok) {
-    return NextResponse.json({ error: "Two-factor is already set up" }, { status: 409 });
+    return apiError("MFA_ALREADY_SET_UP", 409);
   }
   return NextResponse.json({
     manualKey: res.manualKey,

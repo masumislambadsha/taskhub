@@ -20,7 +20,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const status = body?.status;
   if (!mongoose.isValidObjectId(id)) return apiError("NOT_FOUND", 404);
   if (status !== "dismissed" && status !== "confirmed") {
-    return NextResponse.json({ error: "status must be dismissed or confirmed" }, { status: 400 });
+    return apiError("INVALID_FLAG_STATUS", 400);
   }
   await connectDB();
 

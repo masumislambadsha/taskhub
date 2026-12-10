@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { withRequestLogging } from "@/lib/with-request-logging";
@@ -13,16 +14,18 @@ export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
+function noStore(res: NextResponse): NextResponse {
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 // Issues a short-lived token the browser or mobile app passes to the realtime
 // server in the socket handshake. auth() accepts the session cookie and the
 // mobile app's Bearer token.
 export const GET = withRequestLogging("/api/v1/socket-token", async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401, headers: NO_STORE },
-    );
+    return noStore(apiError("UNAUTHORIZED", 401));
   }
 
   try {
@@ -44,9 +47,6 @@ export const GET = withRequestLogging("/api/v1/socket-token", async function GET
     } else {
       logger.error({ err, route: "/api/v1/socket-token" }, "socket token signing failed");
     }
-    return NextResponse.json(
-      { error: "Could not issue token" },
-      { status: 500, headers: NO_STORE },
-    );
+    return noStore(apiError("TOKEN_FAILED", 500));
   }
 });

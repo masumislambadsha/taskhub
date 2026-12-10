@@ -32,31 +32,22 @@ export async function PATCH(
     role !== undefined &&
     !(typeof role === "string" && (USER_ROLES as readonly string[]).includes(role))
   ) {
-    return NextResponse.json(
-      { error: `role must be one of: ${USER_ROLES.join(", ")}` },
-      { status: 400 },
-    );
+    return apiError("INVALID_ROLE", 400, { error: `role must be one of: ${USER_ROLES.join(", ")}` });
   }
   if (
     status !== undefined &&
     !(typeof status === "string" && (USER_STATUSES as readonly string[]).includes(status))
   ) {
-    return NextResponse.json(
-      { error: `status must be one of: ${USER_STATUSES.join(", ")}` },
-      { status: 400 },
-    );
+    return apiError("INVALID_STATUS", 400, { error: `status must be one of: ${USER_STATUSES.join(", ")}` });
   }
   if (role === undefined && status === undefined) {
-    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+    return apiError("NOTHING_TO_UPDATE", 400);
   }
 
   const { id } = await params;
   // The only admin must not be able to lock themselves out.
   if (id === guard.userId) {
-    return NextResponse.json(
-      { error: "You cannot change your own role or status" },
-      { status: 400 },
-    );
+    return apiError("CANNOT_CHANGE_SELF", 400);
   }
 
   await connectDB();
@@ -121,10 +112,7 @@ export async function DELETE(
 
   const { id } = await params;
   if (id === guard.userId) {
-    return NextResponse.json(
-      { error: "You cannot delete your own account" },
-      { status: 400 },
-    );
+    return apiError("CANNOT_DELETE_SELF", 400);
   }
 
   await connectDB();

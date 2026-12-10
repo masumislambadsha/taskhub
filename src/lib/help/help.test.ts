@@ -15,6 +15,7 @@ import { createUser, startTestDb } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { hashEmbedder } from "@/lib/search/embeddings";
 import evalSet from "../../../content/help-eval.json";
+import evalBn from "../../../content/help-eval-bn.json";
 import { answerQuestion, DECLINE_TEXT, DECLINE_TEXT_BN, declineTextFor, NO_ANSWER_MARKER, runTool, SYSTEM_PROMPT, TOOLS } from "./answer";
 import { chunkArticle, titleOf } from "./chunk";
 import { HELP_DIR, ingestHelp } from "./ingest";
@@ -105,6 +106,35 @@ describe("retrieval over the real articles", () => {
     }
     console.info(`help retrieval (local embedder) hit@5: ${hit}/${answerable.length}`, misses.length ? `misses: ${misses.join(" | ")}` : "");
     expect(hit).toBeGreaterThanOrEqual(Math.floor(answerable.length * 0.85));
+  });
+});
+
+describe("Bangla retrieval", () => {
+  it("indexes both languages with a lang field, and a Bangla question retrieves Bangla chunks", async () => {
+    const en = await HelpChunk.countDocuments({ lang: "en" });
+    const bn = await HelpChunk.countDocuments({ lang: "bn" });
+    console.info(`help chunks: en ${en}, bn ${bn}`);
+    expect(en).toBeGreaterThan(0);
+    expect(bn).toBeGreaterThan(0);
+    const top = await retrieve("ন্যূনতম উত্তোলন কত কয়েন?", 5, hashEmbedder);
+    expect(top.length).toBeGreaterThan(0);
+    expect(top.every((c) => c.lang === "bn")).toBe(true);
+    const enTop = await retrieve("What is the minimum withdrawal?", 5, hashEmbedder);
+    expect(enTop.every((c) => c.lang === "en")).toBe(true);
+  });
+
+  it("finds the right Bangla article in the top 5 for the Bangla evaluation questions", async () => {
+    const answerable = evalBn.filter((q) => q.expectedDoc);
+    let hit = 0;
+    const misses: string[] = [];
+    for (const q of answerable) {
+      const top = await retrieve(q.question, 5, hashEmbedder);
+      if (top.some((c) => c.docSlug === q.expectedDoc)) hit++;
+      else misses.push(q.question);
+    }
+    console.info(`help retrieval Bangla (local embedder) hit@5: ${hit}/${answerable.length}`, misses.join(" | "));
+    expect(evalBn.length).toBe(22);
+    expect(hit).toBeGreaterThanOrEqual(Math.floor(answerable.length * 0.7));
   });
 });
 

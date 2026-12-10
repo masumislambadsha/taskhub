@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { receivePaymentEvent, stripePayload } from "@/lib/payments/events";
@@ -20,7 +21,7 @@ export const POST = withRequestLogging("/api/v1/payments/stripe/webhook", async 
       process.env.STRIPE_WEBHOOK_SECRET!,
     );
   } catch {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    return apiError("INVALID_SIGNATURE", 400);
   }
 
   // `completed` can fire before an asynchronous payment has settled; only
