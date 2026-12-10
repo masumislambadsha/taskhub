@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, generateNonce, securityHeaders } from "./security-headers";
+import { contentSecurityPolicy, CSP_REPORT_PATH, generateNonce, REPORTING_ENDPOINTS, securityHeaders } from "./security-headers";
 
 const dir = (csp: string, name: string) => csp.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
 
@@ -44,6 +44,21 @@ describe("content security policy", () => {
 
   it("keeps style-src permissive on purpose (server-rendered style attributes cannot carry a nonce)", () => {
     expect(dir(prod, "style-src")).toContain("'unsafe-inline'");
+  });
+
+  it("reports violations to the same-origin endpoint with report-to, and report-uri as the fallback", () => {
+    for (const csp of [prod, contentSecurityPolicy({ production: false }), contentSecurityPolicy({ production: true, nonce: generateNonce() })]) {
+      expect(dir(csp, "report-uri")).toBe("report-uri /api/v1/csp-report");
+      expect(dir(csp, "report-to")).toBe("report-to csp-endpoint");
+    }
+    // The group named by report-to is the one Reporting-Endpoints defines, and its URL is the one report-uri uses.
+    expect(REPORTING_ENDPOINTS).toBe(`csp-endpoint="${CSP_REPORT_PATH}"`);
+    expect(CSP_REPORT_PATH).toBe("/api/v1/csp-report");
+  });
+
+  it("keeps every directive it had before reporting was added", () => {
+    const names = prod.split("; ").map((d) => d.split(" ")[0]);
+    expect(names).toEqual(["default-src", "script-src", "style-src", "img-src", "font-src", "connect-src", "media-src", "worker-src", "object-src", "base-uri", "form-action", "frame-ancestors", "report-uri", "report-to"]);
   });
 
   it("ignores a socket URL that is not a URL", () => {

@@ -72,6 +72,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/auth/reset-password` | POST | public by design | Needs the emailed token (stored as a hash, single use, 1 hour), limited per IP. Test: `auth-routes.test.ts`. |
 | `/api/v1/categories` | GET | public by design | Read-only list of task categories. |
 | `/api/v1/contact` | POST | public by design | Public contact form, 5 messages an hour per IP, validated with Zod. Test: `auth-routes.test.ts`. |
+| `/api/v1/csp-report` | POST | public by design | Browsers' CSP violation reports (`application/csp-report`, `application/reports+json`). 16 KiB body limit, 60 per minute per IP, validated with Zod. Stores nothing: one structured log line and a counter per violation, URLs without query string or fragment, no script sample. Test: `route.test.ts`. |
 | `/api/v1/disputes/[id]/buyer-statement` | POST | session |  |
 | `/api/v1/disputes/[id]/withdraw` | POST | session |  |
 | `/api/v1/disputes` | GET,POST | session |  |
