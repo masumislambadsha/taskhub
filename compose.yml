@@ -41,6 +41,8 @@ services:
       <<: *app-env
       HOSTNAME: 0.0.0.0
       PORT: "3000"
+    # scripts/web-server.cjs waits up to GRACEFUL_SHUTDOWN_MS (25 s) for running requests after SIGTERM: this must be longer.
+    stop_grace_period: 35s
     depends_on:
       mongo:
         condition: service_healthy
@@ -54,6 +56,8 @@ services:
       <<: *app-env
       PORT: "3001"
       NEXT_PUBLIC_APP_URL: http://localhost
+    # The realtime server forces its own exit after 10 s.
+    stop_grace_period: 15s
     depends_on:
       mongo:
         condition: service_healthy

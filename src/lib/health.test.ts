@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkMongo, getVersion, timedCheck, withTimeout } from "./health";
+import { checkMongo, getVersion, isShuttingDown, timedCheck, withTimeout } from "./health";
 
 describe("withTimeout", () => {
   it("resolves with the value when the promise finishes in time", async () => {
@@ -141,5 +141,26 @@ describe("getVersion", () => {
   it("keeps values shorter than 7 characters as they are", () => {
     stub({ GIT_SHA: "abc" });
     expect(getVersion()).toBe("abc");
+  });
+});
+
+describe("isShuttingDown", () => {
+  const key = Symbol.for("taskhub.shuttingDown");
+  afterEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[key];
+  });
+
+  it("is false until the web-server wrapper flags the process, then true", () => {
+    expect(isShuttingDown()).toBe(false);
+    (globalThis as Record<symbol, unknown>)[key] = true;
+    expect(isShuttingDown()).toBe(true);
+  });
+
+  it("makes /api/health/ready answer 503 without checking the database", async () => {
+    (globalThis as Record<symbol, unknown>)[key] = true;
+    const { GET } = await import("@/app/api/health/ready/route");
+    const res = await GET();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ status: "shutting_down" });
   });
 });

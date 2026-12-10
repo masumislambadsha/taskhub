@@ -76,6 +76,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
+    GRACEFUL_SHUTDOWN_MS=25000 \
     GIT_SHA=$GIT_SHA
 # Runtime hardening, found by the image scan (the CI `image-scan` job): patch the base image's OS packages (the
 # scan's first run reported fixed HIGH findings in libpam, libzstd and zlib), and remove npm. This image only runs
@@ -87,10 +88,13 @@ RUN apt-get update \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
               /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build --chown=node:node /app/.next/standalone ./
+# Graceful shutdown: starts ./server.js, and on SIGTERM drains the running requests (see the file's header).
+COPY --from=build --chown=node:node /app/scripts/web-server.cjs ./web-server.cjs
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=5 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-CMD ["node", "server.js"]
+# Keep the container's stop_grace_period (compose files) longer than GRACEFUL_SHUTDOWN_MS.
+CMD ["node", "web-server.cjs"]

@@ -24,6 +24,8 @@ x-web: &web
   env_file: deploy/env/web.env
   environment:
     REDIS_URL: redis://redis:6379
+  # scripts/web-server.cjs waits up to GRACEFUL_SHUTDOWN_MS (25 s) for running requests after SIGTERM: this must be longer.
+  stop_grace_period: 35s
   depends_on:
     redis:
       condition: service_healthy
