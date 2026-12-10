@@ -1,0 +1,7 @@
+Streamed help answer, measured with openai/gpt-oss-120b on Groq's free tier, not Claude, n=6
+1. [en] first delta 839 ms, stream total 876 ms (8 deltas), plain total 865 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
+2. [en] first delta 541 ms, stream total 589 ms (16 deltas), plain total 504 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
+3. [en] first delta 309 ms, stream total 362 ms (15 deltas), plain total 554 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
+4. [bn] first delta 478 ms, stream total 524 ms (14 deltas), plain total 7646 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
+5. [bn] first delta 7702 ms, stream total 7764 ms (22 deltas), plain total 7574 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
+6. [bn] first delta 7704 ms, stream total 7745 ms (12 deltas), plain total 3955 ms; citations equal: true; declined equal: true; language ok (stream/plain): true/true
