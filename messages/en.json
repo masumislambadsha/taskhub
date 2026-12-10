@@ -47,7 +47,9 @@
     "submissions": "Submissions",
     "verification": "Verification",
     "withdrawals": "Withdrawals",
-    "workerApplications": "Worker applications"
+    "workerApplications": "Worker applications",
+    "support": "Support",
+    "aiSpend": "AI Spend"
   },
   "auth": {
     "login": {
@@ -2376,6 +2378,80 @@
       "Buyers": "Buyers",
       "Finance": "Finance",
       "Community": "Community"
+    }
+  },
+  "adminSupport": {
+    "title": "Support",
+    "subtitle": "Tickets from the help chat and contact form, and thumbs up or down on help-bot answers. Newest first.",
+    "tabTickets": "Tickets",
+    "tabFeedback": "Help-bot feedback",
+    "loading": "Loading…",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}",
+    "allStatuses": "All statuses",
+    "status": {
+      "open": "Open",
+      "closed": "Resolved"
+    },
+    "ticketCounts": "{open} open · {closed} resolved",
+    "emptyTickets": "No tickets",
+    "colTime": "Time",
+    "colEmail": "Email",
+    "colMessage": "Message",
+    "colStatus": "Status",
+    "view": "View",
+    "hide": "Hide",
+    "detailTitle": "Ticket",
+    "conversation": "Help chat attached to the ticket",
+    "noConversation": "No chat was attached.",
+    "role": {
+      "user": "User",
+      "assistant": "Help bot"
+    },
+    "markResolved": "Mark resolved",
+    "reopen": "Reopen",
+    "updated": "Ticket updated",
+    "anyHelpful": "Helpful or not",
+    "helpfulYes": "Helpful",
+    "helpfulNo": "Not helpful",
+    "anyAnswered": "Answered or declined",
+    "botAnswered": "Bot answered",
+    "botDeclined": "Bot declined",
+    "feedbackCounts": "{up} helpful · {down} not helpful",
+    "emptyFeedback": "No feedback",
+    "colQuestion": "Question",
+    "colAnswer": "Answer",
+    "colHelpful": "Helpful",
+    "colBot": "Bot"
+  },
+  "adminAiSpend": {
+    "title": "AI spend",
+    "subtitle": "Calls logged in ai_usage over the last 30 days (Dhaka days), per feature and per day. Costs are the amounts recorded with each call.",
+    "loading": "Loading…",
+    "budgetTitle": "Today's budget",
+    "budgetUnset": "No daily budget is set (AI_DAILY_BUDGET_USD), so AI calls are switched off.",
+    "budgetLine": "{spent} of {budget} used today ({percent}%)",
+    "noPrices": "No token prices are configured (AI_PRICE_INPUT_PER_MTOK and AI_PRICE_OUTPUT_PER_MTOK), so recorded costs are zero and AI calls are skipped.",
+    "budgetNote": "The budget counts a UTC day (it resets at 6:00 in the morning in Dhaka); the chart and table use Dhaka days.",
+    "empty": "No AI calls have been logged in the last 30 days.",
+    "chartTitle": "Last 30 days",
+    "chartMax": "Highest: {value}",
+    "chartNote": "One bar per Dhaka day, oldest on the left.",
+    "byFeature": "By feature",
+    "byDay": "By day (days with calls)",
+    "colFeature": "Feature",
+    "colDay": "Day",
+    "colRequests": "Requests",
+    "colInput": "Input tokens",
+    "colOutput": "Output tokens",
+    "colCost": "Cost (USD)",
+    "feature": {
+      "proof-check": "Proof check",
+      "task-writer": "Task writer",
+      "worker-prereview": "Worker pre-review",
+      "help-bot": "Help bot",
+      "navigator": "Navigator"
     }
   }
 }
