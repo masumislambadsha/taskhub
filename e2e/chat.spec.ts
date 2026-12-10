@@ -41,10 +41,19 @@ test("chat shows presence, delivered and read ticks between two browsers", async
   await w.page.keyboard.press("Enter");
   await expect(seen(w.page, text)).toBeVisible();
 
+  // The call buttons are always there so people can find them; they only work while the other person is online
+  // (the buyer is signed in on their dashboard here, so they count as online even before opening this chat).
+  const voice = w.page.getByRole("button", { name: "Voice call" });
+  const video = w.page.getByRole("button", { name: "Video call" });
+  await expect(voice).toBeVisible();
+  await expect(video).toBeVisible();
+
   // The buyer opens it: sees the message, and the worker sees the buyer online.
   await b.page.goto(`/buyer/messages${q(workerId, worker.name)}`);
   await expect(seen(b.page, text)).toBeVisible();
   await expect(seen(w.page, "Online")).toBeVisible();
+  await expect(voice).toBeEnabled();
+  await expect(video).toBeEnabled();
 
   // The buyer's tab is open and visible, so the message is read and the worker's tick turns to two.
   await expect(w.page.locator("[aria-label=Read]").filter({ visible: true }).first()).toBeVisible();
@@ -58,5 +67,6 @@ test("chat shows presence, delivered and read ticks between two browsers", async
   // When the buyer closes the tab, the worker sees them go offline with a last-seen time (after a short delay).
   await b.context.close();
   await expect(seen(w.page, /Last seen/)).toBeVisible({ timeout: 40_000 });
+  await expect(voice).toBeDisabled();
   await w.context.close();
 });

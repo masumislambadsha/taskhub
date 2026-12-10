@@ -286,7 +286,8 @@
     "reason_permission_denied": "The call could not start without microphone access.",
     "reason_failed": "The connection failed. Check your network and try again.",
     "reason_disconnected": "{name} lost their connection.",
-    "reason_error": "The call could not be started."
+    "reason_error": "The call could not be started.",
+    "offlineHint": "Available when {name} is online"
   },
   "dashboard": {
     "buyer": {
