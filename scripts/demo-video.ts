@@ -199,7 +199,6 @@ async function main(): Promise<void> {
     await c.ctx.close();
     renameSync(await video!.path(), join(SCENE_DIR, sceneFileName(index, SCENES[index])));
   };
-  const scene = (id: string) => SCENES.findIndex((s) => s.id === id);
 
   const title = `Subscribe to our channel and comment (${new Date().toISOString().slice(11, 19)})`;
   const REWARD = 10;
