@@ -62,10 +62,7 @@ export async function POST(req: NextRequest) {
   }
   const existing = await Category.findOne({ name: name.trim() });
   if (existing) {
-    return NextResponse.json(
-      { error: "Category already exists" },
-      { status: 409 },
-    );
+    return apiError("CATEGORY_EXISTS", 409);
   }
   const audit = auditContextFrom(req, guard);
   const category = await inLedgerTransaction(async (session) => {

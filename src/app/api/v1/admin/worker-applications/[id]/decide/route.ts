@@ -12,7 +12,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (!guard.ok) return guard.response;
   const body = await req.json().catch(() => null);
   if (body?.decision !== "approved" && body?.decision !== "rejected") {
-    return NextResponse.json({ error: "decision must be approved or rejected" }, { status: 400 });
+    return apiError("INVALID_DECISION", 400);
   }
   await connectDB();
   const res = await decideApplication({

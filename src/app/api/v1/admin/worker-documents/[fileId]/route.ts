@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ file
   const { fileId } = await params;
   const q = new URL(req.url).searchParams;
   if (!verifyDocumentSignature(fileId, guard.userId, q.get("exp"), q.get("sig"))) {
-    return NextResponse.json({ error: "This link has expired. Open the application again." }, { status: 403 });
+    return apiError("LINK_EXPIRED", 403);
   }
   await connectDB();
   const doc = await readDocument(fileId);

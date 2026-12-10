@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
@@ -25,10 +26,7 @@ export const POST = withRequestLogging("/api/v1/payments/admin-confirm", async f
       { paymentId: String(paymentId), adminUserId: guard.userId, reason: result.reason },
       "admin payment confirmation refused",
     );
-    return NextResponse.json(
-      { error: "Payment not found or already confirmed" },
-      { status: 404 },
-    );
+    return apiError("PAYMENT_NOT_FOUND", 404);
   }
 
   logger.info(

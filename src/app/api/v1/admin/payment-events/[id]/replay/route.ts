@@ -36,7 +36,7 @@ export const POST = withRequestLogging(
       return NextResponse.json(replay.result);
     } catch (err) {
       logger.error({ err, eventId: id }, "payment event replay failed");
-      return NextResponse.json({ error: "Replay failed" }, { status: 502 });
+      return apiError("REPLAY_FAILED", 502);
     }
   },
 );
