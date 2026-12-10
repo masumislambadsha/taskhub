@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -7,7 +8,7 @@ import Task from "@/models/Task";
 import Submission from "@/models/Submission";
 import { apiError } from "@/lib/api-errors";
 
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -26,7 +27,7 @@ export async function GET() {
   });
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -47,3 +48,6 @@ export async function PATCH(req: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const PATCH = withAuthGuard(handlePATCH);

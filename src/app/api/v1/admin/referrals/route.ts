@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -5,7 +6,7 @@ import { connectDB } from "@/lib/db";
 import Referral from "@/models/Referral";
 
 /** Admin view of the referral programme: counts by status, why referrals were blocked, and the total cost in coins. */
-export async function GET() {
+async function handleGET() {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
   await connectDB();
@@ -20,3 +21,5 @@ export async function GET() {
     totalCostCoins: cost[0]?.coins ?? 0,
   });
 }
+
+export const GET = withAuthGuard(handleGET);

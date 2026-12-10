@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { CSV_TEMPLATE, MAX_BULK_ROWS, createBulkTasks, previewBulk } from "@/lib
 import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 
 /** The CSV template to fill in. */
-export async function GET() {
+async function handleGET() {
   return new NextResponse(CSV_TEMPLATE, {
     headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="taskhub-bulk-template.csv"' },
   });
@@ -20,7 +21,7 @@ const bodySchema = z.object({
   batchId: z.string().min(8).max(80).optional(),
 });
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
@@ -44,3 +45,6 @@ export async function POST(req: NextRequest) {
   await Promise.all(result.taskIds.map((id) => scheduleEmbedTask(id)));
   return NextResponse.json({ created: result.taskIds.length, taskIds: result.taskIds, totalCost: result.totalCost }, { status: 201 });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const POST = withAuthGuard(handlePOST);

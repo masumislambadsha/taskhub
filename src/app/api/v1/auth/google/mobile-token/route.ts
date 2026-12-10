@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { encode } from "next-auth/jwt";
@@ -8,7 +9,7 @@ function getJwtSalt(): string {
   return url.startsWith("https://") ? "__Secure-authjs.session-token" : "authjs.session-token";
 }
 
-export async function GET() {
+async function handleGET() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -44,3 +45,5 @@ export async function GET() {
     return apiError("UNKNOWN", 500);
   }
 }
+
+export const GET = withAuthGuard(handleGET);

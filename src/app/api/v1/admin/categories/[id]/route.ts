@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -7,7 +8,7 @@ import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { apiError } from "@/lib/api-errors";
 
-export async function DELETE(
+async function handleDELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -39,7 +40,7 @@ export async function DELETE(
   return NextResponse.json({ success: true });
 }
 
-export async function PATCH(
+async function handlePATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -79,3 +80,6 @@ export async function PATCH(
   }
   return NextResponse.json({ category: updated });
 }
+
+export const DELETE = withAuthGuard(handleDELETE);
+export const PATCH = withAuthGuard(handlePATCH);

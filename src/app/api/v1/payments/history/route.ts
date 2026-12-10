@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isAdminRole } from "@/lib/roles";
@@ -7,7 +8,7 @@ import { connectDB } from "@/lib/db";
 import Payment from "@/models/Payment";
 import { apiError } from "@/lib/api-errors";
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -40,3 +41,5 @@ export async function GET(req: NextRequest) {
     pages: Math.ceil(total / limit),
   });
 }
+
+export const GET = withAuthGuard(handleGET);
