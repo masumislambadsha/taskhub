@@ -1,0 +1,90 @@
+[
+ {
+  "question": "10টি কয়েনের দাম কত?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "সবচেয়ে সস্তা কয়েন প্যাকেজ কোনটি?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "নতুন কর্মী কত কয়েন নিয়ে শুরু করেন?",
+  "expectedDoc": "coins"
+ },
+ {
+  "question": "ন্যূনতম উত্তোলন কত কয়েন?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "উত্তোলনের নিশ্চিতকরণ লিংক কতক্ষণ কাজ করে?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "দিনে কয়টি উত্তোলনের অনুরোধ করা যায়?",
+  "expectedDoc": "withdrawals"
+ },
+ {
+  "question": "আমার সাবমিশন কতক্ষণ পরে নিজে থেকে অনুমোদিত হবে?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "বাতিল হওয়া কাজের বিরুদ্ধে কত দিনের মধ্যে আপিল করা যায়?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "একসঙ্গে কয়টি আপিল খোলা রাখা যায়?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "দৈনিক সীমা কখন নতুন হয়?",
+  "expectedDoc": "submissions"
+ },
+ {
+  "question": "বিশ্বস্ত স্তরে পৌঁছাতে কত স্কোর লাগে?",
+  "expectedDoc": "levels"
+ },
+ {
+  "question": "নিশ্চিত জালিয়াতির চিহ্ন থাকলে স্কোরের কী হয়?",
+  "expectedDoc": "levels"
+ },
+ {
+  "question": "যাচাইকরণের জন্য কোন নথিপত্র আপলোড করতে হয়?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "যাচাইকরণের জন্য কতবার আবেদন করা যায়?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "আমার পরিচয়পত্র কারা দেখতে পারেন?",
+  "expectedDoc": "verification"
+ },
+ {
+  "question": "টাস্ক মুছে ফেললে আমার কয়েনের কী হয়?",
+  "expectedDoc": "buyers"
+ },
+ {
+  "question": "একটি ব্যক্তি কি দুটি অ্যাকাউন্ট ব্যবহার করতে পারেন?",
+  "expectedDoc": "safety"
+ },
+ {
+  "question": "ক্রেতারা কোন পেমেন্ট পদ্ধতি ব্যবহার করতে পারেন?",
+  "expectedDoc": "faq"
+ },
+ {
+  "question": "আজ ঢাকায় আবহাওয়া কেমন?",
+  "expectedDoc": null
+ },
+ {
+  "question": "আমার শেষ কেনাকাটার টাকা কি এখনই ফেরত দিতে পারবেন?",
+  "expectedDoc": null
+ },
+ {
+  "question": "টাস্কহাবের সিইও কে?",
+  "expectedDoc": null
+ },
+ {
+  "question": "আপনাদের অফিসের ফোন নম্বর কত?",
+  "expectedDoc": null
+ }
+]

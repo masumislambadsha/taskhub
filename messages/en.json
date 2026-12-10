@@ -2322,5 +2322,35 @@
     "saveDecision": "Save decision",
     "cancel": "Cancel",
     "decided": "Decision saved"
+  },
+  "help": {
+    "title": "Help",
+    "intro": "Ask a question. Answers come only from our help articles, with links. If the articles do not cover it, the assistant says so.",
+    "articlesLabel": "Articles",
+    "signIn": "Sign in to ask the assistant. You can still read the articles above.",
+    "placeholder": "For example: why is my withdrawal pending?",
+    "ask": "Ask",
+    "thinking": "Thinking…",
+    "sources": "Sources:",
+    "helpful": "Was this helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thanks for the feedback.",
+    "talkTitle": "Talk to a person",
+    "ticketPlaceholder": "Tell support what you need. Your chat above is attached.",
+    "contact": "Contact support",
+    "ticketSent": "Sent to support. We will email you.",
+    "back": "Back to help",
+    "notTranslated": "This article is not available in Bangla yet, so it is shown in English.",
+    "topics": {
+      "coins": "Coins and prices",
+      "withdrawals": "Withdrawals",
+      "submissions": "Submissions, approval and rejection",
+      "levels": "Worker levels and trust score",
+      "verification": "Worker verification",
+      "buyers": "Posting tasks as a buyer",
+      "safety": "Safety, fraud and accounts",
+      "faq": "Frequently asked questions"
+    }
   }
 }
