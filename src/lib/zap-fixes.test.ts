@@ -52,6 +52,13 @@ describe("task search", () => {
     // `.*` is text now, not "anything".
     expect((await search("Fix.*now")).tasks).toHaveLength(0);
     expect((await search("fix urgent")).tasks.map((t) => t.title)).toEqual(["Fix urgent bug now"]);
+    // A NUL byte in the text (ZAP sent `%00`) is not valid in a MongoDB regular expression and used to answer 500.
+    expect((await search("\u0000")).status).toBe(200);
+  });
+
+  it("falls back to the defaults for page, limit and minPayout that are not numbers", async () => {
+    const res = await listGet(new NextRequest("https://app.test/api/v1/tasks?page=page&limit=limit&minPayout=minPayout&category=category&buyerOnly=buyerOnly"));
+    expect(res.status).toBe(200);
   });
 
   it("answers 200 for a sort value that is not a known field (the ZAP value `sort AND 1=1 --` made it 500), and still sorts on known ones", async () => {
