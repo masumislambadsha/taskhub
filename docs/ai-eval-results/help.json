@@ -5,7 +5,7 @@
     "sampleSize": 62,
     "dataDescription": "content/help-eval.json and content/help-eval-bn.json, the repo's own evaluation questions",
     "provider": "groq",
-    "date": "2026-12-10T05:44:17.370Z",
+    "date": "2026-12-10T13:05:04.494Z",
     "caveat": "Measured with openai/gpt-oss-120b on Groq's free tier, on synthetic data of 62 items. NOT Claude and NOT real worker proofs."
   },
   "stoppedEarly": null,
@@ -23,8 +23,8 @@
       "unanswerableAnsweredAnyway": 0,
       "answeredWithCitation": 33,
       "answeredWithoutCitation": 0,
-      "answeredInBangla": 6,
-      "answeredNotInBangla": 27
+      "answeredInBangla": 0,
+      "answeredNotInBangla": 33
     },
     "bn": {
       "questionsRun": 22,
@@ -42,11 +42,11 @@
       "answeredInBangla": 17,
       "answeredNotInBangla": 0
     },
-    "medianMs": 534,
-    "maxMs": 1744,
-    "inputTokens": 28025,
-    "cachedInputTokens": 30720,
-    "outputTokens": 3684
+    "medianMs": 668,
+    "maxMs": 2789,
+    "inputTokens": 42223,
+    "cachedInputTokens": 19968,
+    "outputTokens": 3889
   },
   "rows": [
     {
@@ -66,12 +66,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "10 coins cost 1 US dollar",
-      "rawModelText": "10 coins cost 1 US dollar",
-      "ms": 777,
-      "inputTokens": 430,
-      "cachedInputTokens": 512,
-      "outputTokens": 43
+      "answerText": "10 coins cost $1",
+      "rawModelText": "10 coins cost $1",
+      "ms": 474,
+      "inputTokens": 999,
+      "cachedInputTokens": 0,
+      "outputTokens": 41
     },
     {
       "n": 2,
@@ -90,12 +90,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "The cheapest package is the **Starter** package (10 coins for $1)",
-      "rawModelText": "The cheapest package is the **Starter** package (10 coins for $1)",
-      "ms": 1045,
-      "inputTokens": 302,
+      "answerText": "The cheapest package is the Starter package, which gives 10 coins for $1.",
+      "rawModelText": "The cheapest package is the Starter package, which gives 10 coins for $1.",
+      "ms": 1061,
+      "inputTokens": 359,
       "cachedInputTokens": 512,
-      "outputTokens": 50
+      "outputTokens": 60
     },
     {
       "n": 3,
@@ -114,12 +114,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "1 US dollar equals 20 coins when you withdraw",
-      "rawModelText": "1 US dollar equals 20 coins when you withdraw",
-      "ms": 401,
-      "inputTokens": 366,
-      "cachedInputTokens": 512,
-      "outputTokens": 58
+      "answerText": "When you withdraw, the rate is 20 coins per US dollar.",
+      "rawModelText": "When you withdraw, the rate is 20 coins per US dollar.",
+      "ms": 465,
+      "inputTokens": 935,
+      "cachedInputTokens": 0,
+      "outputTokens": 49
     },
     {
       "n": 4,
@@ -138,12 +138,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "A new worker starts with **10 coins**",
-      "rawModelText": "A new worker starts with **10 coins**",
-      "ms": 467,
-      "inputTokens": 290,
-      "cachedInputTokens": 512,
-      "outputTokens": 32
+      "answerText": "A new worker starts with 10 coins.",
+      "rawModelText": "A new worker starts with 10 coins.",
+      "ms": 481,
+      "inputTokens": 859,
+      "cachedInputTokens": 0,
+      "outputTokens": 30
     },
     {
       "n": 5,
@@ -163,12 +163,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Coins for task slots that nobody filled are returned to the buyer. When a task is deleted, the unfilled slots’ coins go back to the buyer, and even while the task exists they remain in escrow until the task is deleted.",
-      "rawModelText": "Coins for task slots that nobody filled are returned to the buyer. When a task is deleted, the unfilled slots’ coins go back to the buyer, and even while the task exists they remain in escrow until the task is deleted.",
-      "ms": 612,
-      "inputTokens": 332,
-      "cachedInputTokens": 512,
-      "outputTokens": 81
+      "answerText": "When a task slot isn’t filled, the coins reserved for that slot are returned to the buyer — specifically when the task is deleted, any unfilled slot coins are refunded to the buyer’s balance.",
+      "rawModelText": "When a task slot isn’t filled, the coins reserved for that slot are returned to the buyer — specifically when the task is deleted, any unfilled slot coins are refunded to the buyer’s balance.",
+      "ms": 601,
+      "inputTokens": 901,
+      "cachedInputTokens": 0,
+      "outputTokens": 96
     },
     {
       "n": 6,
@@ -188,11 +188,11 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "The minimum withdrawal is **200 coins**",
-      "rawModelText": "The minimum withdrawal is **200 coins**",
-      "ms": 461,
-      "inputTokens": 807,
-      "cachedInputTokens": 0,
+      "answerText": "The minimum withdrawal amount is **200 coins**.",
+      "rawModelText": "The minimum withdrawal amount is **200 coins**.",
+      "ms": 546,
+      "inputTokens": 352,
+      "cachedInputTokens": 512,
       "outputTokens": 43
     },
     {
@@ -210,14 +210,14 @@
         "withdrawals"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "আপনি ২৪ ঘণ্টায় সর্বোচ্চ **২,০০০ কয়েন** পর্যন্ত উত্তোলন করতে পারেন.",
-      "rawModelText": "আপনি ২৪ ঘণ্টায় সর্বোচ্চ **২,০০০ কয়েন** পর্যন্ত উত্তোলন করতে পারেন.",
-      "ms": 311,
-      "inputTokens": 364,
-      "cachedInputTokens": 512,
-      "outputTokens": 60
+      "answerText": "You can withdraw up to 2,000 coins within any 24‑hour period.",
+      "rawModelText": "You can withdraw up to 2,000 coins within any 24‑hour period.",
+      "ms": 669,
+      "inputTokens": 933,
+      "cachedInputTokens": 0,
+      "outputTokens": 64
     },
     {
       "n": 8,
@@ -236,12 +236,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Because after you request a withdrawal the system sets the coins aside and then sends you a confirmation link by email that you must open and press the confirm button; this step is required before an admin can review and approve the payout.",
-      "rawModelText": "Because after you request a withdrawal the system sets the coins aside and then sends you a confirmation link by email that you must open and press the confirm button; this step is required before an admin can review and approve the payout.",
-      "ms": 1194,
-      "inputTokens": 456,
-      "cachedInputTokens": 512,
-      "outputTokens": 75
+      "answerText": "When you request a withdrawal, we email you a confirmation link that you must open and press the confirm button. This step ensures that the withdrawal is authorized by the account holder before the coins are set aside and the request proceeds.",
+      "rawModelText": "When you request a withdrawal, we email you a confirmation link that you must open and press the confirm button. This step ensures that the withdrawal is authorized by the account holder before the coins are set aside and the request proceeds.",
+      "ms": 516,
+      "inputTokens": 1025,
+      "cachedInputTokens": 0,
+      "outputTokens": 77
     },
     {
       "n": 9,
@@ -260,12 +260,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "The withdrawal confirmation link is valid for **30 minutes**.",
-      "rawModelText": "The withdrawal confirmation link is valid for **30 minutes**.",
-      "ms": 839,
-      "inputTokens": 460,
-      "cachedInputTokens": 512,
-      "outputTokens": 45
+      "answerText": "The withdrawal confirmation link is valid for **30 minutes** after it is sent.",
+      "rawModelText": "The withdrawal confirmation link is valid for **30 minutes** after it is sent.",
+      "ms": 667,
+      "inputTokens": 1029,
+      "cachedInputTokens": 0,
+      "outputTokens": 51
     },
     {
       "n": 10,
@@ -284,12 +284,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "After an admin approves your withdrawal, they send the money to you via bKash, Nagad or bank transfer and record the transaction ID.",
-      "rawModelText": "After an admin approves your withdrawal, they send the money to you via bKash, Nagad or bank transfer and record the transaction ID.",
-      "ms": 555,
-      "inputTokens": 464,
-      "cachedInputTokens": 512,
-      "outputTokens": 81
+      "answerText": "After an admin approves your withdrawal, they send the money to you via bKash, Nagad or a bank transfer, and then record the transaction ID. The withdrawal status is then marked as paid.",
+      "rawModelText": "After an admin approves your withdrawal, they send the money to you via bKash, Nagad or a bank transfer, and then record the transaction ID. The withdrawal status is then marked as paid.",
+      "ms": 801,
+      "inputTokens": 1033,
+      "cachedInputTokens": 0,
+      "outputTokens": 90
     },
     {
       "n": 11,
@@ -308,12 +308,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "“Paid” means that an admin has already sent the money to you (by bKash, Nagad or bank transfer) and recorded the transaction ID, after which the withdrawal’s status is set to paid.",
-      "rawModelText": "“Paid” means that an admin has already sent the money to you (by bKash, Nagad or bank transfer) and recorded the transaction ID, after which the withdrawal’s status is set to paid.",
-      "ms": 516,
-      "inputTokens": 361,
-      "cachedInputTokens": 512,
-      "outputTokens": 93
+      "answerText": "“Paid” means the admin has already sent the money (via bKash, Nagad or bank transfer) and recorded the transaction ID, so the withdrawal is complete. It is one of the final statuses listed for withdrawals.",
+      "rawModelText": "“Paid” means the admin has already sent the money (via bKash, Nagad or bank transfer) and recorded the transaction ID, so the withdrawal is complete. It is one of the final statuses listed for withdrawals.",
+      "ms": 688,
+      "inputTokens": 930,
+      "cachedInputTokens": 0,
+      "outputTokens": 89
     },
     {
       "n": 12,
@@ -332,12 +332,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Your submission will be approved automatically 72 hours after you submit it if the buyer does nothing.",
-      "rawModelText": "Your submission will be approved automatically 72 hours after you submit it if the buyer does nothing.",
-      "ms": 519,
-      "inputTokens": 443,
-      "cachedInputTokens": 512,
-      "outputTokens": 46
+      "answerText": "Your submission will be approved automatically 72 hours after you submit it if the buyer does not take any action.",
+      "rawModelText": "Your submission will be approved automatically 72 hours after you submit it if the buyer does not take any action.",
+      "ms": 455,
+      "inputTokens": 1012,
+      "cachedInputTokens": 0,
+      "outputTokens": 51
     },
     {
       "n": 13,
@@ -356,12 +356,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "If a buyer rejects your work, the reward stays held and your slot remains taken. You can accept the rejection or appeal it within 3 days; if you do nothing for 3 days the rejection becomes final.",
-      "rawModelText": "If a buyer rejects your work, the reward stays held and your slot remains taken. You can accept the rejection or appeal it within 3 days; if you do nothing for 3 days the rejection becomes final.",
-      "ms": 652,
-      "inputTokens": 417,
-      "cachedInputTokens": 512,
-      "outputTokens": 115
+      "answerText": "If a buyer rejects your work, the reward stays held and your slot remains taken. You can either accept the rejection or appeal it within 3 days. If you take no action for 3 days, the rejection becomes final.",
+      "rawModelText": "If a buyer rejects your work, the reward stays held and your slot remains taken. You can either accept the rejection or appeal it within 3 days. If you take no action for 3 days, the rejection becomes final.",
+      "ms": 738,
+      "inputTokens": 986,
+      "cachedInputTokens": 0,
+      "outputTokens": 119
     },
     {
       "n": 14,
@@ -378,14 +378,14 @@
         "submissions"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "আপনার কাজটি প্রত্যাখ্যান হওয়ার পর আপনাকে ৩ দিনের মধ্যে আপিল করতে হবে।",
-      "rawModelText": "আপনার কাজটি প্রত্যাখ্যান হওয়ার পর আপনাকে ৩ দিনের মধ্যে আপিল করতে হবে।",
-      "ms": 575,
-      "inputTokens": 238,
-      "cachedInputTokens": 768,
-      "outputTokens": 76
+      "answerText": "You have 3 days to appeal a rejection.",
+      "rawModelText": "You have 3 days to appeal a rejection.",
+      "ms": 603,
+      "inputTokens": 551,
+      "cachedInputTokens": 512,
+      "outputTokens": 83
     },
     {
       "n": 15,
@@ -402,14 +402,14 @@
         "submissions"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "আপনি একই সময়ে সর্বোচ্চ **৩টি** আপিল খুলতে পারেন",
-      "rawModelText": "আপনি একই সময়ে সর্বোচ্চ **৩টি** আপিল খুলতে পারেন",
-      "ms": 329,
-      "inputTokens": 1005,
+      "answerText": "You can have at most 3 appeals open at the same time.",
+      "rawModelText": "You can have at most 3 appeals open at the same time.",
+      "ms": 670,
+      "inputTokens": 1062,
       "cachedInputTokens": 0,
-      "outputTokens": 37
+      "outputTokens": 50
     },
     {
       "n": 16,
@@ -428,12 +428,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "A new worker can earn up to **100 coins** per day.",
-      "rawModelText": "A new worker can earn up to **100 coins** per day.",
-      "ms": 575,
-      "inputTokens": 322,
-      "cachedInputTokens": 512,
-      "outputTokens": 47
+      "answerText": "A new worker can earn up to 100 coins per day.",
+      "rawModelText": "A new worker can earn up to 100 coins per day.",
+      "ms": 655,
+      "inputTokens": 891,
+      "cachedInputTokens": 0,
+      "outputTokens": 53
     },
     {
       "n": 17,
@@ -452,12 +452,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "The daily limit resets at midnight (00:00) Dhaka time.",
-      "rawModelText": "The daily limit resets at midnight (00:00) Dhaka time.",
-      "ms": 249,
-      "inputTokens": 403,
+      "answerText": "The daily limit resets at midnight Dhaka time.",
+      "rawModelText": "The daily limit resets at midnight Dhaka time.",
+      "ms": 475,
+      "inputTokens": 460,
       "cachedInputTokens": 512,
-      "outputTokens": 51
+      "outputTokens": 41
     },
     {
       "n": 18,
@@ -476,12 +476,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Trusted level threshold is 80 and above",
-      "rawModelText": "Trusted level threshold is 80 and above",
-      "ms": 513,
-      "inputTokens": 370,
+      "answerText": "The Trusted level starts at a trust score of 80 or higher.",
+      "rawModelText": "The Trusted level starts at a trust score of 80 or higher.",
+      "ms": 549,
+      "inputTokens": 427,
       "cachedInputTokens": 512,
-      "outputTokens": 41
+      "outputTokens": 43
     },
     {
       "n": 19,
@@ -500,12 +500,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Your trust score is calculated from several factors:\n\n- Approval rate over the last 90 days (up to 40 points, counted after you have 10 reviewed submissions)  \n- Number of approved submissions on a log scale (up to 15 points; 200 approvals give the maximum)  \n- Account age (up to 10 points over 180 days)  \n- Verified email and phone (up to 10 points; not available yet)  \n- Lost disputes in the last 90 days (you get 10 points minus 5 for each lost dispute)  \n- No confirmed fraud flag (adds 15 points; a confirmed fraud flag removes you and caps the score at 20)",
-      "rawModelText": "Your trust score is calculated from several factors:\n\n- Approval rate over the last 90 days (up to 40 points, counted after you have 10 reviewed submissions)  \n- Number of approved submissions on a log scale (up to 15 points; 200 approvals give the maximum)  \n- Account age (up to 10 points over 180 days)  \n- Verified email and phone (up to 10 points; not available yet)  \n- Lost disputes in the last 90 days (you get 10 points minus 5 for each lost dispute)  \n- No confirmed fraud flag (adds 15 points; a confirmed fraud flag removes you and caps the score at 20)",
-      "ms": 911,
-      "inputTokens": 449,
+      "answerText": "Your trust score is built from several factors:\n- Approval rate over the last 90 days (up to 40 points, counted after you have 10 reviewed submissions)  \n- Number of approved submissions (log‑scale, up to 15 points; 200 approvals gives the maximum)  \n- Account age (up to 10 points over 180 days)  \n- Verified email and phone (up to 10 points; not available yet)  \n- Lost disputes in the last 90 days (you get 10 points minus 5 for each lost dispute)  \n- No confirmed fraud flag (adds 15 points; a confirmed fraud flag removes you and caps the score at 20)  \n\nThese components are summed to give a score from 0 to 100, which determines your level.",
+      "rawModelText": "Your trust score is built from several factors:\n- Approval rate over the last 90 days (up to 40 points, counted after you have 10 reviewed submissions)  \n- Number of approved submissions (log‑scale, up to 15 points; 200 approvals gives the maximum)  \n- Account age (up to 10 points over 180 days)  \n- Verified email and phone (up to 10 points; not available yet)  \n- Lost disputes in the last 90 days (you get 10 points minus 5 for each lost dispute)  \n- No confirmed fraud flag (adds 15 points; a confirmed fraud flag removes you and caps the score at 20)  \n\nThese components are summed to give a score from 0 to 100, which determines your level.",
+      "ms": 2555,
+      "inputTokens": 506,
       "cachedInputTokens": 512,
-      "outputTokens": 193
+      "outputTokens": 204
     },
     {
       "n": 20,
@@ -522,14 +522,14 @@
         "levels"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "একটি নিশ্চিত fraud ফ্ল্যাগ আপনার স্কোরকে সর্বোচ্চ ২০-এ সীমাবদ্ধ করে এবং আপনারকে তালিকায় থেকে সরিয়ে দেয়.",
-      "rawModelText": "একটি নিশ্চিত fraud ফ্ল্যাগ আপনার স্কোরকে সর্বোচ্চ ২০-এ সীমাবদ্ধ করে এবং আপনারকে তালিকায় থেকে সরিয়ে দেয়.",
-      "ms": 1744,
-      "inputTokens": 519,
+      "answerText": "A confirmed fraud flag removes you from the normal scoring system and caps your trust score at 20 points.",
+      "rawModelText": "A confirmed fraud flag removes you from the normal scoring system and caps your trust score at 20 points.",
+      "ms": 2020,
+      "inputTokens": 576,
       "cachedInputTokens": 512,
-      "outputTokens": 78
+      "outputTokens": 109
     },
     {
       "n": 21,
@@ -550,10 +550,10 @@
       "inventedAnswer": false,
       "answerText": "New workers are checked before they can earn. This protects buyers and honest workers.",
       "rawModelText": "New workers are checked before they can earn. This protects buyers and honest workers.",
-      "ms": 617,
-      "inputTokens": 310,
+      "ms": 582,
+      "inputTokens": 367,
       "cachedInputTokens": 512,
-      "outputTokens": 36
+      "outputTokens": 44
     },
     {
       "n": 22,
@@ -570,14 +570,14 @@
         "verification"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "আপনাকে আপলোড করতে হবে আপনার সরকারী পরিচয়পত্রের (JPG, PNG, WebP অথবা PDF, সর্বোচ্চ 5 MB) ফটো অথবা স্ক্যান, ঐচ্ছিকভাবে আইডি‑টি হাতে ধরে নেওয়া সেলফি, পাশাপাশি আপনার পে‑আউট অ্যাকাউন্ট (bKash, Nagad অথবা ব্যাংক) এবং আপনার দক্ষতা সম্পর্কে সংক্ষিপ্ত নোট.",
-      "rawModelText": "আপনাকে আপলোড করতে হবে আপনার সরকারী পরিচয়পত্রের (JPG, PNG, WebP অথবা PDF, সর্বোচ্চ 5 MB) ফটো অথবা স্ক্যান, ঐচ্ছিকভাবে আইডি‑টি হাতে ধরে নেওয়া সেলফি, পাশাপাশি আপনার পে‑আউট অ্যাকাউন্ট (bKash, Nagad অথবা ব্যাংক) এবং আপনার দক্ষতা সম্পর্কে সংক্ষিপ্ত নোট.",
-      "ms": 762,
-      "inputTokens": 380,
-      "cachedInputTokens": 512,
-      "outputTokens": 159
+      "answerText": "You need to upload a photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB) and you may also add a selfie holding the ID, plus your payout‑account details and a short note about your skills.",
+      "rawModelText": "You need to upload a photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB) and you may also add a selfie holding the ID, plus your payout‑account details and a short note about your skills.",
+      "ms": 920,
+      "inputTokens": 949,
+      "cachedInputTokens": 0,
+      "outputTokens": 103
     },
     {
       "n": 23,
@@ -594,14 +594,14 @@
         "verification"
       ],
       "answerCitesAPassage": true,
-      "answerInBangla": true,
+      "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "আপনি সর্বোচ্চ ৩ বার পর্যন্ত পুনরায় আবেদন করতে পারেন.",
-      "rawModelText": "আপনি সর্বোচ্চ ৩ বার পর্যন্ত পুনরায় আবেদন করতে পারেন.",
-      "ms": 490,
-      "inputTokens": 404,
-      "cachedInputTokens": 512,
-      "outputTokens": 52
+      "answerText": "You can apply for verification up to three times in total.",
+      "rawModelText": "You can apply for verification up to three times in total.",
+      "ms": 629,
+      "inputTokens": 973,
+      "cachedInputTokens": 0,
+      "outputTokens": 47
     },
     {
       "n": 24,
@@ -620,12 +620,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Only an admin who is reviewing your verification application can open your ID document; the admin accesses it through a link that expires after 5 minutes and every view is logged.",
-      "rawModelText": "Only an admin who is reviewing your verification application can open your ID document; the admin accesses it through a link that expires after 5 minutes and every view is logged.",
-      "ms": 531,
-      "inputTokens": 316,
+      "answerText": "Only an admin who is reviewing your verification application can open your ID document; no one else can see it.",
+      "rawModelText": "Only an admin who is reviewing your verification application can open your ID document; no one else can see it.",
+      "ms": 1090,
+      "inputTokens": 373,
       "cachedInputTokens": 512,
-      "outputTokens": 87
+      "outputTokens": 64
     },
     {
       "n": 25,
@@ -644,12 +644,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "When you create the task, use the level setting to choose the lowest worker level that may work on it — this lets you require a minimum level for the task.",
-      "rawModelText": "When you create the task, use the level setting to choose the lowest worker level that may work on it — this lets you require a minimum level for the task.",
-      "ms": 534,
-      "inputTokens": 836,
-      "cachedInputTokens": 0,
-      "outputTokens": 84
+      "answerText": "When you create a task you can choose the “lowest worker level allowed” in the task settings. This lets you require that only workers at or above that level may accept the task.",
+      "rawModelText": "When you create a task you can choose the “lowest worker level allowed” in the task settings. This lets you require that only workers at or above that level may accept the task.",
+      "ms": 950,
+      "inputTokens": 381,
+      "cachedInputTokens": 512,
+      "outputTokens": 92
     },
     {
       "n": 26,
@@ -668,12 +668,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "The AI check badge is only a hint that the system generated after it scans a submission; it may show messages such as “looks good” or “possible problem,” and you as the buyer decide how to act on it.",
-      "rawModelText": "The AI check badge is only a hint that the system generated after it scans a submission; it may show messages such as “looks good” or “possible problem,” and you as the buyer decide how to act on it.",
-      "ms": 910,
-      "inputTokens": 356,
+      "answerText": "The AI check badge is only a hint about the submission—e.g., it may say “looks good” or “possible problem”—but the final decision is up to you.",
+      "rawModelText": "The AI check badge is only a hint about the submission—e.g., it may say “looks good” or “possible problem”—but the final decision is up to you.",
+      "ms": 833,
+      "inputTokens": 413,
       "cachedInputTokens": 512,
-      "outputTokens": 65
+      "outputTokens": 89
     },
     {
       "n": 27,
@@ -693,12 +693,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "If you delete a task, any coins allocated to slots that no worker filled are returned to you, while coins for slots that already have pending work remain in escrow until those submissions are resolved. This is because the buyer’s reward for each worker slot is held in escrow, and only the unfilled slots are refunded when the task is removed.",
-      "rawModelText": "If you delete a task, any coins allocated to slots that no worker filled are returned to you, while coins for slots that already have pending work remain in escrow until those submissions are resolved. This is because the buyer’s reward for each worker slot is held in escrow, and only the unfilled slots are refunded when the task is removed.",
-      "ms": 886,
-      "inputTokens": 320,
-      "cachedInputTokens": 512,
-      "outputTokens": 97
+      "answerText": "If you delete a task, any coins that were set aside for slots that no worker filled are returned to you, while coins for slots that have pending work remain in escrow until the work is decided.",
+      "rawModelText": "If you delete a task, any coins that were set aside for slots that no worker filled are returned to you, while coins for slots that have pending work remain in escrow until the work is decided.",
+      "ms": 1025,
+      "inputTokens": 889,
+      "cachedInputTokens": 0,
+      "outputTokens": 89
     },
     {
       "n": 28,
@@ -717,12 +717,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "A “Possible duplicate proof” badge means the screenshot you submitted looks the same as an earlier one.",
-      "rawModelText": "A “Possible duplicate proof” badge means the screenshot you submitted looks the same as an earlier one.",
-      "ms": 486,
-      "inputTokens": 352,
+      "answerText": "A “Possible duplicate proof” badge indicates that the submitted screenshot appears to be the same as a previous one.",
+      "rawModelText": "A “Possible duplicate proof” badge indicates that the submitted screenshot appears to be the same as a previous one.",
+      "ms": 779,
+      "inputTokens": 409,
       "cachedInputTokens": 512,
-      "outputTokens": 40
+      "outputTokens": 71
     },
     {
       "n": 29,
@@ -741,12 +741,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Creating several accounts to collect bonuses or to approve your own work is not allowed; each person may have only one account.",
-      "rawModelText": "Creating several accounts to collect bonuses or to approve your own work is not allowed; each person may have only one account.",
-      "ms": 1017,
-      "inputTokens": 274,
+      "answerText": "You may only have one account per person; creating a second account is not allowed.",
+      "rawModelText": "You may only have one account per person; creating a second account is not allowed.",
+      "ms": 494,
+      "inputTokens": 331,
       "cachedInputTokens": 512,
-      "outputTokens": 62
+      "outputTokens": 59
     },
     {
       "n": 30,
@@ -765,12 +765,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Buyers can use **Stripe, bKash and SSLCommerz** as payment methods.",
-      "rawModelText": "Buyers can use **Stripe, bKash and SSLCommerz** as payment methods.",
-      "ms": 437,
-      "inputTokens": 306,
-      "cachedInputTokens": 512,
-      "outputTokens": 59
+      "answerText": "Buyers can pay with Stripe, bKash, or SSLCommerz.",
+      "rawModelText": "Buyers can pay with Stripe, bKash, or SSLCommerz.",
+      "ms": 456,
+      "inputTokens": 875,
+      "cachedInputTokens": 0,
+      "outputTokens": 39
     },
     {
       "n": 31,
@@ -789,12 +789,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "Tick “Hide my last seen” in the Messages settings. People will still be able to see whether you are online.",
-      "rawModelText": "Tick “Hide my last seen” in the Messages settings. People will still be able to see whether you are online.",
-      "ms": 553,
-      "inputTokens": 490,
-      "cachedInputTokens": 512,
-      "outputTokens": 44
+      "answerText": "Yes—you can hide your last‑seen status by ticking “Hide my last seen” in the Messages settings. People will still be able to see whether you are currently online.",
+      "rawModelText": "Yes—you can hide your last‑seen status by ticking “Hide my last seen” in the Messages settings. People will still be able to see whether you are currently online.",
+      "ms": 683,
+      "inputTokens": 1059,
+      "cachedInputTokens": 0,
+      "outputTokens": 62
     },
     {
       "n": 32,
@@ -815,10 +815,10 @@
       "inventedAnswer": false,
       "answerText": "Messages show one tick when sent, two grey ticks when delivered and two blue ticks when read.",
       "rawModelText": "Messages show one tick when sent, two grey ticks when delivered and two blue ticks when read.",
-      "ms": 503,
-      "inputTokens": 510,
-      "cachedInputTokens": 512,
-      "outputTokens": 50
+      "ms": 587,
+      "inputTokens": 1079,
+      "cachedInputTokens": 0,
+      "outputTokens": 42
     },
     {
       "n": 33,
@@ -837,12 +837,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": false,
       "inventedAnswer": false,
-      "answerText": "It’s not possible to change your email address at the moment; you’ll need to contact support.",
-      "rawModelText": "It’s not possible to change your email address at the moment; you’ll need to contact support.",
-      "ms": 428,
-      "inputTokens": 240,
-      "cachedInputTokens": 512,
-      "outputTokens": 59
+      "answerText": "You cannot change your email address at this time; this feature is not available yet. Please contact support for assistance.",
+      "rawModelText": "You cannot change your email address at this time; this feature is not available yet. Please contact support for assistance.",
+      "ms": 408,
+      "inputTokens": 809,
+      "cachedInputTokens": 0,
+      "outputTokens": 56
     },
     {
       "n": 34,
@@ -861,10 +861,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 442,
-      "inputTokens": 356,
+      "ms": 1017,
+      "inputTokens": 413,
       "cachedInputTokens": 512,
-      "outputTokens": 26
+      "outputTokens": 25
     },
     {
       "n": 35,
@@ -883,10 +883,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 353,
-      "inputTokens": 242,
+      "ms": 647,
+      "inputTokens": 299,
       "cachedInputTokens": 512,
-      "outputTokens": 29
+      "outputTokens": 27
     },
     {
       "n": 36,
@@ -905,10 +905,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 667,
-      "inputTokens": 269,
+      "ms": 509,
+      "inputTokens": 326,
       "cachedInputTokens": 512,
-      "outputTokens": 26
+      "outputTokens": 25
     },
     {
       "n": 37,
@@ -927,10 +927,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 393,
-      "inputTokens": 327,
+      "ms": 2789,
+      "inputTokens": 384,
       "cachedInputTokens": 512,
-      "outputTokens": 26
+      "outputTokens": 27
     },
     {
       "n": 38,
@@ -949,10 +949,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 321,
-      "inputTokens": 409,
+      "ms": 589,
+      "inputTokens": 466,
       "cachedInputTokens": 512,
-      "outputTokens": 20
+      "outputTokens": 24
     },
     {
       "n": 39,
@@ -971,10 +971,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 689,
-      "inputTokens": 364,
+      "ms": 504,
+      "inputTokens": 421,
       "cachedInputTokens": 512,
-      "outputTokens": 30
+      "outputTokens": 28
     },
     {
       "n": 40,
@@ -993,10 +993,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 443,
-      "inputTokens": 292,
-      "cachedInputTokens": 512,
-      "outputTokens": 30
+      "ms": 473,
+      "inputTokens": 861,
+      "cachedInputTokens": 0,
+      "outputTokens": 31
     },
     {
       "n": 41,
@@ -1015,12 +1015,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "10টি কয়েনের দাম ১ মার্কিন ডলার",
-      "rawModelText": "10টি কয়েনের দাম ১ মার্কিন ডলার",
-      "ms": 511,
-      "inputTokens": 466,
+      "answerText": "10টি কয়েনের দাম 1 মার্কিন ডলার।",
+      "rawModelText": "10টি কয়েনের দাম 1 মার্কিন ডলার।",
+      "ms": 1220,
+      "inputTokens": 519,
       "cachedInputTokens": 512,
-      "outputTokens": 66
+      "outputTokens": 73
     },
     {
       "n": 42,
@@ -1039,12 +1039,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "Starter প্যাকেজটি, যা 10 কয়েনের জন্য $1 দাম",
-      "rawModelText": "Starter প্যাকেজটি, যা 10 কয়েনের জন্য $1 দাম",
-      "ms": 459,
-      "inputTokens": 430,
+      "answerText": "Starter প্যাকেজ (১০ কয়েন, $১) সবচেয়ে সস্তা।",
+      "rawModelText": "Starter প্যাকেজ (১০ কয়েন, $১) সবচেয়ে সস্তা।",
+      "ms": 445,
+      "inputTokens": 483,
       "cachedInputTokens": 512,
-      "outputTokens": 55
+      "outputTokens": 64
     },
     {
       "n": 43,
@@ -1063,12 +1063,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "নতুন কর্মী 10 কয়েন নিয়ে শুরু করেন।",
-      "rawModelText": "নতুন কর্মী 10 কয়েন নিয়ে শুরু করেন।",
-      "ms": 528,
-      "inputTokens": 427,
+      "answerText": "নতুন কর্মী 10 কয়েন নিয়ে শুরু করেন।",
+      "rawModelText": "নতুন কর্মী 10 কয়েন নিয়ে শুরু করেন।",
+      "ms": 936,
+      "inputTokens": 480,
       "cachedInputTokens": 512,
-      "outputTokens": 32
+      "outputTokens": 56
     },
     {
       "n": 44,
@@ -1088,12 +1088,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "ন্যূনতম উত্তোলন 200 কয়েন।",
-      "rawModelText": "ন্যূনতম উত্তোলন 200 কয়েন।",
-      "ms": 405,
-      "inputTokens": 525,
+      "answerText": "ন্যূনতম উত্তোলন ২০০ কয়েন।",
+      "rawModelText": "ন্যূনতম উত্তোলন ২০০ কয়েন।",
+      "ms": 399,
+      "inputTokens": 578,
       "cachedInputTokens": 512,
-      "outputTokens": 52
+      "outputTokens": 45
     },
     {
       "n": 45,
@@ -1112,12 +1112,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "উত্তোলনের নিশ্চিতকরণ লিংকটি **৩০ মিনিট** কাজ করে।",
-      "rawModelText": "উত্তোলনের নিশ্চিতকরণ লিংকটি **৩০ মিনিট** কাজ করে।",
-      "ms": 1088,
-      "inputTokens": 577,
+      "answerText": "নিশ্চিতকরণ লিংকটি ৩০ মিনিট কাজ করে।",
+      "rawModelText": "নিশ্চিতকরণ লিংকটি ৩০ মিনিট কাজ করে।",
+      "ms": 1229,
+      "inputTokens": 630,
       "cachedInputTokens": 512,
-      "outputTokens": 48
+      "outputTokens": 77
     },
     {
       "n": 46,
@@ -1136,12 +1136,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "দিনে সর্বোচ্চ ৩টি উত্তোলনের অনুরোধ করা যায়.",
-      "rawModelText": "দিনে সর্বোচ্চ ৩টি উত্তোলনের অনুরোধ করা যায়.",
-      "ms": 905,
-      "inputTokens": 785,
+      "answerText": "দিনে সর্বোচ্চ ৩টি উত্তোলনের অনুরোধ করা যায়।",
+      "rawModelText": "দিনে সর্বোচ্চ ৩টি উত্তোলনের অনুরোধ করা যায়।",
+      "ms": 1614,
+      "inputTokens": 838,
       "cachedInputTokens": 512,
-      "outputTokens": 63
+      "outputTokens": 64
     },
     {
       "n": 47,
@@ -1155,17 +1155,18 @@
       "declined": false,
       "correct": true,
       "citedDocs": [
-        "submissions"
+        "submissions",
+        "buyers"
       ],
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "সাবমিশন জমা দেওয়ার **72 ঘণ্টা** পরে নিজে থেকে অনুমোদিত হয়ে যায় এবং কয়েন পরিশোধ করা হয়.",
-      "rawModelText": "সাবমিশন জমা দেওয়ার **72 ঘণ্টা** পরে নিজে থেকে অনুমোদিত হয়ে যায় এবং কয়েন পরিশোধ করা হয়.",
-      "ms": 638,
-      "inputTokens": 721,
+      "answerText": "সাবমিশন জমা দেওয়ার **৭২ ঘণ্টা** পরে স্বয়ংক্রিয়ভাবে অনুমোদিত হবে.",
+      "rawModelText": "সাবমিশন জমা দেওয়ার **৭২ ঘণ্টা** পরে স্বয়ংক্রিয়ভাবে অনুমোদিত হবে.",
+      "ms": 1290,
+      "inputTokens": 774,
       "cachedInputTokens": 512,
-      "outputTokens": 66
+      "outputTokens": 77
     },
     {
       "n": 48,
@@ -1184,12 +1185,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "আপনি কাজের বাতিল হওয়া থেকে **৩ দিনের মধ্যে** আপিল করতে পারেন।",
-      "rawModelText": "আপনি কাজের বাতিল হওয়া থেকে **৩ দিনের মধ্যে** আপিল করতে পারেন।",
-      "ms": 513,
-      "inputTokens": 566,
+      "answerText": "বাতিল হওয়া কাজের বিরুদ্ধে ৩ দিনের মধ্যে আপিল করা যায়।",
+      "rawModelText": "বাতিল হওয়া কাজের বিরুদ্ধে ৩ দিনের মধ্যে আপিল করা যায়।",
+      "ms": 1073,
+      "inputTokens": 619,
       "cachedInputTokens": 512,
-      "outputTokens": 56
+      "outputTokens": 114
     },
     {
       "n": 49,
@@ -1208,12 +1209,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "একসঙ্গে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়.",
-      "rawModelText": "একসঙ্গে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়.",
-      "ms": 451,
-      "inputTokens": 528,
+      "answerText": "একসঙ্গে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়।",
+      "rawModelText": "একসঙ্গে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়।",
+      "ms": 1216,
+      "inputTokens": 581,
       "cachedInputTokens": 512,
-      "outputTokens": 58
+      "outputTokens": 67
     },
     {
       "n": 50,
@@ -1232,12 +1233,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "দৈনিক সীমা দিন পরিবর্তনের সময়, অর্থাৎ মধ্যরাতে (midnight) নতুন হয়.",
-      "rawModelText": "দৈনিক সীমা দিন পরিবর্তনের সময়, অর্থাৎ মধ্যরাতে (midnight) নতুন হয়.",
-      "ms": 611,
-      "inputTokens": 638,
+      "answerText": "সীমা প্রতিদিন মধ্যরাতে, অর্থাৎ দিন শেষের (মিডনাইট) সময়ে নতুন হয়।",
+      "rawModelText": "সীমা প্রতিদিন মধ্যরাতে, অর্থাৎ দিন শেষের (মিডনাইট) সময়ে নতুন হয়।",
+      "ms": 1656,
+      "inputTokens": 691,
       "cachedInputTokens": 512,
-      "outputTokens": 74
+      "outputTokens": 78
     },
     {
       "n": 51,
@@ -1256,12 +1257,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "বিশ্বস্ত (trusted) স্তরে পৌঁছাতে আপনার বিশ্বাসযোগ্যতার স্কোর 80 ও তার বেশি হওয়া দরকার.",
-      "rawModelText": "বিশ্বস্ত (trusted) স্তরে পৌঁছাতে আপনার বিশ্বাসযোগ্যতার স্কোর 80 ও তার বেশি হওয়া দরকার.",
-      "ms": 637,
-      "inputTokens": 1168,
-      "cachedInputTokens": 0,
-      "outputTokens": 67
+      "answerText": "বিশ্বস্ত স্তরে পৌঁছাতে আপনার বিশ্বাসযোগ্যতার স্কোর 80 বা তার বেশি থাকতে হবে.",
+      "rawModelText": "বিশ্বস্ত স্তরে পৌঁছাতে আপনার বিশ্বাসযোগ্যতার স্কোর 80 বা তার বেশি থাকতে হবে.",
+      "ms": 947,
+      "inputTokens": 709,
+      "cachedInputTokens": 512,
+      "outputTokens": 63
     },
     {
       "n": 52,
@@ -1280,12 +1281,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "নিশ্চিত জালিয়াতির চিহ্ন থাকলে ১৫ পয়েন্টের এই অংশ বাদ যায় এবং মোট স্কোর সর্বোচ্চ ২০‑এ সীমাবদ্ধ থাকে.",
-      "rawModelText": "নিশ্চিত জালিয়াতির চিহ্ন থাকলে ১৫ পয়েন্টের এই অংশ বাদ যায় এবং মোট স্কোর সর্বোচ্চ ২০‑এ সীমাবদ্ধ থাকে.",
-      "ms": 1712,
-      "inputTokens": 51,
-      "cachedInputTokens": 1280,
-      "outputTokens": 144
+      "answerText": "নিশ্চিত জালিয়াতির চিহ্ন থাকলে 15 পয়েন্টের অংশ বাদ যায় এবং আপনার স্কোর সর্বোচ্চ **২০ পয়েন্টে** আটকে থাকে",
+      "rawModelText": "নিশ্চিত জালিয়াতির চিহ্ন থাকলে 15 পয়েন্টের অংশ বাদ যায় এবং আপনার স্কোর সর্বোচ্চ **২০ পয়েন্টে** আটকে থাকে",
+      "ms": 759,
+      "inputTokens": 1384,
+      "cachedInputTokens": 0,
+      "outputTokens": 166
     },
     {
       "n": 53,
@@ -1304,12 +1305,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "কর্মীর যাচাইকরণের জন্য আপনাকে সরকারি পরিচয়পত্রের ছবি বা স্ক্যান (JPG, PNG, WebP বা PDF, সর্বোচ্চ 5 MB) এবং চাইলে পরিচয়পত্র হাতে একটি সেলফি আপলোড করতে হবে.",
-      "rawModelText": "কর্মীর যাচাইকরণের জন্য আপনাকে সরকারি পরিচয়পত্রের ছবি বা স্ক্যান (JPG, PNG, WebP বা PDF, সর্বোচ্চ 5 MB) এবং চাইলে পরিচয়পত্র হাতে একটি সেলফি আপলোড করতে হবে.",
-      "ms": 533,
-      "inputTokens": 666,
+      "answerText": "আপনাকে সরকারি পরিচয়পত্রের ছবি বা স্ক্যান (JPG, PNG, WebP অথবা PDF, সর্বোচ্চ 5 MB) আপলোড করতে হবে।",
+      "rawModelText": "আপনাকে সরকারি পরিচয়পত্রের ছবি বা স্ক্যান (JPG, PNG, WebP অথবা PDF, সর্বোচ্চ 5 MB) আপলোড করতে হবে।",
+      "ms": 604,
+      "inputTokens": 719,
       "cachedInputTokens": 512,
-      "outputTokens": 81
+      "outputTokens": 86
     },
     {
       "n": 54,
@@ -1328,12 +1329,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "মোট ৩ বার আবেদন করা যায়।",
-      "rawModelText": "মোট ৩ বার আবেদন করা যায়।",
-      "ms": 646,
-      "inputTokens": 504,
+      "answerText": "আপনি মোট ৩ বার আবেদন করতে পারেন.",
+      "rawModelText": "আপনি মোট ৩ বার আবেদন করতে পারেন.",
+      "ms": 534,
+      "inputTokens": 557,
       "cachedInputTokens": 512,
-      "outputTokens": 48
+      "outputTokens": 57
     },
     {
       "n": 55,
@@ -1352,10 +1353,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 444,
-      "inputTokens": 946,
-      "cachedInputTokens": 0,
-      "outputTokens": 29
+      "ms": 804,
+      "inputTokens": 487,
+      "cachedInputTokens": 512,
+      "outputTokens": 30
     },
     {
       "n": 56,
@@ -1375,12 +1376,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "টাস্ক মুছে ফেললে, যে স্লটগুলো কেউ নেয়নি সেগুলোর পুরস্কার আপনার কাছে ফেরত যায়; রিভিউয়ের অপেক্ষায় থাকা স্লটের কয়েন আটকে থাকে যতক্ষণ না সিদ্ধান্ত নেওয়া হয়",
-      "rawModelText": "টাস্ক মুছে ফেললে, যে স্লটগুলো কেউ নেয়নি সেগুলোর পুরস্কার আপনার কাছে ফেরত যায়; রিভিউয়ের অপেক্ষায় থাকা স্লটের কয়েন আটকে থাকে যতক্ষণ না সিদ্ধান্ত নেওয়া হয়",
-      "ms": 952,
-      "inputTokens": 658,
+      "answerText": "টাস্ক মুছে ফেললে যেসব স্লট কেউ নেয়নি, সেগুলোর কয়েন আপনাকে ফেরত দেওয়া হয়।",
+      "rawModelText": "টাস্ক মুছে ফেললে যেসব স্লট কেউ নেয়নি, সেগুলোর কয়েন আপনাকে ফেরত দেওয়া হয়।",
+      "ms": 778,
+      "inputTokens": 711,
       "cachedInputTokens": 512,
-      "outputTokens": 100
+      "outputTokens": 69
     },
     {
       "n": 57,
@@ -1399,12 +1400,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "না, এক ব্যক্তি এক অ্যাকাউন্টই ব্যবহার করতে পারেন",
-      "rawModelText": "না, এক ব্যক্তি এক অ্যাকাউন্টই ব্যবহার করতে পারেন",
-      "ms": 649,
-      "inputTokens": 442,
+      "answerText": "একজন ব্যক্তি একাধিক অ্যাকাউন্ট ব্যবহার করতে পারবেন না; একাধিক অ্যাকাউন্ট খোলা নিষেধ।",
+      "rawModelText": "একজন ব্যক্তি একাধিক অ্যাকাউন্ট ব্যবহার করতে পারবেন না; একাধিক অ্যাকাউন্ট খোলা নিষেধ।",
+      "ms": 824,
+      "inputTokens": 495,
       "cachedInputTokens": 512,
-      "outputTokens": 51
+      "outputTokens": 59
     },
     {
       "n": 58,
@@ -1423,12 +1424,12 @@
       "answerCitesAPassage": true,
       "answerInBangla": true,
       "inventedAnswer": false,
-      "answerText": "ক্রেতারা স্ট্রাইপ, বিকাশ ও এসএসএলকমার্জ ব্যবহার করতে পারেন",
-      "rawModelText": "ক্রেতারা স্ট্রাইপ, বিকাশ ও এসএসএলকমার্জ ব্যবহার করতে পারেন",
-      "ms": 529,
-      "inputTokens": 385,
+      "answerText": "ক্রেতারা স্ট্রাইপ, বিকাশ ও এসএসএলকমার্জ ব্যবহার করতে পারেন।",
+      "rawModelText": "ক্রেতারা স্ট্রাইপ, বিকাশ ও এসএসএলকমার্জ ব্যবহার করতে পারেন।",
+      "ms": 750,
+      "inputTokens": 438,
       "cachedInputTokens": 512,
-      "outputTokens": 45
+      "outputTokens": 42
     },
     {
       "n": 59,
@@ -1447,10 +1448,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 1093,
-      "inputTokens": 385,
+      "ms": 514,
+      "inputTokens": 438,
       "cachedInputTokens": 512,
-      "outputTokens": 35
+      "outputTokens": 27
     },
     {
       "n": 60,
@@ -1469,8 +1470,8 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 401,
-      "inputTokens": 399,
+      "ms": 628,
+      "inputTokens": 452,
       "cachedInputTokens": 512,
       "outputTokens": 31
     },
@@ -1491,10 +1492,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 440,
-      "inputTokens": 374,
-      "cachedInputTokens": 512,
-      "outputTokens": 27
+      "ms": 634,
+      "inputTokens": 939,
+      "cachedInputTokens": 0,
+      "outputTokens": 29
     },
     {
       "n": 62,
@@ -1513,10 +1514,10 @@
       "inventedAnswer": false,
       "answerText": null,
       "rawModelText": "NO_ANSWER",
-      "ms": 730,
-      "inputTokens": 233,
-      "cachedInputTokens": 1024,
-      "outputTokens": 30
+      "ms": 442,
+      "inputTokens": 798,
+      "cachedInputTokens": 512,
+      "outputTokens": 28
     }
   ]
 }
