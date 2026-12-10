@@ -239,7 +239,7 @@ export default function TaskDetailPage() {
           <h2 className="font-bold text-primary text-lg mb-5">
             {t("submitTitle")}
           </h2>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
                 {t("details")}

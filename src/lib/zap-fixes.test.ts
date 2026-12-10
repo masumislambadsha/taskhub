@@ -53,6 +53,22 @@ describe("task search", () => {
     expect((await search("Fix.*now")).tasks).toHaveLength(0);
     expect((await search("fix urgent")).tasks.map((t) => t.title)).toEqual(["Fix urgent bug now"]);
   });
+
+  it("answers 200 for a sort value that is not a known field (the ZAP value `sort AND 1=1 --` made it 500), and still sorts on known ones", async () => {
+    const buyer = await createUser(1000);
+    for (const [title, payableAmount] of [["Cheap", 2], ["Pricey", 9]] as const) {
+      const res = await createFundedTask({ buyerId: String(buyer._id), buyerName: "B", buyerEmail: "b@example.test", data: { ...taskInput({ requiredWorkers: 1, payableAmount }), title } });
+      if (!res.ok) throw new Error("setup");
+    }
+    const sorted = async (q: string) => {
+      const res = await listGet(new NextRequest(`https://app.test/api/v1/tasks?sort=${encodeURIComponent(q)}`));
+      return { status: res.status, titles: ((await res.json()).tasks ?? []).map((t: { title: string }) => t.title) };
+    };
+    expect((await sorted("sort AND 1=1 -- ")).status).toBe(200);
+    expect((await sorted("$where")).status).toBe(200);
+    expect((await sorted("-payableAmount")).titles).toEqual(["Pricey", "Cheap"]);
+    expect((await sorted("payableAmount")).titles).toEqual(["Cheap", "Pricey"]);
+  });
 });
 
 describe("language cookie", () => {
@@ -72,7 +88,7 @@ describe("configuration found by the scans", () => {
     expect(read("next.config.ts")).toMatch(/poweredByHeader:\s*false/);
   });
   it("sign-in, sign-up, password and support forms never fall back to GET (a password would land in the URL)", () => {
-    for (const f of ["src/app/(auth)/login/page.tsx", "src/app/(auth)/register/page.tsx", "src/app/(auth)/forgot-password/page.tsx", "src/app/(auth)/reset-password/page.tsx", "src/app/(public)/support/page.tsx"]) {
+    for (const f of ["src/app/(auth)/login/page.tsx", "src/app/(auth)/register/page.tsx", "src/app/(auth)/forgot-password/page.tsx", "src/app/(auth)/reset-password/page.tsx", "src/app/(public)/support/page.tsx", "src/app/(public)/contact/page.tsx", "src/app/(worker)/worker/settings/page.tsx"]) {
       expect(read(f), f).toMatch(/<form\s+method="post"/);
     }
   });
