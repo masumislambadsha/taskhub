@@ -95,6 +95,15 @@ async function viaPlain(cookie: string, question: string): Promise<Run> {
   return { ms: performance.now() - t0, text: body.text ?? "", citations: body.citations ?? [], declined: body.declined ?? false, status: res.status, error: res.ok ? undefined : body.error };
 }
 
+interface Row {
+  question: string;
+  language: string;
+  stream: { status: number; firstDeltaMs: number | null; totalMs: number; deltas?: number; declined: boolean; citations: string; answerInQuestionLanguage: boolean; text: string; error?: string };
+  plain: { status: number; totalMs: number; declined: boolean; citations: string; answerInQuestionLanguage: boolean; text: string; error?: string };
+  sameCitations: boolean;
+  sameDeclined: boolean;
+}
+
 const cites = (r: Run) => r.citations.map((c) => `${c.docSlug}#${c.heading}`).sort().join(" | ");
 
 async function main() {
@@ -126,7 +135,7 @@ async function main() {
     AI_PRICE_OUTPUT_PER_MTOK: "1",
     GROQ_MAX_RETRIES: "6",
   };
-  const web: ChildProcess = spawn("npx", ["next", "dev", "-p", String(PORT)], { env, stdio: "ignore", detached: true });
+  const web: ChildProcess = spawn("npx", ["next", "dev", "-p", String(PORT)], { env: env as NodeJS.ProcessEnv, stdio: "ignore", detached: true });
   const stopWeb = () => {
     try {
       if (web.pid) process.kill(-web.pid, "SIGTERM");
@@ -145,7 +154,7 @@ async function main() {
     await viaPlain(cookie, "How do coins work?");
     await viaStream(cookie, "How do coins work?");
 
-    const rows = [];
+    const rows: Row[] = [];
     for (const question of questions) {
       const s = await viaStream(cookie, question);
       const p = await viaPlain(cookie, question);
@@ -159,7 +168,7 @@ async function main() {
       });
       console.log(`${rows.length}/${questions.length} first delta ${rows.at(-1)!.stream.firstDeltaMs} ms, stream total ${rows.at(-1)!.stream.totalMs} ms, plain total ${rows.at(-1)!.plain.totalMs} ms`);
     }
-    const line = (r: (typeof rows)[number], i: number) =>
+    const line = (r: Row, i: number) =>
       `${i + 1}. [${r.language}] first delta ${r.stream.firstDeltaMs} ms, stream total ${r.stream.totalMs} ms (${r.stream.deltas} deltas), plain total ${r.plain.totalMs} ms; ` +
       `citations equal: ${r.sameCitations}; declined equal: ${r.sameDeclined}; language ok (stream/plain): ${r.stream.answerInQuestionLanguage}/${r.plain.answerInQuestionLanguage}${r.stream.error ? `; stream error: ${r.stream.error}` : ""}`;
     await writeResults(
