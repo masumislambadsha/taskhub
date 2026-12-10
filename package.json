@@ -32,7 +32,12 @@
     "help:eval": "tsx scripts/help-eval.ts",
     "ledger:open": "tsx scripts/ledger-open.ts",
     "ledger:reconcile": "tsx scripts/ledger-reconcile.ts",
-    "mfa:reset": "tsx scripts/mfa-reset.ts"
+    "mfa:reset": "tsx scripts/mfa-reset.ts",
+    "ai:eval:proofs:generate": "tsx scripts/ai-eval/generate-proofs.ts",
+    "ai:eval:task-writer": "tsx scripts/ai-eval/task-writer.ts",
+    "ai:eval:help": "tsx scripts/ai-eval/help.ts",
+    "ai:eval:policy": "tsx scripts/ai-eval/policy.ts",
+    "ai:eval:proof-check": "tsx scripts/ai-eval/proof-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
