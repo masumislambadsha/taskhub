@@ -114,6 +114,7 @@ const submissionDoc = z.looseObject({
   possibleDuplicateProof: z.boolean().optional().describe("Buyers only, in the list."),
   aiBadge: z.enum(["good", "problem"]).nullable().optional().describe("Buyers only, in the list."),
   aiProblems: z.array(z.string()).optional().describe("Buyers only, in the list."),
+  aiUsernameMismatch: z.object({ visible: z.string(), stated: z.string() }).nullable().optional().describe("Buyers only, in the list. Set when the username the AI read in the screenshot differs from the one the worker stated; a signal, never a decision."),
   createdAt: date,
   updatedAt: date,
 });

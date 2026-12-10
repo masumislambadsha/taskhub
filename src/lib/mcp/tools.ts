@@ -40,9 +40,9 @@ async function ownedSubmission(ctx: ApiContext, submissionId: string) {
   return task ? sub : null;
 }
 
-function aiCheckView(s: { aiCheck?: { verdict: string; confidence: number; badge: string | null; problems: string[]; requirements?: unknown[] } }) {
+function aiCheckView(s: { aiCheck?: { verdict: string; confidence: number; badge: string | null; problems: string[]; requirements?: unknown[]; usernameCheck?: string } }) {
   const c = s.aiCheck;
-  return c ? { verdict: c.verdict, confidence: c.confidence, badge: c.badge, problems: c.problems, requirements: c.requirements ?? [] } : null;
+  return c ? { verdict: c.verdict, confidence: c.confidence, badge: c.badge, problems: c.problems, requirements: c.requirements ?? [], usernameCheck: c.usernameCheck ?? "unknown" } : null;
 }
 
 export const MCP_TOOLS: McpTool[] = [

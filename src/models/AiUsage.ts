@@ -11,6 +11,8 @@ export interface IAiUsageDoc {
   costUsd: number;
   verdict?: string;
   submissionId?: mongoose.Types.ObjectId;
+  /** Set by the task policy check (roadmap 3.6), so a task is checked once. */
+  taskId?: mongoose.Types.ObjectId;
   createdAt: Date;
 }
 
@@ -25,12 +27,14 @@ const AiUsageSchema = new Schema<IAiUsageDoc>(
     costUsd: { type: Number, default: 0 },
     verdict: { type: String },
     submissionId: { type: Schema.Types.ObjectId },
+    taskId: { type: Schema.Types.ObjectId },
     createdAt: { type: Date, default: Date.now },
   },
   { collection: "ai_usage", versionKey: false },
 );
 AiUsageSchema.index({ createdAt: -1 });
 AiUsageSchema.index({ feature: 1, createdAt: -1 });
+AiUsageSchema.index({ taskId: 1 }, { sparse: true });
 
 const AiUsage: Model<IAiUsageDoc> = mongoose.models.AiUsage || mongoose.model<IAiUsageDoc>("AiUsage", AiUsageSchema);
 export default AiUsage;
