@@ -13,7 +13,7 @@ describe("demo video scenes", () => {
   });
 
   it("builds a caption with the scene position", () => {
-    expect(captionText(SCENES[0], 0)).toBe("1/6  Landing page and Bangla: TaskHub: buyers post small tasks, workers do them for coins");
+    expect(captionText(SCENES[0], 0)).toBe("1/6  TaskHub: buyers post small tasks, workers do them for coins");
     expect(captionText(SCENES[5], 3)).toContain("6/6");
   });
 

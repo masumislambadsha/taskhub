@@ -72,23 +72,23 @@ export const SCENES: VideoScene[] = [
     id: "chat",
     title: "Chat with call buttons",
     captions: [
-      "Buyer and worker chat in real time",
-      "The buyer opens the conversation about the task",
-      "A message is sent",
-      "The worker sees it arrive, and the voice and video call buttons",
+      "Back as the worker: chat with the buyer is one click from the task",
+      "The chat opens, with the voice and video call buttons at the top",
+      "The worker writes to the buyer",
+      "The buyer answers from a second browser and the reply arrives live",
     ],
   },
 ];
 
 /**
- * The on-screen caption: scene position and the step's sentence. `detail` is a fact the script read from the
+ * The on-screen caption: scene position and the step's sentence (the scene title is in the docs, not on screen). `detail` is a fact the script read from the
  * running app at that moment (for example a balance), appended so the numbers shown are the real ones.
  */
 export function captionText(scene: VideoScene, step: number, detail?: string): string {
   const text = scene.captions[step];
   if (text === undefined) throw new Error(`Scene "${scene.id}" has no caption for step ${step}`);
   const index = SCENES.findIndex((s) => s.id === scene.id);
-  return `${index + 1}/${SCENES.length}  ${scene.title}: ${text}${detail ? ` (${detail})` : ""}`;
+  return `${index + 1}/${SCENES.length}  ${text}${detail ? ` (${detail})` : ""}`;
 }
 
 /** Scene file name, ordered so a plain sort is the playing order. */
