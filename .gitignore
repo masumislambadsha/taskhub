@@ -70,3 +70,6 @@ test-results/
 load/.work-sessions.json
 load/chat-users.csv
 .deploy/
+
+# AI evaluation: generated synthetic screenshots
+scripts/ai-eval/out/
