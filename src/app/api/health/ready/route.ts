@@ -6,6 +6,7 @@ import {
   getUptimeSeconds,
   getVersion,
   checkMongo,
+  isShuttingDown,
 } from "@/lib/health";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,13 @@ export const runtime = "nodejs";
 // when REDIS_URL is set, Redis (1 second).
 // Responses never include error messages or stack traces.
 export async function GET() {
+  // Draining after SIGTERM: not ready, without touching the database.
+  if (isShuttingDown()) {
+    return NextResponse.json(
+      { status: "shutting_down", version: getVersion(), uptimeSeconds: getUptimeSeconds() },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const [mongo, redis] = await Promise.all([
     checkMongo(
       () => connectDB(),
