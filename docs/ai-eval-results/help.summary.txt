@@ -1,0 +1,12 @@
+Help bot. Measured with openai/gpt-oss-120b on Groq's free tier, on synthetic data of 62 items (the repo's own evaluation questions), NOT Claude and NOT real worker proofs.
+Retrieval: real hybrid retrieval with the local hashing embedder (not semantic). Citations: emulated [n] markers, not Anthropic's native citations.
+English: 40 questions run, 40 scored correct; 0 produced no answer (error, budget or rate limit)
+  answerable (33): 33 answered with the expected article cited, 0 declined, 0 answered without citing the expected article
+  not answerable from the docs (7): 7 declined, 0 answered anyway
+  answers given: 33 cite at least one passage, 0 cite none; in Bangla script: 6, not in Bangla: 27
+Bangla: 22 questions run, 21 scored correct; 0 produced no answer (error, budget or rate limit)
+  answerable (18): 17 answered with the expected article cited, 1 declined, 0 answered without citing the expected article
+  not answerable from the docs (4): 4 declined, 0 answered anyway
+  answers given: 17 cite at least one passage, 0 cite none; in Bangla script: 17, not in Bangla: 0
+Latency (ms of the model call): median 534, max 1744; tokens: 28025 in (uncached) + 30720 cached, 3684 out in total
+Answers are stored in the results file. Wording and factual accuracy were NOT judged by a person.

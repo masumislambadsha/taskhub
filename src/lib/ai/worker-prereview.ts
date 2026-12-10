@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import AiUsage from "@/models/AiUsage";
@@ -53,11 +54,6 @@ export type PrereviewOutcome =
   | { status: "failed"; reason: string }
   | { status: "reviewed"; review: Prereview };
 
-let sharedClient: Anthropic | null = null;
-function defaultClient(): Pick<Anthropic, "messages"> | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  return (sharedClient ??= new Anthropic());
-}
 
 /** Images only. A PDF is skipped: the admin reads it themselves, and nothing is guessed. */
 async function loadImage(fileId: unknown): Promise<string | null> {
@@ -74,7 +70,7 @@ async function loadImage(fileId: unknown): Promise<string | null> {
  */
 export async function runWorkerPrereview(applicationId: string, deps: PrereviewDeps = {}): Promise<PrereviewOutcome> {
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client) return { status: "disabled" };
 
   const app = await WorkerApplication.findById(applicationId).lean();

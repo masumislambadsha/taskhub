@@ -1,0 +1,15 @@
+{
+  "note": "Retrieval only, hashing embedder, no model. Synthetic: the repo's own evaluation questions.",
+  "en": {
+    "answerable": 33,
+    "expectedArticleInTop5": 33,
+    "misses": []
+  },
+  "bn": {
+    "answerable": 18,
+    "expectedArticleInTop5": 17,
+    "misses": [
+      "আমার পরিচয়পত্র কারা দেখতে পারেন? (expected verification, got submissions,withdrawals,buyers,faq)"
+    ]
+  }
+}

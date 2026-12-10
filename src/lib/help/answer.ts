@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import { Types } from "mongoose";
 import { logger } from "@/lib/logger";
 import { consumeAi } from "@/lib/ratelimit";
@@ -56,11 +57,6 @@ export interface HelpDeps {
   now?: Date;
 }
 
-let sharedClient: Anthropic | null = null;
-function defaultClient(): Pick<Anthropic, "messages"> | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  return (sharedClient ??= new Anthropic());
-}
 
 /** Read-only tools. The signed-in user's ID is bound here; the model never chooses whose data to read. */
 export const TOOLS = [
@@ -116,7 +112,7 @@ function collectCitations(content: Array<{ type: string; citations?: Array<{ doc
  */
 export async function answerQuestion(userId: string, questionRaw: string, deps: HelpDeps = {}): Promise<HelpOutcome> {
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client) return { status: "disabled" };
   const question = questionRaw.trim().slice(0, QUESTION_MAX_CHARS);
   if (!question) return { status: "failed", reason: "empty question" };

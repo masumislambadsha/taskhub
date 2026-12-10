@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import AiUsage from "@/models/AiUsage";
@@ -66,11 +67,6 @@ export type TaskPolicyOutcome =
   | { status: "failed"; reason: string }
   | { status: "checked"; result: TaskPolicyResult | null; flagged: boolean };
 
-let sharedClient: Anthropic | null = null;
-function defaultClient(): Pick<Anthropic, "messages"> | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  return (sharedClient ??= new Anthropic());
-}
 
 function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout;
@@ -90,7 +86,7 @@ function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
  */
 export async function runTaskPolicyCheck(taskId: string, deps: TaskPolicyDeps = {}): Promise<TaskPolicyOutcome> {
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client) return { status: "disabled" };
 
   const task = await Task.findById(taskId).select("title details submissionInfo category buyerId").lean();
