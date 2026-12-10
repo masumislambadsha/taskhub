@@ -47,7 +47,9 @@
     "submissions": "জমা",
     "verification": "যাচাইকরণ",
     "withdrawals": "উত্তোলন",
-    "workerApplications": "ওয়ার্কার আবেদন"
+    "workerApplications": "ওয়ার্কার আবেদন",
+    "support": "সাপোর্ট",
+    "aiSpend": "এআই খরচ"
   },
   "auth": {
     "login": {
@@ -2377,6 +2379,80 @@
       "Buyers": "ক্রেতা",
       "Finance": "অর্থ",
       "Community": "কমিউনিটি"
+    }
+  },
+  "adminSupport": {
+    "title": "সাপোর্ট",
+    "subtitle": "হেল্প চ্যাট ও যোগাযোগ ফর্ম থেকে আসা টিকিট, এবং হেল্প বটের উত্তরে পছন্দ বা অপছন্দ। নতুনগুলো আগে।",
+    "tabTickets": "টিকিট",
+    "tabFeedback": "হেল্প বটের মতামত",
+    "loading": "লোড হচ্ছে…",
+    "previous": "আগের পাতা",
+    "next": "পরের পাতা",
+    "pageOf": "পাতা {page} / {pages}",
+    "allStatuses": "সব অবস্থা",
+    "status": {
+      "open": "খোলা",
+      "closed": "সমাধান হয়েছে"
+    },
+    "ticketCounts": "{open}টি খোলা · {closed}টি সমাধান হয়েছে",
+    "emptyTickets": "কোনো টিকিট নেই",
+    "colTime": "সময়",
+    "colEmail": "ইমেইল",
+    "colMessage": "বার্তা",
+    "colStatus": "অবস্থা",
+    "view": "দেখুন",
+    "hide": "লুকান",
+    "detailTitle": "টিকিট",
+    "conversation": "টিকিটের সঙ্গে যুক্ত হেল্প চ্যাট",
+    "noConversation": "কোনো চ্যাট যুক্ত করা হয়নি।",
+    "role": {
+      "user": "ব্যবহারকারী",
+      "assistant": "হেল্প বট"
+    },
+    "markResolved": "সমাধান হয়েছে বলে চিহ্নিত করুন",
+    "reopen": "আবার খুলুন",
+    "updated": "টিকিট হালনাগাদ হয়েছে",
+    "anyHelpful": "সহায়ক কি না",
+    "helpfulYes": "সহায়ক",
+    "helpfulNo": "সহায়ক নয়",
+    "anyAnswered": "উত্তর দিয়েছে বা দেয়নি",
+    "botAnswered": "বট উত্তর দিয়েছে",
+    "botDeclined": "বট উত্তর দিতে চায়নি",
+    "feedbackCounts": "{up}টি সহায়ক · {down}টি সহায়ক নয়",
+    "emptyFeedback": "কোনো মতামত নেই",
+    "colQuestion": "প্রশ্ন",
+    "colAnswer": "উত্তর",
+    "colHelpful": "সহায়ক",
+    "colBot": "বট"
+  },
+  "adminAiSpend": {
+    "title": "এআই খরচ",
+    "subtitle": "ai_usage-এ লগ হওয়া শেষ ৩০ দিনের (ঢাকার দিন) কল, ফিচার ও দিন অনুযায়ী। খরচ প্রতিটি কলের সঙ্গে রেকর্ড করা অঙ্ক।",
+    "loading": "লোড হচ্ছে…",
+    "budgetTitle": "আজকের বাজেট",
+    "budgetUnset": "দৈনিক বাজেট ঠিক করা নেই (AI_DAILY_BUDGET_USD), তাই এআই কল বন্ধ আছে।",
+    "budgetLine": "আজ {budget} এর মধ্যে {spent} ব্যবহার হয়েছে ({percent}%)",
+    "noPrices": "টোকেনের দাম ঠিক করা নেই (AI_PRICE_INPUT_PER_MTOK ও AI_PRICE_OUTPUT_PER_MTOK), তাই রেকর্ড করা খরচ শূন্য এবং এআই কল বাদ যায়।",
+    "budgetNote": "বাজেট UTC দিন ধরে গোনা হয় (ঢাকায় সকাল ৬টায় নতুন হয়); চার্ট ও টেবিলে ঢাকার দিন ব্যবহার হয়েছে।",
+    "empty": "শেষ ৩০ দিনে কোনো এআই কল লগ হয়নি।",
+    "chartTitle": "শেষ ৩০ দিন",
+    "chartMax": "সর্বোচ্চ: {value}",
+    "chartNote": "ঢাকার প্রতি দিনের জন্য একটি করে দণ্ড, সবচেয়ে পুরোনো দিন বাঁয়ে।",
+    "byFeature": "ফিচার অনুযায়ী",
+    "byDay": "দিন অনুযায়ী (যেসব দিনে কল হয়েছে)",
+    "colFeature": "ফিচার",
+    "colDay": "দিন",
+    "colRequests": "অনুরোধ",
+    "colInput": "ইনপুট টোকেন",
+    "colOutput": "আউটপুট টোকেন",
+    "colCost": "খরচ (মার্কিন ডলার)",
+    "feature": {
+      "proof-check": "প্রমাণ যাচাই",
+      "task-writer": "টাস্ক লেখক",
+      "worker-prereview": "ওয়ার্কার প্রাথমিক পর্যালোচনা",
+      "help-bot": "হেল্প বট",
+      "navigator": "নেভিগেটর"
     }
   }
 }

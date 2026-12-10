@@ -505,3 +505,15 @@ test("the public help and blog pages follow the chosen language", async ({ brows
   await expect(page.getByText("বিশেষ লেখা").first()).toBeVisible();
   await context.close();
 });
+
+test("the admin support and AI spend pages follow the chosen language", async ({ browser, request }) => {
+  const { context, page } = await adminSignedIn(browser, request);
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  await page.goto("/admin/support");
+  await expect(page.getByRole("heading", { name: "সাপোর্ট" })).toBeVisible();
+  await expect(page.getByText("হেল্প বটের মতামত").first()).toBeVisible();
+  await page.goto("/admin/ai-spend");
+  await expect(page.getByRole("heading", { name: "এআই খরচ" })).toBeVisible();
+  await expect(page.getByText("আজকের বাজেট").first()).toBeVisible();
+  await context.close();
+});
