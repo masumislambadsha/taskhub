@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
@@ -20,7 +21,7 @@ export const POST = withRequestLogging(
 
     const body = (await req.json().catch(() => ({}))) as { winner?: unknown; note?: unknown };
     if ((body.winner !== "worker" && body.winner !== "buyer") || typeof body.note !== "string")
-      return NextResponse.json({ error: "winner (worker or buyer) and note are required" }, { status: 400 });
+      return apiError("DISPUTE_DECISION_INVALID", 400);
 
     await connectDB();
     const res = await decideDispute({

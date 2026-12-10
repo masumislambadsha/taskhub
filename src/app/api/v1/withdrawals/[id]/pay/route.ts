@@ -32,7 +32,7 @@ export const POST = withRequestLogging(
     });
     if (!res.ok) {
       if (res.reason === "frozen")
-        return NextResponse.json({ error: "This withdrawal is frozen because the account was banned with a linked group. It cannot be paid." }, { status: 409 });
+        return apiError("WITHDRAWAL_FROZEN", 409, { error: "This withdrawal is frozen because the account was banned with a linked group. It cannot be paid." });
       return res.reason === "transaction_id_required"
         ? apiError("TRANSACTION_ID_REQUIRED", 400)
         : apiError("NOT_FOUND", 404, { error: "Not found, or not approved yet" });
