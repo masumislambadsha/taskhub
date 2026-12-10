@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -8,7 +9,7 @@ import User from "@/models/User";
 import { apiError } from "@/lib/api-errors";
 
 
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -120,3 +121,5 @@ export async function GET() {
 
   return NextResponse.json(result);
 }
+
+export const GET = withAuthGuard(handleGET);

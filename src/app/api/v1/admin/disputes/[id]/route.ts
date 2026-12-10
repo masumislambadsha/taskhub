@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { disputeContext } from "@/lib/dispute-context";
 import { apiError } from "@/lib/api-errors";
 
 /** One dispute with the task, the proof, both statements and both users' history. */
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
   const { id } = await params;
@@ -17,3 +18,5 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!context) return apiError("NOT_FOUND", 404);
   return NextResponse.json(context);
 }
+
+export const GET = withAuthGuard(handleGET);

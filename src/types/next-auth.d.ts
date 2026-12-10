@@ -7,6 +7,8 @@ declare module "next-auth" {
     coins?: number;
   }
   interface Session {
+    /** Set only while the database could not check the session; `auth()` throws instead of returning it. */
+    authUnavailable?: boolean;
     user: {
       id: string;
       name?: string | null;

@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -6,7 +7,7 @@ import PaymentEvent from "@/models/PaymentEvent";
 
 const PROVIDERS = ["stripe", "sslcommerz", "bkash"];
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
 
@@ -37,3 +38,5 @@ export async function GET(req: NextRequest) {
     pages: Math.ceil(total / limit),
   });
 }
+
+export const GET = withAuthGuard(handleGET);

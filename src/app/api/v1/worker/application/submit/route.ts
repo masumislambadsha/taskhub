@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -5,7 +6,7 @@ import { submitApplication } from "@/lib/worker-verification";
 import { apiError } from "@/lib/api-errors";
 
 /** Sends the finished application for review (status becomes pending). A rejected worker may apply again, up to 3 times. */
-export async function POST() {
+async function handlePOST() {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   await connectDB();
@@ -15,3 +16,5 @@ export async function POST() {
   if (res.reason === "too_many_attempts") return apiError("TOO_MANY_ATTEMPTS", 403);
   return apiError("APPLICATION_NOT_SUBMITTABLE", 409);
 }
+
+export const POST = withAuthGuard(handlePOST);

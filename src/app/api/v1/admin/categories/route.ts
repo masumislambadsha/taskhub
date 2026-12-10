@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -30,7 +31,7 @@ async function seedDefaultCategories() {
   }
 }
 
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   const guard = await requireAdmin(session, "read");
   if (!guard.ok) return guard.response;
@@ -51,7 +52,7 @@ export async function GET() {
   return NextResponse.json({ categories, taskStats });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   const guard = await requireAdmin(session, "write");
   if (!guard.ok) return guard.response;
@@ -84,3 +85,6 @@ export async function POST(req: NextRequest) {
   });
   return NextResponse.json({ category }, { status: 201 });
 }
+
+export const GET = withAuthGuard(handleGET);
+export const POST = withAuthGuard(handlePOST);
