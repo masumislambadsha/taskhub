@@ -219,7 +219,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-blue-700">
                 {pendingEarnings}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-blue-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-blue-700 font-bold mt-0.5">
                 {t("pendingCoins")}
               </p>
             </div>
@@ -235,7 +235,7 @@ export default async function WorkerDashboard() {
               <p className="text-xl font-headline font-bold text-secondary">
                 ${coinsToUsdWithdraw(totalEarnings)}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-secondary/60 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-secondary font-bold mt-0.5">
                 {t("totalUsd")}
               </p>
             </div>
@@ -333,7 +333,7 @@ export default async function WorkerDashboard() {
                   }}
                 />
               </div>
-              <p className="text-amber-700/70 text-xs mt-2">
+              <p className="text-amber-800 text-xs mt-2">
                 {t("moreNeeded", { n: formatNumber(MIN_WITHDRAWAL_COINS - coins, locale) })}
               </p>
             </div>

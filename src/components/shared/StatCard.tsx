@@ -79,7 +79,7 @@ export default function StatCard({
       >
         {label}
       </div>
-      {sub && <div className="text-xs mt-1 text-secondary">{sub}</div>}
+      {sub && <div className={`text-xs mt-1 ${accent ? "text-mint" : "text-secondary"}`}>{sub}</div>}
     </div>
   );
 }

@@ -150,7 +150,7 @@ export default async function LeaderboardPage() {
               <p className="text-[10px] sm:text-[11px] text-white/30">
                 {coinsToUsdWithdraw(topWorkers[0].totalCoins)}
               </p>
-              <span className="inline-block mt-3 bg-secondary/20 text-secondary text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+              <span className="inline-block mt-3 bg-secondary/20 text-mint text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                 {t("topEarner")}
               </span>
             </div>

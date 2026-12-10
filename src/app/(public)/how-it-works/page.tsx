@@ -65,7 +65,7 @@ export default async function HowItWorksPage() {
         <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-none mb-6">
@@ -196,7 +196,7 @@ export default async function HowItWorksPage() {
       <section className="max-w-5xl mx-auto px-4 md:px-8 py-15 md:py-32">
         <div className="bg-primary rounded-3xl p-6 sm:p-10 md:p-14">
           <div className="text-center mb-8 sm:mb-10">
-            <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
+            <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
               {t("economy")}
             </span>
             <h2 className="font-headline text-2xl sm:text-3xl font-extrabold text-white tracking-tighter">
@@ -274,7 +274,7 @@ export default async function HowItWorksPage() {
               <h3 className="font-headline text-xl font-bold text-primary mb-2">
                 {t("readyTitle")}
               </h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
+              <p className="text-sm text-primary/80 leading-relaxed">
                 {t("readyBody", params)}
               </p>
             </div>

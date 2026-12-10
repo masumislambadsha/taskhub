@@ -287,9 +287,9 @@ queryFn: () =>
                   </div>
                 )}
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-primary leading-snug line-clamp-2 group-hover:text-secondary transition-colors">
+                  <h2 className="font-bold text-primary leading-snug line-clamp-2 group-hover:text-secondary transition-colors">
                     {task.title}
-                  </h3>
+                  </h2>
                   {task.category && (
                     <span className="text-xs bg-secondary/10 text-secondary px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                       {tx.category(task.category)}
@@ -309,7 +309,7 @@ queryFn: () =>
                     {t.rich("slots", { count: remaining, n: () => <CountUp value={remaining} locale={locale} /> })}
                   </span>
                 </div>
-                <div className="text-[10px] text-primary/30 uppercase font-bold tracking-wider">
+                <div className="text-[10px] text-primary/70 uppercase font-bold tracking-wider">
                   {t("deadline", { date: formatDate(task.completionDate, locale) })}
                 </div>
                 <span className="mt-auto block text-center bg-primary text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors group-hover:scale-[0.98]">

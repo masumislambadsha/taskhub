@@ -124,7 +124,7 @@ export default function WorkerProfileClient({
         </h1>
         <p className="text-white/70 text-xs mt-1 z-10">{email}</p>
         <div className="flex gap-2 flex-wrap justify-center mt-3 z-10">
-          <span className="bg-secondary/20 text-secondary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
+          <span className="bg-secondary/20 text-mint px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
             {t(`levels.${level}`)}
           </span>
           {isTop && (
