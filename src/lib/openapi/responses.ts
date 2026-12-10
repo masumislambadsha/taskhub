@@ -473,6 +473,7 @@ export const RESPONSES: Record<string, ResponseSpec> = {
   "POST /api/v1/external/submissions/{id}/reject": { description: "The submission after rejection.", schema: externalSubmission, also: { 404: notFound("No pending submission with that ID on your tasks.") } },
 
   // ---- help
+  "POST /api/v1/help/stream": { description: "A `text/event-stream`. Events: `delta` {text}, `reset` {}, `citations` {citations}, `done` {text, declined, usage}, or `error` {code}. The stream always ends with `done` or `error`.", contentType: "text/event-stream", schema: z.string() },
   "POST /api/v1/help/ask": { schema: z.strictObject({ text: z.string(), citations: z.array(z.strictObject({ docSlug: z.string(), docTitle: z.string(), heading: z.string(), href: z.string() })), declined: z.boolean().describe("True when the assistant said it does not know.") }) },
   "POST /api/v1/help/feedback": { schema: okBody },
   "POST /api/v1/help/ticket": { status: 201, schema: z.strictObject({ ok: z.literal(true), ticketId: oid }) },
