@@ -41,7 +41,7 @@ export default function AdminAiSpendPage() {
   const name = (f: string) => (KNOWN.includes(f) ? t(`feature.${f}`) : f);
 
   if (error) return <p className="text-sm text-red-600">{errorText(error)}</p>;
-  if (isLoading || !data) return <p className="text-sm text-primary/40">{t("loading")}</p>;
+  if (isLoading || !data) return <p className="text-sm text-primary/70">{t("loading")}</p>;
 
   const { budget, days, features, total } = data;
   const empty = total.requests === 0;
@@ -58,13 +58,13 @@ export default function AdminAiSpendPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
+        <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-3">
         <h2 className="font-headline text-lg font-bold text-primary">{t("budgetTitle")}</h2>
         {budget.dailyUsd <= 0 ? (
-          <p className="text-sm text-primary/60">{t("budgetUnset")}</p>
+          <p className="text-sm text-primary/70">{t("budgetUnset")}</p>
         ) : (
           <>
             <p className="text-sm text-primary">
@@ -76,11 +76,11 @@ export default function AdminAiSpendPage() {
           </>
         )}
         {!budget.pricesConfigured && <p className="text-xs text-amber-700">{t("noPrices")}</p>}
-        <p className="text-xs text-primary/50">{t("budgetNote")}</p>
+        <p className="text-xs text-primary/70">{t("budgetNote")}</p>
       </div>
 
       {empty ? (
-        <p className="bg-white rounded-xl border border-primary/5 shadow-sm p-6 text-sm text-primary/50">{t("empty")}</p>
+        <p className="bg-white rounded-xl border border-primary/5 shadow-sm p-6 text-sm text-primary/70">{t("empty")}</p>
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -91,7 +91,7 @@ export default function AdminAiSpendPage() {
               [t("colCost"), usd(total.costUsd)],
             ].map(([k, v]) => (
               <div key={k} className="bg-white rounded-xl border border-primary/5 shadow-sm p-4">
-                <div className="text-xs text-primary/50">{k}</div>
+                <div className="text-xs text-primary/70">{k}</div>
                 <div className="text-xl font-bold text-primary">{v}</div>
               </div>
             ))}
@@ -130,14 +130,14 @@ export default function AdminAiSpendPage() {
               <text x={W - PAD.right} y={H - 8} fontSize="10" textAnchor="end" fill="#00403099">{formatDate(`${days[days.length - 1].day}T12:00:00+06:00`, locale, { dateStyle: undefined, month: "short", day: "numeric" })}</text>
               <text x={W - PAD.right} y={10} fontSize="10" textAnchor="end" fill="#00403099">{t("chartMax", { value: label(max) })}</text>
             </svg>
-            <p className="text-xs text-primary/50">{t("chartNote")}</p>
+            <p className="text-xs text-primary/70">{t("chartNote")}</p>
           </div>
 
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
             <h2 className="font-headline text-lg font-bold text-primary p-5 pb-0">{t("byFeature")}</h2>
             <table className="w-full text-sm mt-2">
               <thead>
-                <tr className="text-left text-primary/50 border-b border-primary/5">
+                <tr className="text-left text-primary/70 border-b border-primary/5">
                   <th className="px-4 py-3">{t("colFeature")}</th>
                   <th className="px-4 py-3">{t("colRequests")}</th>
                   <th className="px-4 py-3">{t("colInput")}</th>
@@ -163,7 +163,7 @@ export default function AdminAiSpendPage() {
             <h2 className="font-headline text-lg font-bold text-primary p-5 pb-0">{t("byDay")}</h2>
             <table className="w-full text-sm mt-2">
               <thead>
-                <tr className="text-left text-primary/50 border-b border-primary/5">
+                <tr className="text-left text-primary/70 border-b border-primary/5">
                   <th className="px-4 py-3">{t("colDay")}</th>
                   <th className="px-4 py-3">{t("colRequests")}</th>
                   <th className="px-4 py-3">{t("colInput")}</th>

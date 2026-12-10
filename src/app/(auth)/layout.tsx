@@ -15,9 +15,9 @@ export default function AuthLayout({
         </Link>
         <LanguageSwitcher />
       </div>
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
         {children}
-      </div>
+      </main>
     </div>
   );
 }

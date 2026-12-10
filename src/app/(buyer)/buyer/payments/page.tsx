@@ -35,7 +35,7 @@ export default function BuyerPaymentsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -58,19 +58,19 @@ export default function BuyerPaymentsPage() {
             <table className="w-full text-sm">
               <thead className="bg-background border-b border-primary/5">
                 <tr>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("date")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("coins")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("amount")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("gateway")}
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50">
+                  <th className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70">
                     {t("status")}
                   </th>
                 </tr>
@@ -81,7 +81,7 @@ export default function BuyerPaymentsPage() {
                     key={p._id}
                     className="hover:bg-background/50 transition-colors"
                   >
-                    <td className="px-6 py-4 text-primary/60">
+                    <td className="px-6 py-4 text-primary/70">
                       {formatDate(p.createdAt, locale)}
                     </td>
                     <td className="px-6 py-4">
@@ -93,7 +93,7 @@ export default function BuyerPaymentsPage() {
                     <td className="px-6 py-4 font-semibold text-secondary">
                       $<CountUp value={p.amount} decimals={2} />
                     </td>
-                    <td className="px-6 py-4 text-primary/60 capitalize">
+                    <td className="px-6 py-4 text-primary/70 capitalize">
                       {p.gateway}
                     </td>
                     <td className="px-6 py-4">

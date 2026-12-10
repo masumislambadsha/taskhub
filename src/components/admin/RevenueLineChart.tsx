@@ -164,7 +164,7 @@ export default function RevenueLineChart({ data }: Props) {
         >
           <p className="font-bold">{data[hovered].label}</p>
           <p className="text-white/80">${formatNumber(data[hovered].revenue, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-          <p className="text-white/60 text-[10px]">
+          <p className="text-white/70 text-[10px]">
             {t("chart.payments", { count: data[hovered].payments })}
           </p>
         </div>

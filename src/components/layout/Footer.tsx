@@ -9,20 +9,20 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
           <div className="space-y-4">
             <Logo size={32} />
-            <p className="text-sm font-light text-primary/60 leading-relaxed">
+            <p className="text-sm font-light text-primary/70 leading-relaxed">
               Connecting global talent with digital precision. Redefining how
               the world gets micro-tasks done.
             </p>
           </div>
           <div>
-            <h4 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
+            <h3 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
               Platform
-            </h4>
+            </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/#how-it-works"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   How it works
                 </Link>
@@ -30,7 +30,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/tasks"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Browse Tasks
                 </Link>
@@ -38,7 +38,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/register?role=buyer"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Post a Task
                 </Link>
@@ -46,14 +46,14 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
+            <h3 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
               Company
-            </h4>
+            </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   href="/about"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   About
                 </Link>
@@ -61,7 +61,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/faq"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   FAQ
                 </Link>
@@ -69,7 +69,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Privacy Policy
                 </Link>
@@ -77,7 +77,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="text-sm text-primary/60 hover:text-primary transition-colors"
+                  className="text-sm text-primary/70 hover:text-primary transition-colors"
                 >
                   Terms of Service
                 </Link>
@@ -85,14 +85,14 @@ export default function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
+            <h3 className="font-bold text-primary mb-4 text-sm uppercase tracking-wider">
               Contact
-            </h4>
-            <p className="text-sm text-primary/60">hello@taskhub.dev</p>
+            </h3>
+            <p className="text-sm text-primary/70">hello@taskhub.dev</p>
             <div className="mt-6">
-              <h4 className="font-bold text-primary mb-3 text-sm uppercase tracking-wider">
+              <h3 className="font-bold text-primary mb-3 text-sm uppercase tracking-wider">
                 Mobile App
-              </h4>
+              </h3>
               <a
                 href="https://expo.dev/artifacts/eas/Vu_A6GdruDXbMNESpaXafpFsgY5VWmHijIyHlzoLswg.apk"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-white bg-primary px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
@@ -107,16 +107,16 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-primary/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-primary/40">
+          <p className="text-sm text-primary/70">
             © {new Date().getFullYear()} TaskHub. All rights reserved.
           </p>
           <div className="flex gap-4">
-            <a
-              href="#"
-              className="w-9 h-9 rounded-full border border-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+            <span
+              aria-hidden="true"
+              className="w-9 h-9 rounded-full border border-primary/10 flex items-center justify-center text-primary"
             >
               <MdPublic className="text-base text-secondary" />
-            </a>
+            </span>
           </div>
         </div>
       </div>

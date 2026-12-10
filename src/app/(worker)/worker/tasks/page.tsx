@@ -62,7 +62,7 @@ export default function WorkerTasksPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -82,7 +82,7 @@ export default function WorkerTasksPage() {
         <Dropdown>
           <Button
             variant="outline"
-            className="bg-background rounded-lg border-primary/10 text-primary/60 h-10 px-4 justify-between font-medium shadow-sm"
+            className="bg-background rounded-lg border-primary/10 text-primary/70 h-10 px-4 justify-between font-medium shadow-sm"
           >
             {category || t("allCategories")}
           </Button>
@@ -124,7 +124,7 @@ export default function WorkerTasksPage() {
         <Dropdown>
           <Button
             variant="outline"
-            className="bg-background rounded-lg border-primary/10 text-primary/60 h-10 px-4 justify-between font-medium shadow-sm"
+            className="bg-background rounded-lg border-primary/10 text-primary/70 h-10 px-4 justify-between font-medium shadow-sm"
           >
             {t(`sort.${sort}`)}
           </Button>
@@ -154,7 +154,7 @@ export default function WorkerTasksPage() {
       {isLoading ? (
         <SkeletonTaskGrid count={6} />
       ) : tasks.length === 0 ? (
-        <div className="text-center py-20 text-primary/40">{t("none")}</div>
+        <div className="text-center py-20 text-primary/70">{t("none")}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {tasks.map((task) => (
@@ -179,18 +179,18 @@ export default function WorkerTasksPage() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-primary/50">{t("by", { name: task.buyerName })}</p>
+              <p className="text-xs text-primary/70">{t("by", { name: task.buyerName })}</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="flex items-center gap-1 font-bold text-secondary">
                   <MdToll className="text-sm text-amber-500" />
                   <CountUp value={task.payableAmount} /> {t("coins")}
                 </span>
-                <span className="text-xs text-primary/50">
+                <span className="text-xs text-primary/70">
                   <CountUp value={task.requiredWorkers - task.filledWorkers} />{" "}
                   {t("slotsLeft")}
                 </span>
               </div>
-              <p className="text-xs text-primary/40">
+              <p className="text-xs text-primary/70">
                 {t("deadline", { date: formatDate(task.completionDate, locale) })}
               </p>
               <Link

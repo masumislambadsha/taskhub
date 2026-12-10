@@ -37,7 +37,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
     return (
       <div className={card}>
         <h1 className="font-headline text-xl font-bold text-primary">Two-factor</h1>
-        <p className="text-sm text-primary/60">The read-only demo admin does not use two-factor.</p>
+        <p className="text-sm text-primary/70">The read-only demo admin does not use two-factor.</p>
         <button className={button} onClick={() => router.push("/admin/dashboard")}>
           Continue
         </button>
@@ -78,7 +78,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
     return (
       <div className={card}>
         <h1 className="font-headline text-xl font-bold text-primary">Save your recovery codes</h1>
-        <p className="text-sm text-primary/60">
+        <p className="text-sm text-primary/70">
           Each code works once if you lose your phone. They are shown only now: write them down
           or keep them in a password manager.
         </p>
@@ -104,7 +104,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
     return (
       <div className={card}>
         <h1 className="font-headline text-xl font-bold text-primary">Set up two-factor</h1>
-        <p className="text-sm text-primary/60">
+        <p className="text-sm text-primary/70">
           Admins must use an authenticator app (Google Authenticator, Authy, 1Password…) before
           using the admin area.
         </p>
@@ -116,7 +116,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={setup.qrDataUrl} alt="QR code for your authenticator app" className="mx-auto w-48 h-48" />
-            <p className="text-xs text-primary/60 text-center">
+            <p className="text-xs text-primary/70 text-center">
               Cannot scan it? Enter this key by hand:
               <br />
               <span className="font-mono text-sm text-primary break-all">{setup.manualKey}</span>
@@ -142,7 +142,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
   return (
     <div className={card}>
       <h1 className="font-headline text-xl font-bold text-primary">Enter your code</h1>
-      <p className="text-sm text-primary/60">
+      <p className="text-sm text-primary/70">
         Open your authenticator app and enter the 6-digit code, or use a recovery code.
       </p>
       <input

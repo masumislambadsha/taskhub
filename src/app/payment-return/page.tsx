@@ -27,7 +27,7 @@ export default function PaymentReturnPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-3 text-primary/60">
+      <div className="flex flex-col items-center gap-3 text-primary/70">
         <AiOutlineLoading3Quarters className="animate-spin text-3xl text-secondary" />
         <p className="text-sm">Confirming your payment...</p>
       </div>

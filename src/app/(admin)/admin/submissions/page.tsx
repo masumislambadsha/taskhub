@@ -36,7 +36,7 @@ export default async function AdminSubmissionsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle", { limit: n(LIMIT) })}
         </p>
       </div>
@@ -53,7 +53,7 @@ export default async function AdminSubmissionsPage() {
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-primary/5 flex items-center justify-between">
           <h2 className="font-bold text-primary">{t("recent")}</h2>
-          <span className="text-xs text-primary/40">
+          <span className="text-xs text-primary/70">
             {t("shown", { count: n(submissions.length) })}
           </span>
         </div>
@@ -61,7 +61,7 @@ export default async function AdminSubmissionsPage() {
         {submissions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdAssignment className="text-5xl text-primary/20 block mb-3 mx-auto" />
-            <p className="text-primary/40 text-sm">{t("empty")}</p>
+            <p className="text-primary/70 text-sm">{t("empty")}</p>
           </div>
         ) : (
           <>
@@ -80,7 +80,7 @@ export default async function AdminSubmissionsPage() {
                     ].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                       >
                         {h}
                       </th>
@@ -97,7 +97,7 @@ export default async function AdminSubmissionsPage() {
                         <p className="font-medium text-primary">
                           {s.workerName}
                         </p>
-                        <p className="text-xs text-primary/40">
+                        <p className="text-xs text-primary/70">
                           {s.workerEmail}
                         </p>
                       </td>
@@ -106,7 +106,7 @@ export default async function AdminSubmissionsPage() {
                           {s.taskTitle}
                         </p>
                       </td>
-                      <td className="px-6 py-4 text-primary/60">
+                      <td className="px-6 py-4 text-primary/70">
                         {s.taskBuyerName}
                       </td>
                       <td className="px-6 py-4">
@@ -120,7 +120,7 @@ export default async function AdminSubmissionsPage() {
                       <td className="px-6 py-4">
                         <Badge status={s.status} />
                       </td>
-                      <td className="px-6 py-4 text-primary/40 text-xs whitespace-nowrap">
+                      <td className="px-6 py-4 text-primary/70 text-xs whitespace-nowrap">
                         {formatDate(s.createdAt as unknown as string, locale)}
                       </td>
                     </tr>
@@ -144,7 +144,7 @@ export default async function AdminSubmissionsPage() {
                       <p className="font-semibold text-primary text-sm truncate">
                         {s.workerName}
                       </p>
-                      <p className="text-xs text-primary/40 truncate">
+                      <p className="text-xs text-primary/70 truncate">
                         {s.taskTitle}
                       </p>
                     </div>

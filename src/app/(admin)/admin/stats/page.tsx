@@ -274,7 +274,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
       
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-[10px] uppercase tracking-widest text-primary/50 font-bold block mb-1">
+          <span className="text-[10px] uppercase tracking-widest text-primary/70 font-bold block mb-1">
             {t("overview")}
           </span>
           <h1 className="font-headline text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
@@ -336,7 +336,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
             className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-primary/5 relative overflow-hidden group hover:shadow-md transition-shadow"
           >
             <div className="flex items-start justify-between mb-3 sm:mb-4">
-              <p className="text-[10px] uppercase tracking-widest text-primary/40 font-bold">
+              <p className="text-[10px] uppercase tracking-widest text-primary/70 font-bold">
                 {m.label}
               </p>
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary/5 flex items-center justify-center">
@@ -352,7 +352,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 locale={locale}
               />
             </h3>
-            <p className="text-[11px] text-primary/40 mb-2">{m.sub}</p>
+            <p className="text-[11px] text-primary/70 mb-2">{m.sub}</p>
             <div
               className={`flex items-center gap-1 text-xs font-bold ${m.up ? "text-secondary" : "text-red-500"}`}
             >
@@ -372,7 +372,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <h4 className="font-headline text-xl font-bold text-primary">
                 {t("revenueTrend.title")}
               </h4>
-              <p className="text-primary/50 text-sm mt-1">
+              <p className="text-primary/70 text-sm mt-1">
                 {t("revenueTrend.sub", { count: revLineMonths })}
               </p>
             </div>
@@ -380,7 +380,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <span className="text-2xl font-extrabold text-primary">
                 {usd(totalRevenue)}
               </span>
-              <p className="text-[10px] uppercase font-bold text-primary/40">
+              <p className="text-[10px] uppercase font-bold text-primary/70">
                 {t("inPeriod")}
               </p>
             </div>
@@ -392,7 +392,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <h4 className="font-headline text-xl font-bold text-primary">
             {t("health.title")}
           </h4>
-          <p className="text-primary/50 text-sm -mt-2">
+          <p className="text-primary/70 text-sm -mt-2">
             {t("health.sub")}
           </p>
 
@@ -468,7 +468,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <h4 className="font-headline text-xl font-bold text-primary">
                 {t("volume.title")}
               </h4>
-              <p className="text-primary/50 text-sm mt-1">
+              <p className="text-primary/70 text-sm mt-1">
                 {t("volume.sub", { count: numMonths })}
               </p>
             </div>
@@ -476,7 +476,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <span className="text-xl font-bold text-primary">
                 {n(totalTasks)}
               </span>
-              <span className="text-[10px] uppercase font-bold text-primary/40">
+              <span className="text-[10px] uppercase font-bold text-primary/70">
                 {t("inPeriod")}
               </span>
             </div>
@@ -489,7 +489,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   key={i}
                   className="flex-1 flex flex-col items-center justify-end gap-1 group/bar"
                 >
-                  <span className="text-[9px] font-bold text-primary/0 group-hover/bar:text-primary/60 transition-colors mb-1">
+                  <span className="text-[9px] font-bold text-primary/0 group-hover/bar:text-primary/70 transition-colors mb-1">
                     {n(val)}
                   </span>
                   <div
@@ -497,7 +497,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     style={{ height: `${pct}%` }}
                     title={t("tasks", { count: val })}
                   />
-                  <span className="text-[9px] text-primary/40 font-bold mt-1">
+                  <span className="text-[9px] text-primary/70 font-bold mt-1">
                     {currentMonthLabels[i]}
                   </span>
                 </div>
@@ -510,7 +510,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
             {t("category.title")}
           </h4>
-          <p className="text-primary/50 text-sm mb-6">
+          <p className="text-primary/70 text-sm mb-6">
             {t("category.sub")}
           </p>
           <div className="relative w-36 h-36 mx-auto mb-6">
@@ -541,13 +541,13 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <span className="text-xl font-bold text-primary">
                 {n(totalTasks)}
               </span>
-              <span className="text-[9px] uppercase font-bold text-primary/40">
+              <span className="text-[9px] uppercase font-bold text-primary/70">
                 {t("taskUnit")}
               </span>
             </div>
           </div>
           {categoryStats.length === 0 && (
-            <p className="text-primary/40 text-sm text-center py-2">
+            <p className="text-primary/70 text-sm text-center py-2">
               {t("noData")}
             </p>
           )}
@@ -587,7 +587,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
             {t("funnel.title")}
           </h4>
-          <p className="text-primary/50 text-sm mb-8">
+          <p className="text-primary/70 text-sm mb-8">
             {t("funnel.sub")}
           </p>
           <div className="space-y-4">
@@ -641,7 +641,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     style={{ width: `${row.pct}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-primary/40 mt-1">
+                <p className="text-[10px] text-primary/70 mt-1">
                   {t("funnel.pctOfTotal", { pct: pct1(row.pct) })}
                 </p>
               </div>
@@ -654,11 +654,11 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <h4 className="font-headline text-xl font-bold text-primary mb-1">
             {t("gateways.title")}
           </h4>
-          <p className="text-primary/50 text-sm mb-8">
+          <p className="text-primary/70 text-sm mb-8">
             {t("gateways.sub")}
           </p>
           {gatewayStats.length === 0 ? (
-            <p className="text-primary/40 text-sm text-center py-8">
+            <p className="text-primary/70 text-sm text-center py-8">
               {t("gateways.empty")}
             </p>
           ) : (
@@ -669,7 +669,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   <div key={String(g._id)}>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <MdPayments className="text-base text-primary/50" />
+                        <MdPayments className="text-base text-primary/70" />
                         <span className="text-sm font-semibold text-primary capitalize">
                           {g._id}
                         </span>
@@ -678,7 +678,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                         <span className="text-sm font-bold text-primary">
                           {usd(g.total)}
                         </span>
-                        <span className="text-[10px] text-primary/40 ml-2">
+                        <span className="text-[10px] text-primary/70 ml-2">
                           {t("gateways.txns", { count: g.count })}
                         </span>
                       </div>
@@ -689,7 +689,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <p className="text-[10px] text-primary/40 mt-1">
+                    <p className="text-[10px] text-primary/70 mt-1">
                       {t("gateways.pctOfRevenue", { pct: pct1(pct) })}
                     </p>
                   </div>
@@ -708,13 +708,13 @@ export default async function AdminStatsPage({ searchParams }: Props) {
             <h4 className="font-headline text-xl font-bold text-primary">
               {t("topWorkers.title")}
             </h4>
-            <p className="text-primary/50 text-sm mt-1">
+            <p className="text-primary/70 text-sm mt-1">
               {t("topWorkers.sub")}
             </p>
           </div>
           <div className="divide-y divide-primary/5">
             {topWorkers.length === 0 && (
-              <p className="px-4 sm:px-8 py-10 text-center text-primary/40 text-sm">
+              <p className="px-4 sm:px-8 py-10 text-center text-primary/70 text-sm">
                 {t("noData")}
               </p>
             )}
@@ -724,7 +724,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 className="flex items-center gap-3 sm:gap-4 px-4 sm:px-8 py-4 hover:bg-slate-50 transition-colors"
               >
                 <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${i === 0 ? "bg-amber-100 text-amber-700" : i === 1 ? "bg-slate-100 text-slate-600" : i === 2 ? "bg-orange-100 text-orange-600" : "bg-primary/5 text-primary/40"}`}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${i === 0 ? "bg-amber-100 text-amber-700" : i === 1 ? "bg-slate-100 text-slate-600" : i === 2 ? "bg-orange-100 text-orange-600" : "bg-primary/5 text-primary/70"}`}
                 >
                   {i + 1}
                 </span>
@@ -732,7 +732,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                   <p className="font-bold text-primary text-sm truncate">
                     {w.name}
                   </p>
-                  <p className="text-[11px] text-primary/40 truncate">
+                  <p className="text-[11px] text-primary/70 truncate">
                     {w.email}
                   </p>
                 </div>
@@ -743,7 +743,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                       {n(w.earnings)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-primary/40">
+                  <p className="text-[10px] text-primary/70">
                     {t("tasks", { count: w.completions })}
                   </p>
                 </div>
@@ -758,13 +758,13 @@ export default async function AdminStatsPage({ searchParams }: Props) {
             <h4 className="font-headline text-xl font-bold text-primary">
               {t("recent.title")}
             </h4>
-            <p className="text-primary/50 text-sm mt-1">
+            <p className="text-primary/70 text-sm mt-1">
               {t("recent.sub")}
             </p>
           </div>
           <div className="divide-y divide-primary/5">
             {recentPayments.length === 0 && (
-              <p className="px-4 sm:px-8 py-10 text-center text-primary/40 text-sm">
+              <p className="px-4 sm:px-8 py-10 text-center text-primary/70 text-sm">
                 {t("recent.empty")}
               </p>
             )}
@@ -782,7 +782,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     <p className="text-sm font-semibold text-primary truncate">
                       {p.userEmail}
                     </p>
-                    <p className="text-[11px] text-primary/40 capitalize">
+                    <p className="text-[11px] text-primary/70 capitalize">
                       {p.gateway} · {t("recent.coins", { count: p.coinsPurchased })}
                     </p>
                   </div>
@@ -790,7 +790,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     <p className="text-sm font-bold text-primary">
                       {usd(p.amount)}
                     </p>
-                    <p className="text-[10px] text-primary/40">
+                    <p className="text-[10px] text-primary/70">
                       {formatDate(date, locale)}
                     </p>
                   </div>
@@ -807,18 +807,18 @@ export default async function AdminStatsPage({ searchParams }: Props) {
           <h4 className="font-headline text-xl font-bold text-primary">
             {t("topTasks.title")}
           </h4>
-          <p className="text-primary/50 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {t("topTasks.sub")}
           </p>
         </div>
-        <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">
+        <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">
                 {t("topTasks.task")}
               </th>
-              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">{t("topTasks.completions")}
+              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">{t("topTasks.completions")}
               </th>
-              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/40">{t("topTasks.payout")}
+              <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">{t("topTasks.payout")}
               </th>
-              <th className="px-4 sm:px-8 py-3 sm:py-4 text-right text-[10px] font-bold uppercase tracking-widest text-primary/40">
+              <th className="px-4 sm:px-8 py-3 sm:py-4 text-right text-[10px] font-bold uppercase tracking-widest text-primary/70">
                 {t("topTasks.avg")}
               </th>
             </tr>
@@ -848,7 +848,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     {n(c.totalPayout)}
                   </span>
                 </td>
-                <td className="px-8 py-5 text-right font-medium text-primary/60">
+                <td className="px-8 py-5 text-right font-medium text-primary/70">
                   {c.count > 0 ? pct1(c.totalPayout / c.count) : "—"}
                 </td>
               </tr>
@@ -857,7 +857,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
               <tr>
                 <td
                   colSpan={4}
-                  className="px-8 py-10 text-center text-primary/40 text-sm"
+                  className="px-8 py-10 text-center text-primary/70 text-sm"
                 >
                   {t("noData")}
                 </td>

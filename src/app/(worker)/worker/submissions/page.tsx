@@ -40,7 +40,7 @@ export default function WorkerSubmissionsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -57,7 +57,7 @@ export default function WorkerSubmissionsPage() {
             className={`h-10 rounded-lg px-4 justify-between font-medium shadow-sm capitalize transition-all ${
               status === s
                 ? "bg-primary text-white border-primary"
-                : "bg-white border-primary/10 text-primary/60 hover:border-primary/20"
+                : "bg-white border-primary/10 text-primary/70 hover:border-primary/20"
             }`}
           >
             {ts(s)}
@@ -101,19 +101,19 @@ export default function WorkerSubmissionsPage() {
                   <div className="flex flex-col items-end gap-1">
                     <Badge status={s.status} />
                     {s.decidedBy === "system" && (
-                      <span className="text-[10px] text-primary/50">{t("approvedAuto")}</span>
+                      <span className="text-[10px] text-primary/70">{t("approvedAuto")}</span>
                     )}
                     <RejectionHold submission={s} />
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-xs text-primary/50">
+                <div className="flex items-center justify-between text-xs text-primary/70">
                   <span>{s.taskBuyerName}</span>
                   <span>{formatDate(s.createdAt, locale)}</span>
                 </div>
                 <div className="mt-2 flex items-center gap-1 font-semibold text-secondary text-sm">
                   <MdToll className="text-xs text-amber-500" />
                   <CountUp value={s.payableAmount} />
-                  <span className="text-xs font-normal text-primary/40 ml-0.5">
+                  <span className="text-xs font-normal text-primary/70 ml-0.5">
                     {t("coins")}
                   </span>
                 </div>
@@ -130,7 +130,7 @@ export default function WorkerSubmissionsPage() {
                     {[t("task"), t("buyer"), t("payout"), t("status"), t("date")].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                       >
                         {h}
                       </th>
@@ -146,7 +146,7 @@ export default function WorkerSubmissionsPage() {
                       <td className="px-6 py-4 font-medium text-primary max-w-xs truncate">
                         {s.taskTitle}
                       </td>
-                      <td className="px-6 py-4 text-primary/60">
+                      <td className="px-6 py-4 text-primary/70">
                         {s.taskBuyerName}
                       </td>
                       <td className="px-6 py-4">
@@ -158,11 +158,11 @@ export default function WorkerSubmissionsPage() {
                       <td className="px-6 py-4">
                         <Badge status={s.status} />
                         {s.decidedBy === "system" && (
-                          <p className="mt-1 text-[11px] text-primary/50">{t("approvedAuto")}</p>
+                          <p className="mt-1 text-[11px] text-primary/70">{t("approvedAuto")}</p>
                         )}
                         <RejectionHold submission={s} />
                       </td>
-                      <td className="px-6 py-4 text-primary/50">
+                      <td className="px-6 py-4 text-primary/70">
                         {formatDate(s.createdAt, locale)}
                       </td>
                     </tr>

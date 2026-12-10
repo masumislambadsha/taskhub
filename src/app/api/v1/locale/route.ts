@@ -20,7 +20,7 @@ async function handlePOST(req: NextRequest) {
     await User.updateOne({ _id: session.user.id }, { $set: { locale: parsed.data.locale } });
   }
   const res = NextResponse.json({ locale: parsed.data.locale });
-  res.cookies.set(LOCALE_COOKIE, parsed.data.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  res.cookies.set(LOCALE_COOKIE, parsed.data.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
   return res;
 }
 

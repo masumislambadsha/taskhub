@@ -128,11 +128,11 @@ export default function BuyerProfilePage() {
                 {t("buyer")}
               </span>
             </div>
-            <p className="text-sm text-primary/50 mt-0.5">
+            <p className="text-sm text-primary/70 mt-0.5">
               {session?.user?.email}
             </p>
             {about && (
-              <p className="text-sm text-primary/60 mt-2 max-w-md">{about}</p>
+              <p className="text-sm text-primary/70 mt-2 max-w-md">{about}</p>
             )}
           </div>
           {!editing && (
@@ -154,7 +154,7 @@ export default function BuyerProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-primary">
             {n(stats.tasksPosted)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-primary/70 font-bold mt-1">
             {t("tasksPosted")}
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function BuyerProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-primary">
             {n(session?.user?.coins ?? 0)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-primary/40 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-primary/70 font-bold mt-1">
             {t("coinBalance")}
           </p>
         </div>
@@ -172,7 +172,7 @@ export default function BuyerProfilePage() {
           <p className="font-headline text-2xl font-extrabold text-white">
             {n(stats.workersHired)}
           </p>
-          <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold mt-1">
+          <p className="text-[11px] uppercase tracking-widest text-white/70 font-bold mt-1">
             {t("workersHired")}
           </p>
         </div>
@@ -187,7 +187,7 @@ export default function BuyerProfilePage() {
           {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("fullName")}
               </label>
               <input
@@ -198,7 +198,7 @@ export default function BuyerProfilePage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("email")}
               </label>
               <input
@@ -209,12 +209,12 @@ export default function BuyerProfilePage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("photo")}
               </label>
               <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
-                <span className="text-primary/50 text-xs truncate">
+                <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("upload")}
                 </span>
                 <input
@@ -226,7 +226,7 @@ export default function BuyerProfilePage() {
               </label>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2">
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("about")}
               </label>
               <textarea
@@ -263,7 +263,7 @@ export default function BuyerProfilePage() {
                 setPreviewUrl(null);
                 setError(null);
               }}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/50 hover:bg-primary/5 transition-colors"
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-primary/70 hover:bg-primary/5 transition-colors"
             >
               {t("cancel")}
             </button>
@@ -282,7 +282,7 @@ export default function BuyerProfilePage() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-primary text-sm">{t("buyCoins")}</p>
-            <p className="text-xs text-primary/40 mt-0.5">
+            <p className="text-xs text-primary/70 mt-0.5">
               {t("topUp")}
             </p>
           </div>
@@ -296,7 +296,7 @@ export default function BuyerProfilePage() {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-primary text-sm">{t("postTask")}</p>
-            <p className="text-xs text-primary/40 mt-0.5">{t("postTaskBody")}</p>
+            <p className="text-xs text-primary/70 mt-0.5">{t("postTaskBody")}</p>
           </div>
           <MdArrowForward className="text-base" />
         </Link>

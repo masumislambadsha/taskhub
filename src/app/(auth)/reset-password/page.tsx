@@ -59,7 +59,7 @@ function ResetPasswordForm() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("invalidTitle")}
         </h1>
-        <p className="text-primary/60 text-sm">
+        <p className="text-primary/70 text-sm">
           {t("invalidBody")}
         </p>
         <Link
@@ -81,7 +81,7 @@ function ResetPasswordForm() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("doneTitle")}
         </h1>
-        <p className="text-primary/60 text-sm">
+        <p className="text-primary/70 text-sm">
           {t("doneBody")}
         </p>
       </div>
@@ -94,12 +94,12 @@ function ResetPasswordForm() {
         <h1 className="font-headline text-2xl font-bold text-primary mb-2">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm">
+        <p className="text-primary/70 text-sm">
           {t("subtitle")}
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-primary mb-1.5">
             {t("newPassword")}
@@ -116,7 +116,7 @@ function ResetPasswordForm() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
             >
               {showPassword ? (
                 <MdVisibilityOff className="text-xl" />
@@ -142,7 +142,7 @@ function ResetPasswordForm() {
             <button
               type="button"
               onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
             >
               {showConfirm ? (
                 <MdVisibilityOff className="text-xl" />

@@ -47,7 +47,7 @@ export default function AdminAuditPage() {
   const exportHref = `/api/v1/admin/audit/export?${new URLSearchParams(params).toString()}`;
 
   const field = (name: keyof typeof EMPTY, label: string, type = "text") => (
-    <label className="text-xs text-primary/60 flex flex-col gap-1">
+    <label className="text-xs text-primary/70 flex flex-col gap-1">
       {label}
       <input
         type={type}
@@ -63,7 +63,7 @@ export default function AdminAuditPage() {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-          <p className="text-primary/60 text-sm mt-1">{t("subtitle")}</p>
+          <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
         </div>
         <a
           href={exportHref}
@@ -104,13 +104,13 @@ export default function AdminAuditPage() {
         {error ? (
           <p className="p-6 text-sm text-red-600">{errorText(error)}</p>
         ) : isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : entries.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colTime")}</th>
                 <th className="px-4 py-3">{t("colActor")}</th>
                 <th className="px-4 py-3">{t("colAction")}</th>
@@ -134,12 +134,12 @@ export default function AdminAuditPage() {
                   </td>
                   <td className="px-4 py-3" title={e.ip}>
                     <span className="font-mono text-xs">{e.actorId}</span>
-                    <div className="text-xs text-primary/50">{e.actorRole}</div>
+                    <div className="text-xs text-primary/70">{e.actorRole}</div>
                   </td>
                   <td className="px-4 py-3 font-medium">{e.action}</td>
                   <td className="px-4 py-3">
                     <div>{e.targetType}</div>
-                    <div className="font-mono text-xs text-primary/50">{e.targetId}</div>
+                    <div className="font-mono text-xs text-primary/70">{e.targetId}</div>
                   </td>
                   <td className="px-4 py-3 text-xs text-primary/70">
                     {e.before && <div>{t("before", { value: JSON.stringify(e.before) })}</div>}

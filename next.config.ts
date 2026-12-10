@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  // Do not announce the framework in every response (found by the OWASP ZAP baseline scan).
+  poweredByHeader: false,
   // Docker builds set BUILD_STANDALONE=1; Vercel builds leave it unset.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   // pino and web-push are loaded from node_modules at runtime instead of being bundled.

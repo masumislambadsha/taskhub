@@ -42,7 +42,7 @@ export default function ActivityFilter() {
       <div className="relative">
         <Button
           variant="outline"
-          className="bg-white border-primary/10 text-primary/60 h-10 px-4 min-w-[160px] justify-between font-medium shadow-sm"
+          className="bg-white border-primary/10 text-primary/70 h-10 px-4 min-w-[160px] justify-between font-medium shadow-sm"
         >
           <div className="flex items-center gap-2">
             <MdFilterList className="text-lg opacity-60" />

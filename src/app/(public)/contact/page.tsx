@@ -72,7 +72,7 @@ function ContactForm() {
         <h2 className="font-headline text-2xl font-bold text-primary mb-2">
           {t("sentTitle")}
         </h2>
-        <p className="text-primary/60 text-sm mb-6 max-w-sm mx-auto">
+        <p className="text-primary/70 text-sm mb-6 max-w-sm mx-auto">
           {t("sentBody")}
         </p>
         <button
@@ -87,6 +87,7 @@ function ContactForm() {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit(onSubmit)}
       className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6 md:p-10 space-y-6"
       noValidate
@@ -197,7 +198,7 @@ export default function ContactPage() {
         <h1 className="font-headline text-4xl sm:text-5xl font-extrabold text-primary tracking-tight leading-tight">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-base sm:text-lg font-light max-w-2xl mx-auto mt-4">
+        <p className="text-primary/70 text-base sm:text-lg font-light max-w-2xl mx-auto mt-4">
           {t("subtitle")}
         </p>
       </section>
@@ -211,11 +212,11 @@ export default function ContactPage() {
                 <div className="w-11 h-11 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary mb-4">
                   <Icon className="text-xl" />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-widest text-primary/40 mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                   {t(`cards.${card.key}.label`)}
                 </p>
                 <p className="font-bold text-primary">{card.value ?? t(`cards.${card.key}.value`)}</p>
-                <p className="text-xs text-primary/40 mt-1">{t(`cards.${card.key}.hint`)}</p>
+                <p className="text-xs text-primary/70 mt-1">{t(`cards.${card.key}.hint`)}</p>
               </div>
             );
             return card.href ? (
@@ -234,7 +235,7 @@ export default function ContactPage() {
               <h2 className="font-headline text-2xl font-extrabold text-primary tracking-tight">
                 {t("formTitle")}
               </h2>
-              <p className="text-primary/60 text-sm mt-1">
+              <p className="text-primary/70 text-sm mt-1">
                 {t("formBody")}
               </p>
             </div>
@@ -250,7 +251,7 @@ export default function ContactPage() {
                 <p className="font-headline font-bold text-lg mb-1">
                   {t("selfTitle")}
                 </p>
-                <p className="text-white/60 text-sm leading-relaxed">
+                <p className="text-white/70 text-sm leading-relaxed">
                   {t("selfBody")}
                 </p>
               </div>

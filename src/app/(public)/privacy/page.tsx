@@ -190,7 +190,7 @@ export default function PrivacyPage() {
         <div className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             Legal
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
@@ -198,7 +198,7 @@ export default function PrivacyPage() {
             <br />
             <span className="text-secondary">Policy</span>
           </h1>
-          <p className="text-white/50 text-sm mt-4 max-w-xl leading-relaxed">
+          <p className="text-white/70 text-sm mt-4 max-w-xl leading-relaxed">
             Your privacy matters to us. This policy explains exactly what data
             we collect, why we collect it, and how you can control it.
           </p>
@@ -220,7 +220,7 @@ export default function PrivacyPage() {
               <p className="font-headline text-xs sm:text-sm md:text-lg font-extrabold text-primary group-hover:text-white transition-all duration-200 ">
                 {p.title}
               </p>
-              <p className="text-[11px] text-primary/40 mt-1 group-hover:text-white/70 transition-all duration-200 leading-snug">
+              <p className="text-[11px] text-primary/70 mt-1 group-hover:text-white/70 transition-all duration-200 leading-snug">
                 {p.desc}
               </p>
             </div>
@@ -234,7 +234,7 @@ export default function PrivacyPage() {
           <MdPrivacyTip className="text-5xl" />
           <div>
             <p className="font-bold text-primary mb-1">The short version</p>
-            <p className="text-sm text-primary/60 leading-relaxed">
+            <p className="text-sm text-primary/70 leading-relaxed">
               We collect only what we need to run the platform. We never sell
               your data. You can access, correct, or delete your information at
               any time. We use industry-standard security and comply with
@@ -269,7 +269,7 @@ export default function PrivacyPage() {
                     {s.badge}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-primary/60 leading-relaxed mb-3">
+                <p className="text-xs sm:text-sm text-primary/70 leading-relaxed mb-3">
                   {s.content}
                 </p>
                 {s.bullets.length > 0 && (
@@ -277,7 +277,7 @@ export default function PrivacyPage() {
                     {s.bullets.map((b) => (
                       <li
                         key={b}
-                        className="flex items-start gap-2 text-sm text-primary/50"
+                        className="flex items-start gap-2 text-sm text-primary/70"
                       >
                         <MdCheckCircle className="text-secondary text-lg sm:text-sm" />
                         {b}
@@ -298,7 +298,7 @@ export default function PrivacyPage() {
             <h3 className="font-headline text-2xl font-extrabold text-white mb-2">
               Want to manage your data?
             </h3>
-            <p className="text-white/50 text-xs sm:text-sm max-w-md leading-relaxed">
+            <p className="text-white/70 text-xs sm:text-sm max-w-md leading-relaxed">
               You can request a data export, correct your information, or delete
               your account at any time. Our support team is here to help.
             </p>
