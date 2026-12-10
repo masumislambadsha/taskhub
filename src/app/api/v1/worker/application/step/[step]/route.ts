@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -5,7 +6,7 @@ import { saveStep } from "@/lib/worker-verification";
 import { apiError } from "@/lib/api-errors";
 
 /** Saves one step of the form (profile, payout or skills) on its own. */
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ step: string }> }) {
+async function handlePUT(req: NextRequest, { params }: { params: Promise<{ step: string }> }) {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const { step } = await params;
@@ -16,3 +17,5 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ step
   if (res.reason === "not_editable") return apiError("APPLICATION_NOT_EDITABLE", 409);
   return apiError("VALIDATION_FAILED", 400, { error: "Please check the form.", issues: res.issues });
 }
+
+export const PUT = withAuthGuard(handlePUT);

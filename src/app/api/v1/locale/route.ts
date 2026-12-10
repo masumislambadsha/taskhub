@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { isLocale, LOCALE_COOKIE, LOCALES } from "@/i18n/config";
 const bodySchema = z.object({ locale: z.enum(LOCALES) });
 
 /** Switch language: sets the cookie and, for a signed-in user, remembers it on their account. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success || !isLocale(parsed.data.locale)) {
     return NextResponse.json({ error: "INVALID_LOCALE" }, { status: 400 });
@@ -22,3 +23,5 @@ export async function POST(req: NextRequest) {
   res.cookies.set(LOCALE_COOKIE, parsed.data.locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return res;
 }
+
+export const POST = withAuthGuard(handlePOST);

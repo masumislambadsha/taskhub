@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const body = z.object({
 });
 
 /** Logs which list a task was shown in and clicked from, so "Recommended" can be compared with "Latest". */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
@@ -22,3 +23,5 @@ export async function POST(req: NextRequest) {
   await RecoEvent.insertMany(parsed.data.taskIds.map((taskId) => ({ userId: session.user.id, list: parsed.data.list, type: parsed.data.type, taskId })), { ordered: false });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withAuthGuard(handlePOST);

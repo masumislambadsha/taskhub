@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -8,7 +9,7 @@ import { MAX_DEVICES_PER_USER, subscriptionSchema } from "@/lib/web-push";
 import { apiError } from "@/lib/api-errors";
 
 /** Saves this device's push subscription. The same device again just updates it. */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   const refused = refuseDemoAdmin(session);
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
 }
 
 /** Removes this device's subscription (only your own). */
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = z.object({ endpoint: z.string().max(1000) }).safeParse(await req.json().catch(() => null));
@@ -40,3 +41,6 @@ export async function DELETE(req: NextRequest) {
   await PushSubscription.deleteOne({ endpoint: parsed.data.endpoint, userId: session.user.id });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withAuthGuard(handlePOST);
+export const DELETE = withAuthGuard(handleDELETE);

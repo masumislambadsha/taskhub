@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -10,7 +11,7 @@ interface Props {
 }
 
 
-export async function GET(_req: Request, { params }: Props) {
+async function handleGET(_req: Request, { params }: Props) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -36,3 +37,5 @@ export async function GET(_req: Request, { params }: Props) {
 
   return NextResponse.json(messages);
 }
+
+export const GET = withAuthGuard(handleGET);

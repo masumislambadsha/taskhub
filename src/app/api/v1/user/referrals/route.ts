@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -5,7 +6,7 @@ import { REFERRAL_REWARD_COINS, HOLD_MS, WORKER_QUALIFY_APPROVALS, summaryOf } f
 import { apiError } from "@/lib/api-errors";
 
 /** The user's referral code and link, and how many they invited, how many qualified and what they earned. */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   await connectDB();
@@ -23,3 +24,5 @@ export async function GET() {
     },
   });
 }
+
+export const GET = withAuthGuard(handleGET);

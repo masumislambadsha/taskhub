@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -10,7 +11,7 @@ const STATUSES = ["pending", "sent", "failed"];
  * Queued notifications, emails and webhooks. Failed ones come first by default,
  * since those need a person. Admin only: the payloads hold email addresses.
  */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
   await connectDB();
@@ -28,3 +29,5 @@ export async function GET(req: NextRequest) {
     counts: Object.fromEntries(counts.map((c) => [c._id, c.n])),
   });
 }
+
+export const GET = withAuthGuard(handleGET);
