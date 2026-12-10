@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -7,7 +8,7 @@ import Submission from "@/models/Submission";
 import User from "@/models/User";
 
 /** The fraud queue, highest severity first, then oldest. `?status=all|dismissed|confirmed` shows reviewed ones. */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
   await connectDB();
@@ -37,3 +38,5 @@ export async function GET(req: NextRequest) {
     })),
   });
 }
+
+export const GET = withAuthGuard(handleGET);

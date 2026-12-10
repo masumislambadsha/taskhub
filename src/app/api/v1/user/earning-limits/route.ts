@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -8,7 +9,7 @@ import Submission from "@/models/Submission";
 import { apiError } from "@/lib/api-errors";
 
 /** What the worker may still take today (earned or waiting for review counts), and when it resets. */
-export async function GET() {
+async function handleGET() {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   await connectDB();
@@ -22,3 +23,5 @@ export async function GET() {
   const used = row?.total ?? 0;
   return NextResponse.json({ level, cap, used, remaining: Math.max(0, cap - used), resetsAt: dhakaNextMidnight(now) });
 }
+
+export const GET = withAuthGuard(handleGET);

@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
@@ -9,7 +10,7 @@ import { banGroupAndFreeze } from "@/lib/fraud/ban-group";
  * Ban the group of linked accounts behind an account-level fraud flag and freeze their
  * withdrawals (roadmap 3.2). Needs the two-factor step-up like suspending a user. No money moves.
  */
-export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin(await auth(), "write", { stepUp: true });
   if (!guard.ok) return guard.response;
   const { id } = await params;
@@ -30,3 +31,5 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   void ok;
   return NextResponse.json({ ok: true, ...summary });
 }
+
+export const POST = withAuthGuard(handlePOST);

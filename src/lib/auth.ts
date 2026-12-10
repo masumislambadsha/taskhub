@@ -7,7 +7,7 @@ import { CredentialsSignin } from "next-auth";
 import { LoginRateLimited, authorizeCredentials } from "@/lib/credentials-login";
 import { randomUUID } from "node:crypto";
 import { connectDB } from "./db";
-import { refreshToken, resolveBearerUser } from "./auth-session";
+import { applyTokenToSession, assertSessionVerified, refreshToken, resolveBearerUser } from "./auth-session";
 import User from "@/models/User";
 import { WORKER_INITIAL_COINS } from "@/lib/constants";
 import {
@@ -92,14 +92,7 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
       return refreshToken(token, { trigger, session });
     },
     async session({ session, token }) {
-      if (token && session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
-        session.user.sid = token.sid as string | undefined;
-        session.user.coins = token.coins as number;
-        session.user.image = (token.picture as string) ?? session.user.image;
-      }
-      return session;
+      return applyTokenToSession(session as never, token) as typeof session;
     },
   },
   pages: {
@@ -111,21 +104,26 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
 });
 
 export const auth = async () => {
+  // Throws AuthUnavailableError when the database could not check the session (answered 503, never 401).
   const session = await nextAuthAuth();
-  if (session) return session;
+  if (session) return assertSessionVerified(session);
 
-  try {
-    const h = await headers();
-    const authHeader = h.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
+  const h = await headers();
+  const authHeader = h.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    let decoded: { id?: unknown } | null = null;
+    try {
       const token = authHeader.slice(7);
       const url = process.env.NEXTAUTH_URL || "http://localhost:3000";
       const salt = url.startsWith("https://") ? "__Secure-authjs.session-token" : "authjs.session-token";
-      const decoded = await decode({ token, salt, secret: process.env.NEXTAUTH_SECRET! });
-      const user = await resolveBearerUser(decoded);
-      if (user) return { user };
+      decoded = await decode({ token, salt, secret: process.env.NEXTAUTH_SECRET! });
+    } catch {
+      // An invalid or forged token is not a session.
     }
-  } catch {}
+    // A database failure here propagates as AuthUnavailableError; only a verified user is returned.
+    const user = await resolveBearerUser(decoded);
+    if (user) return { user };
+  }
 
   return session;
 };

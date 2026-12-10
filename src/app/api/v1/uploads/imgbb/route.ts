@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
@@ -37,7 +38,7 @@ function sniffImageType(b: Uint8Array): string | null {
   return null;
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   // Before anything reads the body: `formData()` would buffer all of it.
   const tooLarge = rejectOversizedBody(req);
   if (tooLarge) return tooLarge;
@@ -102,3 +103,5 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ url });
 }
+
+export const POST = withAuthGuard(handlePOST);

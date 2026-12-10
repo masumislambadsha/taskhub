@@ -201,7 +201,8 @@
     "PAYMENT_NOT_VERIFIED": "We could not verify the payment yet. Please try again shortly.",
     "MESSAGE_REQUIRED": "Write a short message for support.",
     "REJECTION_FINAL": "This rejection is already final.",
-    "WORKER_NOT_APPROVED": "{status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}}"
+    "WORKER_NOT_APPROVED": "{status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}}",
+    "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. You are still signed in. Please try again in a moment."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",

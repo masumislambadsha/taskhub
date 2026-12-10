@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -10,7 +11,7 @@ import { apiError } from "@/lib/api-errors";
  * A worker opened the task. Records the first time only (the minimum time on
  * task counts from then), so reopening or refreshing never restarts the clock.
  */
-export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handlePOST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const { id } = await params;
@@ -25,3 +26,5 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   );
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withAuthGuard(handlePOST);

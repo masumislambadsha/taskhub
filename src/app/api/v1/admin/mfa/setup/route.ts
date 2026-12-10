@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -5,7 +6,7 @@ import { beginEnrollment } from "@/lib/mfa";
 import { mfaConfigError, requireMfaSubject } from "@/lib/mfa-route";
 
 /** Starts enrollment: returns a QR code and the manual key. Nothing counts until a code is confirmed at /enable. */
-export async function POST() {
+async function handlePOST() {
   const session = await auth();
   const subject = requireMfaSubject(session);
   if (!subject.ok) return subject.response;
@@ -27,3 +28,5 @@ export async function POST() {
     qrDataUrl: res.qrDataUrl,
   });
 }
+
+export const POST = withAuthGuard(handlePOST);

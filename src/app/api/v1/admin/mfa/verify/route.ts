@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -12,7 +13,7 @@ import { apiError } from "@/lib/api-errors";
  * (marks the session verified) and confirms a sensitive action (renews the
  * 15-minute step-up), so one endpoint serves both.
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   const subject = requireMfaSubject(session);
   if (!subject.ok) return subject.response;
@@ -53,3 +54,5 @@ export async function POST(req: NextRequest) {
   }
   return NextResponse.json({ ok: true, recoveryCodesLeft: res.recoveryCodesLeft });
 }
+
+export const POST = withAuthGuard(handlePOST);
