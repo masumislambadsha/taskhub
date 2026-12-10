@@ -24,6 +24,12 @@ describe("proxy: content security policy", () => {
     expect(res.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
   });
 
+  it("defines the reporting endpoint the policy's report-to names", () => {
+    const res = proxy(req("/login"));
+    expect(res.headers.get("reporting-endpoints")).toBe('csp-endpoint="/api/v1/csp-report"');
+    expect(res.headers.get("content-security-policy")).toContain("report-to csp-endpoint");
+  });
+
   it("is also set on API responses", () => {
     expect(proxy(req("/api/docs")).headers.get("content-security-policy")).toContain("object-src 'none'");
   });

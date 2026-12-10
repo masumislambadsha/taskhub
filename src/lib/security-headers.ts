@@ -16,8 +16,16 @@
  * libraries add `<style>` tags at runtime without a nonce. A style injection is a much smaller risk
  * than a script injection, and breaking the layout of every page is not worth that trade. See
  * docs/security.md. Everything else is strict: no plugins, no framing, same-origin forms,
- * connections only to this site, the realtime server, the image host and Sentry.
+ * connections only to this site, the realtime server, the image host and Sentry. Violations are reported
+ * to `/api/v1/csp-report` (`report-to` with `Reporting-Endpoints`, and `report-uri` as the fallback).
  */
+/** Where browsers send violation reports (src/app/api/v1/csp-report/route.ts). A relative URL, so it works on any host. */
+export const CSP_REPORT_PATH = "/api/v1/csp-report";
+/** The group name `report-to` refers to; defined by the `Reporting-Endpoints` header. */
+export const CSP_REPORT_GROUP = "csp-endpoint";
+/** The `Reporting-Endpoints` header value (a structured-field dictionary), sent with every page and API response. */
+export const REPORTING_ENDPOINTS = `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`;
+
 export interface HeaderEnv {
   production: boolean;
   /** The realtime server's URL (NEXT_PUBLIC_SOCKET_URL), if any. */
@@ -81,6 +89,9 @@ export function contentSecurityPolicy(env: CspEnv): string {
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
     "frame-ancestors": ["'none'"],
+    // Violation reports. Browsers that know `report-to` use it (and ignore `report-uri`); older ones fall back to `report-uri`.
+    "report-uri": [CSP_REPORT_PATH],
+    "report-to": [CSP_REPORT_GROUP],
   };
   return Object.entries(directives)
     .map(([k, v]) => `${k} ${v.join(" ")}`)

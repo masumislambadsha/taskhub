@@ -194,34 +194,52 @@ jobs:
           cache-from: type=gha,scope=realtime
           cache-to: type=gha,mode=max,scope=realtime
 
-  # Vulnerability scan of the web image (the app image users reach; the worker is built from the same
-  # base and dependencies). Fails on any HIGH or CRITICAL finding that has a fix available. Findings
-  # the project has accepted are listed, each with a reason and an expiry date, in
-  # security/trivy-ignore.yaml. The action is pinned to a full version tag (v0.36.0, commit
-  # ed142fd0673e97e23eac54620cfb913e5ce36c25 when checked) and installs Trivy v0.70.0.
+  # Vulnerability scan of the three images the project ships: web, worker (the same Dockerfile, other
+  # target) and realtime (server/Dockerfile). Fails on any HIGH or CRITICAL finding that has a fix
+  # available. Findings the project has accepted are listed, each with a reason and an expiry date, in
+  # security/trivy-ignore.yaml (one list for all three). The action is pinned to a full version tag
+  # (v0.36.0, commit ed142fd0673e97e23eac54620cfb913e5ce36c25 when checked) and installs Trivy v0.70.0.
+  # One matrix entry per image; `fail-fast: false` so one image's findings do not hide another's.
   image-scan:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: web
+            context: .
+            target: web
+            cache_scope: root
+          - name: worker
+            context: .
+            target: worker
+            cache_scope: root
+          - name: realtime
+            context: ./server
+            target: ""
+            cache_scope: realtime
+    name: image-scan (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v5
 
       - uses: docker/setup-buildx-action@v3
 
-      # `load: true` puts the image in the runner's Docker so Trivy can read it. Same build arguments
-      # as the other docker jobs, so the layer cache from them is reused.
-      - name: Build web image for scanning
+      # `load: true` puts the image in the runner's Docker so Trivy can read it. Same context, target and
+      # cache scope as the `docker` job, so its layer cache is reused (this job only reads it).
+      - name: Build ${{ matrix.name }} image for scanning
         uses: docker/build-push-action@v6
         with:
-          context: .
-          target: web
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
           load: true
           push: false
-          tags: taskhub-web:scan
-          cache-from: type=gha,scope=root
+          tags: taskhub-${{ matrix.name }}:scan
+          cache-from: type=gha,scope=${{ matrix.cache_scope }}
 
-      - name: Scan web image with Trivy
+      - name: Scan ${{ matrix.name }} image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: taskhub-web:scan
+          image-ref: taskhub-${{ matrix.name }}:scan
           scanners: vuln
           vuln-type: os,library
           severity: HIGH,CRITICAL

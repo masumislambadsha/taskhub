@@ -158,6 +158,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "GET /api/v1/user/badges": { tag: "Workers", summary: "Your badges and streak", auth: "worker", notes: "Evaluates the badge rules first, so a badge earned a moment ago is included." },
   "GET /api/v1/leaderboard": { tag: "Workers", summary: "Top 100 active workers", auth: "public" },
   "POST /api/v1/uploads/imgbb": { tag: "Support", summary: "Upload an image (checked by content, 5 MB)", auth: "session", upload: true },
+  "POST /api/v1/csp-report": { tag: "Operations", summary: "Receive a browser's Content-Security-Policy violation report", auth: "public", notes: "Sent by browsers, not by API clients: accepts `application/csp-report` (report-uri) and `application/reports+json` (report-to), up to 16 KiB, 60 per IP per minute. Stores nothing: one log line and one counter per violation, with query strings and fragments removed from URLs. 204 for any well-formed report, 400 for anything else." },
   "GET /api/openapi": { tag: "Operations", summary: "This API as an OpenAPI 3.1 document", auth: "public" },
   "GET /api/health": { tag: "Operations", summary: "Liveness: uptime and version", auth: "public" },
   "GET /api/health/ready": { tag: "Operations", summary: "Readiness: whether MongoDB and Redis answer", auth: "public" },
