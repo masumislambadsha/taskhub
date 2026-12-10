@@ -51,6 +51,7 @@ export interface ISubmissionFlags {
   /** The AI proof check: "good" or "problem", or null for no opinion. A label only; a person decides. */
   aiBadge?: "good" | "problem" | null;
   aiProblems?: string[];
+  aiUsernameMismatch?: { visible: string; stated: string } | null;
 }
 
 export interface ISubmission extends ISubmissionFlags {

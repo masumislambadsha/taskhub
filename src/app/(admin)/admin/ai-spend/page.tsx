@@ -23,7 +23,7 @@ interface Report {
   budget: { dailyUsd: number; spentTodayUsd: number; usedFraction: number | null; pricesConfigured: boolean };
 }
 
-const KNOWN = ["proof-check", "task-writer", "worker-prereview", "help-bot", "navigator"];
+const KNOWN = ["proof-check", "task-writer", "task-policy", "worker-prereview", "help-bot", "navigator"];
 
 export default function AdminAiSpendPage() {
   const t = useTranslations("adminAiSpend");
