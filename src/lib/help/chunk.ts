@@ -15,12 +15,13 @@ export function titleOf(markdown: string, fallback: string): string {
  * Splits an article by its "## " headings. A section longer than about 450 words is
  * cut into pieces of that size with 40 words of overlap, so an answer that sits at a
  * boundary is still whole in one chunk. Text before the first heading becomes an
- * "Overview" chunk.
+ * "Overview" chunk (`overview` renames it, for an article in another language). Works on any language: it only
+ * looks at the "#" lines and splits the words on spaces.
  */
-export function chunkArticle(markdown: string): Chunk[] {
+export function chunkArticle(markdown: string, overview = "Overview"): Chunk[] {
   const body = markdown.replace(/^#\s+.+$/m, "").trim();
   const sections: Chunk[] = [];
-  let heading = "Overview";
+  let heading = overview;
   let buf: string[] = [];
   const flush = () => {
     const text = buf.join("\n").trim();

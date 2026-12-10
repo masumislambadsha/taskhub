@@ -4,7 +4,7 @@
 This is not available yet. Contact support.
 
 ## Is there a mobile app?
-TaskHub has a mobile app that connects to the same account. Ask support for the current download link.
+There is no mobile app to download yet. TaskHub works in your phone's browser, and you can add it to your home screen.
 
 ## Which payment methods can buyers use?
 Stripe, bKash and SSLCommerz.
