@@ -6,6 +6,7 @@
 @theme {
   --color-primary: #004030;
   --color-secondary: #33725f;
+  --color-mint: #6fd1b4;
   --color-accent: #dcd0a8;
   --color-background: #fff9e5;
   --color-on-background: #00281d;
@@ -24,6 +25,7 @@ body {
   color-scheme: dark;
   --color-primary: #e8f2ec;
   --color-secondary: #58a78f;
+  --color-mint: #6fd1b4;
   --color-accent: #d8c89b;
   --color-background: #0e1512;
   --color-on-background: #dde7e0;

@@ -55,7 +55,7 @@ export default async function AboutPage() {
         <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-none mb-6">
@@ -209,7 +209,7 @@ export default async function AboutPage() {
       <section className="max-w-5xl mx-auto px-4 sm:px-8 mt-16 sm:mt-24">
         <div className="bg-primary rounded-3xl p-5 sm:p-10 md:p-14">
           <div className="text-center mb-10">
-            <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
+            <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
               {t("hood")}
             </span>
             <h2 className="font-headline text-3xl font-extrabold text-white tracking-tighter">
