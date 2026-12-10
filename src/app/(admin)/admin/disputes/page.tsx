@@ -89,18 +89,18 @@ export default function AdminDisputesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">{t("subtitle", { hours: n(OVERDUE_HOURS) })}</p>
+        <p className="text-primary/70 text-sm mt-1">{t("subtitle", { hours: n(OVERDUE_HOURS) })}</p>
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {list.isLoading ? (
-          <p className="p-6 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-primary/40">{t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{t("empty")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-primary/50 border-b border-primary/5">
+              <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colTask")}</th>
                 <th className="px-4 py-3">{t("colWorker")}</th>
                 <th className="px-4 py-3">{t("colBuyer")}</th>
@@ -139,18 +139,18 @@ export default function AdminDisputesPage() {
             <div className="flex justify-between items-start gap-4">
               <div>
                 <h2 className="font-bold text-primary text-lg">{d.task?.title}</h2>
-                <p className="text-xs text-primary/50">
+                <p className="text-xs text-primary/70">
                   {t("appealedLine", { when: formatDateTime(d.dispute.createdAt, locale), coins: n(d.submission?.payableAmount ?? 0) })}
                 </p>
               </div>
-              <button onClick={() => setOpen(null)} className="text-primary/40 hover:text-primary" aria-label={t("close")}>✕</button>
+              <button onClick={() => setOpen(null)} className="text-primary/70 hover:text-primary" aria-label={t("close")}>✕</button>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4 text-sm">
               <section className="space-y-1">
                 <h3 className="font-semibold text-primary">{t("taskRequirements")}</h3>
                 <p>{d.task?.details}</p>
-                <p className="text-primary/60"><b>{t("proofAsked")}</b> {d.task?.submissionInfo}</p>
+                <p className="text-primary/70"><b>{t("proofAsked")}</b> {d.task?.submissionInfo}</p>
               </section>
               <section className="space-y-1">
                 <h3 className="font-semibold text-primary">{t("workerProof")}</h3>
@@ -166,7 +166,7 @@ export default function AdminDisputesPage() {
                 <h3 className="font-semibold text-primary">{t("buyerHeading", { name: d.buyer.name })}</h3>
                 <p><b>{t("rejectedBecause")}</b> {d.submission?.rejectionReason || t("noReason")}</p>
                 <p><b>{t("reply")}</b> {d.dispute.buyerStatement || t("noneYet")}</p>
-                <p className="text-xs text-primary/60">
+                <p className="text-xs text-primary/70">
                   {t("buyerStats", { rejection: pct(d.buyer.history.rejectionRate), overturned: pct(d.buyer.history.overturnedRate) })}
                   {d.buyer.history.harshReviewer && <b className="text-red-600"> · {t("flagged")}</b>}
                 </p>
@@ -177,7 +177,7 @@ export default function AdminDisputesPage() {
                 {d.dispute.workerEvidence.map((u: string) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{u}</a>
                 ))}
-                <p className="text-xs text-primary/60">
+                <p className="text-xs text-primary/70">
                   {t("workerStats", { approval: pct(d.worker.history.approvalRate), won: n(d.worker.history.disputes.won), lost: n(d.worker.history.disputes.lost) })}
                 </p>
               </section>

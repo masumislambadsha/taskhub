@@ -35,7 +35,7 @@ export default async function BlogArticlePage({
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-16">
       <Link
         href="/blog"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-primary/60 hover:text-primary transition-colors mb-8"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-primary/70 hover:text-primary transition-colors mb-8"
       >
         <MdArrowBack />
         {t("allArticles")}
@@ -54,7 +54,7 @@ export default async function BlogArticlePage({
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-primary/40 pb-6 border-b border-primary/5 mb-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-primary/70 pb-6 border-b border-primary/5 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center font-bold text-secondary">
                 T
@@ -105,7 +105,7 @@ export default async function BlogArticlePage({
               <p className="font-headline font-bold text-white text-lg mb-1">
                 {t("ctaTitle")}
               </p>
-              <p className="text-white/60 text-sm">
+              <p className="text-white/70 text-sm">
                 {t("ctaBody")}
               </p>
             </div>
@@ -129,7 +129,7 @@ export default async function BlogArticlePage({
                 href={`/blog/${p.slug}`}
                 className="group block bg-white rounded-2xl border border-primary/5 p-4 hover:shadow-md transition-all"
               >
-                <div className="flex items-center gap-2 text-[11px] text-primary/40 mb-2">
+                <div className="flex items-center gap-2 text-[11px] text-primary/70 mb-2">
                   <span className="bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-semibold uppercase tracking-widest">
                     {t(`tags.${p.tag}`)}
                   </span>

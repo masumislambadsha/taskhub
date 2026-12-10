@@ -117,7 +117,7 @@ export default function WorkerWithdrawalsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -127,7 +127,7 @@ export default function WorkerWithdrawalsPage() {
           <p className="text-sm text-white/70">{t("available")}</p>
           <div className="flex items-baseline gap-1 mt-1">
             <span className="text-2xl font-bold">{n(coins)}</span>
-            <span className="text-white/60 text-sm">{t("coins")}</span>
+            <span className="text-white/70 text-sm">{t("coins")}</span>
           </div>
           <p className="text-secondary text-sm mt-1">
             ≈ ${n(coinsToUsdWithdraw(coins))} USD
@@ -138,7 +138,7 @@ export default function WorkerWithdrawalsPage() {
             <p className="text-white/70 text-sm">
               {t("needMore", { n: n(MIN_WITHDRAWAL_COINS - coins) })}
             </p>
-            <p className="text-white/50 text-xs">{t("toRequest")}</p>
+            <p className="text-white/70 text-xs">{t("toRequest")}</p>
           </div>
         )}
       </div>
@@ -260,7 +260,7 @@ export default function WorkerWithdrawalsPage() {
         <div className="px-6 py-4 border-b border-primary/5 flex items-center justify-between">
           <h2 className="font-bold text-primary">{t("history")}</h2>
           {withdrawals.length > 0 && (
-            <span className="text-xs text-primary/40 font-medium">
+            <span className="text-xs text-primary/70 font-medium">
               {t("requests", { count: withdrawals.length })}
             </span>
           )}
@@ -269,7 +269,7 @@ export default function WorkerWithdrawalsPage() {
         {withdrawals.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 gap-3">
             <MdAccountBalanceWallet className="text-primary/15 text-5xl" />
-            <p className="text-primary/40 text-sm">
+            <p className="text-primary/70 text-sm">
               {t("none")}
             </p>
           </div>
@@ -287,12 +287,12 @@ export default function WorkerWithdrawalsPage() {
                   <p className="text-sm font-semibold text-primary capitalize">
                     {w.paymentSystem}
                   </p>
-                  <p className="text-xs text-primary/40 mt-0.5">
+                  <p className="text-xs text-primary/70 mt-0.5">
                     {formatDate(w.createdAt, locale)}
                   </p>
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">
-                  <p className="text-xs text-primary/40 mb-0.5">{t("coinsLabel")}</p>
+                  <p className="text-xs text-primary/70 mb-0.5">{t("coinsLabel")}</p>
                   <div className="flex items-center gap-1 justify-end">
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-sm font-bold text-primary">
@@ -301,7 +301,7 @@ export default function WorkerWithdrawalsPage() {
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-xs text-primary/40 mb-0.5">{t("amount")}</p>
+                  <p className="text-xs text-primary/70 mb-0.5">{t("amount")}</p>
                   <p className="text-sm font-extrabold text-secondary">
                     $<CountUp value={w.amount} decimals={2} />
                   </p>

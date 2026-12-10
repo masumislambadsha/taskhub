@@ -87,7 +87,7 @@ export default function DashboardShell({
                   {session?.user?.name}
                 </span>
                 <MdExpandMore
-                  className={`hidden md:block text-primary/40 transition-transform ${profileOpen ? "rotate-180" : ""}`}
+                  className={`hidden md:block text-primary/70 transition-transform ${profileOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -113,7 +113,7 @@ export default function DashboardShell({
                         {session?.user?.role === "demo_admin" ? (
                           <Badge status="demo_admin" />
                         ) : (
-                          <p className="text-xs text-primary/50 font-medium uppercase tracking-wider">
+                          <p className="text-xs text-primary/70 font-medium uppercase tracking-wider">
                             {roleLabel(session?.user?.role)}
                           </p>
                         )}

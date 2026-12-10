@@ -117,7 +117,7 @@ export default function Navbar() {
                       {session.user.role === "demo_admin" ? (
                         <Badge status="demo_admin" />
                       ) : (
-                        <p className="text-xs text-primary/50 font-medium uppercase tracking-wider">
+                        <p className="text-xs text-primary/70 font-medium uppercase tracking-wider">
                           {roleLabel(session.user.role)}
                         </p>
                       )}
@@ -269,7 +269,7 @@ export default function Navbar() {
                       <p className="text-sm font-semibold text-primary">
                         {session.user.name}
                       </p>
-                      <p className="text-xs text-primary/50">
+                      <p className="text-xs text-primary/70">
                         {session.user.email}
                       </p>
                     </div>

@@ -249,10 +249,10 @@ export default async function HomePage() {
                     <MdDashboard className="text-white text-sm" />
                   </div>
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <MdSearch className="text-white/60 text-sm" />
+                    <MdSearch className="text-white/70 text-sm" />
                   </div>
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <MdAssignment className="text-white/60 text-sm" />
+                    <MdAssignment className="text-white/70 text-sm" />
                   </div>
                 </div>
               </div>
@@ -260,14 +260,14 @@ export default async function HomePage() {
               <div className="flex-1 p-4 sm:p-6 bg-slate-50 flex flex-col gap-3 sm:gap-4">
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-xs text-slate-400">Good morning,</p>
+                    <p className="text-xs text-slate-500">Good morning,</p>
                     <p className="text-sm font-semibold text-primary">
                       Alex Johnson
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2 sm:px-4 py-1.5 rounded-full">
                     <MdToll className="text-sm text-amber-500" />
-                    <span className="text-sm font-bold text-amber-600">
+                    <span className="text-sm font-bold text-amber-700">
                       1,240
                     </span>
                   </div>
@@ -275,23 +275,23 @@ export default async function HomePage() {
 
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
-                    <p className="text-xs text-slate-400 mb-1">Tasks Done</p>
+                    <p className="text-xs text-slate-500 mb-1">Tasks Done</p>
                     <p className="text-lg sm:text-xl font-bold text-primary">
                       38
                     </p>
-                    <p className="text-xs text-green-500 mt-0.5">
+                    <p className="text-xs text-green-700 mt-0.5">
                       ↑ 4 this week
                     </p>
                   </div>
                   <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
-                    <p className="text-xs text-slate-400 mb-1">Earned</p>
+                    <p className="text-xs text-slate-500 mb-1">Earned</p>
                     <p className="text-lg sm:text-xl font-bold text-secondary">
                       620{" "}
-                      <span className="text-xs font-normal text-slate-400">
+                      <span className="text-xs font-normal text-slate-500">
                         coins
                       </span>
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">≈ $31.00</p>
+                    <p className="text-xs text-slate-500 mt-0.5">≈ $31.00</p>
                   </div>
                 </div>
 
@@ -304,11 +304,11 @@ export default async function HomePage() {
                       +20 coins
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mb-3">
+                  <p className="text-xs text-slate-500 mb-3">
                     Take a screenshot of your review and submit proof.
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       2 of 50 slots left
                     </span>
                     <button className="text-xs bg-secondary text-white px-4 py-1 rounded-full">
@@ -324,7 +324,7 @@ export default async function HomePage() {
 
       <section className="md:py-12 py-5 max-w-7xl px-4 md:px-8 mx-auto  border-y border-primary/5 overflow-hidden">
         <div className=" mb-6">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary/40">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary/70">
             {t("trustedBy")}
           </span>
         </div>
@@ -340,7 +340,7 @@ export default async function HomePage() {
           <h2 className="font-headline text-3xl sm:text-4xl font-bold text-primary mb-4 sm:mb-6">
             {t("sec1Title")}
           </h2>
-          <p className="text-primary/60 max-w-2xl mx-auto text-base sm:text-lg font-light">
+          <p className="text-primary/70 max-w-2xl mx-auto text-base sm:text-lg font-light">
             {t("sec1Sub")}
           </p>
         </div>
@@ -368,7 +368,7 @@ export default async function HomePage() {
                   <h3 className="font-bold text-base sm:text-lg mb-1 sm:mb-2 text-primary">
                     {t(s.title)}
                   </h3>
-                  <p className="text-sm text-primary/60 leading-relaxed font-light">
+                  <p className="text-sm text-primary/70 leading-relaxed font-light">
                     {t(s.desc)}
                   </p>
                 </div>
@@ -432,10 +432,10 @@ export default async function HomePage() {
                     return <Icon className="text-secondary mt-1 shrink-0" />;
                   })()}
                   <div className="min-w-0">
-                    <h4 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
+                    <h3 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
                       {t(f.title)}
-                    </h4>
-                    <p className="text-primary/60 font-light text-sm sm:text-base">
+                    </h3>
+                    <p className="text-primary/70 font-light text-sm sm:text-base">
                       {t(f.desc)}
                     </p>
                   </div>
@@ -457,7 +457,7 @@ export default async function HomePage() {
                     <div className="font-bold text-primary text-sm">
                       Maria S.
                     </div>
-                    <div className="text-xs text-primary/40">
+                    <div className="text-xs text-primary/70">
                       Top Contributor · Level 4
                     </div>
                   </div>
@@ -495,7 +495,7 @@ export default async function HomePage() {
                           {t.reward}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${t.status === "Approved" ? "bg-green-50 text-green-600" : "bg-amber-50 text-amber-600"}`}
+                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${t.status === "Approved" ? "bg-green-50 text-green-600" : "bg-amber-50 text-amber-700"}`}
                         >
                           {t.status}
                         </span>
@@ -545,10 +545,10 @@ export default async function HomePage() {
                       return <Icon className="text-primary mt-1 shrink-0" />;
                     })()}
                     <div className="min-w-0">
-                      <h4 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
+                      <h3 className="font-bold text-primary text-lg sm:text-xl mb-1 sm:mb-2">
                         {t(f.title)}
-                      </h4>
-                      <p className="text-primary/60 font-light text-sm sm:text-base">
+                      </h3>
+                      <p className="text-primary/70 font-light text-sm sm:text-base">
                         {t(f.desc)}
                       </p>
                     </div>
@@ -560,7 +560,7 @@ export default async function HomePage() {
               <div className="bg-primary rounded-2xl p-5 sm:p-10 shadow-2xl overflow-hidden relative">
                 <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent" />
                 <div className="relative space-y-4 sm:space-y-6">
-                  <div className="flex justify-between items-center text-white/50 text-xs font-bold uppercase tracking-widest gap-2">
+                  <div className="flex justify-between items-center text-white/70 text-xs font-bold uppercase tracking-widest gap-2">
                     <span>{t("realtime")}</span>
                     <span className="flex items-center gap-1 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -578,7 +578,7 @@ export default async function HomePage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
-                      <div className="text-[10px] uppercase text-white/40 mb-1">
+                      <div className="text-[10px] uppercase text-white/70 mb-1">
                         {t("activeWorkers")}
                       </div>
                       <div className="text-lg sm:text-xl font-bold text-white">
@@ -586,7 +586,7 @@ export default async function HomePage() {
                       </div>
                     </div>
                     <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
-                      <div className="text-[10px] uppercase text-white/40 mb-1">
+                      <div className="text-[10px] uppercase text-white/70 mb-1">
                         {t("costPerTask")}
                       </div>
                       <div className="text-lg sm:text-xl font-bold text-white">
@@ -642,7 +642,7 @@ export default async function HomePage() {
             <h2 className="font-headline text-4xl font-bold text-primary mb-3">
               {t("elite")}
             </h2>
-            <p className="text-primary/60 font-light">
+            <p className="text-primary/70 font-light">
               {t("eliteSub")}
             </p>
           </div>
@@ -680,11 +680,11 @@ export default async function HomePage() {
                     <MdVerified className="text-secondary text-xl" />
                   </div>
                 </div>
-                <h4 className="font-bold text-lg text-primary">{w.name}</h4>
+                <h3 className="font-bold text-lg text-primary">{w.name}</h3>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-background p-3 rounded-lg">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/40 mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
                     {t("coinsEarned")}
                   </div>
                   <div className="font-bold text-primary flex items-center gap-1">
@@ -693,7 +693,7 @@ export default async function HomePage() {
                   </div>
                 </div>
                 <div className="bg-background p-3 rounded-lg">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/40 mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
                     Approved
                   </div>
                   <div className="font-bold text-secondary">
@@ -752,7 +752,7 @@ export default async function HomePage() {
               </p>
               <div className="text-sm font-bold group-hover:text-white text-primary">
                 Elena Petrova ·{" "}
-                <span className="group-hover:text-white/40 text-primary/40">
+                <span className="group-hover:text-white/70 text-primary/70">
                   Verified Task Master
                 </span>
               </div>
@@ -768,7 +768,7 @@ export default async function HomePage() {
               </p>
               <div className="text-sm font-bold group-hover:text-white text-primary">
                 David Chen ·{" "}
-                <span className="group-hover:text-white/40 text-primary/40">
+                <span className="group-hover:text-white/70 text-primary/70">
                   Startup Founder
                 </span>
               </div>
@@ -807,7 +807,7 @@ export default async function HomePage() {
                 <div className="text-4xl font-bold text-primary">
                   <CountUp value={s.end} suffix={s.suffix} />
                 </div>
-                <div className="text-xs uppercase font-bold tracking-[0.2em] text-primary/40">
+                <div className="text-xs uppercase font-bold tracking-[0.2em] text-primary/70">
                   {s.label}
                 </div>
               </div>
@@ -830,7 +830,7 @@ export default async function HomePage() {
             <h2 className="font-headline text-5xl font-extrabold text-primary leading-tight tracking-tighter">
               {t("faqTitle")}
             </h2>
-            <p className="text-primary/60 text-lg leading-relaxed max-w-sm">
+            <p className="text-primary/70 text-lg leading-relaxed max-w-sm">
               {t("faqSub")}
             </p>
             <a
@@ -882,7 +882,7 @@ export default async function HomePage() {
                   <MdExpandMore className="text-primary/30 shrink-0 group-open:rotate-180 transition-transform duration-300" />
                 </summary>
                 <div className="px-7 pb-6 pl-13 md:pl-[4.75rem]">
-                  <p className="text-primary/60 text-sm leading-relaxed border-t border-primary/5 pt-4">
+                  <p className="text-primary/70 text-sm leading-relaxed border-t border-primary/5 pt-4">
                     {t(item.a)}
                   </p>
                 </div>

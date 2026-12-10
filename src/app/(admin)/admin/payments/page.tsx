@@ -62,7 +62,7 @@ export default function AdminPaymentsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("total", { total: n(total) })}
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function AdminPaymentsPage() {
         ) : payments.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdReceiptLong className="text-5xl text-primary/20 block mb-3 mx-auto" />
-            <p className="text-primary/40 text-sm">{t("empty")}</p>
+            <p className="text-primary/70 text-sm">{t("empty")}</p>
           </div>
         ) : (
           <>
@@ -104,7 +104,7 @@ export default function AdminPaymentsPage() {
                     ].map((h, i) => (
                       <th
                         key={i}
-                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                       >
                         {h}
                       </th>
@@ -129,13 +129,13 @@ export default function AdminPaymentsPage() {
                       <td className="px-6 py-4 font-semibold text-secondary">
                         $<CountUp value={p.amount} decimals={2} locale={locale} />
                       </td>
-                      <td className="px-6 py-4 text-primary/60">
+                      <td className="px-6 py-4 text-primary/70">
                         {GATEWAY_NAMES[p.gateway] ?? p.gateway}
                       </td>
                       <td className="px-6 py-4">
                         <Badge status={p.status} />
                       </td>
-                      <td className="px-6 py-4 text-primary/50 whitespace-nowrap">
+                      <td className="px-6 py-4 text-primary/70 whitespace-nowrap">
                         {formatDate(p.createdAt, locale)}
                       </td>
                       <td className="px-6 py-4 text-right">
@@ -171,7 +171,7 @@ export default function AdminPaymentsPage() {
                       <p className="text-sm text-primary font-medium truncate">
                         {p.userEmail}
                       </p>
-                      <p className="text-xs text-primary/40">
+                      <p className="text-xs text-primary/70">
                         {GATEWAY_NAMES[p.gateway] ?? p.gateway} ·{" "}
                         {formatDate(p.createdAt, locale)}
                       </p>

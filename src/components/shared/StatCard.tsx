@@ -75,7 +75,7 @@ export default function StatCard({
         {isNumber ? <CountUp value={value as number} /> : value}
       </div>
       <div
-        className={`text-xs sm:text-sm mt-1 ${accent ? "text-white/70" : "text-primary/60"}`}
+        className={`text-xs sm:text-sm mt-1 ${accent ? "text-white/70" : "text-primary/70"}`}
       >
         {label}
       </div>

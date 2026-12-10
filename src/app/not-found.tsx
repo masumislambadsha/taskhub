@@ -49,7 +49,7 @@ export default function NotFound() {
             <h2 className="font-headline text-4xl font-bold text-primary">
               Oops! This task seems to have vanished.
             </h2>
-            <p className="text-primary/60 text-lg leading-relaxed">
+            <p className="text-primary/70 text-lg leading-relaxed">
               The page you&apos;re looking for doesn&apos;t exist or has been
               moved.
             </p>
@@ -84,7 +84,7 @@ export default function NotFound() {
 
       <footer className="w-full py-10 px-8 bg-background border-t border-primary/10">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-primary/40">
+          <p className="text-sm text-primary/70">
             © 2024 TaskHub. The Editorial Artisan.
           </p>
           <div className="flex gap-6">
@@ -92,7 +92,7 @@ export default function NotFound() {
               <Link
                 key={l}
                 href={`/${l.toLowerCase()}`}
-                className="text-sm text-primary/50 hover:text-primary underline decoration-secondary underline-offset-4 transition-colors"
+                className="text-sm text-primary/70 hover:text-primary underline decoration-secondary underline-offset-4 transition-colors"
               >
                 {l}
               </Link>

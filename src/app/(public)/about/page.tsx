@@ -63,7 +63,7 @@ export default async function AboutPage() {
             <br />
             <span className="text-secondary">{t("titleB")}</span>
           </h1>
-          <p className="text-white/60 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4 mt-10">
@@ -95,7 +95,7 @@ export default async function AboutPage() {
               <p className="font-headline text-[26px] sm:text-3xl font-extrabold text-primary group-hover:text-white transition-all duration-200">
                 {t(`stats.${s.key}.value`, params)}
               </p>
-              <p className="text-[10px] sm:text-xs group-hover:text-white text-primary/50 mt-1 font-medium">
+              <p className="text-[10px] sm:text-xs group-hover:text-white text-primary/70 mt-1 font-medium">
                 {t(`stats.${s.key}.label`)}
               </p>
             </div>
@@ -112,10 +112,10 @@ export default async function AboutPage() {
           <h2 className="font-headline text-3xl sm:text-4xl font-extrabold text-primary tracking-tighter mb-5">
             {t("missionTitle")}
           </h2>
-          <p className="text-primary/60 leading-relaxed mb-4">
+          <p className="text-primary/70 leading-relaxed mb-4">
             {t("missionA")}
           </p>
-          <p className="text-primary/60 leading-relaxed">
+          <p className="text-primary/70 leading-relaxed">
             {t("missionB")}
           </p>
         </div>
@@ -129,7 +129,7 @@ export default async function AboutPage() {
               <br />
               {t("fairB")}
             </p>
-            <p className="text-xs text-primary/40 text-center">
+            <p className="text-xs text-primary/70 text-center">
               {t("fairSub")}
             </p>
           </div>
@@ -163,7 +163,7 @@ export default async function AboutPage() {
                     </span>
                     <h3 className="font-bold group-hover:text-white text-primary">{t(`values.${v.key}.title`)}</h3>
                   </div>
-                  <p className="text-[12px]  group-hover:text-white sm:text-sm text-primary/60 leading-relaxed">
+                  <p className="text-[12px]  group-hover:text-white sm:text-sm text-primary/70 leading-relaxed">
                     {t(`values.${v.key}.desc`)}
                   </p>
                 </div>
@@ -195,7 +195,7 @@ export default async function AboutPage() {
                 </div>
                 <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-5 sm:p-6 flex-1">
                   <h3 className="font-bold text-primary mb-1">{t(`timeline.${k}.title`)}</h3>
-                  <p className="text-xs sm:text-sm text-primary/60 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
                     {t(`timeline.${k}.desc`)}
                   </p>
                 </div>
@@ -215,7 +215,7 @@ export default async function AboutPage() {
             <h2 className="font-headline text-3xl font-extrabold text-white tracking-tighter">
               {t("tech")}
             </h2>
-            <p className="text-white/50 text-sm mt-2">
+            <p className="text-white/70 text-sm mt-2">
               {t("techSub")}
             </p>
           </div>
@@ -244,7 +244,7 @@ export default async function AboutPage() {
               <h3 className="font-headline text-xl font-bold text-primary mb-2">
                 {t("readyTitle")}
               </h3>
-              <p className="text-sm text-primary/60 leading-relaxed">
+              <p className="text-sm text-primary/70 leading-relaxed">
                 {t("readyBody", params)}
               </p>
             </div>
@@ -262,7 +262,7 @@ export default async function AboutPage() {
               <h3 className="font-headline text-xl font-bold text-white mb-2">
                 {t("needTitle")}
               </h3>
-              <p className="text-sm text-white/60 leading-relaxed">
+              <p className="text-sm text-white/70 leading-relaxed">
                 {t("needBody")}
               </p>
             </div>

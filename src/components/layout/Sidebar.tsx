@@ -163,7 +163,7 @@ export default function Sidebar({ role }: SidebarProps) {
                       className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
                         active
                           ? "bg-white/15 text-white"
-                          : "text-white/60 hover:bg-white/10 hover:text-white"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <Icon className="text-xl" />
@@ -188,7 +188,7 @@ export default function Sidebar({ role }: SidebarProps) {
               <Link
                 href="/"
                 onClick={close}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-all"
+                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-all"
               >
                 <MdHome className="text-xl" />
                 Home
@@ -248,7 +248,7 @@ function SidebarContent({
               className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
                 active
                   ? "bg-white/15 text-white"
-                  : "text-white/60 hover:bg-white/10 hover:text-white"
+                  : "text-white/70 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="text-xl" />
@@ -280,7 +280,7 @@ function SidebarContent({
         <Link
           href="/"
           onClick={close}
-          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/60 hover:bg-white/10 hover:text-white transition-all"
+          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-all"
         >
           <MdHome className="text-xl" />
           Home

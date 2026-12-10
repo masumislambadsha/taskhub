@@ -43,20 +43,20 @@ export default function ReferralCard() {
           {copied ? t("copied") : t("copy")}
         </button>
       </div>
-      <p className="text-xs text-primary/60">
+      <p className="text-xs text-primary/70">
         {t("rules", { coins: n(data.rules.rewardCoins), worker: data.rules.workerApprovals !== undefined ? t("workerNeeds", { n: n(data.rules.workerApprovals) }) : data.rules.workerNeeds, buyer: t("buyerNeeds"), days: n(data.rules.holdDays) })}
       </p>
       <dl className="grid grid-cols-3 gap-3 text-center text-sm">
         <div>
-          <dt className="text-primary/50">{t("invited")}</dt>
+          <dt className="text-primary/70">{t("invited")}</dt>
           <dd className="font-semibold text-primary">{n(data.invited)}</dd>
         </div>
         <div>
-          <dt className="text-primary/50">{t("qualified")}</dt>
+          <dt className="text-primary/70">{t("qualified")}</dt>
           <dd className="font-semibold text-primary">{n(data.qualified)}</dd>
         </div>
         <div>
-          <dt className="text-primary/50">{t("earned")}</dt>
+          <dt className="text-primary/70">{t("earned")}</dt>
           <dd className="font-semibold text-primary">{n(data.coinsEarned)}</dd>
         </div>
       </dl>

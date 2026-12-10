@@ -81,7 +81,7 @@ export default async function PublicTaskDetailPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-16">
-      <nav className="text-xs text-primary/40 mb-6 flex items-center gap-2">
+      <nav className="text-xs text-primary/70 mb-6 flex items-center gap-2">
         <Link href="/" className="hover:text-primary transition-colors">
           {t("home")}
         </Link>
@@ -119,30 +119,30 @@ export default async function PublicTaskDetailPage({
                 </span>
               )}
             </div>
-            <p className="text-xs text-primary/40 mb-6">{t("postedBy", { name: task.buyerName })}</p>
+            <p className="text-xs text-primary/70 mb-6">{t("postedBy", { name: task.buyerName })}</p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">{t("payout")}</div>
+                <div className="text-xs text-primary/70 mb-1">{t("payout")}</div>
                 <div className="font-bold text-secondary flex items-center justify-center gap-1">
                   <MdToll className="text-sm text-amber-500" />
                   <CountUp value={task.payableAmount} locale={locale} />
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">{t("slotsLeft")}</div>
+                <div className="text-xs text-primary/70 mb-1">{t("slotsLeft")}</div>
                 <div className="font-bold text-primary">
                   <CountUp value={remaining} locale={locale} />
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">{t("deadline")}</div>
+                <div className="text-xs text-primary/70 mb-1">{t("deadline")}</div>
                 <div className="font-bold text-primary text-xs">
                   {formatDate(deadline, locale)}
                 </div>
               </div>
               <div className="bg-background rounded-lg p-3 text-center">
-                <div className="text-xs text-primary/50 mb-1">{t("timeLeft")}</div>
+                <div className="text-xs text-primary/70 mb-1">{t("timeLeft")}</div>
                 <div className="font-bold text-primary text-xs">
                   {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
                 </div>
@@ -182,30 +182,30 @@ export default async function PublicTaskDetailPage({
 
         <aside className="lg:col-span-1 space-y-6">
           <div className="bg-primary rounded-2xl p-6 md:p-8 text-white sticky lg:top-28">
-            <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2">
+            <p className="text-white/70 text-xs font-bold uppercase tracking-widest mb-2">
               {t("reward")}
             </p>
             <p className="font-headline text-3xl font-extrabold flex items-center gap-2 mb-4">
               <MdToll className="text-amber-400" />
               {n(task.payableAmount)}{" "}
-              <span className="text-base font-bold text-white/60">
+              <span className="text-base font-bold text-white/70">
                 {t("perTask")}
               </span>
             </p>
 
             <div className="space-y-3 text-sm text-white/80 mb-6">
               <div className="flex justify-between">
-                <span className="text-white/50">{t("workersNeeded")}</span>
+                <span className="text-white/70">{t("workersNeeded")}</span>
                 <span className="font-bold text-white">
                   {n(task.requiredWorkers)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/50">{t("slotsRemaining")}</span>
+                <span className="text-white/70">{t("slotsRemaining")}</span>
                 <span className="font-bold text-white">{n(remaining)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-white/50">{t("deadline")}</span>
+                <span className="text-white/70">{t("deadline")}</span>
                 <span className="font-bold text-white">
                   {formatDate(deadline, locale)}
                 </span>
@@ -265,25 +265,25 @@ export default async function PublicTaskDetailPage({
             </h3>
             <ul className="space-y-3 text-sm">
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">{t("category")}</span>
+                <span className="text-primary/70">{t("category")}</span>
                 <span className="font-semibold text-primary text-right">
                   {task.category ? categoryName(task.category) : t("general")}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">{t("status")}</span>
+                <span className="text-primary/70">{t("status")}</span>
                 <span className="font-semibold text-secondary capitalize">
                   {statusName(task.status)}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">{t("postedByLabel")}</span>
+                <span className="text-primary/70">{t("postedByLabel")}</span>
                 <span className="font-semibold text-primary text-right">
                   {task.buyerName}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
-                <span className="text-primary/50">{t("slotsFilled")}</span>
+                <span className="text-primary/70">{t("slotsFilled")}</span>
                 <span className="font-semibold text-primary">
                   {n(task.filledWorkers)} / {n(task.requiredWorkers)}
                 </span>
@@ -300,7 +300,7 @@ export default async function PublicTaskDetailPage({
               <h2 className="font-headline text-2xl font-bold text-primary">
                 {t("related")}
               </h2>
-              <p className="text-primary/50 text-sm mt-1">
+              <p className="text-primary/70 text-sm mt-1">
                 {task.category ? t("moreIn", { category: categoryName(task.category) }) : t("moreOpen")}
               </p>
             </div>
@@ -337,7 +337,7 @@ export default async function PublicTaskDetailPage({
                     <MdToll className="text-sm text-amber-500" />
                     {t.rich("coins", { n: () => <CountUp value={rt.payableAmount} locale={locale} /> })}
                   </span>
-                  <span className="text-xs text-primary/50">
+                  <span className="text-xs text-primary/70">
                     {t("slots", { count: rt.requiredWorkers - rt.filledWorkers, n: n(rt.requiredWorkers - rt.filledWorkers) })}
                   </span>
                 </div>

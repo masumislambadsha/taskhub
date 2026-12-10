@@ -225,7 +225,7 @@ export default function EditTaskPage() {
                     )}
                   </DateField.Input>
                   <DateField.Suffix>
-                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/40 transition-colors">
+                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/70 transition-colors">
                       <MdCalendarToday className="text-lg" />
                     </DatePicker.Trigger>
                   </DateField.Suffix>
@@ -240,11 +240,11 @@ export default function EditTaskPage() {
                       <div className="flex gap-1.5 shrink-0">
                         <Calendar.NavButton
                           slot="previous"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/60 transition-colors border border-primary/5"
+                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
                         />
                         <Calendar.NavButton
                           slot="next"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/60 transition-colors border border-primary/5"
+                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
                         />
                       </div>
                     </Calendar.Header>

@@ -122,7 +122,7 @@ export default function CommandBox() {
               <button type="button" onClick={listen} aria-label={t("voice")} aria-pressed={listening} className={`rounded-lg border border-primary/20 px-3 py-3 ${listening ? "bg-secondary text-white" : "text-primary"}`}>🎤</button>
               <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? "…" : t("go")}</button>
             </form>
-            <p className="mt-2 text-xs text-primary/50">{t("hint")}</p>
+            <p className="mt-2 text-xs text-primary/70">{t("hint")}</p>
             {suggest && (
               <div className="mt-3 space-y-2 text-sm text-primary">
                 <p>{suggest.say ?? (suggest.routes.length ? t("closest") : t("noMatch"))}</p>
@@ -145,7 +145,7 @@ export default function CommandBox() {
               <li>{t("example2")}</li>
               <li>{t("example3")}</li>
             </ul>
-            <p className="mt-3 text-xs text-primary/50">{t("safe")}</p>
+            <p className="mt-3 text-xs text-primary/70">{t("safe")}</p>
             <button type="button" onClick={() => modalStore.close()} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">{t("close")}</button>
           </div>
         </div>

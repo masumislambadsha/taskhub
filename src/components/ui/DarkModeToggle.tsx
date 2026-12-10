@@ -57,7 +57,7 @@ export default function DarkModeToggle({ dark }: DarkModeToggleProps) {
       className={`flex items-center justify-center w-9 h-9 rounded-xl transition-colors ${
         dark
           ? "text-slate-300 hover:text-white hover:bg-white/10"
-          : "text-primary/60 hover:text-primary hover:bg-primary/10"
+          : "text-primary/70 hover:text-primary hover:bg-primary/10"
       }`}
       aria-label="Toggle dark mode"
     >

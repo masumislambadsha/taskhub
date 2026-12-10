@@ -90,7 +90,7 @@ export default async function AdminActivityPage({
           ? "text-secondary"
           : s.status === "rejected"
             ? "text-red-500"
-            : "text-amber-600",
+            : "text-amber-700",
       title: tSubmission(s.status),
       detail: `${s.workerName} → ${s.taskTitle}`,
       time: new Date(s.updatedAt as unknown as string),
@@ -133,7 +133,7 @@ export default async function AdminActivityPage({
           <h1 className="font-headline text-2xl font-bold text-primary">
             {t("title")}
           </h1>
-          <p className="text-primary/60 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {t("subtitle", { perKind: n(PER_KIND), shown: n(SHOWN) })}
           </p>
         </div>
@@ -164,7 +164,7 @@ export default async function AdminActivityPage({
             <div className="text-2xl font-bold font-headline text-primary">
               {n(s.value)}
             </div>
-            <div className="text-xs text-primary/50 mt-1">
+            <div className="text-xs text-primary/70 mt-1">
               {t("recent", { label: s.label })}
             </div>
           </div>
@@ -198,7 +198,7 @@ export default async function AdminActivityPage({
                     {log.tag}
                   </span>
                 </div>
-                <p className="text-xs text-primary/50 mt-0.5 truncate">
+                <p className="text-xs text-primary/70 mt-0.5 truncate">
                   {log.detail}
                 </p>
                 
@@ -212,7 +212,7 @@ export default async function AdminActivityPage({
             </div>
           ))}
           {logs.length === 0 && (
-            <p className="text-center text-primary/40 text-sm py-10">
+            <p className="text-center text-primary/70 text-sm py-10">
               {t("empty")}
             </p>
           )}

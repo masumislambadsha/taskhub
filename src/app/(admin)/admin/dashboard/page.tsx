@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -104,7 +104,7 @@ export default async function AdminDashboard() {
                   <p className="font-semibold text-primary text-sm truncate">
                     {u.name}
                   </p>
-                  <p className="text-xs text-primary/40 truncate">{u.email}</p>
+                  <p className="text-xs text-primary/70 truncate">{u.email}</p>
                 </div>
                 
                 <div className="flex flex-col items-end gap-1 shrink-0">
@@ -133,7 +133,7 @@ export default async function AdminDashboard() {
           {recentWithdrawals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2">
               <MdAccountBalanceWallet className="text-5xl text-primary/20 block mb-2 mx-auto" />
-              <p className="text-primary/40 text-sm">{t("none")}</p>
+              <p className="text-primary/70 text-sm">{t("none")}</p>
             </div>
           ) : (
             <div className="divide-y divide-primary/5">
@@ -151,7 +151,7 @@ export default async function AdminDashboard() {
                     <p className="font-semibold text-primary text-sm truncate">
                       {w.workerName}
                     </p>
-                    <p className="text-xs text-primary/40">
+                    <p className="text-xs text-primary/70">
                       {t("withdrawal", { coins: n(w.coinRequested), amount: n(w.amount) })}
                     </p>
                   </div>

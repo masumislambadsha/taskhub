@@ -100,7 +100,7 @@ export default function NotificationBell() {
             onWheel={(e) => e.stopPropagation()}
           >
             {!data?.length ? (
-              <p className="text-center text-primary/40 text-sm py-8">
+              <p className="text-center text-primary/70 text-sm py-8">
                 {t("none")}
               </p>
             ) : (
@@ -112,7 +112,7 @@ export default function NotificationBell() {
                   <p className="text-sm text-primary leading-snug">
                     {n.message}
                   </p>
-                  <p className="text-xs text-primary/40 mt-1">
+                  <p className="text-xs text-primary/70 mt-1">
                     {formatDistanceToNow(new Date(n.createdAt), {
                       addSuffix: true,
                       ...(locale === "bn" ? { locale: dateFnsBn } : {}),
