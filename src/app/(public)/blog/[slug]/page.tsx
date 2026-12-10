@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { posts, getPostBySlug } from "@/blog/posts";
-import { format } from "date-fns";
+import { getLocale, getTranslations } from "next-intl/server";
+import { posts, getPostBySlug, readMinutes } from "@/blog/posts";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import {
   MdArrowBack,
   MdArrowForward,
@@ -17,6 +19,8 @@ export default async function BlogArticlePage({
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) notFound();
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations("blog");
 
   const related = posts
     .filter((p) => p.slug !== slug)
@@ -34,7 +38,7 @@ export default async function BlogArticlePage({
         className="inline-flex items-center gap-2 text-sm font-semibold text-primary/60 hover:text-primary transition-colors mb-8"
       >
         <MdArrowBack />
-        All articles
+        {t("allArticles")}
       </Link>
 
       <div className="grid lg:grid-cols-3 gap-10 lg:gap-16">
@@ -43,9 +47,9 @@ export default async function BlogArticlePage({
             className={`relative h-56 md:h-80 rounded-3xl bg-linear-to-br ${post.gradientAccent} p-8 flex flex-col justify-between mb-8`}
           >
             <span className="self-start bg-white/20 backdrop-blur text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-              {post.tag}
+              {t(`tags.${post.tag}`)}
             </span>
-            <h1 className="font-headline text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight max-w-2xl">
+            <h1 lang="en" className="font-headline text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight max-w-2xl">
               {post.title}
             </h1>
           </div>
@@ -53,24 +57,23 @@ export default async function BlogArticlePage({
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-primary/40 pb-6 border-b border-primary/5 mb-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center font-bold text-secondary">
-                {post.author[0]}
+                T
               </div>
               <div>
-                <p className="font-semibold text-primary">{post.author}</p>
-                <p className="text-xs text-primary/40">{post.authorRole}</p>
+                <p className="font-semibold text-primary">{t("by")}</p>
               </div>
             </div>
             <span className="flex items-center gap-1.5 ml-auto">
               <MdCalendarMonth />
-              {format(new Date(post.date), "MMMM d, yyyy")}
+              {formatDate(post.date, locale, { dateStyle: "long" })}
             </span>
             <span className="flex items-center gap-1.5">
               <MdSchedule />
-              {post.readTime}
+              {t("readTime", { minutes: formatNumber(readMinutes(post), locale) })}
             </span>
           </div>
 
-          <div className="space-y-5">
+          <div lang="en" className="space-y-5">
             {post.body.map((paragraph) => (
               <p
                 key={paragraph.slice(0, 24)}
@@ -84,9 +87,9 @@ export default async function BlogArticlePage({
           {post.tips && post.tips.length > 0 && (
             <div className="mt-8 bg-secondary/5 border border-secondary/20 rounded-2xl p-6 md:p-8">
               <h3 className="font-headline font-bold text-primary mb-4">
-                Key takeaways
+                {t("keyTakeaways")}
               </h3>
-              <ul className="space-y-3">
+              <ul lang="en" className="space-y-3">
                 {post.tips.map((tip) => (
                   <li key={tip} className="flex items-start gap-3">
                     <span className="mt-1.5 w-2 h-2 rounded-full bg-secondary shrink-0" />
@@ -100,24 +103,24 @@ export default async function BlogArticlePage({
           <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-between items-center bg-primary rounded-2xl p-6 md:p-8">
             <div>
               <p className="font-headline font-bold text-white text-lg mb-1">
-                Ready to put this into practice?
+                {t("ctaTitle")}
               </p>
               <p className="text-white/60 text-sm">
-                Create a free TaskHub account and start today.
+                {t("ctaBody")}
               </p>
             </div>
             <Link
               href="/register"
               className="bg-secondary text-white px-6 py-3 rounded-xl font-bold text-sm hover:scale-95 transition-transform shrink-0"
             >
-              Get Started
+              {t("getStarted")}
             </Link>
           </div>
         </article>
 
         <aside className="lg:col-span-1">
           <h2 className="font-headline font-bold text-primary mb-5">
-            More to read
+            {t("moreToRead")}
           </h2>
           <div className="space-y-4">
             {related.map((p) => (
@@ -128,15 +131,15 @@ export default async function BlogArticlePage({
               >
                 <div className="flex items-center gap-2 text-[11px] text-primary/40 mb-2">
                   <span className="bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-semibold uppercase tracking-widest">
-                    {p.tag}
+                    {t(`tags.${p.tag}`)}
                   </span>
-                  <span>{format(new Date(p.date), "MMM d, yyyy")}</span>
+                  <span>{formatDate(p.date, locale)}</span>
                 </div>
-                <h3 className="font-semibold text-primary text-sm leading-snug mb-2 group-hover:text-secondary transition-colors">
+                <h3 lang="en" className="font-semibold text-primary text-sm leading-snug mb-2 group-hover:text-secondary transition-colors">
                   {p.title}
                 </h3>
                 <span className="flex items-center gap-1 text-xs font-bold text-primary group-hover:text-secondary">
-                  Read
+                  {t("read")}
                   <MdArrowForward className="text-sm" />
                 </span>
               </Link>

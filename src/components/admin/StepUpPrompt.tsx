@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useApiError } from "@/lib/use-api-error";
 
 type Retryable = InternalAxiosRequestConfig & { _stepUpRetried?: boolean };
 
@@ -16,6 +16,7 @@ type Retryable = InternalAxiosRequestConfig & { _stepUpRetried?: boolean };
  * verified, it sends the admin to the security page instead.
  */
 export default function StepUpPrompt() {
+  const errorText = useApiError();
   useEffect(() => {
     const id = axios.interceptors.response.use(
       (response) => response,
@@ -44,7 +45,7 @@ export default function StepUpPrompt() {
         try {
           await axios.post("/api/v1/admin/mfa/verify", { code: value });
         } catch (verifyError) {
-          toast.error(apiErrorMessage(verifyError, "Could not verify the code"));
+          toast.error(errorText(verifyError));
           return Promise.reject(error);
         }
         config._stepUpRetried = true;
@@ -52,6 +53,7 @@ export default function StepUpPrompt() {
       },
     );
     return () => axios.interceptors.response.eject(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return null;

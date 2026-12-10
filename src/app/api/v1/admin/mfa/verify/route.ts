@@ -33,15 +33,14 @@ export async function POST(req: NextRequest) {
   }
   if (!res.ok) {
     if (res.reason === "locked") {
-      return NextResponse.json(
-        { error: "Too many wrong codes. Try again later.", retryAfterSeconds: res.retryAfterSeconds },
-        { status: 429, headers: { "Retry-After": String(res.retryAfterSeconds ?? 900) } },
-      );
+      const locked = apiError("MFA_LOCKED", 429, { retryAfterSeconds: res.retryAfterSeconds });
+      locked.headers.set("Retry-After", String(res.retryAfterSeconds ?? 900));
+      return locked;
     }
     if (res.reason === "not_enrolled") {
       return NextResponse.json({ error: "Set up two-factor first", code: "MFA_SETUP_REQUIRED" }, { status: 403 });
     }
-    return NextResponse.json({ error: "That code is not right" }, { status: 401 });
+    return apiError("MFA_CODE_WRONG", 401);
   }
   if (res.usedRecoveryCode) {
     await recordAudit(auditContextFrom(req, { userId: subject.userId, role: subject.role }), {

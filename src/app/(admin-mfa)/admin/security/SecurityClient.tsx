@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { apiErrorMessage } from "@/lib/api-error";
+import { useApiError } from "@/lib/use-api-error";
 
 type State = { enrolled: boolean; verified: boolean; stepUpFresh: boolean };
 type Setup = { manualKey: string; qrDataUrl: string };
@@ -17,6 +17,7 @@ const button =
 
 export default function SecurityClient({ demo }: { demo: boolean }) {
   const router = useRouter();
+  const errorText = useApiError();
   const [state, setState] = useState<State | null>(null);
   const [setup, setSetup] = useState<Setup | null>(null);
   const [recovery, setRecovery] = useState<string[] | null>(null);
@@ -28,7 +29,8 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
     axios
       .get("/api/v1/admin/mfa/status")
       .then((r) => setState(r.data))
-      .catch((err) => toast.error(apiErrorMessage(err, "Could not load your security status")));
+      .catch((err) => toast.error(errorText(err)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo]);
 
   if (demo) {
@@ -49,7 +51,7 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
     try {
       await fn();
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Something went wrong"));
+      toast.error(errorText(err));
     } finally {
       setBusy(false);
     }
