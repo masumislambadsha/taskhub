@@ -170,8 +170,9 @@ function stripThinking(text: string): string {
 export function extractCitations(text: string, documentTitles: string[]): { text: string; citations: Array<Record<string, unknown>> } {
   const seen = new Set<number>();
   const cleaned = text
-    .replace(/\s*\[(\d+(?:\s*,\s*\d+)*)\]/g, (whole, nums: string) => {
-      const valid = nums.split(",").map((n) => Number(n.trim())).filter((n) => n >= 1 && n <= documentTitles.length);
+    // gpt-oss writes full-width brackets (【1】) as often as [1]; both count.
+    .replace(/\s*[\[【［](\d+(?:\s*[,，]\s*\d+)*)[\]】］]/g, (whole, nums: string) => {
+      const valid = nums.split(/[,，]/).map((n) => Number(n.trim())).filter((n) => n >= 1 && n <= documentTitles.length);
       if (valid.length === 0) return whole;
       for (const n of valid) seen.add(n);
       return "";

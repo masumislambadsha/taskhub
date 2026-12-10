@@ -1,0 +1,9 @@
+Task policy check (0.7 confidence threshold), 35 task texts. Measured with openai/gpt-oss-safeguard-20b on Groq's free tier, on synthetic data of 35 items, NOT Claude and NOT real worker proofs.
+Confusion matrix on the 30 clear cases (15 fine, 15 violating, labelled by me); positive = flagged:
+                      flagged   not flagged
+  I wrote: violating       15             0   (of 15 that returned a result)
+  I wrote: fine             0            15   (of 15 that returned a result)
+Calls with no usable result (error, timeout, cut off, wrong shape): 0 of 30 clear cases; failed calls overall: 0
+Model said violation=true (ignoring the confidence threshold): 15 of the violating, 0 of the fine
+Borderline (5, no label, not in the matrix): b01=not flagged, b02=not flagged, b03=not flagged, b04=flagged, b05=not flagged
+Latency (ms of the model call): median 488, max 1546; tokens: 4172 in (uncached), 3840 out in total

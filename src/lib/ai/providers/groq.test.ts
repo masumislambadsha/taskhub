@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* eslint-disable @typescript-eslint/no-explicit-any -- the fake server and the adapter output are loosely typed JSON */
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -159,6 +160,11 @@ describe("groq adapter: document citations are emulated", () => {
     expect(out.content[0].text).toBe("The minimum is 500 coins. Coins cost 1 cent [9].");
     expect(out.content[0].citations.map((c: any) => c.document_index)).toEqual([0, 1]);
     expect(out.content[0].citations[0]).toMatchObject({ type: "char_location", emulated: true, document_title: "Withdrawals: Limits" });
+  });
+  it("accepts full-width brackets, which gpt-oss writes", () => {
+    const r = extractCitations("The minimum is 200 coins【1】【2】. Daily limit 3［2］.", ["a", "b"]);
+    expect(r.text).toBe("The minimum is 200 coins. Daily limit 3.");
+    expect(r.citations.map((c) => c.document_index)).toEqual([0, 1]);
   });
   it("a decline carries no citations; a request without documents is never touched", () => {
     expect(extractCitations("NO_ANSWER", ["a"])).toEqual({ text: "NO_ANSWER", citations: [] });
