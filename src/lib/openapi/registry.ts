@@ -149,6 +149,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/external/submissions/{id}/reject": { tag: "External API", summary: "Reject a pending submission", auth: "apiKey", body: rejectBody, idempotent: true, notes: "Scope submissions:review. The reward is held for the dispute window, so the worker can appeal." },
   // ---- help
   "POST /api/v1/help/ask": { tag: "Help", summary: "Ask the help assistant", auth: "session", body: ask, notes: "Answers only from the help articles, with citations, or says it does not know. 20 per user per day." },
+  "POST /api/v1/help/stream": { tag: "Help", summary: "Ask the help assistant, streamed", auth: "session", body: ask, notes: "The same as /api/v1/help/ask (same checks, same 20 a day, same statuses before the stream opens), answered as Server-Sent Events: `delta` (text), `reset`, `citations`, `done` (final text, declined flag, usage) or `error` (a code). The text in `done` is the final answer; replace what was shown with it." },
   "POST /api/v1/help/feedback": { tag: "Help", summary: "Thumbs up or down on an answer", auth: "session", body: feedback },
   "POST /api/v1/help/ticket": { tag: "Help", summary: "Contact support with your chat attached", auth: "session", body: ticket },
   // ---- misc
