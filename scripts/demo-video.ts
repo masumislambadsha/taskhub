@@ -256,6 +256,7 @@ async function main(): Promise<void> {
       await expect(option, "category option Social Media not found").toBeVisible();
       await tour.click(option);
       await expect(page.getByRole("button", { name: "Social Media" }), "category was not selected").toBeVisible();
+      await tour.say();
       // Deadline: pick a day a week from now in the calendar popover (typing the digits does not set the form value).
       const dueLabel = new Date(Date.now() + 7 * 86400000).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       await tour.click(page.locator("[class*=date-input-group__suffix] button").first());

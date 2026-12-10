@@ -33,6 +33,7 @@ export const SCENES: VideoScene[] = [
       "Buyer dashboard: the coin balance before posting",
       "Filling in the real task form",
       "Choosing a category from the dropdown",
+      "Picking a deadline, the devices, the number of workers and the reward",
       "Posting the task: the coins are held in escrow",
       "The task is live and the buyer's balance has dropped",
     ],
