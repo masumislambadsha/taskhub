@@ -17,7 +17,7 @@ export default function RiskReasons({ withdrawal }: { withdrawal: IWithdrawal })
   const t = useTranslations("adminWithdrawals");
   const locale = useLocale() as Locale;
   const flags = withdrawal.riskFlags ?? [];
-  if (!flags.length) return <p className="mt-1 text-[11px] text-primary/40">{t("noRiskFlags")}</p>;
+  if (!flags.length) return <p className="mt-1 text-[11px] text-primary/70">{t("noRiskFlags")}</p>;
   return (
     <div className="mt-1 space-y-0.5 max-w-[260px]">
       <p className="text-[11px] font-semibold text-primary/70">{t("riskScore", { score: formatNumber(withdrawal.riskScore ?? 0, locale) })}</p>

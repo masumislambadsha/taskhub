@@ -41,7 +41,7 @@ const Divider = ({ label = "or" }: { label?: string }) => (
       <div className="w-full border-t border-primary/10" />
     </div>
     <div className="relative flex justify-center">
-      <span className="bg-white px-3 text-xs text-primary/40">{label}</span>
+      <span className="bg-white px-3 text-xs text-primary/70">{label}</span>
     </div>
   </div>
 );
@@ -107,7 +107,7 @@ function RegisterForm() {
           <h1 className="font-headline text-2xl font-bold text-primary mb-2">
             {t("join")}
           </h1>
-          <p className="text-primary/60 text-sm mb-8">
+          <p className="text-primary/70 text-sm mb-8">
             {t("howUse")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -123,7 +123,7 @@ function RegisterForm() {
               >
                 <MdCategory className="text-secondary text-xl" />
                 <div className="font-bold text-primary">{t(r)}</div>
-                <div className="text-xs text-primary/50 mt-1">
+                <div className="text-xs text-primary/70 mt-1">
                   {r === "worker" ? t("workerDesc") : t("buyerDesc")}
                 </div>
               </button>
@@ -141,7 +141,7 @@ function RegisterForm() {
             {t("google")}
           </button>
 
-          <p className="text-center text-sm text-primary/60 mt-5">
+          <p className="text-center text-sm text-primary/70 mt-5">
             {t("haveAccount")}{" "}
             <Link
               href="/login"
@@ -161,14 +161,14 @@ function RegisterForm() {
         <button
           type="button"
           onClick={() => setStep(1)}
-          className="flex items-center gap-1 text-sm text-primary/50 hover:text-primary mb-6"
+          className="flex items-center gap-1 text-sm text-primary/70 hover:text-primary mb-6"
         >
           <MdArrowBack className="text-xl" /> {t("back")}
         </button>
         <h1 className="font-headline text-2xl font-bold text-primary mb-1">
           {t("create")}
         </h1>
-        <p className="text-primary/60 text-sm mb-6">
+        <p className="text-primary/70 text-sm mb-6">
           {t("signingUpAs")}{" "}
           <span className="font-semibold text-secondary">
             {t(role === "buyer" ? "buyer" : "worker")}
@@ -186,10 +186,10 @@ function RegisterForm() {
 
         <Divider label={t("orFill")} />
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-primary mb-2">
-              {t("photo")} <span className="text-primary/40">({t("optional")})</span>
+              {t("photo")} <span className="text-primary/70">({t("optional")})</span>
             </label>
             <div className="flex items-center gap-4">
               <div className="relative w-20 h-20 rounded-full border-2 border-dashed border-primary/20 bg-background flex items-center justify-center overflow-hidden shrink-0">
@@ -204,7 +204,7 @@ function RegisterForm() {
                   <MdAddAPhoto className="text-primary/30 text-3xl" />
                 )}
               </div>
-              <p className="flex-1 text-xs text-primary/50">
+              <p className="flex-1 text-xs text-primary/70">
                 {t("photoHint")}
               </p>
             </div>
@@ -265,7 +265,7 @@ function RegisterForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
               >
                 {showPassword ? (
                   <MdVisibilityOff className="text-xl" />
@@ -295,7 +295,7 @@ function RegisterForm() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
               >
                 {showConfirmPassword ? (
                   <MdVisibilityOff className="text-xl" />
@@ -320,7 +320,7 @@ function RegisterForm() {
           </button>
         </form>
 
-        <p className="text-center text-sm text-primary/60 mt-5">
+        <p className="text-center text-sm text-primary/70 mt-5">
           {t("haveAccount")}{" "}
           <Link
             href="/login"

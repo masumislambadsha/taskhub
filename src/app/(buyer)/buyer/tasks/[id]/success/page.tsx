@@ -34,7 +34,7 @@ export default function TaskSuccessPage() {
         <h1 className="font-headline text-4xl md:text-5xl font-extrabold text-primary mb-3 tracking-tight">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-base max-w-xl leading-relaxed">
+        <p className="text-primary/70 text-base max-w-xl leading-relaxed">
           {t("subtitle")}
         </p>
       </div>
@@ -53,7 +53,7 @@ export default function TaskSuccessPage() {
             </h2>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-primary/40 mb-1">
+                <p className="text-[10px] uppercase tracking-wider text-primary/70 mb-1">
                   {t("status")}
                 </p>
                 <div className="flex items-center gap-2 text-secondary font-semibold text-sm">
@@ -62,7 +62,7 @@ export default function TaskSuccessPage() {
                 </div>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-primary/40 mb-1">
+                <p className="text-[10px] uppercase tracking-wider text-primary/70 mb-1">
                   {t("category")}
                 </p>
                 <p className="text-primary font-semibold text-sm">
@@ -76,14 +76,14 @@ export default function TaskSuccessPage() {
         
         <div className="bg-primary text-white p-8 rounded-xl flex flex-col justify-between shadow-xl">
           <div>
-            <span className="text-xs uppercase tracking-widest text-white/50 font-medium mb-6 block">
+            <span className="text-xs uppercase tracking-widest text-white/70 font-medium mb-6 block">
               {t("budget")}
             </span>
             <div className="mb-1">
               <span className="text-4xl font-headline font-extrabold">
                 {task ? n(task.payableAmount) : "—"}
               </span>
-              <span className="text-white/60 text-sm ml-1">{t("perWorker")}</span>
+              <span className="text-white/70 text-sm ml-1">{t("perWorker")}</span>
             </div>
           </div>
           <div className="pt-6 border-t border-white/10">
@@ -115,19 +115,19 @@ export default function TaskSuccessPage() {
                 <p className="font-bold text-primary text-sm">
                   {t("reviewTitle")}
                 </p>
-                <p className="text-xs text-primary/50 mt-0.5">
+                <p className="text-xs text-primary/70 mt-0.5">
                   {t("reviewBody")}
                 </p>
               </div>
             </div>
             <div className="flex gap-4">
-              <div className="shrink-0 w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center text-primary/40"> <MdRateReview className="text-lg text-secondary" />
+              <div className="shrink-0 w-10 h-10 rounded-full bg-primary/5 flex items-center justify-center text-primary/70"> <MdRateReview className="text-lg text-secondary" />
               </div>
               <div>
                 <p className="font-bold text-primary text-sm">
                   {t("approveTitle")}
                 </p>
-                <p className="text-xs text-primary/50 mt-0.5">
+                <p className="text-xs text-primary/70 mt-0.5">
                   {t("approveBody")}
                 </p>
               </div>

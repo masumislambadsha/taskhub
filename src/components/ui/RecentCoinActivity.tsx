@@ -45,13 +45,13 @@ export default function RecentCoinActivity({ limit = 8 }: { limit?: number }) {
       </h2>
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm mt-3 divide-y divide-primary/5">
         {isLoading ? (
-          <p className="p-5 text-sm text-primary/40">{t("loading")}</p>
+          <p className="p-5 text-sm text-primary/70">{t("loading")}</p>
         ) : isError ? (
-          <p className="p-5 text-sm text-primary/40">
+          <p className="p-5 text-sm text-primary/70">
             {t("error")}
           </p>
         ) : !data || data.length === 0 ? (
-          <p className="p-5 text-sm text-primary/40">{t("none")}</p>
+          <p className="p-5 text-sm text-primary/70">{t("none")}</p>
         ) : (
           data.map((item) => {
             const ref = reference(item, t);
@@ -65,7 +65,7 @@ export default function RecentCoinActivity({ limit = 8 }: { limit?: number }) {
                   <p className="text-sm font-semibold text-primary truncate">
                     {t.has(`types.${item.type}`) ? t(`types.${item.type}`) : t("types.other")}
                   </p>
-                  <p className="text-xs text-primary/40">
+                  <p className="text-xs text-primary/70">
                     {formatDate(item.createdAt, locale)}
                     {ref ? ` · ${ref}` : ""}
                   </p>

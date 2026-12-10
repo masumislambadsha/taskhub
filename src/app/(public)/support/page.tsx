@@ -89,7 +89,7 @@ export default function SupportPage() {
         <div className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-secondary/20 text-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
+          <span className="inline-block bg-secondary/20 text-mint px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded mb-5">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
@@ -97,7 +97,7 @@ export default function SupportPage() {
             <br />
             <span className="text-secondary">{t("titleB")}</span>
           </h1>
-          <p className="text-white/50 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function SupportPage() {
               </div>
               <div>
                 <p className="font-bold text-primary text-sm">{t(`info.${c.key}.label`)}</p>
-                <p className="text-[11px] text-primary/40 mt-0.5">{t(`info.${c.key}.value`)}</p>
+                <p className="text-[11px] text-primary/70 mt-0.5">{t(`info.${c.key}.value`)}</p>
               </div>
             </div>
           ))}
@@ -145,7 +145,7 @@ export default function SupportPage() {
                 </div>
                 <div>
                   <p className="font-bold text-primary text-sm">{t(`categories.${c.key}.label`)}</p>
-                  <p className="text-[11px] text-primary/40 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-primary/70 mt-0.5 leading-snug">
                     {t(`categories.${c.key}.desc`)}
                   </p>
                 </div>
@@ -199,7 +199,7 @@ export default function SupportPage() {
               </button>
               {open === i && (
                 <div className="px-7 pb-6 border-t border-primary/5">
-                  <p className="text-primary/60 text-xs sm:text-sm leading-relaxed pt-4">
+                  <p className="text-primary/70 text-xs sm:text-sm leading-relaxed pt-4">
                     {t(`faqs.${key}.a`, { starter: formatNumber(WORKER_INITIAL_COINS, locale) })}
                   </p>
                 </div>
@@ -227,7 +227,7 @@ export default function SupportPage() {
               <div className="bg-green-50 border border-green-200 rounded-2xl p-10 text-center">
                 <MdCheckCircle className="text-secondary text-3xl" />
                 <p className="font-bold text-primary mb-1">{tc("sentTitle")}</p>
-                <p className="text-sm text-primary/60">
+                <p className="text-sm text-primary/70">
                   {t("sentBody")}
                 </p>
                 <button
@@ -242,6 +242,7 @@ export default function SupportPage() {
               </div>
             ) : (
               <form
+                method="post"
                 onSubmit={handleSubmit(onSend)}
                 noValidate
                 className="bg-white rounded-2xl border border-primary/5 shadow-sm p-7 space-y-5"
@@ -250,7 +251,7 @@ export default function SupportPage() {
                   <div>
                     <label
                       htmlFor="support-name"
-                      className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2"
+                      className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2"
                     >
                       {t("name")}
                     </label>
@@ -270,7 +271,7 @@ export default function SupportPage() {
                   <div>
                     <label
                       htmlFor="support-email"
-                      className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2"
+                      className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2"
                     >
                       {t("email")}
                     </label>
@@ -291,7 +292,7 @@ export default function SupportPage() {
                 <div>
                   <label
                     htmlFor="support-subject"
-                    className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2"
+                    className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2"
                   >
                     {t("category")}
                   </label>
@@ -316,7 +317,7 @@ export default function SupportPage() {
                 <div>
                   <label
                     htmlFor="support-message"
-                    className="block text-[10px] font-bold uppercase tracking-widest text-primary/50 mb-2"
+                    className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2"
                   >
                     {tc("message")}
                   </label>
@@ -355,7 +356,7 @@ export default function SupportPage() {
               <p className="font-bold text-primary mb-2 text-lg">
                 {t("before")}
               </p>
-              <p className="text-xs sm:text-sm text-primary/60 leading-relaxed">
+              <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
                 {t("beforeBody")}
               </p>
               <Link
@@ -373,7 +374,7 @@ export default function SupportPage() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="flex items-center gap-3 text-sm text-primary/60 hover:text-primary transition-colors group"
+                  className="flex items-center gap-3 text-sm text-primary/70 hover:text-primary transition-colors group"
                 >
                   <MdCategory className="text-secondary text-xl" />
                   {t(`usefulLinks.${l.key}`)}
@@ -385,7 +386,7 @@ export default function SupportPage() {
             <div className="bg-primary rounded-2xl p-6">
               <MdSchedule className="text-secondary text-2xl" />
               <p className="font-bold text-white text-sm mb-1">{t("responseTitle")}</p>
-              <p className="text-white/50 text-xs sm:text-sm leading-relaxed">
+              <p className="text-white/70 text-xs sm:text-sm leading-relaxed">
                 {t("responseBody")}
               </p>
             </div>

@@ -78,7 +78,7 @@ export function SkeletonTable({
               ).map((h, i) => (
                 <th key={i} className="text-left px-6 py-3">
                   {headers ? (
-                    <span className="text-xs font-bold uppercase tracking-wider text-primary/50">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary/70">
                       {h}
                     </span>
                   ) : (
@@ -255,7 +255,7 @@ export function SkeletonAdminWithdrawalsPage({ rows = 5 }: { rows?: number }) {
                 ].map((h) => (
                   <th
                     key={h}
-                    className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                    className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                   >
                     {h}
                   </th>

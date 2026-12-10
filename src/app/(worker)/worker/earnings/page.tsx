@@ -90,7 +90,7 @@ export default async function WorkerEarningsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -100,7 +100,7 @@ export default async function WorkerEarningsPage() {
         <div className="bg-primary text-white p-4 sm:p-6 rounded-xl shadow-sm relative overflow-hidden flex flex-col justify-between min-h-40">
           <div className="absolute -right-8 -top-8 w-48 h-48 bg-secondary/20 rounded-full blur-3xl" />
           <div className="z-10">
-            <span className="text-[10px] uppercase tracking-widest text-white/60 font-bold">
+            <span className="text-[10px] uppercase tracking-widest text-white/70 font-bold">
               {t("available")}
             </span>
             <div className="mt-3 flex items-baseline gap-1.5">
@@ -109,7 +109,7 @@ export default async function WorkerEarningsPage() {
               </h4>
               <span className="text-sm opacity-60">{t("coins")}</span>
             </div>
-            <p className="text-white/50 text-xs mt-1">
+            <p className="text-white/70 text-xs mt-1">
               ≈ ${n(coinsToUsdWithdraw(availableCoins))}
             </p>
           </div>
@@ -131,9 +131,9 @@ export default async function WorkerEarningsPage() {
               <h4 className="text-4xl font-headline font-bold text-primary">
                 {n(pendingCoins)}
               </h4>
-              <span className="text-sm text-primary/40">{t("coins")}</span>
+              <span className="text-sm text-primary/70">{t("coins")}</span>
             </div>
-            <p className="text-xs text-primary/40 mt-1 italic">
+            <p className="text-xs text-primary/70 mt-1 italic">
               {t("fromPending")}
             </p>
           </div>
@@ -152,7 +152,7 @@ export default async function WorkerEarningsPage() {
               <h4 className="text-4xl font-headline font-bold text-amber-900">
                 {n(totalEarned)}
               </h4>
-              <span className="text-sm text-amber-600/60">{t("coins")}</span>
+              <span className="text-sm text-amber-700/60">{t("coins")}</span>
             </div>
             <div className="mt-3 h-1 bg-amber-200 rounded-full overflow-hidden">
               <div
@@ -176,13 +176,13 @@ export default async function WorkerEarningsPage() {
           <h2 className="font-headline text-xl font-bold text-primary">
             {t("history")}
           </h2>
-          <p className="text-primary/50 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {t("historyBody")}
           </p>
         </div>
 
         {transactions.length === 0 ? (
-          <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-10 text-center text-primary/40 text-sm">
+          <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-10 text-center text-primary/70 text-sm">
             {t("none")}
           </div>
         ) : (
@@ -211,7 +211,7 @@ export default async function WorkerEarningsPage() {
                       <h5 className="font-bold text-primary text-sm truncate">
                         {tx.title}
                       </h5>
-                      <p className="text-[10px] text-primary/40 uppercase tracking-wider mt-0.5">
+                      <p className="text-[10px] text-primary/70 uppercase tracking-wider mt-0.5">
                         {tx.ref}
                       </p>
                     </div>

@@ -34,7 +34,7 @@ export default function EmptyState({
       <Icon className="text-6xl text-primary/20 mb-4" />
       <h3 className="text-lg font-bold text-primary mb-2">{title}</h3>
       {description && (
-        <p className="text-primary/60 text-sm max-w-sm mb-6">{description}</p>
+        <p className="text-primary/70 text-sm max-w-sm mb-6">{description}</p>
       )}
       {action}
     </div>

@@ -133,7 +133,7 @@ export default function AdminTasksPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {tr("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {tr("subtitle")}
         </p>
       </div>
@@ -143,7 +143,7 @@ export default function AdminTasksPage() {
         <Dropdown>
            <Button
           variant="outline"
-          className="bg-white border-primary/10 text-primary/60 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
+          className="bg-white border-primary/10 text-primary/70 h-10 px-4 pr-8 justify-between font-medium shadow-sm"
         >
             {status ? ts(status) : tr("allStatus")}
           </Button>
@@ -180,7 +180,7 @@ export default function AdminTasksPage() {
               setStatus("");
               setPage(1);
             }}
-            className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/50 hover:text-primary transition-colors flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/70 hover:text-primary transition-colors flex items-center gap-1.5"
           >
             <MdClose className="text-sm" />
             {tr("clear")}
@@ -206,7 +206,7 @@ export default function AdminTasksPage() {
         ) : tasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <MdTaskAlt className="text-5xl text-primary/20" />
-            <p className="text-primary/40 text-sm">{tr("empty")}</p>
+            <p className="text-primary/70 text-sm">{tr("empty")}</p>
           </div>
         ) : (
           <div className="divide-y divide-primary/5">
@@ -225,7 +225,7 @@ export default function AdminTasksPage() {
                         <p className="font-semibold text-primary text-sm truncate">
                           {t.title}
                         </p>
-                        <p className="text-xs text-primary/40 mt-0.5">
+                        <p className="text-xs text-primary/70 mt-0.5">
                           {tr("by", {
                             name: t.buyerName,
                             date: formatDate(t.completionDate, locale),
@@ -309,18 +309,18 @@ export default function AdminTasksPage() {
                         )}
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                               {tr("buyer")}
                             </p>
                             <p className="text-primary font-medium text-sm truncate">
                               {t.buyerName}
                             </p>
-                            <p className="text-primary/40 text-xs truncate">
+                            <p className="text-primary/70 text-xs truncate">
                               {t.buyerEmail}
                             </p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                               {tr("reward")}
                             </p>
                             <p className="text-primary font-medium">
@@ -328,7 +328,7 @@ export default function AdminTasksPage() {
                             </p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                               {tr("workers")}
                             </p>
                             <p className="text-primary font-medium">
@@ -336,7 +336,7 @@ export default function AdminTasksPage() {
                             </p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                               {tr("deadline")}
                             </p>
                             <p className="text-primary font-medium">
@@ -345,7 +345,7 @@ export default function AdminTasksPage() {
                           </div>
                           {t.category && (
                             <div className="bg-white rounded-lg p-3 border border-primary/5">
-                              <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                              <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                                 {tr("category")}
                               </p>
                               <p className="text-primary font-medium">
@@ -354,7 +354,7 @@ export default function AdminTasksPage() {
                             </div>
                           )}
                           <div className="bg-white rounded-lg p-3 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-1">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-1">
                               {tr("created")}
                             </p>
                             <p className="text-primary font-medium">
@@ -364,7 +364,7 @@ export default function AdminTasksPage() {
                         </div>
                         {t.details && (
                           <div className="bg-white rounded-lg p-4 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-2">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-2">
                               {tr("detailsLabel")}
                             </p>
                             <p className="text-primary/80 text-sm leading-relaxed">
@@ -374,7 +374,7 @@ export default function AdminTasksPage() {
                         )}
                         {t.submissionInfo && (
                           <div className="bg-white rounded-lg p-4 border border-primary/5">
-                            <p className="text-primary/40 text-[10px] uppercase font-semibold mb-2">
+                            <p className="text-primary/70 text-[10px] uppercase font-semibold mb-2">
                               {tr("submissionInfo")}
                             </p>
                             <p className="text-primary/80 text-sm leading-relaxed">

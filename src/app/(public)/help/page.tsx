@@ -63,7 +63,7 @@ export default function HelpPage() {
   return (
     <main className="max-w-2xl mx-auto px-4 py-10 space-y-6 text-primary">
       <h1 className="font-headline text-3xl font-bold">{t("title")}</h1>
-      <p className="text-sm text-primary/60">
+      <p className="text-sm text-primary/70">
         {t("intro")}
       </p>
       <nav aria-label={t("articlesLabel")} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -107,7 +107,7 @@ export default function HelpPage() {
                 </p>
               )}
               {!turn.rated ? (
-                <p className="text-sm text-primary/60">
+                <p className="text-sm text-primary/70">
                   {t("helpful")}{" "}
                   <button className="underline mr-2" onClick={() => rate(i, true)}>
                     {t("yes")}
@@ -117,7 +117,7 @@ export default function HelpPage() {
                   </button>
                 </p>
               ) : (
-                <p className="text-sm text-primary/50">{t("thanks")}</p>
+                <p className="text-sm text-primary/70">{t("thanks")}</p>
               )}
             </section>
           ))}

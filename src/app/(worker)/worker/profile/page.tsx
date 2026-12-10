@@ -115,7 +115,7 @@ export default async function WorkerProfilePage() {
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(totalApproved)}
                 </h3>
-                <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
+                <p className="font-label uppercase text-[10px] tracking-widest text-white/70 mt-1">
                   {t("approvedTasks")}
                 </p>
               </div>
@@ -127,7 +127,7 @@ export default async function WorkerProfilePage() {
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(session!.user.coins)}
                 </h3>
-                <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
+                <p className="font-label uppercase text-[10px] tracking-widest text-white/70 mt-1">
                   {t("currentCoins")}
                 </p>
               </div>
@@ -139,7 +139,7 @@ export default async function WorkerProfilePage() {
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(coinsToUsdWithdraw(totalCoins))}
                 </h3>
-                <p className="font-label uppercase text-[10px] tracking-widest text-white/60 mt-1">
+                <p className="font-label uppercase text-[10px] tracking-widest text-white/70 mt-1">
                   {t("totalEarned")}
                 </p>
               </div>
@@ -219,7 +219,7 @@ export default async function WorkerProfilePage() {
           {recentTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 gap-3">
               <MdAssignmentTurnedIn className="text-primary/15 text-5xl" />
-              <p className="text-primary/40 text-sm">{t("noApproved")}</p>
+              <p className="text-primary/70 text-sm">{t("noApproved")}</p>
             </div>
           ) : (
             <div className="divide-y divide-primary/5">
@@ -238,7 +238,7 @@ export default async function WorkerProfilePage() {
                     <p className="text-sm font-semibold text-primary truncate">
                       {s.taskTitle}
                     </p>
-                    <p className="text-xs text-primary/40 mt-0.5">
+                    <p className="text-xs text-primary/70 mt-0.5">
                       {t("by", { name: s.taskBuyerName })} · {formatDate(s.updatedAt as Date, locale)}
                     </p>
                   </div>
