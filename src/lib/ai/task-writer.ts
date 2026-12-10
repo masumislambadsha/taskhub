@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { TASK_CATEGORIES } from "@/lib/constants";
@@ -140,11 +141,6 @@ export type TaskWriterOutcome =
   | { status: "policy"; policyIssue: string }
   | { status: "draft"; draft: TaskDraft };
 
-let sharedClient: Anthropic | null = null;
-function defaultClient(): Pick<Anthropic, "messages"> | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  return (sharedClient ??= new Anthropic());
-}
 
 /**
  * Turns a buyer's rough idea into an editable draft. Nothing is posted: the
@@ -153,7 +149,7 @@ function defaultClient(): Pick<Anthropic, "messages"> | null {
  */
 export async function writeTaskDraft(userId: string, ideaRaw: string, deps: TaskWriterDeps = {}): Promise<TaskWriterOutcome> {
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client) return { status: "disabled" };
   const idea = ideaRaw.trim().slice(0, IDEA_MAX_CHARS);
   if (!idea) return { status: "failed", reason: "empty idea" };
