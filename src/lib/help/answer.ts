@@ -10,6 +10,7 @@ import { budgetExhausted, estimateCostUsd } from "@/lib/ai/budget";
 import { retrieve, type RetrievedChunk } from "./retrieve";
 import { anchorOf } from "./render";
 import { langOfText } from "./lang";
+import type { ErrorCode } from "@/lib/error-codes";
 
 const log = logger.child({ module: "help-bot" });
 
@@ -65,6 +66,24 @@ export interface HelpDeps {
   now?: Date;
 }
 
+export type HelpUsage = { inputTokens: number; outputTokens: number; cacheReadTokens: number };
+
+/** What the streaming route sends, one SSE event each. `reset` clears text that was shown before the model asked for a tool. */
+export type HelpStreamEvent =
+  | { type: "delta"; text: string }
+  | { type: "reset" }
+  | { type: "citations"; citations: Citation[] }
+  | { type: "done"; text: string; declined: boolean; usage: HelpUsage }
+  | { type: "error"; code: ErrorCode };
+
+export interface HelpStreamOptions {
+  /** The client's own abort (a disconnect). It aborts the request to the model. */
+  signal?: AbortSignal;
+  /** Overall limit for the whole stream. Defaults to HELP_STREAM_TIMEOUT_MS, then 60 s. */
+  timeoutMs?: number;
+}
+export const DEFAULT_HELP_STREAM_TIMEOUT_MS = 60_000;
+
 
 /** Read-only tools. The signed-in user's ID is bound here; the model never chooses whose data to read. */
 export const TOOLS = [
@@ -113,24 +132,50 @@ function collectCitations(content: Array<{ type: string; citations?: Array<{ doc
   return [...seen.values()];
 }
 
+/** Everything the checks and retrieval leave, ready to be sent to the model. Streaming and non-streaming answers both start here. */
+export interface ReadyHelp {
+  userId: string;
+  question: string;
+  model: string;
+  client: Pick<Anthropic, "messages">;
+  chunks: RetrievedChunk[];
+  now?: Date;
+}
+export type PreparedHelp = { status: "early"; outcome: HelpOutcome } | { status: "ready"; ready: ReadyHelp };
+
 /**
- * Answers a question from the help articles, with citations. Nothing is sent to the
- * model when retrieval finds nothing (it declines on its own). The model may only
- * read the signed-in user's own withdrawal and submission status; no tool moves money.
+ * The part both the plain and the streaming answer share, in this order: configured? question not empty? daily budget?
+ * per-user limit? retrieval (nothing found is a decline and nothing is sent to the model).
  */
-export async function answerQuestion(userId: string, questionRaw: string, deps: HelpDeps = {}): Promise<HelpOutcome> {
+export async function prepareHelp(userId: string, questionRaw: string, deps: HelpDeps = {}): Promise<PreparedHelp> {
   const model = process.env.AI_MODEL;
   const client = deps.client ?? defaultAiClient();
-  if (!model || !client) return { status: "disabled" };
+  if (!model || !client) return { status: "early", outcome: { status: "disabled" } };
   const question = questionRaw.trim().slice(0, QUESTION_MAX_CHARS);
-  if (!question) return { status: "failed", reason: "empty question" };
-  if (await budgetExhausted(deps.now)) return { status: "budget" };
+  if (!question) return { status: "early", outcome: { status: "failed", reason: "empty question" } };
+  if (await budgetExhausted(deps.now)) return { status: "early", outcome: { status: "budget" } };
   const limit = await consumeAi("help", userId);
-  if (!limit.ok) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds };
+  if (!limit.ok) return { status: "early", outcome: { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds } };
 
   const chunks = await (deps.retrieveFn ?? retrieve)(question, 5);
-  if (chunks.length === 0) return { status: "answer", text: declineTextFor(question), citations: [], declined: true };
+  if (chunks.length === 0) return { status: "early", outcome: { status: "answer", text: declineTextFor(question), citations: [], declined: true } };
+  return { status: "ready", ready: { userId, question, model, client, chunks, now: deps.now } };
+}
 
+type ModelMessage = {
+  content: Array<{ type: string; text?: string; id?: string; name?: string; citations?: Array<{ document_index?: number }> | null }>;
+  stop_reason: string | null;
+  usage?: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number };
+};
+type CallModel = (params: Record<string, unknown>) => Promise<ModelMessage>;
+type Conversed = { status: "failed"; reason: string } | { status: "answer"; text: string; citations: Citation[]; declined: boolean; usage: HelpUsage };
+
+/**
+ * The model conversation: the prompt, the tool loop (read-only tools, at most 3 rounds), the grounding check and the
+ * one `ai_usage` row. Only how a model turn is fetched differs between plain and streaming (`callModel`).
+ */
+async function converse(ready: ReadyHelp, callModel: CallModel): Promise<Conversed> {
+  const { userId, question, model, chunks } = ready;
   const documents = chunks.map((c) => ({
     type: "document" as const,
     source: { type: "text" as const, media_type: "text/plain" as const, data: c.text },
@@ -142,20 +187,20 @@ export async function answerQuestion(userId: string, questionRaw: string, deps: 
   ];
 
   const started = Date.now();
-  const usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
+  const usage: HelpUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   let text = "";
   let citations: Citation[] = [];
   let usedTool = false;
   try {
     for (let turn = 0; turn <= MAX_TOOL_TURNS; turn++) {
-      const response = await client.messages.create({
+      const response = await callModel({
         model,
         max_tokens: 1500,
         output_config: { effort: "low" },
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
         tools: TOOLS,
         messages,
-      } as never);
+      });
       usage.inputTokens += response.usage?.input_tokens ?? 0;
       usage.outputTokens += response.usage?.output_tokens ?? 0;
       usage.cacheReadTokens += response.usage?.cache_read_input_tokens ?? 0;
@@ -164,14 +209,14 @@ export async function answerQuestion(userId: string, questionRaw: string, deps: 
         const results = [];
         usedTool = true;
         for (const block of response.content) {
-          if (block.type === "tool_use") results.push({ type: "tool_result", tool_use_id: block.id, content: await runTool(block.name, userId) });
+          if (block.type === "tool_use") results.push({ type: "tool_result", tool_use_id: block.id, content: await runTool(String(block.name), userId) });
         }
         messages.push({ role: "assistant", content: response.content }, { role: "user", content: results });
         continue;
       }
       if (response.stop_reason !== "end_turn") return { status: "failed", reason: `stopped: ${response.stop_reason}` };
-      text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
-      citations = collectCitations(response.content as never, chunks);
+      text = response.content.flatMap((b) => (b.type === "text" ? [b.text ?? ""] : [])).join("").trim();
+      citations = collectCitations(response.content, chunks);
       break;
     }
   } catch (err) {
@@ -188,8 +233,144 @@ export async function answerQuestion(userId: string, questionRaw: string, deps: 
     ms: Date.now() - started,
     costUsd: estimateCostUsd(usage),
     verdict: declined ? "declined" : "answered",
-    createdAt: deps.now ?? new Date(),
+    createdAt: ready.now ?? new Date(),
   });
-  if (declined) return { status: "answer", text: declineTextFor(question), citations: [], declined: true };
-  return { status: "answer", text, citations, declined: false };
+  if (declined) return { status: "answer", text: declineTextFor(question), citations: [], declined: true, usage };
+  return { status: "answer", text, citations, declined: false, usage };
+}
+
+/**
+ * Answers a question from the help articles, with citations. Nothing is sent to the model when
+ * retrieval finds nothing (it declines on its own). The model may only read the signed-in user's
+ * own withdrawal and submission status; no tool moves money.
+ */
+export async function answerQuestion(userId: string, questionRaw: string, deps: HelpDeps = {}): Promise<HelpOutcome> {
+  const prep = await prepareHelp(userId, questionRaw, deps);
+  if (prep.status === "early") return prep.outcome;
+  const out = await converse(prep.ready, (params) => prep.ready.client.messages.create(params as never) as unknown as Promise<ModelMessage>);
+  if (out.status === "failed") return out;
+  return { status: "answer", text: out.text, citations: out.citations, declined: out.declined };
+}
+
+/** Where the streamed answer may start showing: not while it could still turn out to be the NO_ANSWER marker. */
+function holdsBack(textSoFar: string): "wait" | "suppress" | "show" {
+  const head = textSoFar.trimStart();
+  if (head.startsWith(NO_ANSWER_MARKER)) return "suppress";
+  if (head.length < NO_ANSWER_MARKER.length && NO_ANSWER_MARKER.startsWith(head)) return "wait";
+  return "show";
+}
+
+function overallTimeoutMs(opts: HelpStreamOptions): number {
+  const env = Number(process.env.HELP_STREAM_TIMEOUT_MS);
+  return opts.timeoutMs ?? (Number.isFinite(env) && env > 0 ? env : DEFAULT_HELP_STREAM_TIMEOUT_MS);
+}
+
+/**
+ * The streaming answer, as events. It runs the same `converse` as `answerQuestion` (same checks, tools, grounding
+ * rule, language rule and single `ai_usage` row) and only changes how each model turn is fetched: `messages.stream`,
+ * with the text deltas passed on as they arrive.
+ *
+ * - The text is shown while it arrives, except that an answer that starts like the NO_ANSWER marker is held back. An
+ *   answer that turns out ungrounded (no citations, no tool) cannot be known earlier, so `done.text` is always the
+ *   final text and the client replaces what it showed with it (for a decline: the fixed decline sentence).
+ * - A model turn that ends in a tool call sends `reset` first if it had already shown text.
+ * - A client abort or the overall timeout aborts the request to the model. Nothing is recorded for a stream that
+ *   did not finish (the same as a failed plain answer), so a full answer's usage is never recorded twice.
+ * - Every path ends with `done` or `error`; the generator never ends silently, except when the client itself went away.
+ */
+export async function* streamHelpAnswer(prep: PreparedHelp, opts: HelpStreamOptions = {}): AsyncGenerator<HelpStreamEvent> {
+  const noUsage: HelpUsage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
+  if (prep.status === "early") {
+    const o = prep.outcome;
+    if (o.status === "answer") {
+      yield { type: "delta", text: o.text };
+      yield { type: "citations", citations: [] };
+      yield { type: "done", text: o.text, declined: o.declined, usage: noUsage };
+    } else yield { type: "error", code: o.status === "disabled" || o.status === "budget" ? "AI_UNAVAILABLE" : o.status === "rate_limited" ? "RATE_LIMITED" : "AI_FAILED" };
+    return;
+  }
+
+  const ac = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ac.abort();
+  }, overallTimeoutMs(opts));
+  const onClientAbort = () => ac.abort();
+  if (opts.signal?.aborted) ac.abort();
+  else opts.signal?.addEventListener("abort", onClientAbort, { once: true });
+
+  const queue: HelpStreamEvent[] = [];
+  let finished = false;
+  const waker: { fn: (() => void) | null } = { fn: null };
+  const push = (e: HelpStreamEvent) => {
+    queue.push(e);
+    waker.fn?.();
+  };
+
+  const { ready } = prep;
+  async function streamTurn(params: Record<string, unknown>): Promise<ModelMessage> {
+    const stream = ready.client.messages.stream(params as never, { signal: ac.signal });
+    let shown = "";
+    let gate: "wait" | "suppress" | "show" = "wait";
+    let sent = false;
+    let toolTurn = false;
+    for await (const ev of stream as AsyncIterable<{ type: string; content_block?: { type: string }; delta?: { type: string; text?: string } }>) {
+      if (ev.type === "content_block_start" && ev.content_block?.type === "tool_use" && !toolTurn) {
+        toolTurn = true;
+        if (sent) push({ type: "reset" });
+        sent = false;
+      } else if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta" && ev.delta.text && !toolTurn) {
+        shown += ev.delta.text;
+        if (gate !== "show") gate = holdsBack(shown);
+        if (gate === "show") {
+          push({ type: "delta", text: sent ? ev.delta.text : shown.trimStart() });
+          sent = true;
+        }
+      }
+    }
+    return (await stream.finalMessage()) as unknown as ModelMessage;
+  }
+
+  const work = (async () => {
+    try {
+      const out = await converse(ready, streamTurn);
+      if (ac.signal.aborted) {
+        if (timedOut) push({ type: "error", code: "AI_FAILED" });
+        return;
+      }
+      if (out.status === "failed") push({ type: "error", code: "AI_FAILED" });
+      else {
+        if (!out.declined) push({ type: "citations", citations: out.citations });
+        push({ type: "done", text: out.text, declined: out.declined, usage: out.usage });
+      }
+    } catch (err) {
+      log.warn({ err }, "help stream failed");
+      if (!ac.signal.aborted || timedOut) push({ type: "error", code: "AI_FAILED" });
+    } finally {
+      finished = true;
+      waker.fn?.();
+    }
+  })();
+
+  try {
+    for (;;) {
+      const next = queue.shift();
+      if (next) {
+        yield next;
+        continue;
+      }
+      if (finished) break;
+      await new Promise<void>((r) => {
+        waker.fn = r;
+      });
+      waker.fn = null;
+    }
+  } finally {
+    // The consumer is gone (or done): stop the request to the model and the timer.
+    clearTimeout(timer);
+    opts.signal?.removeEventListener("abort", onClientAbort);
+    ac.abort();
+    await work;
+  }
 }

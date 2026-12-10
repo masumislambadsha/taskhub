@@ -3,7 +3,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 /**
  * An adapter that lets the AI features run against Groq's OpenAI-compatible chat API.
  *
- * It implements only `messages.create` of the Anthropic client (`Pick<Anthropic, "messages">`): it translates the
+ * It implements `messages.create` and `messages.stream` of the Anthropic client (`Pick<Anthropic, "messages">`): it translates the
  * Anthropic-style request the features build into a Groq request, and the answer back into the Anthropic shape the
  * features read. It exists to run the features against a real model on a free tier. It is NOT Claude, and some
  * Anthropic behaviour has no Groq equivalent (see docs/ai-evaluation-groq.md):
@@ -21,10 +21,10 @@ export const DEFAULT_GROQ_TIMEOUT_MS = 60_000;
 export class GroqApiError extends Error {
   readonly status: number | undefined;
   readonly retryAfterSeconds: number | undefined;
-  readonly kind: "http" | "timeout" | "connection" | "malformed_response";
+  readonly kind: "http" | "timeout" | "connection" | "malformed_response" | "aborted";
   constructor(message: string, opts: { kind: GroqApiError["kind"]; status?: number; retryAfterSeconds?: number }) {
     super(message);
-    this.name = opts.kind === "timeout" ? "GroqTimeoutError" : "GroqApiError";
+    this.name = opts.kind === "timeout" ? "GroqTimeoutError" : opts.kind === "aborted" ? "AbortError" : "GroqApiError";
     this.kind = opts.kind;
     this.status = opts.status;
     this.retryAfterSeconds = opts.retryAfterSeconds;
@@ -166,12 +166,14 @@ function stripThinking(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 }
 
+/** A citation marker with the whitespace before it. gpt-oss writes full-width brackets (【1】) as often as [1]; both count. */
+const MARKER_PATTERN = /\s*[\[【［](\d+(?:\s*[,，]\s*\d+)*)[\]】］]/g;
+
 /** Turns [n] markers into Anthropic-style citations. Only numbers of passages that were sent count. */
 export function extractCitations(text: string, documentTitles: string[]): { text: string; citations: Array<Record<string, unknown>> } {
   const seen = new Set<number>();
   const cleaned = text
-    // gpt-oss writes full-width brackets (【1】) as often as [1]; both count.
-    .replace(/\s*[\[【［](\d+(?:\s*[,，]\s*\d+)*)[\]】］]/g, (whole, nums: string) => {
+    .replace(MARKER_PATTERN, (whole, nums: string) => {
       const valid = nums.split(/[,，]/).map((n) => Number(n.trim())).filter((n) => n >= 1 && n <= documentTitles.length);
       if (valid.length === 0) return whole;
       for (const n of valid) seen.add(n);
@@ -231,6 +233,122 @@ export function translateResponse(json: unknown, request: Pick<TranslatedRequest
   };
 }
 
+/**
+ * Removes citation markers (and a leading `<think>` block) from text that arrives in pieces, so the text shown while
+ * streaming has no "[2]" in it. A marker can be split across chunks ("[" then "2]"), so a possible start of a marker
+ * (trailing whitespace, or an open bracket with digits) is held back until the next chunk decides. The numbers are NOT
+ * resolved here: the citations are resolved once, from the whole text, after the stream ends (`translateResponse`).
+ */
+export class MarkerStripper {
+  private buf = "";
+  private started = false;
+  constructor(private readonly documentCount: number) {}
+
+  push(chunk: string): string {
+    this.buf += chunk;
+    if (!this.started) {
+      const head = this.buf.trimStart();
+      if (head.startsWith("<think>")) {
+        const end = head.indexOf("</think>");
+        if (end === -1) return "";
+        this.buf = head.slice(end + "</think>".length);
+      } else if (head.length < "<think>".length && "<think>".startsWith(head)) return "";
+      this.started = true;
+    }
+    return this.drain(false);
+  }
+
+  flush(): string {
+    if (!this.started) {
+      this.started = true;
+      this.buf = this.buf.replace(/^\s*<think>[\s\S]*?<\/think>/, "");
+    }
+    return this.drain(true);
+  }
+
+  private drain(final: boolean): string {
+    this.buf = this.buf.replace(MARKER_PATTERN, (whole, nums: string) => {
+      const valid = nums.split(/[,，]/).map((n) => Number(n.trim())).filter((n) => n >= 1 && n <= this.documentCount);
+      return valid.length === 0 ? whole : "";
+    });
+    let cut = this.buf.length;
+    if (!final) {
+      const tail = /\s*(?:[\[【［][\d\s,，]*)?$/.exec(this.buf);
+      if (tail) cut = tail.index;
+    }
+    const out = this.buf.slice(0, cut);
+    this.buf = this.buf.slice(cut);
+    return out;
+  }
+}
+
+/** The events `messages.stream` yields: the subset of Anthropic's raw stream events that the features read. */
+export type GroqStreamEvent = Record<string, unknown> & { type: string };
+
+export interface GroqMessageStream extends AsyncIterable<GroqStreamEvent> {
+  /** The same Anthropic-shaped message `messages.create` returns for this request (the text is resolved once, at the end). */
+  finalMessage(): Promise<AnyRecord>;
+  /** Cancels the request to Groq. Iteration and `finalMessage()` then fail. */
+  abort(): void;
+  readonly controller: AbortController;
+}
+
+interface ToolAcc {
+  id: string;
+  name: string;
+  args: string;
+  index: number;
+}
+
+/** Reads an OpenAI-style SSE body and yields the parsed `data:` payloads. Throws on a malformed chunk or when the body ends before `[DONE]` or a finish reason. */
+async function* readSse(body: ReadableStream<Uint8Array>, state: { finished: boolean }): AsyncGenerator<AnyRecord> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  let sawDone = false;
+  try {
+    while (!sawDone) {
+      let chunk: ReadableStreamReadResult<Uint8Array>;
+      try {
+        chunk = await reader.read();
+      } catch (err) {
+        throw err instanceof GroqApiError ? err : new GroqApiError(`Groq stream was cut: ${err instanceof Error ? err.message : String(err)}`, { kind: "connection" });
+      }
+      buf += decoder.decode(chunk.value, { stream: !chunk.done });
+      const events = buf.split(/\r?\n\r?\n/);
+      buf = chunk.done ? "" : (events.pop() ?? "");
+      if (chunk.done && events.length && events[events.length - 1] === "") events.pop();
+      for (const raw of events) {
+        const data = raw
+          .split(/\r?\n/)
+          .filter((l) => l.startsWith("data:"))
+          .map((l) => l.slice(5).replace(/^ /, ""))
+          .join("\n");
+        if (!data) continue; // a comment or keep-alive
+        if (data.trim() === "[DONE]") {
+          sawDone = true;
+          break;
+        }
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(data);
+        } catch {
+          throw new GroqApiError("Groq stream sent a chunk that is not valid JSON", { kind: "malformed_response" });
+        }
+        if (!isRecord(parsed)) throw new GroqApiError("Groq stream sent a chunk that is not an object", { kind: "malformed_response" });
+        if (isRecord(parsed.error)) {
+          throw new GroqApiError(`Groq stream error: ${String(parsed.error.message ?? "unknown").slice(0, 300)}`, { kind: "http", status: Number(parsed.error.code) || undefined });
+        }
+        yield parsed;
+      }
+      if (chunk.done) break;
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+  if (!sawDone && !state.finished) throw new GroqApiError("Groq stream ended before it finished", { kind: "connection" });
+}
+
 function retryAfterOf(res: Response): number | undefined {
   const h = res.headers.get("retry-after");
   if (!h) return undefined;
@@ -240,12 +358,12 @@ function retryAfterOf(res: Response): number | undefined {
   return Number.isNaN(d) ? undefined : Math.max(0, (d - Date.now()) / 1000);
 }
 
-/** The Anthropic client's `messages.create(params, options?)` over Groq. Only non-streaming calls are supported. */
+/** The Anthropic client's `messages.create(params, options?)` and `messages.stream(params, options?)` over Groq. `create` does not take `stream: true`; use `stream`. */
 export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, "messages"> {
   const doFetch = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
-  async function post(body: AnyRecord, timeoutMs: number, maxRetries: number): Promise<{ res: Response; text: string }> {
+  async function post(body: AnyRecord, timeoutMs: number, maxRetries: number, opts2: { signal?: AbortSignal; stream?: boolean } = {}): Promise<{ res: Response; text: string }> {
     const apiKey = opts.apiKey ?? process.env.GROQ_API_KEY ?? "";
     const baseUrl = (opts.baseUrl ?? process.env.GROQ_BASE_URL ?? DEFAULT_GROQ_BASE_URL).replace(/\/+$/, "");
     for (let attempt = 0; ; attempt++) {
@@ -256,11 +374,13 @@ export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, 
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: opts2.signal ? AbortSignal.any([opts2.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
         });
-        text = await res.text();
+        // A streamed answer is read by the caller, only an error body is read here.
+        text = opts2.stream && res.ok ? "" : await res.text();
       } catch (err) {
         const name = err instanceof Error ? err.name : "";
+        if (opts2.signal?.aborted) throw new GroqApiError("Groq request was aborted", { kind: "aborted" });
         if (name === "TimeoutError" || name === "AbortError") throw new GroqApiError(`Groq request timed out after ${timeoutMs} ms`, { kind: "timeout" });
         throw new GroqApiError(`Groq connection error: ${err instanceof Error ? err.message : String(err)}`, { kind: "connection" });
       }
@@ -283,7 +403,7 @@ export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, 
   }
 
   async function create(params: AnyRecord, options?: { timeout?: number; maxRetries?: number }): Promise<unknown> {
-    if (params.stream === true) throw new GroqApiError("The Groq adapter does not support streaming", { kind: "malformed_response" });
+    if (params.stream === true) throw new GroqApiError("Use messages.stream() for streaming", { kind: "malformed_response" });
     const visionModel = opts.visionModel ?? process.env.GROQ_VISION_MODEL ?? DEFAULT_GROQ_VISION_MODEL;
     const translated = translateRequest(params, visionModel);
     const timeoutMs = options?.timeout ?? opts.timeoutMs ?? envNumber("GROQ_TIMEOUT_MS") ?? DEFAULT_GROQ_TIMEOUT_MS;
@@ -309,5 +429,137 @@ export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, 
     return translateResponse(json, translated);
   }
 
-  return { messages: { create } } as unknown as Pick<Anthropic, "messages">;
+
+  /** Streams a request: yields Anthropic-style raw events while Groq's chunks arrive; `finalMessage()` is the same message `create` would return. */
+  function stream(params: AnyRecord, options?: { timeout?: number; maxRetries?: number; signal?: AbortSignal }): GroqMessageStream {
+    const visionModel = opts.visionModel ?? process.env.GROQ_VISION_MODEL ?? DEFAULT_GROQ_VISION_MODEL;
+    const translated = translateRequest(params, visionModel);
+    const timeoutMs = options?.timeout ?? opts.timeoutMs ?? envNumber("GROQ_TIMEOUT_MS") ?? DEFAULT_GROQ_TIMEOUT_MS;
+    const maxRetries = options?.maxRetries ?? opts.maxRetries ?? envNumber("GROQ_MAX_RETRIES") ?? 2;
+    const controller = new AbortController();
+    if (options?.signal) {
+      if (options.signal.aborted) controller.abort();
+      else options.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    }
+    const body = { ...translated.body, stream: true, stream_options: { include_usage: true } };
+
+    let resolveFinal!: (m: AnyRecord) => void;
+    let rejectFinal!: (e: unknown) => void;
+    const finalPromise = new Promise<AnyRecord>((res, rej) => {
+      resolveFinal = res;
+      rejectFinal = rej;
+    });
+    finalPromise.catch(() => {}); // a caller that only iterates must not cause an unhandled rejection
+
+    async function* run(): AsyncGenerator<GroqStreamEvent> {
+      try {
+        const { res } = await post(body, timeoutMs, maxRetries, { signal: controller.signal, stream: true });
+        if (!res.body) throw new GroqApiError("Groq stream has no body", { kind: "malformed_response" });
+        const state = { finished: false };
+        const stripper = translated.documentTitles.length ? new MarkerStripper(translated.documentTitles.length) : undefined;
+        let raw = "";
+        let finish = "stop";
+        let usage: unknown;
+        let id = "groq";
+        let model = translated.model;
+        let textOpen = false;
+        let nextIndex = 0;
+        let textIndex = 0;
+        const tools = new Map<number, ToolAcc>();
+        yield { type: "message_start", message: { id, type: "message", role: "assistant", model, content: [], usage: { input_tokens: 0, output_tokens: 0 } } };
+
+        const textDelta = function* (text: string): Generator<GroqStreamEvent> {
+          if (!text) return;
+          if (!textOpen) {
+            textOpen = true;
+            textIndex = nextIndex++;
+            yield { type: "content_block_start", index: textIndex, content_block: { type: "text", text: "" } };
+          }
+          yield { type: "content_block_delta", index: textIndex, delta: { type: "text_delta", text } };
+        };
+
+        for await (const chunk of readSse(res.body, state)) {
+          if (typeof chunk.id === "string") id = chunk.id;
+          if (typeof chunk.model === "string") model = chunk.model;
+          if (isRecord(chunk.usage)) usage = chunk.usage;
+          else if (isRecord(chunk.x_groq) && isRecord(chunk.x_groq.usage)) usage = chunk.x_groq.usage;
+          const choice = Array.isArray(chunk.choices) && isRecord(chunk.choices[0]) ? chunk.choices[0] : undefined;
+          if (!choice) continue;
+          if (typeof choice.finish_reason === "string") {
+            finish = choice.finish_reason;
+            state.finished = true;
+          }
+          const delta = isRecord(choice.delta) ? choice.delta : {};
+          if (typeof delta.content === "string" && delta.content) {
+            raw += delta.content;
+            yield* textDelta(stripper ? stripper.push(delta.content) : delta.content);
+          }
+          for (const call of Array.isArray(delta.tool_calls) ? delta.tool_calls : []) {
+            if (!isRecord(call)) continue;
+            const i = Number(call.index) || 0;
+            let acc = tools.get(i);
+            const fn = isRecord(call.function) ? call.function : {};
+            if (!acc) {
+              acc = { id: String(call.id ?? `call_${i}`), name: String(fn.name ?? ""), args: "", index: nextIndex++ };
+              tools.set(i, acc);
+              yield { type: "content_block_start", index: acc.index, content_block: { type: "tool_use", id: acc.id, name: acc.name, input: {} } };
+            }
+            if (typeof fn.arguments === "string" && fn.arguments) {
+              acc.args += fn.arguments;
+              yield { type: "content_block_delta", index: acc.index, delta: { type: "input_json_delta", partial_json: fn.arguments } };
+            }
+          }
+        }
+        if (stripper) yield* textDelta(stripper.flush());
+
+        // The final message is built from the whole text, exactly as a non-streaming answer is.
+        const message = translateResponse(
+          {
+            id,
+            model,
+            choices: [
+              {
+                message: {
+                  content: raw,
+                  tool_calls: [...tools.values()].map((t) => ({ id: t.id, type: "function", function: { name: t.name, arguments: t.args } })),
+                },
+                finish_reason: finish,
+              },
+            ],
+            usage,
+          },
+          translated,
+        );
+        // Emulated citations are resolved now, from the markers in the whole text, and sent as citations_delta events.
+        const block = (message.content as AnyRecord[]).find((b) => b.type === "text");
+        if (textOpen && block && Array.isArray(block.citations)) {
+          for (const citation of block.citations) yield { type: "content_block_delta", index: textIndex, delta: { type: "citations_delta", citation } };
+        }
+        if (textOpen) yield { type: "content_block_stop", index: textIndex };
+        for (const t of tools.values()) yield { type: "content_block_stop", index: t.index };
+        yield { type: "message_delta", delta: { stop_reason: message.stop_reason, stop_sequence: null }, usage: message.usage };
+        yield { type: "message_stop" };
+        resolveFinal(message);
+      } catch (err) {
+        const e = controller.signal.aborted && !(err instanceof GroqApiError && err.kind === "aborted") ? new GroqApiError("Groq request was aborted", { kind: "aborted" }) : err;
+        rejectFinal(e);
+        throw e;
+      }
+    }
+
+    let iterator: AsyncGenerator<GroqStreamEvent> | undefined;
+    const iterate = () => (iterator ??= run());
+    return {
+      controller,
+      abort: () => controller.abort(),
+      [Symbol.asyncIterator]: () => iterate(),
+      async finalMessage() {
+        // Not iterated by the caller: read the whole stream here. If the caller iterates, it must finish before asking.
+        if (!iterator) for await (const _event of iterate()) void _event;
+        return finalPromise;
+      },
+    };
+  }
+
+  return { messages: { create, stream } } as unknown as Pick<Anthropic, "messages">;
 }
