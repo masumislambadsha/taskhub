@@ -1,0 +1,150 @@
+{
+  "note": "Measured with openai/gpt-oss-120b on Groq's free tier, not Claude, n=6. Dev server (next dev), one run, local network to the sandbox proxy.",
+  "model": "openai/gpt-oss-120b",
+  "rows": [
+    {
+      "question": "How much does 10 coins cost?",
+      "language": "en",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 839,
+        "totalMs": 876,
+        "deltas": 8,
+        "declined": false,
+        "citations": "coins#Buying coins",
+        "answerInQuestionLanguage": true,
+        "text": "10 coins cost 1 US dollar."
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 865,
+        "declined": false,
+        "citations": "coins#Buying coins",
+        "answerInQuestionLanguage": true,
+        "text": "10 coins cost 1 US dollar"
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    },
+    {
+      "question": "What is the cheapest coin package?",
+      "language": "en",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 541,
+        "totalMs": 589,
+        "deltas": 16,
+        "declined": false,
+        "citations": "coins#Buying coins",
+        "answerInQuestionLanguage": true,
+        "text": "The cheapest package is the Starter pack, which gives 10 coins for $1."
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 504,
+        "declined": false,
+        "citations": "coins#Buying coins",
+        "answerInQuestionLanguage": true,
+        "text": "The cheapest package is the Starter pack (10 coins for $1)."
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    },
+    {
+      "question": "How many coins is 1 US dollar when I withdraw?",
+      "language": "en",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 309,
+        "totalMs": 362,
+        "deltas": 15,
+        "declined": false,
+        "citations": "coins#Withdrawing coins",
+        "answerInQuestionLanguage": true,
+        "text": "When you withdraw, the rate is 20 coins for 1 US dollar."
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 554,
+        "declined": false,
+        "citations": "coins#Withdrawing coins",
+        "answerInQuestionLanguage": true,
+        "text": "When you withdraw, 20 coins are equal to 1 US dollar."
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    },
+    {
+      "question": "10টি কয়েনের দাম কত?",
+      "language": "bn",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 478,
+        "totalMs": 524,
+        "deltas": 14,
+        "declined": false,
+        "citations": "coins#কয়েন কেনা",
+        "answerInQuestionLanguage": true,
+        "text": "১০টি কয়েনের দাম ১ মার্কিন ডলার।"
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 7646,
+        "declined": false,
+        "citations": "coins#কয়েন কেনা",
+        "answerInQuestionLanguage": true,
+        "text": "১০টি কয়েনের দাম ১ মার্কিন ডলার।"
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    },
+    {
+      "question": "সবচেয়ে সস্তা কয়েন প্যাকেজ কোনটি?",
+      "language": "bn",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 7702,
+        "totalMs": 7764,
+        "deltas": 22,
+        "declined": false,
+        "citations": "coins#কয়েন কেনা",
+        "answerInQuestionLanguage": true,
+        "text": "স্টার্টার প্যাকেজ (10 কয়েন, $1) সবচেয়ে সস্তা।"
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 7574,
+        "declined": false,
+        "citations": "coins#কয়েন কেনা",
+        "answerInQuestionLanguage": true,
+        "text": "Starter প্যাকেজ, যা 10 কয়েনের জন্য $1 মূল্যে পাওয়া যায়।"
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    },
+    {
+      "question": "নতুন কর্মী কত কয়েন নিয়ে শুরু করেন?",
+      "language": "bn",
+      "stream": {
+        "status": 200,
+        "firstDeltaMs": 7704,
+        "totalMs": 7745,
+        "deltas": 12,
+        "declined": false,
+        "citations": "coins#শুরুর ব্যালেন্স",
+        "answerInQuestionLanguage": true,
+        "text": "নতুন কর্মী ১০ কয়েন নিয়ে শুরু করেন।"
+      },
+      "plain": {
+        "status": 200,
+        "totalMs": 3955,
+        "declined": false,
+        "citations": "coins#শুরুর ব্যালেন্স",
+        "answerInQuestionLanguage": true,
+        "text": "নতুন কর্মী ১০ কয়েন নিয়ে শুরু করেন।"
+      },
+      "sameCitations": true,
+      "sameDeclined": true
+    }
+  ]
+}

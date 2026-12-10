@@ -178,6 +178,7 @@ npm run perf:explain          # query timings on a large seeded dataset
 - [ADR 0005: Two realtime instances joined by Redis](docs/adr/0005-realtime-instances.md)
 - [ADR 0006: The trust score is rules, not a model](docs/adr/0006-trust-score-rules.md)
 - [Semantic search and the help bot](docs/vector-search.md)
+- [Streaming the help answer](docs/help-streaming.md)
 - [End-to-end tests](docs/e2e.md)
 - [API reference](docs/openapi.json): an OpenAPI 3.1 description of the 56 public operations, generated from the routes' Zod schemas and served at `/api/docs` (page) and `/api/openapi` (JSON); a test fails when a route is added without being documented
 - [Security](docs/security.md): threat model, a review of all 93 routes ([checklist](docs/security-routes.md)), what was found and fixed with tests, and what is still open
