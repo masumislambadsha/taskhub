@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   BULK_BODY_LIMIT,
   DEFAULT_BODY_LIMIT,
+  CSP_REPORT_BODY_LIMIT,
   ROUTE_BODY_LIMITS,
   UPLOAD_BODY_LIMIT,
   bodyLimitFor,
@@ -19,6 +20,7 @@ describe("body limits", () => {
     expect(bodyLimitFor("/api/v1/worker/application/document/")).toBe(UPLOAD_BODY_LIMIT);
     expect(bodyLimitFor("/api/v1/tasks/bulk")).toBe(BULK_BODY_LIMIT);
     expect(bodyLimitFor("/api/v1/tasks")).toBe(DEFAULT_BODY_LIMIT);
+    expect(bodyLimitFor("/api/v1/csp-report")).toBe(CSP_REPORT_BODY_LIMIT);
     expect(DEFAULT_BODY_LIMIT).toBe(1024 * 1024);
   });
 
@@ -79,6 +81,7 @@ describe("routes that read a whole body call the size check", () => {
         "sslcommerz/ipn/route.ts",
         "sslcommerz/success/route.ts",
         "v1/auth/login/route.ts",
+        "v1/csp-report/route.ts",
         "v1/payments/stripe/webhook/route.ts",
         "v1/uploads/imgbb/route.ts",
         "v1/worker/application/document/route.ts",
