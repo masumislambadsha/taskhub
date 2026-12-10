@@ -1,0 +1,11 @@
+Proof check, 40 synthetic screenshots of a made-up site. Measured with qwen/qwen3.8-27b on Groq's free tier, on synthetic data of 40 items, NOT Claude and NOT real worker proofs.
+Images with a result: 40/40; failed calls: 0
+  good: 10 run; verdicts {"pass":10}; badges {"good":10}; username {"match":10}
+  wrong_username: 8 run; verdicts {"fail":3,"pass":5}; badges {"problem":3,"null":5}; username {"mismatch":8}
+  action_not_done: 8 run; verdicts {"fail":7,"unsure":1}; badges {"null":2,"problem":6}; username {"match":7,"unknown":1}
+  blank_or_cropped: 8 run; verdicts {"unsure":1,"fail":7}; badges {"null":4,"problem":4}; username {"unknown":8}
+  unrelated: 6 run; verdicts {"fail":6}; badges {"null":2,"problem":4}; username {"unknown":6}
+"good" images: 10/10 got verdict pass; false "fail" verdicts 0/10; "possible problem" badges 0/10; unsure 0; "looks good" badge 10
+Other labels (30 with a result): 25 not given pass (23 given fail); given the "looks good" badge by mistake: 0 (wrong-user-02, wrong-user-04, wrong-user-05, wrong-user-07, wrong-user-08 got pass)
+Username comparison: on wrong-username images 8/8 came out "mismatch"; on good images match 10, mismatch 0, unknown 0
+Latency (ms of the model call): median 17337, max 23291; tokens: 91758 in (uncached) + 0 cached, 8921 out in total (median 2397 uncached in per call)

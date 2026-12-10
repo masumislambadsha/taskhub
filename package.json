@@ -37,7 +37,8 @@
     "ai:eval:task-writer": "tsx scripts/ai-eval/task-writer.ts",
     "ai:eval:help": "tsx scripts/ai-eval/help.ts",
     "ai:eval:policy": "tsx scripts/ai-eval/policy.ts",
-    "ai:eval:proof-check": "tsx scripts/ai-eval/proof-check.ts"
+    "ai:eval:proof-check": "tsx scripts/ai-eval/proof-check.ts",
+    "ai:eval:help-retrieval": "tsx scripts/ai-eval/help-retrieval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
