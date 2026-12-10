@@ -22,7 +22,9 @@ export async function GET(req: NextRequest) {
   const search = searchParams.get("search") || "";
   const category = searchParams.get("category") || "";
   const minPayout = parseInt(searchParams.get("minPayout") || "0");
-  const sort = searchParams.get("sort") || "-createdAt";
+  // Only known fields may be sorted on: any other text made Mongoose throw (a 500 found by the OWASP ZAP API scan).
+  const requestedSort = searchParams.get("sort") ?? "";
+  const sort = /^-?(createdAt|payableAmount|completionDate|title|requiredWorkers)$/.test(requestedSort) ? requestedSort : "-createdAt";
 
   const buyerOnly = searchParams.get("buyerOnly");
   const session = await auth();

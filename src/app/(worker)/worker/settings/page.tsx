@@ -125,7 +125,7 @@ export default function WorkerSettingsPage() {
         title={t("changePassword")}
         subtitle={t("changePasswordBody")}
       >
-        <form onSubmit={handlePasswordChange} className="space-y-4">
+        <form method="post" onSubmit={handlePasswordChange} className="space-y-4">
           <div>
             <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
               {t("current")}

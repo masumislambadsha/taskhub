@@ -87,6 +87,7 @@ function ContactForm() {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit(onSubmit)}
       className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6 md:p-10 space-y-6"
       noValidate

@@ -283,7 +283,7 @@ export default function NewTaskPage() {
         <Link href="/buyer/tasks/bulk" className="text-sm font-semibold text-secondary hover:underline">{t("bulk")}</Link>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
               {t("taskTitle")}

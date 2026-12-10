@@ -115,7 +115,7 @@ export default function EditTaskPage() {
       </div>
 
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
               {t("taskTitle")}
