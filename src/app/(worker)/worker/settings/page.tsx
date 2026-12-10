@@ -27,7 +27,7 @@ function Section({
         <Icon className="text-secondary text-xl" />
         <div>
           <h2 className="font-bold text-primary text-sm">{title}</h2>
-          <p className="text-primary/50 text-xs mt-0.5">{subtitle}</p>
+          <p className="text-primary/70 text-xs mt-0.5">{subtitle}</p>
         </div>
       </div>
       <div className="p-4">{children}</div>
@@ -81,7 +81,7 @@ export default function WorkerSettingsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
@@ -93,25 +93,25 @@ export default function WorkerSettingsPage() {
       >
         <div className="space-y-3">
           <div className="flex justify-between items-center py-2 border-b border-primary/5">
-            <span className="text-sm text-primary/60">{t("name")}</span>
+            <span className="text-sm text-primary/70">{t("name")}</span>
             <span className="text-sm font-semibold text-primary">
               {session?.user?.name ?? "—"}
             </span>
           </div>
           <div className="flex justify-between items-center py-2 border-b border-primary/5">
-            <span className="text-sm text-primary/60">{t("email")}</span>
+            <span className="text-sm text-primary/70">{t("email")}</span>
             <span className="text-sm font-semibold text-primary">
               {session?.user?.email ?? "—"}
             </span>
           </div>
           <div className="flex justify-between items-center py-2">
-            <span className="text-sm text-primary/60">{t("role")}</span>
+            <span className="text-sm text-primary/70">{t("role")}</span>
             <span className="text-sm font-semibold text-primary capitalize">
               {ts(session?.user?.role ?? "worker")}
             </span>
           </div>
         </div>
-        <p className="text-xs text-primary/40 mt-4">
+        <p className="text-xs text-primary/70 mt-4">
           {t("profileHintBefore")}{" "}
           <a href="/worker/profile" className="text-secondary hover:underline">
             {t("profilePage")}
@@ -127,7 +127,7 @@ export default function WorkerSettingsPage() {
       >
         <form onSubmit={handlePasswordChange} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
               {t("current")}
             </label>
             <div className="relative">
@@ -144,7 +144,7 @@ export default function WorkerSettingsPage() {
               <button
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
               >
                 {showCurrent ? (
                   <MdVisibilityOff className="text-xl" />
@@ -156,7 +156,7 @@ export default function WorkerSettingsPage() {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                 {t("new")}
               </label>
               <div className="relative">
@@ -174,7 +174,7 @@ export default function WorkerSettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowNew(!showNew)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
                 >
                   {showNew ? (
                     <MdVisibilityOff className="text-xl" />
@@ -185,7 +185,7 @@ export default function WorkerSettingsPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-primary/60 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                 {t("confirm")}
               </label>
               <div className="relative">
@@ -203,7 +203,7 @@ export default function WorkerSettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/40 hover:text-secondary transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
                 >
                   {showConfirm ? (
                     <MdVisibilityOff className="text-xl" />

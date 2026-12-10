@@ -62,14 +62,14 @@ export default function BuyerDisputesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("subtitle")}
         </p>
       </div>
       {isLoading ? (
-        <p className="text-sm text-primary/40">{t("loading")}</p>
+        <p className="text-sm text-primary/70">{t("loading")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-primary/40">{t("none")}</p>
+        <p className="text-sm text-primary/70">{t("none")}</p>
       ) : (
         <div className="space-y-4">
           {rows.map((d) => {
@@ -79,9 +79,9 @@ export default function BuyerDisputesPage() {
               <div key={d._id} className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-2 text-sm">
                 <div className="flex justify-between gap-3">
                   <p className="font-semibold text-primary">{d.submission?.taskTitle ?? t("task")}</p>
-                  <span className="text-xs text-primary/60">{t.has(`status.${d.status}`) ? t(`status.${d.status}`) : d.status}</span>
+                  <span className="text-xs text-primary/70">{t.has(`status.${d.status}`) ? t(`status.${d.status}`) : d.status}</span>
                 </div>
-                <p className="text-xs text-primary/50">
+                <p className="text-xs text-primary/70">
                   {t("appealed", { when: formatDateTime(d.createdAt, locale) })} · {t("coins", { n: formatNumber(d.submission?.payableAmount ?? 0, locale) })}
                 </p>
                 {d.submission?.rejectionReason && <p><b>{t("yourReason")}</b> {d.submission.rejectionReason}</p>}

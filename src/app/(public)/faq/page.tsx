@@ -75,7 +75,7 @@ export default function FaqPage() {
             <br />
             <span className="text-secondary">{t("titleB")}</span>
           </h1>
-          <p className="text-white/50 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/70 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}{" "}
             <Link
               href="/support"
@@ -110,7 +110,7 @@ export default function FaqPage() {
                 {t(`categories.${c.key}.label`)}
               </p>
               <p
-                className={`text-[11px] mt-1 leading-snug ${activeCategory === i ? "text-white/50" : "text-primary/40"}`}
+                className={`text-[11px] mt-1 leading-snug ${activeCategory === i ? "text-white/70" : "text-primary/70"}`}
               >
                 {t(`categories.${c.key}.desc`)}
               </p>
@@ -163,7 +163,7 @@ export default function FaqPage() {
               </button>
               {open === i && (
                 <div className="px-4 sm:px-7 pb-6 sm:pl-19 border-t border-primary/5">
-                  <p className="text-primary/60 text-sm leading-relaxed pt-4">
+                  <p className="text-primary/70 text-sm leading-relaxed pt-4">
                     {t(`items.${cat.key}.${item}.a`, params)}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export default function FaqPage() {
             <h3 className="font-headline text-2xl font-extrabold text-white mb-2">
               {t("stillTitle")}
             </h3>
-            <p className="text-white/50 text-sm max-w-md leading-relaxed">
+            <p className="text-white/70 text-sm max-w-md leading-relaxed">
               {t("stillBody")}
             </p>
           </div>

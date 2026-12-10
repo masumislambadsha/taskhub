@@ -123,7 +123,7 @@ export default function TaskDetailPage() {
     );
   if (!task)
     return (
-      <div className="text-center py-20 text-primary/40">{t("notFound")}</div>
+      <div className="text-center py-20 text-primary/70">{t("notFound")}</div>
     );
 
   // The shared Zod schema carries English sentences; these are the ones this form can show.
@@ -161,26 +161,26 @@ export default function TaskDetailPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">{t("payout")}</div>
+            <div className="text-xs text-primary/70 mb-1">{t("payout")}</div>
             <div className="font-bold text-secondary flex items-center justify-center gap-1">
               <MdToll className="text-sm text-amber-500" />
               <CountUp value={task.payableAmount} />
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">{t("slotsLeft")}</div>
+            <div className="text-xs text-primary/70 mb-1">{t("slotsLeft")}</div>
             <div className="font-bold text-primary">
               <CountUp value={remaining} />
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">{t("deadline")}</div>
+            <div className="text-xs text-primary/70 mb-1">{t("deadline")}</div>
             <div className="font-bold text-primary text-xs">
               {formatDate(deadline, locale)}
             </div>
           </div>
           <div className="bg-background rounded-lg p-3 text-center">
-            <div className="text-xs text-primary/50 mb-1">{t("timeLeft")}</div>
+            <div className="text-xs text-primary/70 mb-1">{t("timeLeft")}</div>
             <div className="font-bold text-primary text-xs">
               {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
             </div>
@@ -206,7 +206,7 @@ export default function TaskDetailPage() {
         </div>
 
         <div className="flex items-center justify-between">
-          <p className="text-xs text-primary/40">{t("postedBy", { name: task.buyerName })}</p>
+          <p className="text-xs text-primary/70">{t("postedBy", { name: task.buyerName })}</p>
           {session?.user && (
             <button
               onClick={() => {
@@ -259,7 +259,7 @@ export default function TaskDetailPage() {
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                {t("proofLinks")} <span className="text-primary/40"></span>
+                {t("proofLinks")} <span className="text-primary/70"></span>
               </label>
               {links.map((link, i) => (
                 <div key={i} className="flex gap-2 mb-2">
@@ -298,7 +298,7 @@ export default function TaskDetailPage() {
 
             <div>
               <label className="block text-sm font-medium text-primary mb-1.5">
-                {t("proofImage")} <span className="text-primary/40">{t("optional")}</span>
+                {t("proofImage")} <span className="text-primary/70">{t("optional")}</span>
               </label>
               <input
                 ref={fileInputRef}
@@ -335,7 +335,7 @@ export default function TaskDetailPage() {
                   </div>
                   {imageUploading && (
                     <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                      <span className="text-sm text-primary/60 font-medium animate-pulse">
+                      <span className="text-sm text-primary/70 font-medium animate-pulse">
                         {t("uploadingShort")}
                       </span>
                     </div>
@@ -345,7 +345,7 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/40 hover:text-secondary"
+                  className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/70 hover:text-secondary"
                 >
                   <MdAddPhotoAlternate className="text-3xl" />
                   <span className="text-sm font-medium">

@@ -142,7 +142,7 @@ queryFn: () =>
         <h1 className="font-headline text-4xl sm:text-5xl font-extrabold text-primary tracking-tight leading-tight">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-base font-light mt-3 max-w-2xl">
+        <p className="text-primary/70 text-base font-light mt-3 max-w-2xl">
           {t("subtitle")}
         </p>
       </div>
@@ -219,7 +219,7 @@ queryFn: () =>
 
       {showFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span className="text-xs text-primary/40 font-semibold uppercase tracking-wider">
+          <span className="text-xs text-primary/70 font-semibold uppercase tracking-wider">
             {t("active")}
           </span>
           {showFilters.map((f) => (
@@ -239,14 +239,14 @@ queryFn: () =>
               setMinPayout("");
               setPage(1);
             }}
-            className="text-xs font-semibold text-primary/50 hover:text-primary underline"
+            className="text-xs font-semibold text-primary/70 hover:text-primary underline"
           >
             {t("clearAll")}
           </button>
         </div>
       )}
 
-      <div className="flex items-center justify-between text-sm text-primary/50 mb-4">
+      <div className="flex items-center justify-between text-sm text-primary/70 mb-4">
         <span>
           {isLoading ? t("loading") : t("count", { count: total, n: n(total) })}
         </span>
@@ -261,7 +261,7 @@ queryFn: () =>
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm p-16 text-center">
           <MdSearch className="text-5xl text-primary/15 mx-auto mb-4" />
           <p className="font-bold text-primary mb-1">{t("noneTitle")}</p>
-          <p className="text-primary/50 text-sm">
+          <p className="text-primary/70 text-sm">
             {t("noneBody")}
           </p>
         </div>
@@ -296,16 +296,16 @@ queryFn: () =>
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-primary/45 line-clamp-2 font-light leading-relaxed -mt-2">
+                <p className="text-xs text-primary/70 line-clamp-2 font-light leading-relaxed -mt-2">
                   {task.details}
                 </p>
-                <div className="text-xs text-primary/50">{t("by", { name: task.buyerName })}</div>
+                <div className="text-xs text-primary/70">{t("by", { name: task.buyerName })}</div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-1 font-bold text-secondary">
                     <MdToll className="text-sm text-amber-500" />
                     {t.rich("coins", { n: () => <CountUp value={task.payableAmount} locale={locale} /> })}
                   </span>
-                  <span className="text-xs text-primary/50">
+                  <span className="text-xs text-primary/70">
                     {t.rich("slots", { count: remaining, n: () => <CountUp value={remaining} locale={locale} /> })}
                   </span>
                 </div>

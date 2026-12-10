@@ -111,7 +111,7 @@ export default function BuyCoinsPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">
           {t("title")}
         </h1>
-        <p className="text-primary/60 text-sm mt-1">
+        <p className="text-primary/70 text-sm mt-1">
           {t("balance")}{" "}
           <span className="font-semibold text-secondary">
             {t("coinsValue", { n: n(session?.user?.coins ?? 0) })}
@@ -150,7 +150,7 @@ export default function BuyCoinsPage() {
             key={pkg.id}
             className="bg-white rounded-xl border-2 border-primary/5 shadow-sm p-2 sm:p-5 text-center flex flex-col gap-3 transition-all"
           >
-            <div className="text-[10.5px] font-bold uppercase tracking-wider text-primary/40">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-primary/70">
               {t.has(`packages.${pkg.id}`) ? t(`packages.${pkg.id}`) : pkg.label}
             </div>
             <div className="flex items-center justify-center gap-1">
@@ -159,7 +159,7 @@ export default function BuyCoinsPage() {
                 {n(pkg.coins)}
               </span>
             </div>
-            <div className="text-xs text-primary/50">{t("coins")}</div>
+            <div className="text-xs text-primary/70">{t("coins")}</div>
             <div className="text-xl font-bold text-secondary">${n(pkg.price)}</div>
             <button
               onClick={() =>
@@ -177,7 +177,7 @@ export default function BuyCoinsPage() {
         ))}
       </div>
 
-      <div className="bg-background rounded-xl border border-primary/10 p-4 text-sm text-primary/60">
+      <div className="bg-background rounded-xl border border-primary/10 p-4 text-sm text-primary/70">
         <p>
           <strong className="text-primary">{t("noteLabel")}</strong> {t("note")}
         </p>

@@ -103,7 +103,7 @@ export default async function BuyerDashboard() {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {t("welcome", { name: session!.user.name?.split(" ")[0] ?? "" })}
           </h1>
-          <p className="text-primary/60 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {formatDate(new Date(), locale, { dateStyle: undefined, weekday: "long", year: "numeric", month: "long", day: "numeric" })}
           </p>
         </div>
@@ -146,13 +146,13 @@ export default async function BuyerDashboard() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-bold text-primary">{t("taskActivity")}</h2>
-              <p className="text-xs text-primary/50 mt-0.5">
+              <p className="text-xs text-primary/70 mt-0.5">
                 {t("last7")}
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
               {chartData.reduce((s, d) => s + d.count, 0)}
-              <span className="text-sm font-normal text-primary/40 ml-1">
+              <span className="text-sm font-normal text-primary/70 ml-1">
                 tasks
               </span>
             </span>
@@ -175,7 +175,7 @@ export default async function BuyerDashboard() {
                     style={{ height: `${(d.count / maxCount) * 100}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-primary/40 font-medium">
+                <span className="text-[10px] text-primary/70 font-medium">
                   {d.label}
                 </span>
               </div>
@@ -189,7 +189,7 @@ export default async function BuyerDashboard() {
 
           <div>
             <div className="flex justify-between text-sm mb-1.5">
-              <span className="text-primary/60">{t("approvalRate")}</span>
+              <span className="text-primary/70">{t("approvalRate")}</span>
               <span className="font-bold text-primary">{approvalRate}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
@@ -205,7 +205,7 @@ export default async function BuyerDashboard() {
               <p className="text-xl font-headline font-bold text-green-700">
                 {openTasks}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-green-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-green-700 font-bold mt-0.5">
                 {t("openTasks")}
               </p>
             </div>
@@ -213,7 +213,7 @@ export default async function BuyerDashboard() {
               <p className="text-xl font-headline font-bold text-primary">
                 {closedTasks}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-primary/40 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-primary/70 font-bold mt-0.5">
                 {t("closedTasks")}
               </p>
             </div>
@@ -221,7 +221,7 @@ export default async function BuyerDashboard() {
               <p className="text-xl font-headline font-bold text-amber-700">
                 {approvedCount}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-amber-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("approved")}
               </p>
             </div>
@@ -229,7 +229,7 @@ export default async function BuyerDashboard() {
               <p className="text-xl font-headline font-bold text-red-700">
                 {rejectedCount}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-red-600/70 font-bold mt-0.5">
+              <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
               </p>
             </div>
@@ -253,7 +253,7 @@ export default async function BuyerDashboard() {
           {recentSubmissions.length === 0 ? (
             <div className="py-14 text-center flex justify-center items-center flex-col">
               <MdRateReview className="text-4xl text-primary/20 block mb-3 mx-auto" />
-              <p className="text-primary/40 text-sm">{t("noPending")}</p>
+              <p className="text-primary/70 text-sm">{t("noPending")}</p>
               <Link
                 href="/buyer/tasks/new"
                 className="mt-4 inline-block text-secondary text-sm font-semibold hover:underline"
@@ -272,7 +272,7 @@ export default async function BuyerDashboard() {
                     <p className="font-medium text-primary text-sm truncate">
                       {s.taskTitle}
                     </p>
-                    <p className="text-xs text-primary/50 mt-0.5">
+                    <p className="text-xs text-primary/70 mt-0.5">
                       {t("byWorker", { name: s.workerName })} ·{" "}
                       {formatDate(s.createdAt, locale)}
                       {s.autoApproveAt && (
@@ -337,7 +337,7 @@ export default async function BuyerDashboard() {
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-primary text-sm">{a.label}</p>
-                <p className="text-xs text-primary/40 truncate">{a.desc}</p>
+                <p className="text-xs text-primary/70 truncate">{a.desc}</p>
               </div>
               <MdChevronRight className="text-xl" />
             </Link>

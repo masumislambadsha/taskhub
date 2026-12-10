@@ -229,7 +229,7 @@ export default function NewTaskPage() {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {t("title")}
           </h1>
-          <p className="text-primary/60 text-sm">
+          <p className="text-primary/70 text-sm">
             {t("balance")}{" "}
             <span className="font-semibold text-secondary">
               {t("coinsValue", { n: n(session?.user?.coins ?? 0) })}
@@ -251,7 +251,7 @@ export default function NewTaskPage() {
             className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <span className="text-xs text-primary/50">{t("aiHelp", { used: n(idea.length) })}</span>
+            <span className="text-xs text-primary/70">{t("aiHelp", { used: n(idea.length) })}</span>
             <button type="button" onClick={writeWithAi} disabled={drafting || idea.trim().length < 10} className="px-4 py-2 rounded-lg bg-secondary text-white text-sm font-semibold disabled:opacity-40">
               {drafting ? t("aiWriting") : t("aiButton")}
             </button>
@@ -412,7 +412,7 @@ export default function NewTaskPage() {
                     )}
                   </DateField.Input>
                   <DateField.Suffix>
-                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/40 transition-colors">
+                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/70 transition-colors">
                       <MdCalendarToday className="text-lg" />
                     </DatePicker.Trigger>
                   </DateField.Suffix>
@@ -427,11 +427,11 @@ export default function NewTaskPage() {
                       <div className="flex gap-1.5 shrink-0">
                         <Calendar.NavButton
                           slot="previous"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/60 transition-colors border border-primary/5"
+                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
                         />
                         <Calendar.NavButton
                           slot="next"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/60 transition-colors border border-primary/5"
+                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
                         />
                       </div>
                     </Calendar.Header>
@@ -487,7 +487,7 @@ export default function NewTaskPage() {
               <option value={2}>{t("level2")}</option>
               <option value={3}>{t("level3")}</option>
             </select>
-            <p className="text-xs text-primary/50 mt-1">{t("levelHelp")}</p>
+            <p className="text-xs text-primary/70 mt-1">{t("levelHelp")}</p>
           </div>
 
           <fieldset>
@@ -496,7 +496,7 @@ export default function NewTaskPage() {
               <label className="flex items-center gap-2"><input type="checkbox" value="mobile" {...register("devices")} /> {t("mobile")}</label>
               <label className="flex items-center gap-2"><input type="checkbox" value="desktop" {...register("devices")} /> {t("desktop")}</label>
             </div>
-            <p className="text-xs text-primary/50 mt-1">{t("devicesHelp")}</p>
+            <p className="text-xs text-primary/70 mt-1">{t("devicesHelp")}</p>
           </fieldset>
 
           <div>
@@ -511,7 +511,7 @@ export default function NewTaskPage() {
               placeholder="0"
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
             />
-            <p className="text-xs text-primary/50 mt-1">{t("minSecondsHelp")}</p>
+            <p className="text-xs text-primary/70 mt-1">{t("minSecondsHelp")}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -551,7 +551,7 @@ export default function NewTaskPage() {
 
           <div>
             <label className="block text-sm font-medium text-primary mb-1.5">
-              {t("image")} <span className="text-primary/40">{t("optional")}</span>
+              {t("image")} <span className="text-primary/70">{t("optional")}</span>
             </label>
             <input
               ref={fileInputRef}
@@ -589,7 +589,7 @@ export default function NewTaskPage() {
                 </div>
                 {imageUploading && (
                   <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                    <span className="text-sm text-primary/60 font-medium animate-pulse">
+                    <span className="text-sm text-primary/70 font-medium animate-pulse">
                       {t("uploadingShort")}
                     </span>
                   </div>
@@ -599,7 +599,7 @@ export default function NewTaskPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/40 hover:text-secondary"
+                className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/70 hover:text-secondary"
               >
                 <MdAddPhotoAlternate className="text-3xl" />
                 <span className="text-sm font-medium">

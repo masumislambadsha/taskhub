@@ -103,7 +103,7 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   }
   return (
     <div className="mt-1 space-y-1">
-      <p className="text-[11px] text-primary/50">
+      <p className="text-[11px] text-primary/70">
         {t("finalOn", { when: formatDateTime(hold.windowEndsAt, locale) })}
       </p>
       <div className="flex gap-1 flex-wrap">

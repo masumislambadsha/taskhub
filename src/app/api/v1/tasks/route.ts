@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
       { $or: [{ minLevel: { $exists: false } }, { minLevel: { $lte: me?.trust?.level ?? 0 } }] },
     ];
   }
-  if (search) query.title = { $regex: search, $options: "i" };
+  if (search) query.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" }; // literal text, not a pattern
   if (category) query.category = category;
   if (minPayout > 0) query.payableAmount = { $gte: minPayout };
 

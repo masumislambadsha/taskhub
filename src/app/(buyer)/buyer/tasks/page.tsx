@@ -69,7 +69,7 @@ export default function BuyerTasksPage() {
           <h1 className="font-headline text-2xl font-bold text-primary">
             {tt("title")}
           </h1>
-          <p className="text-primary/60 text-sm mt-1">
+          <p className="text-primary/70 text-sm mt-1">
             {tt("subtitle")}
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function BuyerTasksPage() {
                   </Link>
                   <Badge status={t.status} />
                 </div>
-                <div className="flex items-center justify-between text-xs text-primary/50 mb-3">
+                <div className="flex items-center justify-between text-xs text-primary/70 mb-3">
                   <span className="flex items-center gap-1">
                     <MdGroup className="text-xs" />
                     {tt("workersCount", { filled: formatNumber(t.filledWorkers, locale), required: formatNumber(t.requiredWorkers, locale) })}
@@ -135,7 +135,7 @@ export default function BuyerTasksPage() {
                   <span className="flex items-center gap-1 font-semibold text-secondary text-sm">
                     <MdToll className="text-xs text-amber-500" />
                     <CountUp value={t.payableAmount} />
-                    <span className="text-xs font-normal text-primary/40">
+                    <span className="text-xs font-normal text-primary/70">
                       {tt("coins")}
                     </span>
                   </span>
@@ -169,7 +169,7 @@ export default function BuyerTasksPage() {
                     {[tt("colTitle"), tt("colStatus"), tt("colWorkers"), tt("colPayout"), tt("colDeadline"), tt("colActions")].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/50"
+                        className="text-left px-6 py-3 text-xs font-bold uppercase tracking-wider text-primary/70"
                       >
                         {h}
                       </th>
@@ -193,7 +193,7 @@ export default function BuyerTasksPage() {
                       <td className="px-6 py-4">
                         <Badge status={t.status} />
                       </td>
-                      <td className="px-6 py-4 text-primary/60">
+                      <td className="px-6 py-4 text-primary/70">
                         {formatNumber(t.filledWorkers, locale)}/{formatNumber(t.requiredWorkers, locale)}
                       </td>
                       <td className="px-6 py-4">
@@ -202,7 +202,7 @@ export default function BuyerTasksPage() {
                           <CountUp value={t.payableAmount} />
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-primary/50">
+                      <td className="px-6 py-4 text-primary/70">
                         {formatDate(t.completionDate, locale)}
                       </td>
                       <td className="px-6 py-4">

@@ -33,7 +33,7 @@ export default function Error({
             <h1 className="font-headline text-3xl md:text-4xl font-extrabold text-primary mb-4 tracking-tight">
               Something went wrong
             </h1>
-            <p className="text-primary/60 text-lg leading-relaxed mb-10 max-w-sm">
+            <p className="text-primary/70 text-lg leading-relaxed mb-10 max-w-sm">
               We&apos;ve encountered an unexpected error. Our team has been
               notified.
             </p>
@@ -56,10 +56,10 @@ export default function Error({
 
             {error.digest && (
               <div className="mt-10 pt-8 border-t border-primary/5 w-full flex flex-col items-center">
-                <span className="text-[10px] uppercase tracking-[0.15em] text-primary/40 mb-1">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-primary/70 mb-1">
                   Reference ID
                 </span>
-                <span className="text-xs font-medium text-primary/50">
+                <span className="text-xs font-medium text-primary/70">
                   {error.digest}
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default function Error({
 
       <footer className="bg-background border-t border-primary/10 py-10 px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-primary/40">
+          <p className="text-sm text-primary/70">
             © 2024 TaskHub. The Editorial Artisan.
           </p>
           <div className="flex gap-6">
@@ -84,7 +84,7 @@ export default function Error({
               <Link
                 key={l}
                 href={`/${l.toLowerCase()}`}
-                className="text-sm text-primary/50 hover:text-primary underline decoration-secondary underline-offset-4 transition-colors"
+                className="text-sm text-primary/70 hover:text-primary underline decoration-secondary underline-offset-4 transition-colors"
               >
                 {l}
               </Link>

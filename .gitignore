@@ -73,3 +73,4 @@ load/chat-users.csv
 
 # AI evaluation: generated synthetic screenshots
 scripts/ai-eval/out/
+measure-out/
