@@ -76,18 +76,8 @@
           "200": {
             "description": "Success. The body is JSON."
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -97,7 +87,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -141,18 +131,8 @@
           "200": {
             "description": "Success. The body is JSON."
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -162,7 +142,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -206,18 +186,8 @@
           "200": {
             "description": "Success. The body is JSON."
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -227,7 +197,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -303,18 +273,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -323,8 +283,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -333,8 +293,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -409,7 +369,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -419,7 +379,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -428,8 +388,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -518,7 +498,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -528,7 +508,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -537,8 +517,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -604,18 +614,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -624,8 +624,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -634,8 +634,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -701,18 +701,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -721,8 +711,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -731,8 +721,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -886,16 +876,6 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "404": {
             "description": "No task with that ID.",
             "content": {
@@ -930,8 +910,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -1178,7 +1158,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1188,7 +1168,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1197,8 +1177,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1207,8 +1187,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -1274,18 +1284,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1294,8 +1294,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1304,8 +1304,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -1358,33 +1358,6 @@
                     "uptimeSeconds"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1510,33 +1483,6 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "503": {
             "description": "A check failed; the body has the same shape with `status` error.",
             "content": {
@@ -1597,33 +1543,6 @@
                     "paths"
                   ],
                   "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1715,18 +1634,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1735,18 +1644,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -1856,7 +1755,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1866,7 +1765,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1876,7 +1775,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1919,8 +1818,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -2004,8 +1923,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2014,8 +1933,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -2085,35 +2014,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2201,18 +2103,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2221,8 +2113,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -2288,33 +2180,6 @@
                     "categories"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -2470,35 +2335,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2643,7 +2481,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2653,7 +2491,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2663,7 +2501,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2672,8 +2510,58 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -2873,18 +2761,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2894,7 +2772,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2905,6 +2783,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -3056,18 +2951,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3077,7 +2962,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3127,6 +3012,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -3292,18 +3194,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3313,7 +3205,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3324,6 +3216,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -3535,7 +3444,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3545,7 +3454,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3594,7 +3503,37 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3644,6 +3583,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -3770,18 +3726,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3791,7 +3737,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3841,6 +3787,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -3917,33 +3880,6 @@
                     "data"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -4038,18 +3974,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4149,18 +4075,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4169,8 +4085,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4296,7 +4212,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4306,7 +4222,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4315,8 +4231,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4392,18 +4318,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4412,8 +4328,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4512,7 +4428,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4522,7 +4438,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4531,8 +4447,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4632,18 +4578,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4652,8 +4588,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4798,18 +4734,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4818,18 +4744,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -4895,33 +4811,6 @@
                 }
               }
             }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
           }
         }
       }
@@ -4966,18 +4855,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4986,8 +4865,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -5047,18 +4926,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5067,8 +4936,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -5341,35 +5220,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5626,7 +5478,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5636,7 +5488,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5679,8 +5531,65 @@
               }
             }
           },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -5836,18 +5745,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5856,18 +5755,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -5971,7 +5860,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5981,7 +5870,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5990,8 +5879,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6000,8 +5889,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -6238,33 +6137,6 @@
                     "pages"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -6535,7 +6407,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6544,8 +6416,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6554,8 +6426,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -6594,18 +6496,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -6773,7 +6665,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6783,7 +6675,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6792,8 +6684,18 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6880,8 +6782,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7002,18 +6904,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7022,18 +6914,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7161,7 +7043,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7171,7 +7053,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7180,18 +7062,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7302,18 +7174,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7322,8 +7184,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7332,8 +7194,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7407,18 +7269,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7427,18 +7279,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7493,18 +7335,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7513,8 +7345,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7586,7 +7418,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7596,7 +7428,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7605,8 +7437,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7673,18 +7535,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7693,8 +7545,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7773,7 +7625,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7783,7 +7635,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7792,8 +7644,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7903,18 +7785,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7923,8 +7795,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -7998,18 +7880,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8019,7 +7891,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8028,8 +7900,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -8154,7 +8036,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8164,7 +8046,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8173,8 +8055,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -8304,18 +8186,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8324,18 +8196,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -8429,18 +8291,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8449,18 +8301,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -8559,7 +8401,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8569,17 +8411,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8622,8 +8454,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -8827,18 +8679,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8848,24 +8690,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9045,7 +8870,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9055,7 +8880,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9065,7 +8890,37 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9110,6 +8965,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -9255,18 +9127,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9275,18 +9137,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -9536,7 +9388,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9546,7 +9398,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9555,8 +9407,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9565,8 +9417,48 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -9751,7 +9643,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9760,8 +9652,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9770,8 +9662,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9780,8 +9672,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -9851,7 +9753,27 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9971,7 +9893,47 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9982,6 +9944,33 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -10089,7 +10078,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10128,6 +10117,26 @@
                   ],
                   "additionalProperties": true,
                   "description": "The error answer of the website's routes."
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -10207,7 +10216,27 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10313,7 +10342,90 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/csp-report": {
+      "post": {
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Receive a browser's Content-Security-Policy violation report",
+        "description": "No sign-in needed. Sent by browsers, not by API clients: accepts `application/csp-report` (report-uri) and `application/reports+json` (report-to), up to 16 KiB, 60 per IP per minute. Stores nothing: one log line and one counter per violation, with query strings and fragments removed from URLs. 204 for any well-formed report, 400 for anything else.",
+        "operationId": "postV1Csp-report",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "The report was well formed (it may have been ignored if it was not a CSP violation)."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10475,7 +10587,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10485,7 +10597,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10495,7 +10607,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10504,8 +10616,48 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -10637,18 +10789,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10658,7 +10800,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10667,8 +10809,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -10830,7 +10992,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10840,7 +11002,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10850,7 +11012,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10937,8 +11099,35 @@
               }
             }
           },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11116,7 +11305,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11126,7 +11315,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11136,7 +11325,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11184,8 +11373,65 @@
               }
             }
           },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11258,7 +11504,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11268,7 +11514,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11278,7 +11524,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11326,8 +11572,45 @@
               }
             }
           },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11436,7 +11719,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11446,7 +11729,27 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11457,6 +11760,33 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11541,7 +11871,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11551,7 +11881,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11560,8 +11890,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11668,7 +12018,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11678,7 +12028,27 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11689,6 +12059,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11763,7 +12150,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11772,8 +12159,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11917,7 +12324,27 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11928,6 +12355,23 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -11983,18 +12427,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12003,8 +12437,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12060,8 +12494,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12070,28 +12504,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Signed in, but not allowed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12175,7 +12589,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12185,7 +12599,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12194,8 +12608,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12204,8 +12618,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12302,7 +12746,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12312,7 +12756,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12321,8 +12765,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12331,8 +12775,48 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12382,7 +12866,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12391,8 +12875,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12468,18 +12972,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12489,7 +12983,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12498,8 +12992,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12575,7 +13089,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12585,7 +13099,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12594,8 +13108,18 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12606,6 +13130,33 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12701,7 +13252,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12711,7 +13262,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12720,8 +13271,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12730,8 +13281,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12797,18 +13358,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12817,8 +13368,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12827,8 +13378,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -12900,7 +13451,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12910,7 +13461,47 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The file type is not allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12921,6 +13512,43 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13000,7 +13628,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13010,7 +13638,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13019,8 +13647,48 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13086,18 +13754,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13106,8 +13764,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13116,8 +13774,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13270,18 +13928,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13291,7 +13939,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13300,8 +13948,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13473,7 +14131,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13483,7 +14141,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13493,7 +14151,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13502,8 +14160,48 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The link has expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13688,7 +14386,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13697,8 +14395,8 @@
               }
             }
           },
-          "401": {
-            "description": "Not signed in.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13707,8 +14405,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13717,8 +14415,8 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13785,18 +14483,8 @@
               }
             }
           },
-          "400": {
-            "description": "The request was not valid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13806,7 +14494,17 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13817,6 +14515,33 @@
           },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13900,7 +14625,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13910,7 +14635,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13919,8 +14644,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13929,8 +14654,28 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -13987,7 +14732,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -13997,7 +14742,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14007,7 +14752,7 @@
             }
           },
           "403": {
-            "description": "Signed in, but not allowed.",
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14016,8 +14761,18 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -14154,7 +14909,7 @@
             }
           },
           "400": {
-            "description": "The request was not valid.",
+            "description": "The request was not valid (see `code` and `error`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14164,7 +14919,7 @@
             }
           },
           "401": {
-            "description": "Not signed in.",
+            "description": "Not signed in, or the credentials are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14173,8 +14928,8 @@
               }
             }
           },
-          "403": {
-            "description": "Signed in, but not allowed.",
+          "404": {
+            "description": "Not found, or not yours.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14183,8 +14938,38 @@
               }
             }
           },
-          "429": {
-            "description": "Rate limited. See the Retry-After header.",
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
               "Retry-After": {
                 "schema": {
