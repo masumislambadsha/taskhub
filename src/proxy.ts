@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { bodyRejectionResponse, checkBodyHeaders } from "@/lib/body-limits";
 import { corsHeaders } from "@/lib/cors";
 import { cleanDeviceId, DEVICE_COOKIE, deviceCookieOptions, LEGACY_DEVICE_COOKIE, newDeviceCookie, readDeviceCookie } from "@/lib/device-cookie";
-import { contentSecurityPolicy, generateNonce } from "@/lib/security-headers";
+import { contentSecurityPolicy, generateNonce, REPORTING_ENDPOINTS } from "@/lib/security-headers";
 
 /**
  * Runs before every page and API request (this is what Next.js 16 calls a proxy; it used to be
@@ -50,6 +50,7 @@ export function proxy(req: NextRequest) {
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("Reporting-Endpoints", REPORTING_ENDPOINTS);
   for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
 
   if (!readDeviceCookie(req.headers.get("cookie")) && !cleanDeviceId(req.headers.get("x-device-id"))) {

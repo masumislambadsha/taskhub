@@ -31,6 +31,12 @@ function build() {
     labelNames: ["type"] as const,
     registers: [registry],
   });
+  const cspViolations = new client.Counter({
+    name: "taskhub_csp_violations_total",
+    help: "Content-Security-Policy violations reported by browsers (roadmap 4.6), by violated directive and disposition",
+    labelNames: ["directive", "disposition"] as const,
+    registers: [registry],
+  });
   // AI spend (roadmap 2.7), set from the ai_usage collection each time Prometheus scrapes (see `refreshAiMetrics`),
   // so it covers calls made by the worker as well as the web app.
   const aiSpendToday = new client.Gauge({ name: "taskhub_ai_spend_usd_today", help: "Estimated AI spend today (UTC), in US dollars, by feature", labelNames: ["feature"] as const, registers: [registry] });
@@ -39,7 +45,7 @@ function build() {
   // Nightly ledger reconciliation (roadmap 1.3), set from the latest stored run on each scrape.
   const reconcileMismatches = new client.Gauge({ name: "taskhub_ledger_reconcile_mismatches", help: "Mismatches found by the latest nightly ledger reconciliation (0 means it balanced)", registers: [registry] });
   const reconcileLastRun = new client.Gauge({ name: "taskhub_ledger_reconcile_last_run_timestamp_seconds", help: "When the latest nightly ledger reconciliation ran (0 means it has never run)", registers: [registry] });
-  return { registry, httpRequests, httpDuration, ledgerTransactions, aiSpendToday, aiRequestsToday, aiBudget, reconcileMismatches, reconcileLastRun };
+  return { registry, httpRequests, httpDuration, ledgerTransactions, cspViolations, aiSpendToday, aiRequestsToday, aiBudget, reconcileMismatches, reconcileLastRun };
 }
 
 export function metrics() {
@@ -54,6 +60,11 @@ export function observeRequest(route: string, method: string, status: number, se
 
 export function countLedgerTransaction(type: string) {
   metrics().ledgerTransactions.inc({ type });
+}
+
+/** One CSP violation report; `directive` must already be one of the known names (see src/lib/csp-report.ts). */
+export function countCspViolation(directive: string, disposition: string) {
+  metrics().cspViolations.inc({ directive, disposition });
 }
 
 /** True when the Authorization header carries METRICS_TOKEN (constant-time compare). */

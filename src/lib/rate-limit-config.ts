@@ -34,6 +34,8 @@ export const LIMITS = {
   password_reset_ip: { points: 10, windowSec: 60 * 60, failMode: "closed" },
   /** 5 contact messages per hour per IP. */
   contact: { points: 5, windowSec: 60 * 60, failMode: "open" },
+  /** 60 CSP violation reports per minute per IP. One page can report several; a bad page must not flood the logs. */
+  csp_report: { points: 60, windowSec: 60, failMode: "open" },
   /** 5 support tickets per hour per user. */
   support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
   /** 10 image uploads per minute per user. */
