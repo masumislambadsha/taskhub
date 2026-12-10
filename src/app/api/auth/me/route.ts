@@ -1,8 +1,9 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { auth } from "@/lib/auth";
 import { isAdminRole } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   const session = await auth();
   const shouldRedirect = req.nextUrl.searchParams.get("redirect") === "1";
 
@@ -27,3 +28,5 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({ role, id: session.user.id });
 }
+
+export const GET = withAuthGuard(handleGET);

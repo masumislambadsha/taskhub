@@ -69,6 +69,7 @@ export const ERROR_CODES = [
   "PAYMENT_NOT_VERIFIED",
   "MESSAGE_REQUIRED",
   "REJECTION_FINAL",
+  "SERVICE_UNAVAILABLE",
   "WORKER_NOT_APPROVED",
   "INVALID_DECISION",
   "REPLAY_FAILED",
@@ -164,6 +165,7 @@ export const ERROR_SENTENCES: Record<ErrorCode, string> = {
   PAYMENT_NOT_VERIFIED: "Could not verify payment with Stripe",
   MESSAGE_REQUIRED: "Write a short message for support",
   REJECTION_FINAL: "This rejection is already final",
+  SERVICE_UNAVAILABLE: "The service is temporarily unavailable. Please try again in a moment.",
   WORKER_NOT_APPROVED: "Finish your verification to start earning.",
   INVALID_DECISION: "decision must be approved or rejected",
   REPLAY_FAILED: "Replay failed",
@@ -204,7 +206,7 @@ const LEGACY_SENTENCES: Record<string, ErrorCode> = {
 };
 
 /** What an HTTP status means when the body has no usable error. */
-const STATUS_CODES: Record<number, ErrorCode> = { 401: "UNAUTHORIZED", 403: "FORBIDDEN", 404: "NOT_FOUND", 429: "RATE_LIMITED" };
+const STATUS_CODES: Record<number, ErrorCode> = { 401: "UNAUTHORIZED", 403: "FORBIDDEN", 404: "NOT_FOUND", 429: "RATE_LIMITED", 503: "SERVICE_UNAVAILABLE" };
 
 /**
  * The text to show for an error from the API: the translation of the body's `code` (or of an `error` that is a code,

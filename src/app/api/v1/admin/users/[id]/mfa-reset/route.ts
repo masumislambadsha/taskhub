@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -14,7 +15,7 @@ import { apiError } from "@/lib/api-errors";
  * Nobody can reset their own (the fix for the only admin is the
  * `npm run mfa:reset` script on the server). Always audit-logged.
  */
-export async function POST(
+async function handlePOST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -48,3 +49,5 @@ export async function POST(
   });
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withAuthGuard(handlePOST);

@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -6,7 +7,7 @@ import { refuseDemoAdmin } from "@/lib/roles";
 import bcrypt from "bcryptjs";
 import { apiError } from "@/lib/api-errors";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
@@ -36,3 +37,5 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
+
+export const POST = withAuthGuard(handlePOST);

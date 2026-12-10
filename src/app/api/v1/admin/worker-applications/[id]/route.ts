@@ -1,3 +1,4 @@
+import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { auth } from "@/lib/auth";
@@ -9,7 +10,7 @@ import User from "@/models/User";
 import { apiError } from "@/lib/api-errors";
 
 /** One application with the form answers and short-lived signed links to the documents (valid 5 minutes, for this admin only). */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin(await auth(), "write");
   if (!guard.ok) return guard.response;
   const { id } = await params;
@@ -34,3 +35,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     aiReview: app.aiReview ?? null,
   });
 }
+
+export const GET = withAuthGuard(handleGET);
