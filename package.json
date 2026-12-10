@@ -26,6 +26,7 @@
     "test:e2e": "tsx e2e/run.ts",
     "audit:gate": "tsx scripts/audit-gate.ts",
     "openapi:write": "tsx scripts/openapi-write.ts",
+    "openapi:statuses": "tsx scripts/openapi-statuses.ts",
     "secrets:scan": "tsx scripts/secret-scan.ts",
     "help:ingest": "tsx scripts/help-ingest.ts",
     "help:eval": "tsx scripts/help-eval.ts",
@@ -104,5 +105,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }

@@ -14,8 +14,22 @@ describe("container image scan in CI", () => {
     expect(job).not.toMatch(/trivy-action@(master|main|latest|v\d+\s)/);
   });
 
-  it("scans the web image and fails the build on fixable HIGH and CRITICAL findings", () => {
-    expect(job).toContain("target: web");
+  it("scans all three images (web, worker, realtime) in a matrix, built the way the docker job builds them", () => {
+    expect(job).toContain("matrix:");
+    expect(job).toContain("fail-fast: false");
+    for (const name of ["web", "worker", "realtime"]) expect(job).toContain(`- name: ${name}`);
+    // The same context, target and cache scope as the `docker` job, so its layer cache is reused.
+    const docker = ci.slice(ci.indexOf("  docker:"), ci.indexOf("  image-scan:"));
+    expect(docker).toMatch(/context: \.\n\s+target: web/);
+    expect(docker).toMatch(/context: \.\n\s+target: worker/);
+    expect(docker).toMatch(/context: \.\/server\n/);
+    expect(job).toMatch(/- name: web\n\s+context: \.\n\s+target: web\n\s+cache_scope: root/);
+    expect(job).toMatch(/- name: worker\n\s+context: \.\n\s+target: worker\n\s+cache_scope: root/);
+    expect(job).toMatch(/- name: realtime\n\s+context: \.\/server\n\s+target: ""\n\s+cache_scope: realtime/);
+    expect(job).toContain("image-ref: taskhub-${{ matrix.name }}:scan");
+  });
+
+  it("fails the build on fixable HIGH and CRITICAL findings", () => {
     expect(job).toContain("load: true");
     expect(job).toMatch(/severity: HIGH,CRITICAL/);
     expect(job).toMatch(/ignore-unfixed: true/);

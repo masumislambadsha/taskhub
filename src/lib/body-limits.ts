@@ -32,11 +32,15 @@ export const UPLOAD_BODY_LIMIT = 6 * MIB;
 /** The bulk task CSV is at most 2,000,000 characters (see the route's schema); allow for JSON escaping and UTF-8. */
 export const BULK_BODY_LIMIT = 4 * MIB;
 
-/** Larger limits for the few routes that need them. Everything else gets `DEFAULT_BODY_LIMIT`. */
+/** CSP violation reports (src/lib/csp-report.ts): a report is under 2 KiB, a batch is at most 20 of them. */
+export const CSP_REPORT_BODY_LIMIT = 16 * KIB;
+
+/** Different limits for the few routes that need them (most larger, the public report endpoint smaller). Everything else gets `DEFAULT_BODY_LIMIT`. */
 export const ROUTE_BODY_LIMITS: Readonly<Record<string, number>> = {
   "/api/v1/uploads/imgbb": UPLOAD_BODY_LIMIT,
   "/api/v1/worker/application/document": UPLOAD_BODY_LIMIT,
   "/api/v1/tasks/bulk": BULK_BODY_LIMIT,
+  "/api/v1/csp-report": CSP_REPORT_BODY_LIMIT,
 };
 
 export function bodyLimitFor(pathname: string): number {
