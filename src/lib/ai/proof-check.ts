@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { defaultAiClient } from "@/lib/ai/client";
 import sharp from "sharp";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
@@ -106,11 +107,6 @@ export async function prepareImage(image: Buffer): Promise<string> {
   return out.toString("base64");
 }
 
-let sharedClient: Anthropic | null = null;
-function defaultClient(): Pick<Anthropic, "messages"> | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  return (sharedClient ??= new Anthropic());
-}
 
 /**
  * Checks one submission's proof and stores the result as a badge for the buyer.
@@ -120,7 +116,7 @@ function defaultClient(): Pick<Anthropic, "messages"> | null {
  */
 export async function runProofCheck(submissionId: string, deps: ProofCheckDeps = {}): Promise<ProofCheckOutcome> {
   const model = process.env.AI_MODEL;
-  const client = deps.client ?? defaultClient();
+  const client = deps.client ?? defaultAiClient();
   if (!model || !client) return { status: "disabled" };
 
   const sub = await Submission.findById(submissionId).lean();

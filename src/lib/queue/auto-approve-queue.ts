@@ -1,4 +1,5 @@
 import { withTraceContext } from "@/lib/tracing";
+import { aiEnabled } from "@/lib/ai/client";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { logger } from "@/lib/logger";
@@ -155,7 +156,7 @@ export async function scheduleEmbedTask(taskId: string): Promise<boolean> {
 
 /** Schedules the AI proof check. Does nothing unless AI is configured; never throws, and a miss only means no badge. */
 export async function scheduleAiProofCheck(submissionId: string): Promise<boolean> {
-  if (!process.env.AI_MODEL || !process.env.ANTHROPIC_API_KEY) return false;
+  if (!aiEnabled()) return false;
   const queue = getProducer();
   if (!queue) return false;
   try {
@@ -171,7 +172,7 @@ export async function scheduleAiProofCheck(submissionId: string): Promise<boolea
 
 /** Schedules the policy check of a newly posted task. Does nothing unless AI is configured; never throws, and a miss only means no check. */
 export async function scheduleAiTaskPolicy(taskId: string): Promise<boolean> {
-  if (!process.env.AI_MODEL || !process.env.ANTHROPIC_API_KEY) return false;
+  if (!aiEnabled()) return false;
   const queue = getProducer();
   if (!queue) return false;
   try {
@@ -185,7 +186,7 @@ export async function scheduleAiTaskPolicy(taskId: string): Promise<boolean> {
 
 /** Schedules the AI pre-review of a worker application. Does nothing unless AI is configured; never throws. */
 export async function scheduleWorkerPrereview(applicationId: string): Promise<boolean> {
-  if (!process.env.AI_MODEL || !process.env.ANTHROPIC_API_KEY) return false;
+  if (!aiEnabled()) return false;
   const queue = getProducer();
   if (!queue) return false;
   try {
