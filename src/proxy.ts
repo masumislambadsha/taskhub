@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { bodyRejectionResponse, checkBodyHeaders } from "@/lib/body-limits";
 import { corsHeaders } from "@/lib/cors";
+import { cleanDeviceId, DEVICE_COOKIE, deviceCookieOptions, LEGACY_DEVICE_COOKIE, newDeviceCookie, readDeviceCookie } from "@/lib/device-cookie";
 import { contentSecurityPolicy, generateNonce } from "@/lib/security-headers";
 
 /**
@@ -14,6 +15,9 @@ import { contentSecurityPolicy, generateNonce } from "@/lib/security-headers";
  *    (the root layout reads the locale cookie), so nothing is prerendered without a nonce.
  * 2. **CORS** for `/api/` (src/lib/cors.ts), including the preflight answer.
  * 3. **Request size** for `/api/` (src/lib/body-limits.ts), judged from `Content-Length`.
+ * 4. **The device cookie** (src/lib/device-cookie.ts, roadmap 3.2): a visitor with no valid one gets
+ *    a random ID in an httpOnly cookie. A client that already sends a valid `x-device-id` header and
+ *    keeps no cookie (mobile, API) is left on the header, so its ID does not change halfway.
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -47,6 +51,13 @@ export function proxy(req: NextRequest) {
   const res = NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+
+  if (!readDeviceCookie(req.headers.get("cookie")) && !cleanDeviceId(req.headers.get("x-device-id"))) {
+    const issued = newDeviceCookie();
+    if (issued) res.cookies.set(DEVICE_COOKIE, issued.value, deviceCookieOptions());
+  }
+  // The cookie this replaces was readable by page scripts.
+  if (req.cookies.has(LEGACY_DEVICE_COOKIE)) res.cookies.set(LEGACY_DEVICE_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }
 

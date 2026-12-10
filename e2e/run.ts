@@ -7,18 +7,30 @@
  *     RESEND_BASE_URL, so the real email code runs and the tests read the mail from it),
  *   - a fake Stripe API for buyer top-up (the app is pointed at it with E2E_STRIPE_API_URL),
  * then runs Playwright against them. No real payment gateway, email or AI service is used.
+ * With E2E_BUILD=1 (or E2E_AUTO_APPROVE=1, which needs the production build) it also starts a second
+ * stack for e2e/auto-approve.spec.ts: a Redis server, the BullMQ worker (src/worker/index.ts) and a
+ * second app instance with REDIS_URL and a short AUTO_APPROVE_AFTER_MS, all on the same database.
+ * The main app keeps REDIS_URL empty and the 72-hour window, so the other specs are unaffected.
+ * E2E_AUTO_APPROVE=0 turns the second stack off (the spec is then skipped).
  * Admin two-factor stays ON (the production default): the tests enrol an admin for real.
  * Extra arguments go to `playwright test` (for example `-g chat`).
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
+import { connect } from "node:net";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100);
 const SOCKET_PORT = Number(process.env.E2E_SOCKET_PORT ?? 3101);
 const MAIL_PORT = Number(process.env.E2E_MAIL_PORT ?? WEB_PORT + 2);
 const STRIPE_PORT = Number(process.env.E2E_STRIPE_PORT ?? WEB_PORT + 3);
+const AUTO_APPROVE = process.env.E2E_AUTO_APPROVE ? process.env.E2E_AUTO_APPROVE === "1" : process.env.E2E_BUILD === "1";
+const WEB2_PORT = Number(process.env.E2E_AUTO_WEB_PORT ?? WEB_PORT + 10);
+const REDIS_PORT = Number(process.env.E2E_REDIS_PORT ?? WEB_PORT + 11);
+const WORKER_PORT = Number(process.env.E2E_WORKER_PORT ?? WEB_PORT + 12);
+/** The review window of the second stack: long enough to see a countdown, short enough for a test. */
+const AUTO_APPROVE_AFTER_MS = process.env.E2E_AUTO_APPROVE_AFTER_MS ?? "90000";
 const secret = "e2e-secret-e2e-secret-e2e-secret-123456";
 const children: ChildProcess[] = [];
 
@@ -48,12 +60,12 @@ function killTree(c: ChildProcess, signal: NodeJS.Signals): void {
   }
 }
 
-async function waitFor(url: string, ms = 180_000): Promise<void> {
+async function waitFor(url: string, ms = 180_000, okOnly = false): Promise<void> {
   const until = Date.now() + ms;
   while (Date.now() < until) {
     try {
       const res = await fetch(url);
-      if (res.status < 500) return;
+      if (okOnly ? res.ok : res.status < 500) return;
     } catch {
       // not up yet
     }
@@ -183,6 +195,23 @@ async function startFakeStripe(): Promise<void> {
   }, STRIPE_PORT);
 }
 
+/** Waits until something accepts connections on a local TCP port (a Redis server is not HTTP). */
+async function waitForPort(port: number, ms = 30_000): Promise<void> {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    const ok = await new Promise<boolean>((resolve) => {
+      const sock = connect({ port, host: "127.0.0.1" }, () => {
+        sock.destroy();
+        resolve(true);
+      });
+      sock.on("error", () => resolve(false));
+    });
+    if (ok) return;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`nothing is listening on port ${port}`);
+}
+
 function stopAll() {
   for (const s of servers) s.close();
   for (const c of children) killTree(c, "SIGKILL");
@@ -227,9 +256,24 @@ async function main() {
   await waitFor(`${base}/api/health`);
   await waitFor(`http://localhost:${SOCKET_PORT}/health`);
 
+  let autoApproveUrl = "";
+  if (AUTO_APPROVE) {
+    if (process.env.E2E_BUILD !== "1") throw new Error("E2E_AUTO_APPROVE=1 needs E2E_BUILD=1: a second dev server cannot share the same .next folder");
+    autoApproveUrl = `http://localhost:${WEB2_PORT}`;
+    const redisUrl = `redis://127.0.0.1:${REDIS_PORT}`;
+    // Nothing is written to disk: the queue is thrown away with the run.
+    start("redis", "redis-server", ["--port", String(REDIS_PORT), "--bind", "127.0.0.1", "--save", "", "--appendonly", "no"], {});
+    await waitForPort(REDIS_PORT);
+    const stackEnv = { ...env, REDIS_URL: redisUrl, AUTO_APPROVE_AFTER_MS, NEXTAUTH_URL: autoApproveUrl, NEXT_PUBLIC_APP_URL: autoApproveUrl };
+    start("worker", "npx", ["tsx", "src/worker/index.ts"], { ...stackEnv, WORKER_HEALTH_PORT: String(WORKER_PORT), LOG_SERVICE: "worker" });
+    start("web2", "npx", ["next", "start", "-p", String(WEB2_PORT)], stackEnv);
+    await waitFor(`${autoApproveUrl}/api/health`);
+    await waitFor(`http://127.0.0.1:${WORKER_PORT}/health`, 120_000, true);
+  }
+
   const code = await new Promise<number>((resolve) => {
     const pw = spawn("npx", ["playwright", "test", ...process.argv.slice(2)], {
-      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}` },
+      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
       stdio: "inherit",
     });
     pw.on("exit", (c) => resolve(c ?? 1));
