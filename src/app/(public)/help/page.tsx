@@ -167,11 +167,11 @@ export default function HelpPage() {
               {/* One polite live region per answer. While `aria-busy` is true a screen reader waits, then reads the finished answer once, not every word. */}
               <div aria-live="polite" aria-busy={turn.streaming ? "true" : "false"}>
                 {turn.streaming && !turn.text ? (
-                  <p className="text-primary/60 motion-safe:animate-pulse">{t("thinking")}</p>
+                  <p className="text-primary/70 motion-safe:animate-pulse">{t("thinking")}</p>
                 ) : (
                   <p className="text-primary/80 whitespace-pre-wrap">{turn.text}</p>
                 )}
-                {turn.stopped && <p className="text-sm text-primary/60">{t("stopped")}</p>}
+                {turn.stopped && <p className="text-sm text-primary/70">{t("stopped")}</p>}
                 {turn.error && (
                   <p role="alert" className="text-sm text-red-700">
                     {t("incomplete")} {errorText({ code: turn.error })}
