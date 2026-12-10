@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export const FRAUD_FLAG_TYPES = ["duplicate_proof", "shared_device", "self_dealing"] as const;
+export const FRAUD_FLAG_TYPES = ["duplicate_proof", "shared_device", "self_dealing", "task_policy"] as const;
 
 export interface IFraudFlagDoc extends Document {
   userId: mongoose.Types.ObjectId;
@@ -8,6 +8,8 @@ export interface IFraudFlagDoc extends Document {
   submissionId?: mongoose.Types.ObjectId;
   /** True for flags about accounts (shared device, self-dealing) rather than one submission. */
   accountLevel?: boolean;
+  /** Set for task policy flags (roadmap 3.6): the posted task the AI policy check flagged. */
+  taskId?: mongoose.Types.ObjectId;
   type: (typeof FRAUD_FLAG_TYPES)[number];
   severity: "low" | "medium" | "high";
   evidence: {
@@ -20,6 +22,12 @@ export interface IFraudFlagDoc extends Document {
     accounts?: number;
     /** "copy" is the later submission, "original" the earlier one it matches. */
     role?: "copy" | "original";
+    /** Duplicate flags: the two screenshots show different usernames (read by the AI proof check), so they may be honest look-alikes. */
+    usernamesDiffer?: boolean;
+    /** Task policy flags: which rule the model says the task breaks, its reason, and its confidence. */
+    policyCategory?: string;
+    policyReason?: string;
+    confidence?: number;
   };
   status: "open" | "dismissed" | "confirmed";
   reviewedBy?: mongoose.Types.ObjectId;
@@ -32,6 +40,7 @@ const FraudFlagSchema = new Schema<IFraudFlagDoc>(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     submissionId: { type: Schema.Types.ObjectId, ref: "Submission" },
     accountLevel: { type: Boolean },
+    taskId: { type: Schema.Types.ObjectId, ref: "Task" },
     type: { type: String, enum: FRAUD_FLAG_TYPES, required: true },
     severity: { type: String, enum: ["low", "medium", "high"], required: true },
     evidence: {
@@ -41,6 +50,10 @@ const FraudFlagSchema = new Schema<IFraudFlagDoc>(
       sameWorker: { type: Boolean },
       accounts: { type: Number },
       role: { type: String, enum: ["copy", "original"] },
+      usernamesDiffer: { type: Boolean },
+      policyCategory: { type: String },
+      policyReason: { type: String },
+      confidence: { type: Number },
     },
     status: { type: String, enum: ["open", "dismissed", "confirmed"], default: "open" },
     reviewedBy: { type: Schema.Types.ObjectId, ref: "User" },
@@ -56,6 +69,8 @@ FraudFlagSchema.index(
   { submissionId: 1, type: 1, "evidence.otherSubmissionId": 1 },
   { unique: true, partialFilterExpression: { submissionId: { $exists: true } } },
 );
+// Task policy flags: one per task, so a re-run never duplicates and a dismissed task is not flagged again.
+FraudFlagSchema.index({ taskId: 1, type: 1 }, { unique: true, partialFilterExpression: { taskId: { $exists: true } } });
 // Account-level flags: one per user, type and other account.
 FraudFlagSchema.index(
   { userId: 1, type: 1, "evidence.otherUserId": 1 },

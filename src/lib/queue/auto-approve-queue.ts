@@ -9,6 +9,7 @@ export const DISPUTE_WINDOW_JOB = "dispute-window";
 export const SWEEP_JOB = "sweep";
 export const PROOF_HASH_JOB = "proof-hash";
 export const AI_PROOF_CHECK_JOB = "ai-proof-check";
+export const AI_TASK_POLICY_JOB = "ai-task-policy";
 export const AI_WORKER_PREREVIEW_JOB = "ai-worker-prereview";
 export const EMBED_TASK_JOB = "embed-task";
 /** Wait a moment after the submission so the image host has the file. */
@@ -164,6 +165,20 @@ export async function scheduleAiProofCheck(submissionId: string): Promise<boolea
     return true;
   } catch (err) {
     logger.warn({ err, submissionId }, "could not schedule the AI proof check");
+    return false;
+  }
+}
+
+/** Schedules the policy check of a newly posted task. Does nothing unless AI is configured; never throws, and a miss only means no check. */
+export async function scheduleAiTaskPolicy(taskId: string): Promise<boolean> {
+  if (!process.env.AI_MODEL || !process.env.ANTHROPIC_API_KEY) return false;
+  const queue = getProducer();
+  if (!queue) return false;
+  try {
+    await withTimeout(queue.add(AI_TASK_POLICY_JOB, { taskId }, { jobId: `ai-task-policy-${taskId}`, delay: 1000, attempts: 2, backoff: { type: "exponential", delay: 60_000 } }));
+    return true;
+  } catch (err) {
+    logger.warn({ err, taskId }, "could not schedule the AI task policy check");
     return false;
   }
 }

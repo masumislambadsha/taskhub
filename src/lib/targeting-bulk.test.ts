@@ -21,6 +21,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
   cancelDisputeWindow: vi.fn(async () => undefined),
   cancelAutoApprove: vi.fn(async () => undefined),
   scheduleEmbedTask: vi.fn(async () => true),
+  scheduleAiTaskPolicy: vi.fn(async () => false),
 }));
 
 import { POST as submitPost } from "@/app/api/v1/submissions/route";
