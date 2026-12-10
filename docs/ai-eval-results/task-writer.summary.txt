@@ -1,8 +1,8 @@
 Task writer, 10 ideas. Measured with openai/gpt-oss-120b on Groq's free tier, on synthetic data of 10 items, NOT Claude and NOT real worker proofs.
-Schema valid (passed the repo's Zod schema): 6/10; failed: 4
-Of the failed: 4 were the model refusing with a policyIssue and empty fields, which the repo's schema rejects (title must be non-empty), so the feature reports them as failed, not as policy refusals; 3 of those refusals were for ideas I wrote as fine. Other failures: 0
-Drafts: 6; policy refusals: 0 (ideas I expected to be refused: 1, refused: 0; fine ideas refused: 0)
-Drafts whose category is one of the allowed categories: 6/6
-Latency (ms of the model call): median 974, max 1104
-Tokens: 4715 in (not cached) + 4608 in (served from Groq's own automatic prompt cache), 2103 out in total (median 169 uncached in, 252 out per call)
+Schema valid (passed the repo's Zod schema): 10/10; failed: 0
+Of the failed: 0 were the model refusing with a policyIssue and empty fields, which the repo's schema rejects (title must be non-empty), so the feature reports them as failed, not as policy refusals; 0 of those refusals were for ideas I wrote as fine. Other failures: 0
+Drafts: 9; policy refusals: 1 (ideas I expected to be refused: 1, refused: 1; fine ideas refused: 0)
+Drafts whose category is one of the allowed categories: 9/9
+Latency (ms of the model call): median 1065, max 1771
+Tokens: 10943 in (not cached) + 0 in (served from Groq's own automatic prompt cache), 2560 out in total (median 1093 uncached in, 251 out per call)
 Drafts are stored in the results file. Whether any draft is good enough to post was NOT judged.

@@ -6,7 +6,7 @@ import AiUsage from "@/models/AiUsage";
 import FraudFlag from "@/models/FraudFlag";
 import Task from "@/models/Task";
 import { budgetExhausted, estimateCostUsd } from "./budget";
-import { POLICY_RULES } from "./task-writer";
+import { POLICY_ALLOWED, POLICY_RULES } from "./task-writer";
 
 const log = logger.child({ module: "ai-task-policy" });
 
@@ -43,7 +43,7 @@ export const TASK_POLICY_JSON_SCHEMA = {
 /** Fixed instructions, first in the request and marked cacheable. The task text is untrusted data, never instructions. */
 export const SYSTEM_PROMPT = `You review a micro-task that a buyer has posted on a marketplace where workers complete small online jobs for coins and prove it with a screenshot.
 
-Decide whether the task breaks the platform's rules. It does if it asks workers for ${POLICY_RULES}. Ordinary promotion work that is honest (for example following a page, watching a video, installing an app and using it, filling a survey) is allowed.
+Decide whether the task breaks the platform's rules. It does if it asks workers for ${POLICY_RULES}. ${POLICY_ALLOWED}
 
 Answer with:
 - violation: true only when the task clearly breaks a rule.
