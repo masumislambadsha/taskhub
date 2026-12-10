@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { Types } from "mongoose";
 import { clientIp } from "@/lib/audit";
+import { deviceIdFromHeaders } from "@/lib/device-cookie";
 import { logger } from "@/lib/logger";
 import DeviceSighting from "@/models/DeviceSighting";
 import FraudFlag from "@/models/FraudFlag";
@@ -40,12 +41,12 @@ export function hashIp(ip: string): string {
   return createHmac("sha256", ipSalt()).update(ip).digest("hex");
 }
 
-/** The device ID the browser sent (header, or the cookie), cleaned up. */
+/**
+ * The device ID of a request: the server-issued httpOnly cookie if it is valid, otherwise the
+ * `x-device-id` header (clients that keep no cookies). The header never replaces a valid cookie.
+ */
 export function deviceIdFrom(headers: Headers): string | null {
-  const fromHeader = headers.get("x-device-id")?.trim();
-  const fromCookie = /(?:^|;\s*)th_did=([^;]+)/.exec(headers.get("cookie") ?? "")?.[1];
-  const id = (fromHeader && fromHeader !== "none" ? fromHeader : fromCookie) ?? "";
-  return /^[A-Za-z0-9-]{8,64}$/.test(id) ? id : null;
+  return deviceIdFromHeaders(headers);
 }
 
 export type SightingContext = "register" | "login" | "submit" | "withdraw";

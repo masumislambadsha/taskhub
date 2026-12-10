@@ -287,17 +287,17 @@ describe("sign-up", () => {
     );
 
   it("the 6th sign-up from one IP and device in an hour gets 429 with Retry-After", async () => {
-    for (let i = 0; i < 5; i++) expect((await signup(i, "198.51.100.1", "dev-a")).status).toBe(201);
-    const blocked = await signup(5, "198.51.100.1", "dev-a");
+    for (let i = 0; i < 5; i++) expect((await signup(i, "198.51.100.1", "device-aaaa")).status).toBe(201);
+    const blocked = await signup(5, "198.51.100.1", "device-aaaa");
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
     expect(await User.countDocuments()).toBe(5);
   });
 
   it("another device on the same carrier IP is not blocked by it", async () => {
-    for (let i = 0; i < 5; i++) await signup(i, "198.51.100.1", "dev-a");
-    expect((await signup(10, "198.51.100.1", "dev-b")).status).toBe(201);
-    expect((await signup(11, "198.51.100.2", "dev-a")).status).toBe(201);
+    for (let i = 0; i < 5; i++) await signup(i, "198.51.100.1", "device-aaaa");
+    expect((await signup(10, "198.51.100.1", "device-bbbb")).status).toBe(201);
+    expect((await signup(11, "198.51.100.2", "device-aaaa")).status).toBe(201);
   });
 });
 

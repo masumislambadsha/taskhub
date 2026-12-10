@@ -9,14 +9,15 @@ import {
 } from "@/lib/ledger/flows/users";
 import { WORKER_INITIAL_COINS, BUYER_INITIAL_COINS } from "@/lib/constants";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
-import { evaluateLinks, normalizeEmail, recordSighting } from "@/lib/fraud/signals";
+import { deviceIdFrom, evaluateLinks, normalizeEmail, recordSighting } from "@/lib/fraud/signals";
 import { attachReferral } from "@/lib/referrals";
 import { apiError } from "@/lib/api-errors";
 
 export async function POST(req: NextRequest) {
   // Per IP and device: a shared carrier IP is not blocked by one person's signups,
   // and one device cannot make accounts in bulk.
-  const device = (req.headers.get("x-device-id") ?? "").slice(0, 64) || "none";
+  // The server-issued cookie ID wins; the header is only the fallback for clients without cookies.
+  const device = deviceIdFrom(req.headers) || "none"; // a malformed header is not a key: it would let anyone rotate the limit
   const limit = await consume("signup", `${clientIp(req.headers)}:${device}`);
   if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
 
