@@ -72,6 +72,8 @@ export const ROUTES: RouteEntry[] = [
   { path: "/admin/stats", roles: ["admin"], title: "Analytics", keywords: ["analytics", "stats", "statistics", "বিশ্লেষণ"] },
   { path: "/admin/categories", roles: ["admin"], title: "Categories", keywords: ["categories", "ক্যাটাগরি"] },
   { path: "/admin/outbox", roles: ["admin"], title: "Outbox", keywords: ["outbox"] },
+  { path: "/admin/support", roles: ["admin"], title: "Support tickets and feedback", keywords: ["support", "tickets", "help feedback", "সাপোর্ট"] },
+  { path: "/admin/ai-spend", roles: ["admin"], title: "AI spend", keywords: ["ai spend", "ai cost", "ai budget", "এআই খরচ"] },
 ];
 
 /** Element ids a page really has (`id="..."` in the page), by route. */

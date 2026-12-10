@@ -14,6 +14,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/sslcommerz/fail` | POST | public by design | Provider redirect that only sends the user to a page. Credits nothing. |
 | `/api/sslcommerz/ipn` | POST | public by design | Provider notification. The payment is verified with SSLCommerz's validation API using `val_id` before it is credited, once. |
 | `/api/sslcommerz/success` | POST | public by design | Provider redirect. Verified with SSLCommerz's validation API before crediting, once. |
+| `/api/v1/admin/ai-spend` | GET | admin | Reads `ai_usage` only (counts, tokens, recorded cost); no personal data. |
 | `/api/v1/admin/audit/export` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/audit` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/categories/[id]` | DELETE,PATCH | admin (read-only demo admin refused) |  |
@@ -34,6 +35,9 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/mfa/verify` | POST | session |  |
 | `/api/v1/admin/outbox/[id]/retry` | POST | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/outbox` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/support/feedback` | GET | admin | Help-bot thumbs; holds no emails. |
+| `/api/v1/admin/support/tickets/[id]` | GET,PATCH | admin (PATCH: read-only demo admin refused) | GET masks the email for the demo admin. PATCH opens or closes a ticket and is audit-logged (`support.ticket_status`). |
+| `/api/v1/admin/support/tickets` | GET | admin | Emails masked for the demo admin. |
 | `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events` | GET | admin |  |
 | `/api/v1/admin/referrals` | GET | admin (read-only demo admin allowed) | Counts by status, block reasons and the total cost in coins. No personal data. |
