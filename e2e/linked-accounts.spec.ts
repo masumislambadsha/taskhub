@@ -4,7 +4,8 @@ import { adminSignedIn, db, PASSWORD, signedIn, register, unique, userDoc } from
 
 /**
  * One person making several accounts in one browser (roadmap 3.2), through the real sign-up form:
- * the browser keeps one device ID, the server stores it for each account, the third account is
+ * the server gives the browser one device ID in an httpOnly cookie (page scripts cannot read it, and
+ * signing out does not remove it), it stores that ID for each account, the third account is
  * flagged, and an admin bans the group from the fraud screen.
  */
 async function signUp(page: Page, name: string, email: string): Promise<void> {
@@ -29,14 +30,20 @@ test("accounts made in one browser share a device ID, the third is flagged, and 
     return { name: `Linked ${id}`, email: `${id}@e2e.test` };
   });
   const ids: unknown[] = [];
+  const deviceCookie = async () => (await context.cookies()).find((c) => c.name === "th_device");
+  let cookieValue: string | undefined;
   const sightings = async () => (await db()).collection("device_sightings").find({ userId: { $in: ids as never[] } }).toArray();
   const flags = async () => (await db()).collection("fraud_flags").countDocuments({ type: "shared_device", userId: { $in: ids as never[] } });
 
   for (const [i, person] of people.entries()) {
     await signUp(page, person.name, person.email);
     ids.push((await userDoc(person.email))!._id);
-    // Signing out clears cookies; the device ID in localStorage restores its cookie on the next sign-up.
-    await context.clearCookies();
+    // Signing out removes the session cookies and nothing else: the device cookie stays, so the next account has the same ID.
+    await context.clearCookies({ name: /authjs|next-auth/ });
+    const cookie = await deviceCookie();
+    expect(cookie, "the device cookie survives sign-out").toBeTruthy();
+    cookieValue ??= cookie!.value;
+    expect(cookie!.value).toBe(cookieValue);
     if (i === 1) {
       // Two accounts on one device are linked by the signal, but two alone are not flagged.
       const rows = await sightings();
@@ -53,7 +60,16 @@ test("accounts made in one browser share a device ID, the third is flagged, and 
   expect(new Set(rows.map((r) => r.ipHash)).size).toBe(1);
   expect(rows[0].ipHash).not.toContain(ip);
   expect(rows.every((r) => ["register", "login"].includes(r.context) && typeof r.userAgent === "string")).toBe(true);
-  expect(rows[0].deviceId).toBe(await page.evaluate(() => window.localStorage.getItem("taskhub-device-id")));
+
+  // The ID is the server's cookie: httpOnly, SameSite=Lax, not visible to page scripts, not kept in local storage.
+  const cookie = (await deviceCookie())!;
+  expect(cookie.httpOnly).toBe(true);
+  expect(cookie.sameSite).toBe("Lax");
+  expect(cookie.secure).toBe(process.env.E2E_BUILD === "1");
+  expect(cookie.expires).toBeGreaterThan(Date.now() / 1000 + 300 * 24 * 3600);
+  expect(rows[0].deviceId).toBe(cookie.value.split(".")[0]);
+  expect(await page.evaluate(() => document.cookie)).not.toContain("th_device");
+  expect(await page.evaluate(() => Object.keys(window.localStorage).join(","))).not.toContain("device");
   await expect.poll(flags).toBe(2); // the third account is flagged against each of the others
 
   // An admin bans the group from the fraud screen.
@@ -76,4 +92,44 @@ test("accounts made in one browser share a device ID, the third is flagged, and 
 
   await context.close();
   await admin.context.close();
+});
+
+test("the server's device cookie wins over an x-device-id header, which only serves clients with no cookie", async ({ browser, request }) => {
+  const ip = `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${1 + (randomBytes(1)[0] % 250)}`;
+  const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": ip } });
+  const page = await context.newPage();
+  await page.goto("/register"); // the first visit gets the cookie
+  const cookie = (await context.cookies()).find((c) => c.name === "th_device")!;
+  expect(cookie).toBeTruthy();
+  const cookieId = cookie.value.split(".")[0];
+
+  // Two sign-ups from the browser's cookie jar, each with a different header: both are stored under the cookie's ID.
+  const withCookie: string[] = [];
+  for (const n of [1, 2]) {
+    const email = `${unique(`cookiewins${n}`)}@e2e.test`;
+    const res = await context.request.post("/api/v1/auth/register", {
+      data: { name: `Cookie ${n}`, email, password: PASSWORD, confirmPassword: PASSWORD, role: "worker" },
+      headers: { "x-device-id": `rotated-${unique("hdr")}` },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    withCookie.push(email);
+  }
+  const database = await db();
+  for (const email of withCookie) {
+    const u = await userDoc(email);
+    const rows = await database.collection("device_sightings").find({ userId: u!._id }).toArray();
+    expect(rows.map((r) => r.deviceId)).toEqual([cookieId]);
+  }
+
+  // A client with no cookie (a mobile app, a script) is identified by its header, as before.
+  const headerId = `mobile-${unique("dev")}`;
+  const email = `${unique("headeronly")}@e2e.test`;
+  const res = await request.post("/api/v1/auth/register", {
+    data: { name: "Header Only", email, password: PASSWORD, confirmPassword: PASSWORD, role: "worker" },
+    headers: { "x-device-id": headerId },
+  });
+  expect(res.status(), await res.text()).toBe(201);
+  const rows = await database.collection("device_sightings").find({ userId: (await userDoc(email))!._id }).toArray();
+  expect(rows.map((r) => r.deviceId)).toEqual([headerId]);
+  await context.close();
 });

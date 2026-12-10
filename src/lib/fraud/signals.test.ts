@@ -6,6 +6,7 @@ import FraudFlag from "@/models/FraudFlag";
 import User from "@/models/User";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
+import { DEVICE_COOKIE, newDeviceCookie } from "@/lib/device-cookie";
 import { deviceIdFrom, evaluateLinks, hashIp, normalizeEmail, recordSighting } from "./signals";
 
 let db: Awaited<ReturnType<typeof startTestDb>>;
@@ -49,13 +50,25 @@ describe("normalizeEmail", () => {
 });
 
 describe("device IDs and IP hashes", () => {
-  it("reads the header, falls back to the cookie, and rejects junk", () => {
+  it("reads the header when there is no cookie, ignores the old script-readable cookie, and rejects junk", () => {
     expect(deviceIdFrom(new Headers({ "x-device-id": "abcd1234-ef" }))).toBe("abcd1234-ef");
-    expect(deviceIdFrom(new Headers({ cookie: "a=1; th_did=11112222-3333; b=2" }))).toBe("11112222-3333");
-    expect(deviceIdFrom(new Headers({ "x-device-id": "none", cookie: "th_did=zzzzzzzz1" }))).toBe("zzzzzzzz1");
+    expect(deviceIdFrom(new Headers({ cookie: "a=1; th_did=11112222-3333; b=2" }))).toBeNull();
+    expect(deviceIdFrom(new Headers({ "x-device-id": "none" }))).toBeNull();
     expect(deviceIdFrom(new Headers({ "x-device-id": "x" }))).toBeNull();
     expect(deviceIdFrom(new Headers({ "x-device-id": "<script>alert(1)</script>" }))).toBeNull();
     expect(deviceIdFrom(new Headers())).toBeNull();
+  });
+
+  it("stores the cookie's device ID even when the header says another, so changing the header does not make a new device", async () => {
+    const u = await createUser(0);
+    const { id, value } = newDeviceCookie()!;
+    for (const header of ["rotated-aaaa-0001", "rotated-bbbb-0002"]) {
+      const h = headers(header);
+      h.set("cookie", `${DEVICE_COOKIE}=${value}`);
+      await recordSighting(String(u._id), h, "login");
+    }
+    const rows = await DeviceSighting.find({ userId: u._id }).lean();
+    expect(rows.map((r) => r.deviceId)).toEqual([id]);
   });
 
   it("hashes IPs so they compare equal but are not readable", () => {

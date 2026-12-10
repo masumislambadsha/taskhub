@@ -12,7 +12,6 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
 import { useValidationText } from "@/lib/use-validation-text";
-import { getDeviceId } from "@/lib/device-id";
 import { useTranslations } from "next-intl";
 
 const GoogleIcon = () => (
@@ -83,9 +82,7 @@ function RegisterForm() {
     try {
       // A referral code from an invitation link (?ref=CODE). An unknown code is ignored by the server.
       const ref = params.get("ref") ?? undefined;
-      await axios.post("/api/v1/auth/register", { ...data, ...(ref ? { ref } : {}) }, {
-        headers: { "x-device-id": getDeviceId() },
-      });
+      await axios.post("/api/v1/auth/register", { ...data, ...(ref ? { ref } : {}) });
       const res = await signIn("credentials", {
         email: data.email,
         password: data.password,

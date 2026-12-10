@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "./proxy";
+import { DEVICE_COOKIE, newDeviceCookie } from "@/lib/device-cookie";
 
 const req = (url: string, init: { method?: string; headers?: Record<string, string> } = {}) => new NextRequest(`http://localhost:3000${url}`, init);
 const nonceOf = (csp: string) => csp.match(/'nonce-([^']+)'/)?.[1];
@@ -55,5 +56,54 @@ describe("proxy: API CORS and size", () => {
     const page = proxy(req("/login", { method: "POST", headers: { "content-length": "99999999" } }));
     expect(page.status).toBe(200);
     expect(page.headers.get("access-control-allow-origin")).toBeNull();
+  });
+});
+
+describe("proxy: device cookie", () => {
+  const setCookies = (res: Response) => res.headers.getSetCookie();
+  const deviceSetCookie = (res: Response) => setCookies(res).find((c) => c.startsWith(`${DEVICE_COOKIE}=`));
+
+  it("gives a visitor with no device cookie a random httpOnly SameSite=Lax cookie that lasts 400 days", () => {
+    const a = deviceSetCookie(proxy(req("/login")))!;
+    const b = deviceSetCookie(proxy(req("/login")))!;
+    expect(a).toBeTruthy();
+    expect(a).toMatch(/HttpOnly/i);
+    expect(a).toMatch(/SameSite=lax/i);
+    expect(a).toMatch(/Path=\//);
+    expect(a).toMatch(/Max-Age=34560000/);
+    expect(a.split(";")[0]).not.toBe(b.split(";")[0]);
+  });
+
+  it("is Secure in production only", () => {
+    const prev = process.env.NODE_ENV;
+    try {
+      (process.env as Record<string, string>).NODE_ENV = "production";
+      process.env.AUTH_SECRET = process.env.AUTH_SECRET || "proxy-test-secret";
+      expect(deviceSetCookie(proxy(req("/login")))).toMatch(/; Secure/i);
+    } finally {
+      (process.env as Record<string, string>).NODE_ENV = prev;
+    }
+    expect(deviceSetCookie(proxy(req("/login")))).not.toMatch(/; Secure/i);
+  });
+
+  it("keeps a valid cookie as it is (no new Set-Cookie), including on API calls and after sign-out", () => {
+    const { value } = newDeviceCookie()!;
+    expect(deviceSetCookie(proxy(req("/worker/dashboard", { headers: { cookie: `${DEVICE_COOKIE}=${value}` } })))).toBeUndefined();
+    expect(deviceSetCookie(proxy(req("/api/v1/auth/session", { headers: { cookie: `${DEVICE_COOKIE}=${value}` } })))).toBeUndefined();
+  });
+
+  it("replaces a forged cookie with a new one the server signed", () => {
+    const res = proxy(req("/login", { headers: { cookie: `${DEVICE_COOKIE}=abcdefgh-1234.forgedsignature` } }));
+    expect(deviceSetCookie(res)).toBeTruthy();
+    expect(deviceSetCookie(res)).not.toContain("abcdefgh-1234");
+  });
+
+  it("leaves a client that sends its own valid x-device-id header and keeps no cookies on the header", () => {
+    expect(deviceSetCookie(proxy(req("/api/v1/tasks", { headers: { "x-device-id": "mobile-device-12345" } })))).toBeUndefined();
+  });
+
+  it("removes the old script-readable th_did cookie", () => {
+    const old = setCookies(proxy(req("/login", { headers: { cookie: "th_did=11112222-3333" } }))).find((c) => c.startsWith("th_did="));
+    expect(old).toMatch(/Max-Age=0/);
   });
 });
