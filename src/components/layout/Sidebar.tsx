@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import {
+import { MdSupportAgent,
   MdAccountBalance,
   MdAccountCircle,
   MdAddCircle,
@@ -87,6 +87,8 @@ const adminNav: NavItem[] = [
   { href: "/admin/payment-events", label: "paymentEvents", icon: MdReceiptLong },
   { href: "/admin/audit", label: "auditLog", icon: MdReceiptLong },
   { href: "/admin/outbox", label: "outbox", icon: MdReceiptLong },
+  { href: "/admin/support", label: "support", icon: MdSupportAgent },
+  { href: "/admin/ai-spend", label: "aiSpend", icon: MdAnalytics },
   { href: "/admin/stats", label: "analytics", icon: MdAnalytics },
   { href: "/admin/categories", label: "categories", icon: MdCategory },
   { href: "/admin/activity", label: "activityLog", icon: MdReceiptLong },
