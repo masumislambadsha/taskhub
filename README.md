@@ -160,6 +160,20 @@ npm run perf:explain          # query timings on a large seeded dataset
 | ![Buyer dashboard](docs/screenshots/buyer-dashboard.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
 | Buyer dashboard | Admin dashboard, signed in as the read-only demo admin |
 
+### Demo
+
+![TaskHub demo, an 8x speed preview](docs/demo/taskhub-demo-preview.gif)
+
+[Watch the full recording (MP4, 2 min 59 s, 2.7 MB)](docs/demo/taskhub-demo.mp4). The tour: the landing page and the switch to Bangla; a buyer signs in and posts a task through the real form; a worker finds it and submits proof; the buyer approves and the balances change; a short look at the read-only demo admin (Support and AI spend); and the chat with the voice and video call buttons.
+
+**What this is, honestly:** a scripted screen recording of the app running on a local machine with the demo data, driven by Playwright in Chromium with on-screen captions. It is not a live deployment and it has no narration. Every screen and number in it comes from the running app (the captions' balances are read from the database at that moment); nothing is mocked. How it works and the scene list: [docs/demo-video.md](docs/demo-video.md).
+
+Regenerate it (needs Chromium for Playwright and `ffmpeg`; the production build comes first and is the longest step):
+
+```bash
+npm run demo:video
+```
+
 ### Operations
 
 - **Health checks:** `GET /api/health` answers while the process is up. `GET /api/health/ready` checks MongoDB, and Redis when `REDIS_URL` is set, and returns 503 if a check fails. Both report a version taken from the deploy commit SHA, and the responses never include error details.
