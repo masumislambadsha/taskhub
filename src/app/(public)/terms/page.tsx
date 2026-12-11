@@ -36,7 +36,7 @@ const SECTIONS = [
     number: "05",
     title: "Prohibited Activities",
     content:
-      "The following are strictly forbidden: submitting fake, plagiarized, or AI-generated work where not permitted; creating multiple accounts to game the system; harassing or threatening other users; posting tasks that involve illegal content, hate speech, or privacy violations; attempting to circumvent the platform's payment system; and any form of fraud or misrepresentation. Violations may result in immediate account suspension and forfeiture of coins.",
+      "The following are strictly forbidden: submitting fake, plagiarized, or AI-generated work where not permitted; creating multiple accounts to game the system; harassing or threatening other users; posting tasks that involve illegal content, hate speech, or privacy violations; attempting to circumvent the platform's payment system; and any form of fraud or misrepresentation. Violations may result in immediate account suspension and forfeiture of coins. To help enforce these rules, posted tasks and the proofs workers submit may be checked by an AI service, which can flag them for review by our admin team; a flag is never a final decision on its own, and we send the service only what the check needs (never email addresses or phone numbers).",
   },
   {
     icon: "payments",
@@ -104,7 +104,7 @@ export default function TermsPage() {
             works.
           </p>
           <p className="text-white/30 text-xs mt-4">
-            Last updated: January 1, 2024
+            Last updated: December 11, 2026
           </p>
         </div>
       </section>

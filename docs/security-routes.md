@@ -37,6 +37,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/outbox` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/support/feedback` | GET | admin | Help-bot thumbs; holds no emails. |
 | `/api/v1/admin/support/tickets/[id]` | GET,PATCH | admin (PATCH: read-only demo admin refused) | GET masks the email for the demo admin. PATCH opens or closes a ticket and is audit-logged (`support.ticket_status`). |
+| `/api/v1/admin/support/tickets/[id]/reply` | POST | admin (read-only demo admin refused) | Stores an admin reply on an open ticket and notifies the user; audit-logged (`support.ticket_reply`, length only). |
 | `/api/v1/admin/support/tickets` | GET | admin | Emails masked for the demo admin. |
 | `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events` | GET | admin |  |

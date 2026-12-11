@@ -3,6 +3,7 @@ import SupportTicket from "@/models/SupportTicket";
 import HelpFeedback from "@/models/HelpFeedback";
 import { DECLINE_TEXT, DECLINE_TEXT_BN } from "@/lib/help/answer";
 import { maskEmailFields } from "@/lib/privacy";
+import { queueNotification } from "@/lib/outbox";
 
 export const PAGE_SIZE = 20;
 type Viewer = Parameters<typeof maskEmailFields>[2];
@@ -65,4 +66,48 @@ export async function setTicketStatus(id: string, status: "open" | "closed") {
   const before = await SupportTicket.findOneAndUpdate({ _id: id }, { $set: { status } }, { returnDocument: "before", projection: { status: 1 } }).lean();
   if (!before) return null;
   return { before: before.status, after: status };
+}
+
+export type ReplyResult = { ok: true } | { ok: false; reason: "not_found" | "closed" };
+
+/**
+ * Adds an admin reply to an open ticket and queues a notification to the ticket's user in the same
+ * transaction, so the reply and the notice exist together or not at all. A closed ticket is refused.
+ */
+export async function replyToTicket(id: string, adminId: string, message: string): Promise<ReplyResult> {
+  if (!mongoose.isValidObjectId(id)) return { ok: false, reason: "not_found" };
+  const session = await mongoose.startSession();
+  try {
+    let result: ReplyResult = { ok: false, reason: "not_found" };
+    await session.withTransaction(async () => {
+      const ticket = await SupportTicket.findById(id, { status: 1, userId: 1, email: 1 }, { session }).lean();
+      if (!ticket) {
+        result = { ok: false, reason: "not_found" };
+        return;
+      }
+      if (ticket.status !== "open") {
+        result = { ok: false, reason: "closed" };
+        return;
+      }
+      const reply = { adminId: new mongoose.Types.ObjectId(adminId), message, createdAt: new Date() };
+      await SupportTicket.updateOne({ _id: id }, { $push: { replies: reply } }, { session });
+      await queueNotification(
+        {
+          toUserId: String(ticket.userId),
+          toEmail: ticket.email,
+          message: `An admin replied to your support request: ${message}`,
+          key: "supportReply",
+          params: { reply: message },
+          actionRoute: "/support",
+          type: "info",
+        },
+        `support-reply:${id}:${reply.createdAt.getTime()}:${adminId}`,
+        session,
+      );
+      result = { ok: true };
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
 }

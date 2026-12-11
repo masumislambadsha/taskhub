@@ -18,6 +18,7 @@ interface Ticket {
   status: "open" | "closed";
   createdAt: string;
   conversation?: Array<{ role: "user" | "assistant"; text: string }>;
+  replies?: Array<{ message: string; createdAt: string }>;
 }
 interface Feedback {
   _id: string;
@@ -91,6 +92,7 @@ function Tickets({ locale }: { locale: Locale }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-support-tickets", status, page],
@@ -108,6 +110,16 @@ function Tickets({ locale }: { locale: Locale }) {
     onSuccess: () => {
       toast.success(t("updated"));
       qc.invalidateQueries({ queryKey: ["admin-support-tickets"] });
+      qc.invalidateQueries({ queryKey: ["admin-support-ticket"] });
+    },
+    onError: (err) => toast.error(errorText(err)),
+  });
+
+  const sendReply = useMutation({
+    mutationFn: (v: { id: string; message: string }) => axios.post(`/api/v1/admin/support/tickets/${v.id}/reply`, { message: v.message }),
+    onSuccess: () => {
+      toast.success(t("replySent"));
+      setReply("");
       qc.invalidateQueries({ queryKey: ["admin-support-ticket"] });
     },
     onError: (err) => toast.error(errorText(err)),
@@ -202,6 +214,42 @@ function Tickets({ locale }: { locale: Locale }) {
                 </div>
               </div>
               <p className="text-sm text-primary whitespace-pre-wrap">{ticket.message}</p>
+              {(ticket.replies ?? []).length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-primary mb-2">{t("earlierReplies")}</h3>
+                  <ul className="space-y-2">
+                    {ticket.replies!.map((r, i) => (
+                      <li key={i} className="text-sm rounded-lg p-3 bg-secondary/10">
+                        <div className="text-xs text-primary/70 mb-1">{formatDateTime(r.createdAt, locale)}</div>
+                        <div className="whitespace-pre-wrap">{r.message}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {ticket.status === "open" && (
+                <form
+                  className="space-y-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendReply.mutate({ id: ticket._id, message: reply });
+                  }}
+                >
+                  <label htmlFor="ticket-reply" className="text-sm font-semibold text-primary">{t("replyLabel")}</label>
+                  <textarea
+                    id="ticket-reply"
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    maxLength={2000}
+                    rows={3}
+                    placeholder={t("replyPlaceholder")}
+                    className="w-full px-3 py-2 rounded-lg border border-primary/20 text-sm text-primary"
+                  />
+                  <button type="submit" disabled={sendReply.isPending || reply.trim().length < 2} className="px-4 py-2 rounded-lg bg-primary text-white text-sm disabled:opacity-50">
+                    {t("sendReply")}
+                  </button>
+                </form>
+              )}
               <div>
                 <h3 className="text-sm font-semibold text-primary mb-2">{t("conversation")}</h3>
                 {(ticket.conversation ?? []).length === 0 ? (
