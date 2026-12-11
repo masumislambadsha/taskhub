@@ -5,6 +5,7 @@ import axios from "axios";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import CardPlaceholder from "@/components/shared/CardPlaceholder";
 
 interface TrustData {
   score: number;
@@ -30,16 +31,19 @@ export default function TrustCard() {
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const levelName = (name: string) => (t.has(`levels.${name}`) ? t(`levels.${name}`) : name);
-  const { data } = useQuery<TrustData>({
+  const { data, isPending } = useQuery<TrustData>({
     queryKey: ["trust"],
     queryFn: () => axios.get("/api/v1/user/trust").then((r) => r.data),
     staleTime: 60_000,
   });
-  const limits = useQuery<{ cap: number; used: number; remaining: number; resetsAt: string }>({
+  const limitsQuery = useQuery<{ cap: number; used: number; remaining: number; resetsAt: string }>({
     queryKey: ["earning-limits"],
     queryFn: () => axios.get("/api/v1/user/earning-limits").then((r) => r.data),
     staleTime: 30_000,
-  }).data;
+  });
+  const limits = limitsQuery.data;
+  // Keep the card's height while it loads (both requests), so nothing below it moves when it appears.
+  if (isPending || limitsQuery.isPending) return <CardPlaceholder label={t("label")} className="min-h-[584px] sm:min-h-[342px]" />;
   if (!data) return null;
 
   return (

@@ -33,7 +33,9 @@ export default async function WorkerDashboard() {
 
   const workerId = new mongoose.Types.ObjectId(session!.user.id);
 
-  const [total, pending, approved, rejected] = await Promise.all([
+  // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
+  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const stage1 = Promise.all([
     Submission.countDocuments({ workerId: session!.user.id }),
     Submission.countDocuments({
       workerId: session!.user.id,
@@ -49,8 +51,7 @@ export default async function WorkerDashboard() {
     }),
   ]);
 
-  const [earningsAgg, pendingEarningsAgg, recentSubmissions] =
-    await Promise.all([
+  const stage2 = Promise.all([
       Submission.aggregate([
         { $match: { workerId, status: "approved" } },
         { $group: { _id: null, total: { $sum: "$payableAmount" } } },
@@ -65,14 +66,8 @@ export default async function WorkerDashboard() {
         .lean(),
     ]);
 
-  const totalEarnings = earningsAgg[0]?.total ?? 0;
-  const pendingEarnings = pendingEarningsAgg[0]?.total ?? 0;
-  const coins = session!.user.coins;
-  const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
 
-  
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
-  const dailyEarnings = await Submission.aggregate([
+  const stage3 = Promise.resolve(Submission.aggregate([
     {
       $match: {
         workerId,
@@ -87,7 +82,13 @@ export default async function WorkerDashboard() {
       },
     },
     { $sort: { _id: 1 } },
-  ]);
+  ]));
+  const [[total, pending, approved, rejected], [earningsAgg, pendingEarningsAgg, recentSubmissions], dailyEarnings] =
+    await Promise.all([stage1, stage2, stage3]);
+  const totalEarnings = earningsAgg[0]?.total ?? 0;
+  const pendingEarnings = pendingEarningsAgg[0]?.total ?? 0;
+  const coins = session!.user.coins;
+  const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
 
   
   const earningsMap: Record<string, number> = {};
