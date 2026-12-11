@@ -6,7 +6,7 @@ import { recordAudit } from "@/lib/audit";
 import { submissionView, taskView } from "@/lib/external-api";
 import { IDEMPOTENCY_HEADER, withIdempotency } from "@/lib/idempotency";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
-import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
+import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { decideSubmission } from "@/lib/submission-actions";
 import { taskSchema } from "@/lib/validators/task";
 import type { ApiScope } from "@/models/ApiKey";
@@ -161,6 +161,8 @@ async function postTask(ctx: ApiContext, a: Record<string, unknown>): Promise<To
   const created = await createFundedTask({ buyerId: ctx.userId, buyerName: buyer?.name ?? "Buyer", buyerEmail: buyer?.email ?? "", data: parsed.data });
   if (!created.ok) return { error: "Not enough coins to fund this task." };
   await scheduleEmbedTask(String(created.task._id));
+  // The same AI policy check the REST route queues; it runs in the worker and the agent never sees its result.
+  await scheduleAiTaskPolicy(String(created.task._id));
   return { data: taskView(created.task.toObject() as never) };
 }
 
