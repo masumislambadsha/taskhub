@@ -47,11 +47,70 @@ LCP, CLS and TBT are Lighthouse's lab values (LCP in seconds, CLS unitless, TBT 
 | `/worker/dashboard` (signed in) | 76 | 100 | 100 | 100 | 1.3 s | 0.476 | 12 ms | 89 |
 | `/buyer/dashboard` (signed in) | 94 | 100 | 100 | 100 | 1.3 s | 0.105 | 32 ms | 96 |
 
-Read with care:
+Read with care (this is the first round; the second round is below):
 
 - **Mobile performance is the weak spot and is not fixed.** The landing page scores 74 on mobile with a total blocking time of 1,119 ms and the median hides a large spread (76, 74 and 53 in the three runs). The task detail page and both dashboards have a mobile LCP of about 6 s (the LCP element is rendered 0.5 to 0.65 s after the response in the trace, so most of the 5.8 to 6.1 s is Lighthouse's slow-4G simulation of CSS and script that block the first paint: Lighthouse lists 570 to 710 ms of render-blocking CSS and 124 to 152 KiB of unused JavaScript on these pages). Desktop is 94 to 100 except the signed-in worker dashboard.
 - **The worker dashboard shifts its layout** (CLS 0.924 on mobile, 0.476 on desktop; the buyer dashboard 0.105 on desktop): content above the fold is inserted after the first paint when its data arrives. Not fixed (needs a loading skeleton with the final height, which is a design change, not a one-line fix).
 - The 3 runs are not independent samples of a production service: the same Chromium, the same warm server, and a database with 6 tasks. Page weight and TTFB (about 30 to 40 ms) are those of a toy data set. The task-list page in particular would be slower with real data.
+
+## Second round: layout shift, mobile LCP and TBT (branch `perf/mobile-and-seo`)
+
+**Every number in this section: lab data, shared 4-vCPU sandbox VM, Lighthouse 13.8.0, median of 3, local production build.** Same pages, presets, stack script (`scripts/measure-stack.ts`, a fresh build and a fresh in-memory database), command and per-run `x-real-ip` header as above; 54 runs, one at a time, nothing else running. A run that failed with `NO_NAVSTART` was retried and not counted. Machine at the start of the series: `nproc` 4; `free -m` 16,087 MB total, 1,002 used, 13,617 free, 15,084 available; load average 0.57 0.67 0.31; at the end 2.35 1.74 0.99. "Before" is the table in "Results" above (measured on the earlier commit, same method); I did not re-measure the old commit for every page, only landing mobile (see below).
+
+### What shifted, and what was done
+
+- **Layout shift (the cause).** A Chromium `layout-shift` observer (Playwright, 4x CPU throttle and slow-4G emulation) showed that the worker dashboard's four cards (trust level, recommended tasks, badges, referral) are client components that fetch after hydration and `return null` until the data arrives, so the stat grid and the charts below jumped down by the cards' full height (584 + 118 + 524 + 276 px on a 412 px wide phone). The buyer dashboard has the same pattern with the referral card. Fix: each card now renders a placeholder (`src/components/shared/CardPlaceholder.tsx`) with the measured min-height of the loaded card while its queries are pending. Measured with the same observer after the fix: worker mobile 0.501 to 0.000, worker desktop 0.239 to 0.002, buyer mobile 0.251 to 0.001, buyer desktop 0.103 to 0.001. Not covered: a worker who is not yet approved sees the verification banner appear above the content (it is fetched too); and a card that loads with no data (for example no recommended tasks) collapses its reserved space.
+- **Mobile LCP of `/tasks/<id>`: cause found.** The LCP element is a text paragraph, not an image. `src/app/loading.tsx` and `tasks/loading.tsx` made two nested Suspense boundaries; the page content is revealed by React's streaming script after the spinner has been painted, which puts the LCP timestamp after the script downloads, and Lighthouse's simulation then charges all of that script to the LCP (5.8 s for an observed 0.48 s). When the page's data is ready in the first flush the spinner is never painted and LCP equals FCP (1.0 to 1.1 s, score 94 to 97). It depends on a race between the database and the first flush, so the 3 runs are bimodal (below). Changes: the task list moved into a route group (`tasks/(list)/`, URLs unchanged) so `/tasks/<id>` has one boundary, and the page's session, translations and locale lookups run together.
+- **Scripts.** `gsap`, `ScrollTrigger` and `lenis` (about 150 KB of the 1.4 MB first-load JavaScript of every route, even `/login`) were imported by the root provider for smooth scrolling. They are now loaded with a dynamic `import()` when the browser is idle (`src/components/SmoothScroll.tsx`); smooth scrolling still starts, a moment later.
+- **Dashboards.** The worker and buyer dashboards ran three groups of MongoDB queries one after another; they now start together.
+
+### Results after (median of 3)
+
+#### mobile
+
+| Page | Performance, before to after | LCP | CLS | TBT | Performance, the 3 runs |
+|---|---|---|---|---|---|
+| `/` | 74 to **44** | 1.2 s to **7.7 s** | 0.000 to **0.000** | 1119 ms to **4162 ms** | 43, 44, 86 |
+| `/tasks` | 83 to **88** | 1.1 s to **1.1 s** | 0.000 to **0.000** | 655 ms to **479 ms** | 88, 88, 91 |
+| `/tasks/<id>` | 70 to **70** | 5.8 s to **5.8 s** | 0.000 to **0.000** | 406 ms to **388 ms** | 75, 69, 70 |
+| `/login` | 97 to **98** | 1.6 s to **1.6 s** | 0.000 to **0.000** | 154 ms to **152 ms** | 99, 97, 98 |
+| `/register` | 93 to **99** | 0.9 s to **1.1 s** | 0.000 to **0.000** | 327 ms to **106 ms** | 99, 99, 100 |
+| `/how-it-works` | 97 to **97** | 1.2 s to **1.2 s** | 0.000 to **0.000** | 174 ms to **184 ms** | 99, 96, 97 |
+| `/faq` | 89 to **96** | 1.1 s to **1.1 s** | 0.000 to **0.000** | 447 ms to **215 ms** | 96, 95, 97 |
+| `/worker/dashboard (signed in)` | 39 to **68** | 6.1 s to **5.8 s** | 0.924 to **0.000** | 561 ms to **434 ms** | 65, 68, 68 |
+| `/buyer/dashboard (signed in)` | 65 to **74** | 6.1 s to **5.7 s** | 0.000 to **0.001** | 490 ms to **253 ms** | 74, 74, 70 |
+
+#### desktop
+
+| Page | Performance, before to after | LCP | CLS | TBT | Performance, the 3 runs |
+|---|---|---|---|---|---|
+| `/` | 97 to **100** | 1.2 s to **0.3 s** | 0.002 to **0.002** | 96 ms to **53 ms** | 100, 100, 100 |
+| `/tasks` | 100 to **100** | 0.4 s to **0.4 s** | 0.000 to **0.000** | 25 ms to **15 ms** | 100, 100, 87 |
+| `/tasks/<id>` | 100 to **98** | 0.4 s to **1.2 s** | 0.000 to **0.000** | 6 ms to **6 ms** | 98, 98, 98 |
+| `/login` | 100 to **100** | 0.2 s to **0.3 s** | 0.000 to **0.000** | 14 ms to **7 ms** | 100, 100, 100 |
+| `/register` | 100 to **100** | 0.4 s to **0.4 s** | 0.000 to **0.000** | 14 ms to **3 ms** | 100, 100, 100 |
+| `/how-it-works` | 100 to **100** | 0.4 s to **0.4 s** | 0.000 to **0.000** | 5 ms to **4 ms** | 100, 98, 100 |
+| `/faq` | 100 to **100** | 0.4 s to **0.3 s** | 0.000 to **0.000** | 15 ms to **3 ms** | 100, 100, 100 |
+| `/worker/dashboard (signed in)` | 76 to **97** | 1.3 s to **1.3 s** | 0.476 to **0.001** | 12 ms to **10 ms** | 97, 97, 97 |
+| `/buyer/dashboard (signed in)` | 94 to **97** | 1.3 s to **1.3 s** | 0.105 to **0.001** | 32 ms to **9 ms** | 97, 97, 97 |
+
+
+### Read with care
+
+- **Layout shift is fixed on both dashboards**: worker 0.924 to 0.000 (mobile) and 0.476 to 0.001 (desktop), buyer desktop 0.105 to 0.001 (buyer mobile was 0.000 in the old table and is 0.001). Measured in this series.
+- **Mobile LCP of `/tasks/<id>` is not reliably better.** The runs are bimodal (about 1.0 s with a score of 94 to 97 when the page is in the first flush, about 5.8 s with a score near 70 when it is not); the median of this series is on the bad side. The cause is above; the changes remove one source of the bad mode but not the race itself. I claim no improvement for the median.
+- **The dashboards' mobile LCP is not improved** (5.7 to 5.8 s, was 6.1 s; within noise, see below).
+- **Other mobile pages** moved by a few points in both directions (for example `/faq` 89 to 96, `/register` 93 to 99, `/tasks` TBT 655 ms to 479 ms); the 3 runs of one page differ by up to 4 points, so most of this is noise and I do not attribute it to a change.
+- **SEO is 63 on the two signed-in dashboards now (it was 100).** That is the new `robots.txt`: Lighthouse's `is-crawlable` audit fails because `/worker` and `/buyer` are disallowed on purpose. The public pages stay at 100. Accessibility (96 or 100) and best practices (100) are unchanged.
+- The landing page's mobile median is dominated by a bimodal mode I could not explain; see the last section.
+
+
+### Tried and did not help, or left
+
+- **Moving `src/app/loading.tsx` into the `(public)` and `(auth)` groups** (so dashboards would have one boundary, not two): it made the public pages' mobile LCP worse (0.5 s on `/`, `/tasks` and `/how-it-works` in a first series) and did not change the dashboards. Reverted before the series reported here.
+- **Dashboard LCP (about 5.7 to 5.9 s on mobile) is not fixed.** The LCP element is text inside the trust card, which is fetched by the browser after hydration; as long as the largest text on the page arrives from a client-side request after the first paint, Lighthouse's simulation charges the whole script download to it. The remedy would be to render that card (and the other three) on the server with the data, a larger change that I did not make.
+- **Landing page TBT** (`/`, mobile): GSAP animations and the hydration of a large page remain; I did not change the landing page. In this series its median is 44 because two of three runs hit a mode with a single 4.1 s simulated long task (runs 43, 44, 86; TBT 4,162 ms median). I tried to find out whether I had caused it: with the old `SmoothScroll` back the mode was still there (2 of 6 runs); on a build of `origin/main` 5 of 6 runs were 80 to 83 and one 66, with no 4 s mode; in real Chromium with 4x CPU throttle 10 loads showed no such long task and no hydration error. So I cannot explain it, and cannot rule out that this branch makes it more likely (some other change in the shared chunks); treat the landing mobile score as unreliable, 80 to 87 when it does not occur.
+- **Not changed:** the realtime socket client (about 43 KB, imported by the call overlay in the root layout), `CountUp`/framer-motion (small), the `NextIntlClientProvider` that sends all messages to every page.
 
 ## PWA and installability
 
@@ -81,7 +140,7 @@ Before the fixes the accessibility score was 89 to 96 (90 on the landing page, w
 
 - `color-contrast`, 2 elements: the large decorative step numbers on `/how-it-works` (`text-primary/10`, 1.2:1, meant as a watermark) and the faded partner names in the landing page marquee (2.2:1). Both are decoration, not content, and making them readable would change the design; accessibility is 96 on those pages instead of 100.
 - Mobile performance as described above (blocking time, render-blocking CSS, unused JavaScript, LCP about 6 s on the task detail page and the dashboards, which Lighthouse measures with simulated slow 4G) and the layout shift of the worker dashboard. Not chased: the fixes (code splitting, inlining critical CSS, skeleton heights) are not low-risk one-liners and this task was to measure, not to tune the score.
-- Best practices and SEO are 100 on every page measured. There is no `robots.txt` or `sitemap.xml` (both answer 404, which Lighthouse accepts, and the OWASP ZAP baseline scan listed it); that is a content decision and is not done.
+- Best practices and SEO are 100 on every page measured. There was no `robots.txt` or `sitemap.xml` when this was first measured; both exist now (second round below).
 - Not measured: the admin pages, the other worker and buyer pages, any page in Bangla, the pages with a real data set, and anything on a real network or CDN.
 
 ## Reproduce
