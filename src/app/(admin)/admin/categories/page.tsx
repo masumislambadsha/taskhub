@@ -77,6 +77,8 @@ export default function AdminCategoriesPage() {
   }
 
   useEffect(() => {
+    // Initial fetch on mount; loadCategories sets state after the request.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadCategories();
   }, []);
 
