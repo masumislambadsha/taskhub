@@ -17,6 +17,7 @@
     "demo:seed": "tsx scripts/demo.ts seed",
     "demo:reset": "tsx scripts/demo.ts reset",
     "demo:screenshots": "tsx scripts/demo-screenshots.ts",
+    "demo:video": "tsx scripts/demo-video.ts",
     "load:seed": "tsx load/seed-load.ts",
     "load:work-setup": "tsx load/work-setup.ts",
     "load:chat-setup": "tsx load/chat-setup.ts",
