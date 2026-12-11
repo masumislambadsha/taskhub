@@ -44,6 +44,7 @@ export default function WorkerProfileClient({
 
   
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentName(name);
   }, [name]);
 
