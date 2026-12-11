@@ -41,11 +41,11 @@ export default function MyTickets() {
             <li key={k.id} className="bg-white rounded-2xl border border-primary/5 shadow-sm p-6" data-testid="my-ticket">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-primary/70">{t("you")} · {formatDateTime(k.createdAt, locale)}</span>
-                <span className={`text-[10px] font-bold uppercase tracking-widest ${k.status === "open" ? "text-secondary" : "text-primary/50"}`}>{t(k.status)}</span>
+                <span className={`text-[10px] font-bold uppercase tracking-widest ${k.status === "open" ? "text-secondary" : "text-primary/70"}`}>{t(k.status)}</span>
               </div>
               <p className="text-sm text-primary whitespace-pre-wrap break-words">{k.message}</p>
               {k.replies.length === 0 ? (
-                <p className="mt-4 text-xs text-primary/60">{t("noReplies")}</p>
+                <p className="mt-4 text-xs text-primary/70">{t("noReplies")}</p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {k.replies.map((r, i) => (
