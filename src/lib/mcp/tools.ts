@@ -1,8 +1,10 @@
 import { Types } from "mongoose";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { ApiContext } from "@/lib/api-keys";
 import { recordAudit } from "@/lib/audit";
 import { submissionView, taskView } from "@/lib/external-api";
+import { IDEMPOTENCY_HEADER, withIdempotency } from "@/lib/idempotency";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { decideSubmission } from "@/lib/submission-actions";
@@ -91,17 +93,13 @@ export const MCP_TOOLS: McpTool[] = [
     name: "create_task",
     scope: "tasks:write",
     title: "Post a task",
-    description: "Posts a task and holds the reward for every worker slot (payableAmount x requiredWorkers coins) in escrow, exactly like the website. Fails if the balance is too low.",
-    input: { title: z.string(), details: z.string(), submissionInfo: z.string(), payableAmount: z.number().int(), requiredWorkers: z.number().int(), completionDate: z.string().describe("YYYY-MM-DD"), category: z.string().optional(), minLevel: z.number().int().min(0).max(3).optional() },
+    description: "Posts a task and holds the reward for every worker slot (payableAmount x requiredWorkers coins) in escrow, exactly like the website. Fails if the balance is too low. Pass idempotencyKey (8 to 128 letters, digits, _ : . -) to make a retry safe: the same key with the same arguments returns the first result and posts nothing twice.",
+    input: { idempotencyKey: z.string().optional(), title: z.string(), details: z.string(), submissionInfo: z.string(), payableAmount: z.number().int(), requiredWorkers: z.number().int(), completionDate: z.string().describe("YYYY-MM-DD"), category: z.string().optional(), minLevel: z.number().int().min(0).max(3).optional() },
     writes: true,
     async run(ctx, a) {
-      const parsed = taskSchema.safeParse(a);
-      if (!parsed.success) return { error: `The task is not valid: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` };
-      const buyer = await User.findById(ctx.userId).select("name email").lean();
-      const created = await createFundedTask({ buyerId: ctx.userId, buyerName: buyer?.name ?? "Buyer", buyerEmail: buyer?.email ?? "", data: parsed.data });
-      if (!created.ok) return { error: "Not enough coins to fund this task." };
-      await scheduleEmbedTask(String(created.task._id));
-      return { data: taskView(created.task.toObject() as never) };
+      const { idempotencyKey, ...rest } = a;
+      if (idempotencyKey === undefined) return postTask(ctx, rest);
+      return withToolIdempotency(ctx.userId, "create_task", String(idempotencyKey), rest, () => postTask(ctx, rest));
     },
   },
   {
@@ -155,6 +153,34 @@ export const MCP_TOOLS: McpTool[] = [
     },
   },
 ];
+
+async function postTask(ctx: ApiContext, a: Record<string, unknown>): Promise<ToolOutput> {
+  const parsed = taskSchema.safeParse(a);
+  if (!parsed.success) return { error: `The task is not valid: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}` };
+  const buyer = await User.findById(ctx.userId).select("name email").lean();
+  const created = await createFundedTask({ buyerId: ctx.userId, buyerName: buyer?.name ?? "Buyer", buyerEmail: buyer?.email ?? "", data: parsed.data });
+  if (!created.ok) return { error: "Not enough coins to fund this task." };
+  await scheduleEmbedTask(String(created.task._id));
+  return { data: taskView(created.task.toObject() as never) };
+}
+
+/**
+ * Makes a tool call safe to retry with the same storage and rules as the REST routes' `Idempotency-Key`
+ * (src/lib/idempotency.ts): a first call runs and its result is stored for 24 hours; the same key and
+ * arguments again returns that result without running the tool; the same key with other arguments, or while the
+ * first call is still running, is refused; a call that returns an error releases the key so it can be retried.
+ * The arguments are hashed without the key itself.
+ */
+export async function withToolIdempotency(userId: string, tool: string, key: string, args: Record<string, unknown>, run: () => Promise<ToolOutput>): Promise<ToolOutput> {
+  const req = new NextRequest(`https://mcp.invalid/mcp/tools/${tool}`, { method: "POST", headers: { [IDEMPOTENCY_HEADER]: key }, body: JSON.stringify(args) });
+  const res = await withIdempotency(req, userId, async () => {
+    const out = await run();
+    return out.error ? NextResponse.json({ error: out.error }, { status: 422 }) : NextResponse.json({ data: out.data });
+  });
+  const body = (await res.json().catch(() => ({}))) as { data?: unknown; error?: string };
+  if (res.status >= 200 && res.status < 300) return { data: body.data };
+  return { error: body.error ?? "The request could not be completed." };
+}
 
 export const toolsFor = (scopes: readonly string[]) => MCP_TOOLS.filter((t) => scopes.includes(t.scope));
 

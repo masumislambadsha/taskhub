@@ -13,7 +13,7 @@ The key's scopes decide which tools the server lists, and a call to any other to
 | `get_balance` | `tasks:read` | Your coin balance |
 | `list_my_tasks` | `tasks:read` | Your tasks, newest first |
 | `create_task_draft` | `tasks:read` | Saves a template "Draft: ..." in your account; nothing is posted and no coins move. Publish it on the website |
-| `create_task` | `tasks:write` | Posts a task and holds the reward for every slot in escrow, like the website |
+| `create_task` | `tasks:write` | Posts a task and holds the reward for every slot in escrow, like the website. Optional `idempotencyKey` makes a retry safe: the same key and arguments returns the first result and posts nothing twice (kept 24 hours) |
 | `list_pending_submissions` | `submissions:read` | Submissions waiting for you, with the AI check |
 | `get_submission` | `submissions:read` | One submission, with the AI check (verdict, confidence, what was checked, problems) |
 | `approve_submission` | `submissions:review` | Approves and pays the worker from escrow, once |
