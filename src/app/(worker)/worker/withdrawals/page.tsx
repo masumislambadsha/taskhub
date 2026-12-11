@@ -1,4 +1,6 @@
 "use client";
+
+import "@/app/heroui-components.css";
 import { MdAccountBalanceWallet, MdPayments, MdToll } from "react-icons/md";
 
 import { useSession } from "next-auth/react";
