@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import FraudFlag from "@/models/FraudFlag";
+import Task from "@/models/Task";
+import { queueNotification } from "@/lib/outbox";
 import { apiError } from "@/lib/api-errors";
 
 /**
@@ -38,6 +40,25 @@ async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id:
       done = Boolean(res);
       if (res) {
         await recordAudit(ctx, { action: `fraud_flag.${status}`, targetType: "fraud_flag", targetId: id, after: { status, type: res.type } }, session);
+        // The buyer hears about a confirmed task policy flag, queued with the decision. Nothing happens to the task itself.
+        if (status === "confirmed" && res.type === "task_policy" && res.taskId) {
+          const task = await Task.findById(res.taskId, { title: 1, buyerId: 1, buyerEmail: 1 }, { session }).lean();
+          if (task) {
+            await queueNotification(
+              {
+                toUserId: String(task.buyerId),
+                toEmail: task.buyerEmail,
+                message: `Your task "${task.title}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.`,
+                key: "taskPolicyConfirmed",
+                params: { task: task.title },
+                actionRoute: "/buyer/tasks",
+                type: "warning",
+              },
+              `task-policy-confirmed:${id}`,
+              session,
+            );
+          }
+        }
       }
     });
     if (!done) return apiError("NOT_FOUND", 404, { error: "Not found or already reviewed" });
