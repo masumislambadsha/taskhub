@@ -109,8 +109,56 @@ Read with care (this is the first round; the second round is below):
 
 - **Moving `src/app/loading.tsx` into the `(public)` and `(auth)` groups** (so dashboards would have one boundary, not two): it made the public pages' mobile LCP worse (0.5 s on `/`, `/tasks` and `/how-it-works` in a first series) and did not change the dashboards. Reverted before the series reported here.
 - **Dashboard LCP (about 5.7 to 5.9 s on mobile) is not fixed.** The LCP element is text inside the trust card, which is fetched by the browser after hydration; as long as the largest text on the page arrives from a client-side request after the first paint, Lighthouse's simulation charges the whole script download to it. The remedy would be to render that card (and the other three) on the server with the data, a larger change that I did not make.
-- **Landing page TBT** (`/`, mobile): GSAP animations and the hydration of a large page remain; I did not change the landing page. In this series its median is 44 because two of three runs hit a mode with a single 4.1 s simulated long task (runs 43, 44, 86; TBT 4,162 ms median). I tried to find out whether I had caused it: with the old `SmoothScroll` back the mode was still there (2 of 6 runs); on a build of `origin/main` 5 of 6 runs were 80 to 83 and one 66, with no 4 s mode; in real Chromium with 4x CPU throttle 10 loads showed no such long task and no hydration error. So I cannot explain it, and cannot rule out that this branch makes it more likely (some other change in the shared chunks); treat the landing mobile score as unreliable, 80 to 87 when it does not occur.
+- **Landing page TBT** (`/`, mobile): GSAP animations and the hydration of a large page remain; I did not change the landing page. In this series its median is 44 because two of three runs hit a mode with a single 4.1 s simulated long task (runs 43, 44, 86; TBT 4,162 ms median). I tried to find out whether I had caused it: with the old `SmoothScroll` back the mode was still there (2 of 6 runs); on a build of `origin/main` 5 of 6 runs were 80 to 83 and one 66, with no 4 s mode; in real Chromium with 4x CPU throttle 10 loads showed no such long task and no hydration error. I could not explain it at the time; it is explained, and shown not to come from this branch, in "Landing regression investigation" below.
 - **Not changed:** the realtime socket client (about 43 KB, imported by the call overlay in the root layout), `CountUp`/framer-motion (small), the `NextIntlClientProvider` that sends all messages to every page.
+
+## Landing regression investigation
+
+**Every number in this section: lab data, shared 4-vCPU sandbox VM, Lighthouse 13.8.0, N runs per variant as stated, local production build, mobile preset with default (simulated) throttling, page `/`, one run at a time, interleaved between variants (A, B, A, B, ...), nothing else running.** Each variant is its own production build served by its own `scripts/measure-stack.ts` stack (ports 3600, 3610, 3620), all idle between runs; the load average (1 minute) at the start of each run is in the saved per-run files and ranged 0.4 to 3.6 (Lighthouse itself raises it). A run that failed (`NO_NAVSTART` or similar) was not retried and is not counted, so some variants have 10 or 11 runs.
+
+Question: did PR #131 (188f929) make the landing page's mobile result worse (reported: median 44, TBT 4,162 ms, LCP 7.7 s, against 74 before)?
+
+### Answer
+
+1. **No, not measurably.** The slow mode (score 43 to 45, TBT 3.7 to 4.9 s, LCP 7.5 to 8.0 s, one main-thread task of 1.8 to 2.2 s observed, charged as about 4 s by the simulation) also happens on the commit before #131 (12eb190). Pooled over five series: **12eb190 hit it in 18 of 59 runs (31%), 188f929 in 14 of 34 (41%)**; Fisher exact test p = 0.37, so the two rates cannot be told apart with this much data. The first series alone looked like a regression (3 of 12 against 8 of 12, p = 0.10); the later series did not repeat it (before #131 against with #131: 2 of 12 against 3 of 11, then 4 of 11 against 3 of 11). The earlier note that 5 of 6 runs on the old main had no slow mode was a sample too small to show a 30% rate.
+2. **Cause, with evidence.** In the slow mode the landing page's `useGsapAnimations` effect runs while the page content is still inside a `display: none` wrapper. The page is async (it awaits translations and a database query), so under the root `loading.tsx` React sends the spinner first and streams the content into a hidden element that a small script reveals later; when hydration finishes before the reveal, the effect finds its targets but they have no layout box. For each such target GSAP reads its transform, finds an element with no layout box and moves it to `document.documentElement` and back to measure it (code in `gsap` `_parseTransform`: `a.offsetParent || a.getBoundingClientRect().width` false, then `docElement.appendChild(a)`). Moving a node after `<body>` changes `body:last-child`, which invalidates the style of the whole subtree (about 670 elements), so every one of the 98 moves costs a full style recalculation. Numbers from Chrome traces of the same stack: slow mode 646 `UpdateLayoutTree` events totalling 1,198 to 1,478 ms (2.0 ms each, 667 to 714 elements) inside one task of 1,708 to 2,078 ms, whose call stack is `E` in the React chunk calling GSAP `init`; normal mode 189 events, 88 to 106 ms (0.5 ms each, 1 to 4 elements) in a task of 207 to 278 ms. In Playwright (412 px wide, 1.75 DPR, touch, no throttle; about 100 loads of the unfixed build) with `Node.prototype.appendChild` wrapped, every load that logged a long task (several, 1.1 to 1.3 s without tracing) also logged 98 moves of elements to `<html>` (`hero-visual`, `hero-title`, `hero-sub`, ...) and every load without one logged 0, and at the first move the element's ancestors included a `DIV` with `display: none` between `<body>` and `<main>`. At that moment the document held two `hero-title` elements, one rendered and one hidden.
+3. **What I tried that was not the cause.** The `:root:has(...)` rule from the modal styles (the trace says "Affected by :has()" on `<html>`): removing it from the built CSS left the slow mode in 3 of 11 runs, and a Chrome trace of a slow load with the rule removed still showed 646 recalculations. The lazy GSAP and Lenis import of #131: the slow task is in the landing page's own effect, not in `SmoothScroll`, and the mode occurs on the commit before. Caching the top-workers query in memory (to make the page less likely to suspend): the other mode (below) still occurred in 2 of 12 runs, so I dropped it. Sitemap and robots: irrelevant (not on the page's path).
+
+### The fix (`src/hooks/useGsapAnimations.ts`)
+
+The animations are now built only once every `hero-title` in the document has a layout box (`offsetParent !== null`), checked once per animation frame for at most about 5 s, after which they are built anyway. No feature was removed and nothing about the dashboards changed (the CLS fix from the second round is untouched).
+
+### Results (12 runs each, interleaved A, B, C; a variant has fewer rows where a run failed)
+
+Final series, three variants interleaved: 12eb190 (before #131), 188f929 (main with #131) and the fix on top of 188f929.
+
+| Variant | Runs | Score median (min to max) | TBT median (min to max) | Runs with a 4 s mode (TBT over 3 s) | Runs with the LCP 5.8 s mode | Longest main-thread task, runs over 1 s |
+|---|---|---|---|---|---|---|
+| 12eb190, before #131 | 11 | 82 (43 to 89) | 673 ms (448 to 4,755) | 4 | 1 (LCP 4.5 s) | 4 |
+| 188f929, main with #131 | 11 | 84 (44 to 90) | 606 ms (372 to 4,063) | 3 | 0 | 3 |
+| fix on 188f929 | 12 | 86 (69 to 89) | 420 ms (256 to 523) | **0** | 5 (scores 69 to 72) | **0** |
+
+Other series, same method (before #131 / main with #131 or the fix): first series 12 each, 12eb190 3 slow runs and 188f929 8 (score medians 83 and 44); second series (188f929 with the `:has()` rule removed from the CSS) 12eb190 2 of 12 and 188f929 3 of 11; the fix alone against 12eb190, two series of 12 each: 12eb190 7 of 12 and 2 of 12 slow, the fix 0 of 12 and 0 of 12 (score medians 85 and 86.5 against 44.5 and 82.5; the second of these two also carried the in-memory cache that I then dropped).
+
+Pooled, the fix (this code, 24 runs: the first fix series and the final three-variant series) had **0 of 24 runs in the 4 s mode**, against 18 of 59 on 12eb190 and 14 of 34 on 188f929. Its score minimum is 68 and its median 85 to 86. The spread of the fixed build is not zero: see the next section.
+
+### What is not fixed
+
+- **A second mode remains, with LCP 5.8 s and a score of 68 to 73** (TBT 250 to 350 ms, no long task). It is the spinner-then-reveal case: first paint at about 1.0 to 1.7 s, the hero text only revealed after the page scripts are loaded, which Lighthouse's simulation charges to LCP. It happens in 2 of 12, 2 of 12 and 5 of 12 fixed runs (9 of 36, 25%; the last series was the noisiest, load average up to 3.6), against 1 of 93 unfixed runs outside the 4 s mode, which is 32 of 93 (34%). I read this as the same late reveal with the 1.9 s task removed (the 4 s mode's LCP of 7.7 s is the 5.8 s plus that task), but I did not verify that run by run. So the fix turns "44" into "about 70" on the runs where the content arrives late, and does not remove the race. What would remove it is rendering the landing page in the first flush (no suspending await under `loading.tsx`); I did not find which await decides the race, and moving `loading.tsx` into route groups made public pages worse in the second round.
+- Real Chromium with 4x CPU throttle and a real network were not measured; the Playwright runs (about 100 loads) had no throttle. The traces were taken on this VM only.
+
+### Commands
+
+```
+git worktree add --detach ../old 12eb190      # and one for 188f929, the fix on a branch from it; cp -al node_modules into each
+MEASURE_WEB_PORT=3600 MEASURE_SOCKET_PORT=3601 MEASURE_OUT=measure-out/stack.json E2E_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx tsx scripts/measure-stack.ts   # in each worktree, other ports for the others
+# per run, alternating the variants, header {"x-real-ip": "10.50.<run>.<port>"} so the rate limiter never trips:
+CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome lighthouse http://localhost:3600/ --output=json --quiet \
+  --chrome-flags='--headless --no-sandbox' --extra-headers=headers.json
+# columns: categories.performance.score, audits total-blocking-time, largest-contentful-paint, main-thread-tasks (longest duration), long-tasks, bootup-time, lcp-breakdown-insight
+# trace of a slow run: the same command with -G (saves latest-run/trace.json); find the longest RunTask, then its UpdateLayoutTree children
+# Playwright: Node.prototype.appendChild wrapped to count calls with this === document.documentElement
+```
 
 ## PWA and installability
 
