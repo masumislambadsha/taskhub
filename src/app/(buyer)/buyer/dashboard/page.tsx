@@ -11,7 +11,8 @@ import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
 import Link from "next/link";
 import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
-import ReferralCard from "@/components/ReferralCard";
+import { Suspense } from "react";
+import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
 
 export default async function BuyerDashboard() {
@@ -117,7 +118,9 @@ export default async function BuyerDashboard() {
       </div>
 
       
-      <ReferralCard />
+      <Suspense fallback={<ReferralCardFallback />}>
+        <ReferralCard userId={session!.user.id} />
+      </Suspense>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label={t("totalTasks")} value={totalTasks} icon="task" />
