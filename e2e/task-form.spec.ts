@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+import { register, signedIn, unique } from "./helpers";
+
+/**
+ * Regression: posting a task with neither device box ticked used to fail silently. The two checkboxes share one
+ * name, and react-hook-form hands back `false` (not an empty list) when none is ticked and there is no default, so
+ * the schema rejected it with "devices: expected array, received boolean" and nothing was shown. Neither box ticked
+ * means "any device", so the task must post.
+ */
+test("a buyer can post a task through the form without ticking any device box", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const title = unique("No device boxes ticked");
+
+  await page.goto("/buyer/tasks/new");
+  await page.getByPlaceholder("e.g. Watch my YouTube video and comment").fill(title);
+  await page.getByPlaceholder("Describe the task in detail…").fill("A task posted without choosing any device, which means any device.");
+  await page.getByPlaceholder("What should workers submit as proof?").fill("A screenshot of the finished work.");
+
+  // The category is a HeroUI dropdown and the deadline a calendar popover: drive both like a person does.
+  await page.getByRole("button", { name: "Select category" }).click();
+  await page.getByRole("menuitemradio", { name: "Social Media" }).click();
+  await expect(page.getByRole("button", { name: "Social Media" })).toBeVisible();
+  const due = new Date(Date.now() + 7 * 86400000);
+  const dueLabel = due.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  await page.locator("[class*=date-input-group__suffix] button").first().click();
+  await page.getByRole("gridcell", { name: dueLabel }).click();
+  await expect(page.getByRole("spinbutton", { name: /year/i }).first()).toHaveText(String(due.getFullYear()));
+
+  // Neither "Phone or tablet" nor "Computer" is ticked.
+  await expect(page.getByLabel("Phone or tablet")).not.toBeChecked();
+  await expect(page.getByLabel("Computer")).not.toBeChecked();
+  await page.locator("input[type=number]").nth(1).fill("1");
+  await page.locator("input[type=number]").nth(2).fill("5");
+
+  await page.getByRole("button", { name: /Post Task \(5 coins\)/ }).click();
+  await expect(page.locator(".swal2-confirm"), "the confirm dialog did not open: the form did not validate").toBeVisible({ timeout: 15_000 });
+  await page.locator(".swal2-confirm").click();
+  await page.waitForURL(/\/buyer\/tasks\/[0-9a-f]{24}/, { timeout: 30_000 });
+  await context.close();
+});

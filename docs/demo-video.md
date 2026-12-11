@@ -26,7 +26,7 @@ Honest details:
 - In scene 4 the same browser switches from the buyer's session to the worker's session cookie to show the worker's balance; the worker's session was created by the real login in scene 3.
 - In scene 6 the recorded browser is the worker; the buyer's reply comes from a second browser that is not recorded (so the worker's call buttons are enabled because the buyer is online). The message goes through the real realtime server.
 - The call buttons are shown and hovered, not pressed (a call needs a microphone and camera).
-- The task form needs a device checkbox ticked. With none ticked, the form fails validation without showing a message (`devices: expected array, received boolean`), so the recording ticks both boxes. This is a bug in the app that the video neither hides nor fixes.
+- The recording ticks both device boxes, as most buyers would. (Posting with neither ticked used to fail silently with `devices: expected array, received boolean`; that was found while making this video and is fixed, with a regression test, `e2e/task-form.spec.ts`.)
 - Not in the video: the AI task writer, the AI proof check, a live realtime-reconnect demo and an admin dispute or withdrawal with two-factor sign-in (the roadmap's 4.5 table lists them). They are not done here.
 
 ## Scenes
