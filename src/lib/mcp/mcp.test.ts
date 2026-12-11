@@ -182,4 +182,36 @@ describe("MCP server", () => {
     expect(await Task.countDocuments({ buyerId: buyer._id })).toBe(0);
     expect(await coinsOf(buyer._id)).toBe(20);
   });
+  it("create_task with an idempotencyKey posts once however many times it is retried", async () => {
+    const { buyer, key } = await buyerWithKey(ALL, 1000);
+    const client = await connect(key);
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: "2099-01-31" };
+    const first = await client.callTool({ name: "create_task", arguments: { ...args, idempotencyKey: "retry-key-0001" } });
+    const again = await client.callTool({ name: "create_task", arguments: { ...args, idempotencyKey: "retry-key-0001" } });
+    expect((first as { isError?: boolean }).isError).toBeFalsy();
+    expect(JSON.parse(text(again))).toEqual(JSON.parse(text(first)));
+    expect(await Task.countDocuments({ buyerId: buyer._id })).toBe(1);
+    expect(await coinsOf(buyer._id)).toBe(970);
+    // the same key for different arguments is refused and posts nothing
+    const other = await client.callTool({ name: "create_task", arguments: { ...args, payableAmount: 11, idempotencyKey: "retry-key-0001" } });
+    expect((other as { isError?: boolean }).isError).toBe(true);
+    expect(text(other)).toMatch(/different request/);
+    // a malformed key is refused, and no key behaves as before (a second task)
+    const badKey = await client.callTool({ name: "create_task", arguments: { ...args, idempotencyKey: "x" } });
+    expect((badKey as { isError?: boolean }).isError).toBe(true);
+    await client.callTool({ name: "create_task", arguments: args });
+    expect(await Task.countDocuments({ buyerId: buyer._id })).toBe(2);
+    expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("a failed create_task releases its key, so the same key works after topping up", async () => {
+    const { buyer, key } = await buyerWithKey(ALL, 20);
+    const client = await connect(key);
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 5, completionDate: "2099-01-31", idempotencyKey: "retry-key-0002" };
+    expect((await client.callTool({ name: "create_task", arguments: args })) as { isError?: boolean }).toMatchObject({ isError: true });
+    await mongoose.connection.collection("users").updateOne({ _id: buyer._id }, { $set: { coins: 500 } });
+    const r = await client.callTool({ name: "create_task", arguments: args });
+    expect((r as { isError?: boolean }).isError).toBeFalsy();
+    expect(await Task.countDocuments({ buyerId: buyer._id })).toBe(1);
+  });
 });
