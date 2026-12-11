@@ -1,33 +1,20 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
-import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CardPlaceholder from "@/components/shared/CardPlaceholder";
+import { badgesFor, weeklyFor } from "@/lib/dashboard-cards";
 
-interface Data {
-  badges: Array<{ id: string; name: string; description: string; earned: boolean }>;
-  streak: { longest: number };
-}
-interface Weekly {
-  weekKey: string;
-  top: Array<{ rank: number; name: string; coins: number }>;
-  qualified: number;
-  you?: { rank: number; coins: number } | null;
+/** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
+export async function BadgesCardFallback() {
+  const t = await getTranslations("badgesCard");
+  return <CardPlaceholder label={t("label")} className="min-h-[524px] sm:min-h-[368px]" />;
 }
 
-/** The worker's badges and longest streak, and this week's top earners with their own rank. */
-export default function BadgesCard() {
-  const t = useTranslations("badgesCard");
-  const locale = useLocale() as Locale;
+/** The worker's badges and longest streak, and this week's top earners with their own rank. Rendered on the server. */
+export default async function BadgesCard({ userId }: { userId: string }) {
+  const [t, localeName, badges, weekly] = await Promise.all([getTranslations("badgesCard"), getLocale(), badgesFor(userId).catch(() => null), weeklyFor(userId).catch(() => null)]);
+  const locale = localeName as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const badgesQuery = useQuery<Data>({ queryKey: ["badges"], queryFn: () => axios.get("/api/v1/user/badges").then((r) => r.data), staleTime: 60_000 });
-  const weeklyQuery = useQuery<Weekly>({ queryKey: ["weekly"], queryFn: () => axios.get("/api/v1/leaderboard/weekly").then((r) => r.data), refetchInterval: 60_000 });
-  const badges = badgesQuery.data;
-  const weekly = weeklyQuery.data;
-  if (badgesQuery.isPending || weeklyQuery.isPending) return <CardPlaceholder label={t("label")} className="min-h-[524px] sm:min-h-[368px]" />;
   if (!badges && !weekly) return null;
   return (
     <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-5" aria-label={t("label")}>
