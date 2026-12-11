@@ -1,0 +1,17 @@
+/* HeroUI component styles. Imported only by the pages and components that render HeroUI components, so every other
+   page does not download them. The theme variables, base styles, utilities and variants stay in globals.css. */
+@reference "./globals.css";
+@import "@heroui/styles/components/index.css" layer(components);
+@import "@heroui/styles/themes/default/components/index.css" layer(components);
+
+/* daisyUI is used by no class in the app, but twenty class names are both a daisyUI component and a HeroUI one
+   (`label`, `input`, `menu`, `link`, ...), and until now the daisyUI rule for each of them also applied to the
+   HeroUI component with that class. These are exactly those rules, so these pages look the same as before and no
+   other page downloads daisyUI. */
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@source inline("alert avatar badge breadcrumbs card checkbox dropdown fieldset input kbd label link menu radio select skeleton tab tabs textarea toast tooltip");
+@plugin "daisyui" {
+  themes: false;
+  base: false;
+  include: alert, avatar, badge, breadcrumbs, card, checkbox, dropdown, fieldset, input, kbd, label, link, menu, radio, select, skeleton, tab, textarea, toast, tooltip;
+}

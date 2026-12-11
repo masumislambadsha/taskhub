@@ -1,5 +1,7 @@
 "use client";
 
+import "@/app/heroui-components.css";
+
 import {
   MdAddPhotoAlternate,
   MdArrowBack,
