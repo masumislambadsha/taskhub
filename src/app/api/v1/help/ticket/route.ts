@@ -25,4 +25,21 @@ async function handlePOST(req: NextRequest) {
   return NextResponse.json({ ok: true, ticketId: String(ticket._id) }, { status: 201 });
 }
 
+/** The signed-in user's own support requests, newest first, with the replies they got. Never the attached chat or who replied. */
+async function handleGET() {
+  const session = await auth();
+  if (!session) return apiError("UNAUTHORIZED", 401);
+  await connectDB();
+  const rows = await SupportTicket.find({ userId: session.user.id }, { conversation: 0 }).sort({ createdAt: -1, _id: -1 }).limit(20).lean();
+  const tickets = rows.map((t) => ({
+    id: String(t._id),
+    message: t.message,
+    status: t.status,
+    createdAt: t.createdAt,
+    replies: t.replies.map((r) => ({ message: r.message, createdAt: r.createdAt })),
+  }));
+  return NextResponse.json({ tickets }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export const POST = withAuthGuard(handlePOST);
+export const GET = withAuthGuard(handleGET);

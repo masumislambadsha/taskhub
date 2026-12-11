@@ -537,6 +537,11 @@
       "body": "You asked to withdraw {amount} to {system}. Confirm it within 30 minutes to send it for review.",
       "button": "Confirm withdrawal",
       "ignore": "If you did not ask for this, do not click the link. The request is cancelled and your coins are returned if it is not confirmed within 24 hours. Consider changing your password."
+    },
+    "supportReply": {
+      "subject": "We replied to your TaskHub support request",
+      "title": "Support replied to your request",
+      "footer": "You can also read this reply on the Support page while signed in. Please do not reply to this email."
     }
   },
   "status": {
@@ -1500,7 +1505,17 @@
       "faq": "Full FAQ"
     },
     "responseTitle": "Response time",
-    "responseBody": "We typically respond within 24 hours on business days. Urgent payment issues are prioritized."
+    "responseBody": "We typically respond within 24 hours on business days. Urgent payment issues are prioritized.",
+    "myTickets": {
+      "title": "Your support requests",
+      "empty": "You have not contacted support yet.",
+      "open": "Open",
+      "closed": "Resolved",
+      "you": "Your message",
+      "team": "Support replied",
+      "noReplies": "No reply yet. We usually answer within 24 hours on business days.",
+      "loadError": "We could not load your requests."
+    }
   },
   "faqPage": {
     "eyebrow": "Help Center",

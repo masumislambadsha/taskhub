@@ -14,6 +14,7 @@ import { reconcile } from "@/lib/ledger/reconcile";
 import { coinsOf, createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { createApiKey } from "@/lib/api-keys";
+import { scheduleAiTaskPolicy } from "@/lib/queue/auto-approve-queue";
 
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
 vi.mock("@/lib/queue/auto-approve-queue", () => ({
@@ -171,6 +172,21 @@ describe("MCP server", () => {
     expect(await coinsOf(buyer._id)).toBe(1000);
     const bad = await client.callTool({ name: "create_task_draft", arguments: { title: "x", details: "y", submissionInfo: "z" } });
     expect((bad as { isError?: boolean }).isError).toBe(true);
+  });
+
+  it("create_task queues the AI policy check for the posted task, like POST /api/v1/tasks, and only when a task was posted", async () => {
+    const queued = vi.mocked(scheduleAiTaskPolicy);
+    queued.mockClear();
+    const rich = await buyerWithKey();
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: "2099-01-31" };
+    const posted = JSON.parse(text(await (await connect(rich.key)).callTool({ name: "create_task", arguments: args })));
+    expect(queued).toHaveBeenCalledTimes(1);
+    expect(queued).toHaveBeenCalledWith(posted.id);
+    // A task that was not funded is never checked.
+    queued.mockClear();
+    const poor = await buyerWithKey(ALL, 20);
+    await (await connect(poor.key)).callTool({ name: "create_task", arguments: { ...args, requiredWorkers: 5 } });
+    expect(queued).not.toHaveBeenCalled();
   });
 
   it("create_task fails cleanly when the balance is too low and charges nothing", async () => {

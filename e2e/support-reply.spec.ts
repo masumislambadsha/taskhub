@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { adminSignedIn, mailTo, register, signedIn } from "./helpers";
+
+/**
+ * An admin answers a support ticket: the user gets the reply by email (read from the fake Resend that
+ * run.ts starts) and sees it, with their own message, on the Support page. English and Bangla headings.
+ */
+test("a support reply is emailed and shown on the user's Support page", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  const w = await signedIn(browser, worker);
+  const made = await w.page.request.post("/api/v1/help/ticket", { data: { message: "My withdrawal looks stuck, please check.", conversation: [] } });
+  expect(made.status(), await made.text()).toBe(201);
+  const { ticketId } = await made.json();
+
+  // Before any reply the page lists the request with the waiting note.
+  await w.page.goto("/support");
+  await expect(w.page.getByRole("heading", { name: "Your support requests" })).toBeVisible();
+  await expect(w.page.getByText("My withdrawal looks stuck, please check.")).toBeVisible();
+  await expect(w.page.getByText("No reply yet.")).toBeVisible();
+
+  const a = await adminSignedIn(browser, request);
+  const replied = await a.page.request.post(`/api/v1/admin/support/tickets/${ticketId}/reply`, { data: { message: "We released it. It is in your account now." } });
+  expect(replied.status(), await replied.text()).toBe(200);
+
+  const mail = await mailTo(worker.email, "support request");
+  expect(mail.html).toContain("We released it. It is in your account now.");
+
+  await w.page.reload();
+  await expect(w.page.getByTestId("my-ticket-reply")).toContainText("We released it. It is in your account now.");
+
+  // The same page in Bangla.
+  await w.context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
+  await w.page.reload();
+  await expect(w.page.getByRole("heading", { name: "আপনার সাপোর্ট অনুরোধ" })).toBeVisible();
+  await expect(w.page.getByText("সাপোর্টের উত্তর").first()).toBeVisible();
+
+  // Another user never sees it.
+  const other = await register(request, "worker");
+  const o = await signedIn(browser, other);
+  const theirs = await (await o.page.request.get("/api/v1/help/ticket")).json();
+  expect(theirs.tickets).toEqual([]);
+  await a.context.close();
+  await w.context.close();
+  await o.context.close();
+});

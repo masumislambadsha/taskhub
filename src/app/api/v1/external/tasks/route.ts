@@ -3,7 +3,7 @@ import { apiRoute, json, pageOf, pageParams, taskView } from "@/lib/external-api
 import { withIdempotency } from "@/lib/idempotency";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { problem } from "@/lib/problem";
-import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
+import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { taskSchema } from "@/lib/validators/task";
 import Task from "@/models/Task";
 import User from "@/models/User";
@@ -32,6 +32,8 @@ export const POST = apiRoute("/api/v1/external/tasks", "tasks:write", async (req
     const created = await createFundedTask({ buyerId: ctx.userId, buyerName: buyer?.name ?? "Buyer", buyerEmail: buyer?.email ?? "", data: parsed.data });
     if (!created.ok) return problem(402, "insufficient_coins", "Not enough coins", "Buy coins, or post a smaller task. The reward for every worker slot is held when a task is posted.");
     await scheduleEmbedTask(String(created.task._id));
+    // The same AI policy check the website route queues (it runs in the worker; the caller never sees its result).
+    await scheduleAiTaskPolicy(String(created.task._id));
     return json(taskView(created.task.toObject() as never), 201);
   }),
 );

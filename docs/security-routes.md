@@ -80,7 +80,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/help/ask` | POST | session |  |
 | `/api/v1/help/stream` | POST | session | The streamed help answer (Server-Sent Events). Same checks as `/api/v1/help/ask` before the stream opens (session, Zod body, the shared 20 a day AI limit, the daily AI budget); only the model's answer is streamed. Headers `Cache-Control: no-store, no-transform`, `X-Accel-Buffering: no`. A disconnect aborts the request to the model; an overall timeout (`HELP_STREAM_TIMEOUT_MS`, 60 s) ends it with an `error` event. Test: `src/lib/help/stream.test.ts`. |
 | `/api/v1/help/feedback` | POST | session |  |
-| `/api/v1/help/ticket` | POST | session |  |
+| `/api/v1/help/ticket` | GET,POST | session | GET returns only the caller's own tickets (filtered by the session's user ID), without the attached chat or the replying admin's ID. |
 | `/api/v1/leaderboard/weekly` | GET | public by design | The week's top 10: rank, name and coins only, no emails or IDs. Level L1 and above, no flagged workers, coins from linked buyers excluded; computed at most once a minute. |
 | `/api/v1/leaderboard` | GET | public by design | Read-only: names, coins and approval rate of the top 100 active workers. Emails are not returned. |
 | `/api/v1/messages/[conversationId]` | GET | session |  |
