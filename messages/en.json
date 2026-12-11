@@ -218,6 +218,8 @@
     "LINK_EXPIRED": "This link has expired. Open the application again.",
     "CATEGORY_EXISTS": "That category already exists.",
     "INVALID_FLAG_STATUS": "Choose dismiss or confirm.",
+    "SUPPORT_REPLY_INVALID": "Write a reply of 2 to 2000 characters.",
+    "TICKET_CLOSED": "This ticket is closed. Reopen it before replying.",
     "MFA_ALREADY_SET_UP": "Two-factor is already set up.",
     "MFA_LOCKED": "Too many wrong codes. Try again later.",
     "MFA_CODE_WRONG": "That code is not right.",
@@ -515,7 +517,9 @@
     "workerApproved": "Your worker application was approved. You can start earning now.",
     "workerRejected": "Your worker application was not approved: {reason}. You can fix it and apply again.",
     "withdrawalRejected": "Your withdrawal request was rejected and the coins were returned. Reason: {reason}",
-    "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned."
+    "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
+    "taskPolicyConfirmed": "Your task \"{task}\" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.",
+    "supportReply": "An admin replied to your support request: {reply}"
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
@@ -2425,6 +2429,11 @@
       "user": "User",
       "assistant": "Help bot"
     },
+    "replyLabel": "Reply to the user",
+    "replyPlaceholder": "Write your answer. The user gets it as a notification.",
+    "sendReply": "Send reply",
+    "replySent": "Reply sent",
+    "earlierReplies": "Earlier replies",
     "markResolved": "Mark resolved",
     "reopen": "Reopen",
     "updated": "Ticket updated",
