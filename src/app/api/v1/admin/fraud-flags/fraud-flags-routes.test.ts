@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import AuditLog from "@/models/AuditLog";
 import FraudFlag from "@/models/FraudFlag";
+import Outbox from "@/models/Outbox";
 import { startTestDb } from "@/lib/payments/test-utils";
 
 const session = vi.hoisted(() => ({ current: null as unknown }));
@@ -112,5 +113,32 @@ describe("fraud flag routes", () => {
     expect(body.flags[0]).toMatchObject({ type: "task_policy", taskTitle: "Five star review please", submission: null, evidence: { policyCategory: "fake_reviews" } });
     const id = body.flags[0]._id;
     expect((await patch(id, { status: "dismissed" })).status).toBe(200);
+  });
+
+  it("confirming a task policy flag notifies the buyer once; dismissing or other types do not", async () => {
+    const Task = (await import("@/models/Task")).default;
+    const mk = async (title: string) => {
+      const task = await Task.create({
+        title, details: "d", buyerId: oid(), buyerName: "B", buyerEmail: "b@x.test", requiredWorkers: 1,
+        payableAmount: 5, completionDate: new Date(), submissionInfo: "s",
+      });
+      const f = await FraudFlag.create({ userId: task.buyerId, taskId: task._id, type: "task_policy", severity: "medium", evidence: { policyCategory: "fake_reviews", confidence: 0.8 } });
+      return { task, f };
+    };
+    const dismissed = await mk("Dismissed one");
+    expect((await patch(String(dismissed.f._id), { status: "dismissed" })).status).toBe(200);
+    expect(await Outbox.countDocuments({})).toBe(0);
+
+    const { task, f } = await mk("Fake reviews");
+    expect((await patch(String(f._id), { status: "confirmed" })).status).toBe(200);
+    expect((await patch(String(f._id), { status: "confirmed" })).status).toBe(404);
+    const rows = await Outbox.find({ type: "notification" }).lean();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].payload).toMatchObject({ toUserId: String(task.buyerId), toEmail: "b@x.test", key: "taskPolicyConfirmed", params: { task: "Fake reviews" }, type: "warning" });
+
+    await Outbox.deleteMany({});
+    const other = await flag();
+    expect((await patch(String(other._id), { status: "confirmed" })).status).toBe(200);
+    expect(await Outbox.countDocuments({})).toBe(0);
   });
 });

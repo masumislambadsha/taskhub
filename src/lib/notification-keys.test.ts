@@ -20,7 +20,7 @@ describe("notification keys used by the producers", () => {
   const keys = new Set<string>();
   // A key built in a template string (`disputeDecided_${who}_...`) is covered by the loop over every key in notification-text.test.ts.
   for (const m of text.matchAll(/\bkey:\s*([^,\n]+),/g)) if (!m[1].includes("`")) for (const q of m[1].matchAll(/"([a-z][A-Za-z]+)"/g)) keys.add(q[1]);
-  const params = { task: "Logo", worker: "Rina", coins: 20, usd: 1, reason: "blurry", note: "n", reference: "r1" };
+  const params = { task: "Logo", worker: "Rina", coins: 20, usd: 1, reason: "blurry", note: "n", reference: "r1", reply: "Done" };
 
   it("every key a producer writes has English and Bangla text, including worker verification and withdrawal notices", () => {
     for (const k of ["workerApproved", "workerRejected", "withdrawalRejected", "withdrawalExpired"]) expect(keys.has(k), `${k} is used by a producer`).toBe(true);
