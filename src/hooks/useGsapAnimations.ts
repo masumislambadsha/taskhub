@@ -6,9 +6,40 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * The landing page suspends on a database query, so React streams its content into a hidden wrapper
+ * (`display: none`) and reveals it a moment later. When hydration wins that race this effect runs while
+ * every target has no layout box, and GSAP then moves each element to the document root and back to read
+ * its transform (about 100 times), which invalidates the style of the whole page each time: one main-thread
+ * task of about 1.9 s (docs/lighthouse.md, "Landing regression investigation"). So the animations are built
+ * only once the hero is rendered.
+ */
+const isRendered = () => {
+  const el = document.querySelector<HTMLElement>("[data-gsap='hero-title']");
+  return !el || el.offsetParent !== null;
+};
+
 export function useGsapAnimations() {
   useEffect(() => {
-    
+    let ctx: gsap.Context | undefined;
+    let frame = 0;
+    let tries = 0;
+    const wait = () => {
+      // Give up waiting after about 5 s and build anyway.
+      if (isRendered() || ++tries > 300) ctx = build();
+      else frame = requestAnimationFrame(wait);
+    };
+    wait();
+    return () => {
+      cancelAnimationFrame(frame);
+      ctx?.revert();
+    };
+  }, []);
+}
+
+function build(): gsap.Context {
+  {
+
     gsap.config({ force3D: true, nullTargetWarn: false });
     gsap.ticker.lagSmoothing(0);
 
@@ -291,6 +322,6 @@ export function useGsapAnimations() {
         });
     });
 
-    return () => ctx.revert();
-  }, []);
+    return ctx;
+  }
 }
