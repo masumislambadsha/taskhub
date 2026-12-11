@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import CardPlaceholder from "@/components/shared/CardPlaceholder";
 
 interface Reco {
   source: "profile" | "newest";
@@ -17,7 +18,7 @@ interface Reco {
 export default function RecommendedTasks() {
   const tr = useTranslations("recommended");
   const locale = useLocale() as Locale;
-  const { data } = useQuery<Reco>({ queryKey: ["recommended"], queryFn: () => axios.get("/api/v1/tasks/recommended").then((r) => r.data), staleTime: 60_000 });
+  const { data, isPending } = useQuery<Reco>({ queryKey: ["recommended"], queryFn: () => axios.get("/api/v1/tasks/recommended").then((r) => r.data), staleTime: 60_000 });
   const logged = useRef(false);
   const list = data?.source === "profile" ? "recommended" : "latest";
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function RecommendedTasks() {
     logged.current = true;
     axios.post("/api/v1/tasks/reco-events", { list, type: "impression", taskIds: data.tasks.slice(0, 20).map((t) => t._id) }).catch(() => {});
   }, [data, list]);
+  if (isPending) return <CardPlaceholder label={tr("label")} className="min-h-[118px]" />;
   if (!data || data.tasks.length === 0) return null;
   return (
     <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-3" aria-label={tr("label")}>

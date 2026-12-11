@@ -35,11 +35,14 @@ export default async function PublicTaskDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const session = await auth();
-  const t = await getTranslations("publicTask");
-  const tt = await getTranslations("taskForm");
-  const ts = await getTranslations("status");
-  const locale = (await getLocale()) as Locale;
+  const [session, t, tt, ts, localeName] = await Promise.all([
+    auth(),
+    getTranslations("publicTask"),
+    getTranslations("taskForm"),
+    getTranslations("status"),
+    getLocale(),
+  ]);
+  const locale = localeName as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const categoryName = (name: string) => {
     const key = categoryKey(name);
