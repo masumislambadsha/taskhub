@@ -10,11 +10,15 @@ import { startTestDb } from "@/lib/payments/test-utils";
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
 vi.mock("@/lib/auth", () => ({ auth: authMock }));
+const mailed = vi.hoisted(() => [] as Array<{ to: string; subject: string; html: string }>);
+vi.mock("@/lib/email", () => ({ sendRawEmail: async (m: { to: string; subject: string; html: string }) => void mailed.push(m) }));
 
 import { GET as ticketsGet } from "@/app/api/v1/admin/support/tickets/route";
 import { GET as ticketGet, PATCH as ticketPatch } from "@/app/api/v1/admin/support/tickets/[id]/route";
 import { POST as replyPost } from "@/app/api/v1/admin/support/tickets/[id]/reply/route";
 import Outbox from "@/models/Outbox";
+import { GET as myTicketsGet } from "@/app/api/v1/help/ticket/route";
+import User from "@/models/User";
 import { GET as feedbackGet } from "@/app/api/v1/admin/support/feedback/route";
 
 let db: Awaited<ReturnType<typeof startTestDb>>;
@@ -173,9 +177,28 @@ describe("admin reply to a support ticket", () => {
     const rows = await Outbox.find({ type: "notification" }).lean();
     expect(rows).toHaveLength(1);
     expect(rows[0].payload).toMatchObject({ toUserId: String(uid), toEmail: "person@example.test", key: "supportReply", params: { reply: "We fixed it." } });
+    // The reply is also emailed once, in the user's language (English here), with the text escaped.
+    const emails = await Outbox.find({ type: "email" }).lean();
+    expect(emails).toHaveLength(1);
+    expect(emails[0].payload).toMatchObject({ to: "person@example.test", subject: "We replied to your TaskHub support request" });
+    expect(mailed).toHaveLength(1);
+    expect(mailed[0]).toMatchObject({ to: "person@example.test" });
+    expect(mailed[0].html).toContain("We fixed it.");
     const audit = await AuditLog.findOne({ action: "support.ticket_reply", targetId: String(t._id) }).lean();
     expect(audit).toBeTruthy();
     expect(JSON.stringify(audit)).not.toContain("We fixed it.");
+  });
+
+  it("emails in Bangla for a Bangla user and escapes HTML in the reply", async () => {
+    mailed.length = 0;
+    const bn = await User.create({ name: "বাংলা", email: "bn@example.test", role: "worker", locale: "bn" });
+    const t = await SupportTicket.create({ userId: bn._id, email: "bn@example.test", message: "সাহায্য", status: "open" });
+    as("admin");
+    expect((await reply(t._id, { message: "<b>hi</b> & bye" })).status).toBe(200);
+    expect(mailed).toHaveLength(1);
+    expect(mailed[0].subject).toBe("আপনার TaskHub সাপোর্ট অনুরোধের উত্তর দেওয়া হয়েছে");
+    expect(mailed[0].html).toContain("&lt;b&gt;hi&lt;/b&gt; &amp; bye");
+    expect(mailed[0].html).not.toContain("<b>hi</b>");
   });
 
   it("refuses non-admins, the demo admin, bad text, closed and missing tickets", async () => {
@@ -199,5 +222,35 @@ describe("admin reply to a support ticket", () => {
     expect((await closed.json()).code).toBe("TICKET_CLOSED");
     expect((await SupportTicket.findById(t._id).lean())?.replies).toHaveLength(0);
     expect(await Outbox.countDocuments({})).toBe(0);
+  });
+});
+
+describe("the user's own support requests (GET /api/v1/help/ticket)", () => {
+  const mine = () => myTicketsGet();
+  const asUser = (id: unknown) => authMock.mockResolvedValue({ user: { id: String(id), role: "worker" } });
+
+  it("lists only the caller's tickets, newest first, with replies and without the chat or the admin", async () => {
+    const other = new mongoose.Types.ObjectId();
+    const adminId = new mongoose.Types.ObjectId();
+    await SupportTicket.create({ userId: uid, email: "a@example.test", message: "older", conversation: [{ role: "user", text: "secret chat" }], createdAt: new Date(Date.UTC(2026, 0, 1)) });
+    await SupportTicket.create({ userId: uid, email: "a@example.test", message: "newer", status: "closed", replies: [{ adminId, message: "Done.", createdAt: new Date(Date.UTC(2026, 0, 3)) }], createdAt: new Date(Date.UTC(2026, 0, 2)) });
+    await SupportTicket.create({ userId: other, email: "b@example.test", message: "not yours", replies: [{ adminId, message: "private", createdAt: new Date() }] });
+    asUser(uid);
+    const res = await mine();
+    expect(res.status).toBe(200);
+    const { tickets: rows } = await res.json();
+    expect(rows.map((r: { message: string }) => r.message)).toEqual(["newer", "older"]);
+    expect(rows[0].status).toBe("closed");
+    expect(rows[0].replies).toEqual([{ message: "Done.", createdAt: "2026-01-03T00:00:00.000Z" }]);
+    expect(rows[1].replies).toEqual([]);
+    const text = JSON.stringify(rows);
+    expect(text).not.toContain("secret chat");
+    expect(text).not.toContain("private");
+    expect(text).not.toContain(String(adminId));
+  });
+
+  it("needs a session", async () => {
+    authMock.mockResolvedValue(null);
+    expect((await mine()).status).toBe(401);
   });
 });

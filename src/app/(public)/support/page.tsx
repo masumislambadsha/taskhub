@@ -13,6 +13,7 @@ import { useApiError } from "@/lib/use-api-error";
 import { formatNumber } from "@/lib/format";
 import { WORKER_INITIAL_COINS } from "@/lib/constants";
 import type { Locale } from "@/i18n/config";
+import MyTickets from "./MyTickets";
 
 // The text for these comes from messages/*.json (support.categories, support.faqs, support.info).
 const CATEGORIES = [
@@ -393,6 +394,8 @@ export default function SupportPage() {
           </div>
         </div>
       </section>
+
+      <MyTickets />
     </main>
   );
 }

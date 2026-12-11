@@ -72,6 +72,7 @@ export const ROUTE_STATUSES: Readonly<Record<string, readonly number[]>> = {
   "POST /api/v1/help/ask": [400, 401, 411, 413, 429, 502, 503],
   "POST /api/v1/help/feedback": [400, 401, 411, 413, 503],
   "POST /api/v1/help/stream": [400, 401, 411, 413, 429, 502, 503],
+  "GET /api/v1/help/ticket": [401, 503],
   "POST /api/v1/help/ticket": [400, 401, 411, 413, 429, 503],
   "POST /api/v1/locale": [400, 411, 413, 503],
   "POST /api/v1/navigator": [400, 411, 413, 429, 503],
