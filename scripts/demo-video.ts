@@ -264,8 +264,7 @@ async function main(): Promise<void> {
       await tour.hold(700);
       await tour.click(day);
       await expect(page.getByRole("spinbutton", { name: /year/i }).first(), "deadline was not set").toHaveText(String(new Date(Date.now() + 7 * 86400000).getFullYear()));
-      // Both device boxes are ticked on purpose: with none ticked the form's validation fails silently
-      // ("devices: expected array, received boolean"), a bug in the app that this recording does not hide or fix.
+      // Both device boxes are ticked, as most buyers would. (Neither ticked also works: see e2e/task-form.spec.ts.)
       await tour.click(page.getByLabel("Phone or tablet"));
       await tour.click(page.getByLabel("Computer"));
       const workers = page.locator("input[type=number]").nth(1);
