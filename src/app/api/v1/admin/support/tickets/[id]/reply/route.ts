@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import { replyToTicket } from "@/lib/admin-support";
+import { drainOutboxQuietly } from "@/lib/outbox";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { apiError } from "@/lib/api-errors";
 
@@ -13,7 +14,7 @@ type Ctx = { params: Promise<{ id: string }> };
 const body = z.object({ message: z.string().trim().min(2).max(2000) });
 
 /**
- * Answers a support ticket. The reply is stored on the ticket and sent to the user as an in-app notification.
+ * Answers a support ticket. The reply is stored on the ticket and sent to the user as an in-app notification and an email, and shown on their support page.
  * Admin only (the read-only demo admin is refused); audit-logged. The reply text is not copied into the audit entry.
  */
 export const POST = withRequestLogging("/api/v1/admin/support/tickets/[id]/reply", async function POST(req: NextRequest, { params }: Ctx) {
@@ -31,5 +32,7 @@ export const POST = withRequestLogging("/api/v1/admin/support/tickets/[id]/reply
     targetId: id,
     after: { length: parsed.data.message.length },
   });
+  // Send the notification and the email now; the worker retries them if this fails.
+  await drainOutboxQuietly();
   return NextResponse.json({ ok: true });
 });
