@@ -77,7 +77,9 @@ export default function NewTaskPage() {
   } = useForm<TaskFormData>({
     
     resolver: zodResolver(taskSchema),
-    defaultValues: { requiredWorkers: 1, payableAmount: 10 },
+    // `devices: []` matters: the two device checkboxes share one name, and with no default react-hook-form returns
+    // `false` (not a list) when neither is ticked, which the schema rejects with no message shown.
+    defaultValues: { requiredWorkers: 1, payableAmount: 10, devices: [] },
   });
 
   const category = watch("category") || "";
