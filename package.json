@@ -40,6 +40,7 @@
     "ai:eval:policy": "tsx scripts/ai-eval/policy.ts",
     "ai:eval:proof-check": "tsx scripts/ai-eval/proof-check.ts",
     "ai:eval:help-retrieval": "tsx scripts/ai-eval/help-retrieval.ts",
+    "ai:eval:navigator": "tsx scripts/ai-eval/navigator.ts",
     "ai:eval:help-stream": "tsx scripts/ai-eval/help-stream.ts"
   },
   "dependencies": {
