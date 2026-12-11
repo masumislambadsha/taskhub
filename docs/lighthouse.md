@@ -180,6 +180,63 @@ How to read it honestly:
 - TBT ranges overlap widely between the variants (the same Chromium is noisy); do not read the TBT medians as a gain.
 - The server now does the card queries before the HTML is complete (the document download took 61 to 168 ms on the worker page after, against 41 to 71 ms before). That is the cost of moving the work from the browser to the server; with a real database and a real network it would be larger and was not measured.
 
+## Mobile LCP: why it flips between 1.2 s and 5.5 s, and the CSS split (branch `perf/lcp-critical-path`)
+
+**Every number in this section: lab data, shared 4-vCPU sandbox VM (other agents were using it; load average 1 minute at the start of the final series 0.96, at its end 1.34; of the other series, the first started at 3.8 and one at 2.1), Lighthouse 13.8.0 from npm, mobile preset with default simulated throttling, performance category only, local production builds (`scripts/measure-stack.ts`, in-memory MongoDB, demo data), variants served side by side from separate build directories on one database, interleaved (A, B, A, B, ...), one run at a time, a new `x-real-ip` per run.** Lab data only: no real network, no CDN, no real users.
+
+### Where the 5.5 s comes from
+
+Reading the Lighthouse trace with Lighthouse's own simulator code (`computed/metrics/largest-contentful-paint`) on a worker dashboard run (simulated LCP 5.50 s, observed in the trace 0.5 to 1.0 s):
+
+- The simulated LCP graph contains **every script that finished downloading before the observed LCP time** (plus the document, CSS and fonts), and the simulation then downloads all of it over the 1.6 Mbit/s, 150 ms RTT slow-4G link and runs the CPU work at 4x. For the dashboard that is 35 requests: about 540 KB of gzipped script (1.47 MB uncompressed, 25 chunks in the HTML), 62 KB of CSS, 75 KB of fonts and the 53 KB document. The last script finishes at 5.3 s in the simulation, and the LCP is 5.5 s. Bandwidth, not parse time, is what the 5.5 s is made of.
+- Scripts in this app finish downloading at about 0.4 to 0.5 s in the real trace. So whether the page scores 1.2 s or 5.5 s depends on one race: **is the observed LCP paint before or after the last script has arrived?** If the text is painted at 0.3 s the scripts are not in the graph (LCP 1.1 to 1.3 s, score 85+); if it is painted at 0.5 s they all are (LCP 5.0 to 5.9 s, score about 70). This is the bimodal behaviour documented above, and the reason the landing page has a 5.8 s mode in a quarter of the runs: in the same run set the landing page's observed LCP median is 0.27 to 0.32 s, close to the arrival time of the scripts.
+- On the worker dashboard the observed LCP is always on the wrong side of the race, because the LCP element (the `<li>` in the level card) is revealed by React's streaming script after the fallback was painted, and that script waits 300 ms after the previous reveal (`setTimeout($RV, $RT + 300 - performance.now())` in the document's inline `$RC` function). Trace of an idle run: first paint and FCP 135 ms (the skeleton), the LCP candidate of 19,152 px at 426 ms. Removing the four inner `Suspense` boundaries of the dashboard and its `loading.tsx` did **not** change this (8 interleaved runs per variant: 4.87 s median, range 4.73 to 5.19, against 4.86 s, range 1.27 to 4.91): the root `src/app/loading.tsx` is still a boundary above every page, so the content is still revealed after a painted fallback. Getting the dashboard content into the first flush would need that boundary changed app-wide (moving it into route groups made public pages worse, see above); not done.
+- What the 5.5 s is not made of (single diagnostic runs): with every `_next/static/chunks/*.js` request blocked the dashboard's simulated LCP is 2.9 s (so script is about 2.6 s of the 5.5 s, and 1.2 s of the rest is document, CSS and fonts), and with CSS blocked it is 1.27 s (a different LCP element, the sidebar).
+- Inlining the CSS in the HTML (`experimental.inlineCss`, documented in `node_modules/next/dist/docs/.../inlineCss.md`) does not help: one run each, 5.51 s against 5.53 s on the dashboard, FCP 1.92 s against 1.71 s, and the gzipped document grew from 51 KB to 237 KB (the styles are sent twice, once in a `<style>` and once in the flight data). Not repeated 8 times, not shipped.
+
+### What the render-blocking CSS was
+
+The single stylesheet every page loaded was 541 KB (61 KB gzipped, 4,133 rules; Lighthouse "render blocking requests": 62 KB, 760 ms). 360 KB of it were component styles: `@import "@heroui/styles"` pulls in the styles of all HeroUI components, and the `daisyui` plugin adds its own. Only nine files render HeroUI components (`worker/tasks`, `submissions`, `withdrawals`, `buyer/tasks/new`, `[id]/edit`, `admin/users`, `admin/tasks`, and two admin filters), and no class in the app is a daisyUI class on purpose.
+
+### The change
+
+- `src/app/globals.css` no longer imports the HeroUI component styles. It imports the same files as the package's own `index.css` minus the two component files: base, theme variables, utilities, variants, `tw-animate-css`.
+- New `src/app/heroui-components.css` holds the HeroUI component styles (`@reference "./globals.css"` for `@apply`, then the same two component imports in the same `components` layer). Each of the nine files that import `@heroui/react` also imports this CSS, so Next ships it only on the routes that use it. `src/lib/heroui-css.test.ts` fails if a file imports `@heroui/react` without it, or if `globals.css` takes the components or the daisyUI plugin back.
+- daisyUI: twenty class names are both a daisyUI component and a HeroUI one (`label`, `input`, `menu`, `link`, `dropdown`, ...), and until now the daisyUI rule for each also applied to the HeroUI element with that class. For example the lighter text of the sort menu on `/worker/tasks` and the borderless search box there are daisyUI's `.label` and `.input` (my first version without it changed both, found by comparing screenshots). So the plugin is kept, restricted to those twenty names, in the HeroUI stylesheet: the pages look as before and no other page loads it. The package is still a dependency.
+- Result: the stylesheet of a page without HeroUI components is 107 KB (18 KB gzipped, was 541 KB and 61 KB) plus 1.1 KB, and the nine pages load 414 KB (38 KB gzipped) in a second stylesheet. Same rules: the 7,957 declarations of the old stylesheet are all present in the two new ones (compared after normalising the layer nesting and the `var()` fallbacks Tailwind adds with `@reference`).
+- Pixel comparison of the old and new build (Chromium, 390 and 1280 px wide, full page, 17 pages as worker, buyer and signed out, plus the first two open dropdowns and the focused first input on each page that has them): identical except three kinds of difference that are not CSS (the landing page's animated marquee and counters, the buyer dashboard's counting numbers, the task order on `/worker/tasks`, which changes with the data). The admin pages (the two `admin` files) were not in that comparison, only in the end-to-end run.
+
+### Results (10 interleaved runs per variant, signed in as the demo worker for the dashboard; one base run of the landing page failed and is not counted, so n = 9)
+
+| Page | Variant | Performance (median, range) | LCP simulated (median, range) | Runs with LCP over 4 s | TBT (median) |
+|---|---|---|---|---|---|
+| `/worker/dashboard` | before | 72 (67 to 75) | 5.62 s (5.52 to 5.82) | 10 of 10 | 329 ms |
+| `/worker/dashboard` | after | 77 (73 to 86) | 4.89 s (1.07 to 4.99) | 9 of 10 (4.8 to 5.0 s; the tenth 1.07 s) | 323 ms |
+| `/` | before | 77 (55 to 86) | 1.22 s (1.08 to 6.25) | 3 of 9 (5.8, 5.9, 6.3 s) | 686 ms |
+| `/` | after | 83 (73 to 86) | 1.26 s (1.05 to 5.06) | 4 of 10 (5.0 to 5.1 s) | 554 ms |
+
+An earlier series (8 runs per variant) with all component CSS removed from the stylesheet (an upper bound, with the pages that need it unstyled, not shipped) gave the same picture: dashboard LCP 5.59 s (5.51 to 5.68) before and 4.72 s after, 4 of 7 runs at 4.7 to 4.8 s and 3 at 1.0 to 1.3 s; landing 1 of 8 runs slow after (4.9 s) against 2 of 8 before.
+
+Read with care:
+
+- **The slow mode got about 0.7 to 0.9 s shorter** (dashboard median 5.62 to 4.89 s; the slow landing runs 5.8 to 6.3 s to 5.0 to 5.1 s), because 45 KB less CSS is 45 KB less in the simulated download and an earlier first paint. That is the one measured effect and it is a real reduction in bytes on every page (also the ones not measured here).
+- **The race is not won.** The share of runs in the slow mode did not fall (landing 3 of 9 before, 4 of 10 after; dashboard 10 of 10 and 9 of 10); the sample is too small to say it changed in either direction. The medians of the landing page (1.22 s and 1.26 s) are the fast mode in both and say nothing about the slow one. The dashboard's score moved from 72 to 77, not to the 90s, and its simulated LCP stays near 5 s.
+- TBT ranges overlap between the variants and I do not claim a change.
+- What would win the race is fewer script bytes before the first paint (the biggest chunk is 120 KB gzipped: React DOM, the Next client and the Sentry SDK; then framer-motion, 45 KB, loaded by the dashboard shell; the socket client, 43 KB; the `NextIntlClientProvider` sends all messages, about 100 KB of text, to every page) or the dashboard's content in the first flush. Each is a larger change than this one and none was made or measured.
+
+### Commands
+
+```
+# worktree with node_modules (npm ci) and server/node_modules (npm ci --prefix server), then:
+MEASURE_WEB_PORT=3871 MEASURE_SOCKET_PORT=3872 MEASURE_OUT=out/stack.json E2E_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx tsx scripts/measure-stack.ts
+# a second build of a variant into another directory (a local, uncommitted `distDir: process.env.DIST_DIR` in next.config.ts),
+# started with the same environment (MONGODB_URI etc. of the first stack) on another port; then, alternating the variants:
+CHROME_PATH=... lighthouse http://localhost:3871/worker/dashboard --output=json --quiet --only-categories=performance \
+  --chrome-flags='--headless --no-sandbox' --extra-headers=headers.json     # headers.json: Cookie from out/stack.json, x-real-ip per run
+# to see what the simulated LCP contains: the same command with -G, then run lighthouse/core/computed/metrics/largest-contentful-paint.js
+# on latest-run/trace.json and devtoolslog.json and print optimisticEstimate.nodeTimings
+```
+
 ## PWA and installability
 
 Lighthouse 12 and later removed the PWA category, and Lighthouse 13.8.0 has no installability audit (the only audits matching "manifest", "install" or "service worker" are `meta-viewport` and `viewport-insight`). So the installability check is Chromium's own: `npx tsx scripts/pwa-check.ts http://localhost:3600` (new) asks Chromium over the DevTools Protocol for `Page.getInstallabilityErrors` and `Page.getAppManifest`, checks that the service worker takes control, and fetches every manifest icon. It uses a persistent browser profile, because a normal Playwright context is incognito and Chromium then reports the error `in-incognito`. Result on the local production build (HTTP on `localhost`, which counts as a secure context):
@@ -207,7 +264,7 @@ Before the fixes the accessibility score was 89 to 96 (90 on the landing page, w
 ## Findings left
 
 - `color-contrast`, 2 elements: the large decorative step numbers on `/how-it-works` (`text-primary/10`, 1.2:1, meant as a watermark) and the faded partner names in the landing page marquee (2.2:1). Both are decoration, not content, and making them readable would change the design; accessibility is 96 on those pages instead of 100.
-- Mobile performance as described above (blocking time, render-blocking CSS, unused JavaScript, LCP about 6 s on the task detail page and the dashboards, which Lighthouse measures with simulated slow 4G) and the layout shift of the worker dashboard. Not chased: the fixes (code splitting, inlining critical CSS, skeleton heights) are not low-risk one-liners and this task was to measure, not to tune the score.
+- Mobile LCP: the cause, and the part of it that was fixed (the CSS), are in "Mobile LCP: why it flips between 1.2 s and 5.5 s" above; what remains is script bytes and the streaming reveal. Mobile performance as described above (blocking time, render-blocking CSS, unused JavaScript, LCP about 6 s on the task detail page and the dashboards, which Lighthouse measures with simulated slow 4G) and the layout shift of the worker dashboard. Not chased: the fixes (code splitting, inlining critical CSS, skeleton heights) are not low-risk one-liners and this task was to measure, not to tune the score.
 - Best practices and SEO are 100 on every page measured. There was no `robots.txt` or `sitemap.xml` when this was first measured; both exist now (second round below).
 - Not measured: the admin pages, the other worker and buyer pages, any page in Bangla, the pages with a real data set, and anything on a real network or CDN.
 
