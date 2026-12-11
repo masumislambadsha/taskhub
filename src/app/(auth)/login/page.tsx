@@ -57,6 +57,8 @@ function LoginForm() {
             : role === "buyer"
               ? "/buyer/dashboard"
               : "/worker/dashboard";
+        // Full navigation on purpose, so the new session cookie applies to every request.
+        // eslint-disable-next-line react-hooks/immutability
         window.location.href = dest;
       }
     } catch {
