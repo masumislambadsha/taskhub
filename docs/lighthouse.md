@@ -50,7 +50,7 @@ LCP, CLS and TBT are Lighthouse's lab values (LCP in seconds, CLS unitless, TBT 
 Read with care (this is the first round; the second round is below):
 
 - **Mobile performance is the weak spot and is not fixed.** The landing page scores 74 on mobile with a total blocking time of 1,119 ms and the median hides a large spread (76, 74 and 53 in the three runs). The task detail page and both dashboards have a mobile LCP of about 6 s (the LCP element is rendered 0.5 to 0.65 s after the response in the trace, so most of the 5.8 to 6.1 s is Lighthouse's slow-4G simulation of CSS and script that block the first paint: Lighthouse lists 570 to 710 ms of render-blocking CSS and 124 to 152 KiB of unused JavaScript on these pages). Desktop is 94 to 100 except the signed-in worker dashboard.
-- **The worker dashboard shifts its layout** (CLS 0.924 on mobile, 0.476 on desktop; the buyer dashboard 0.105 on desktop): content above the fold is inserted after the first paint when its data arrives. Not fixed (needs a loading skeleton with the final height, which is a design change, not a one-line fix).
+- **The worker dashboard shifted its layout** when this table was made (CLS 0.924 on mobile). #131 fixed that with skeleton heights (CLS 0.000 in the before/after runs in the next section); the first tables above are from before it.
 - The 3 runs are not independent samples of a production service: the same Chromium, the same warm server, and a database with 6 tasks. Page weight and TTFB (about 30 to 40 ms) are those of a toy data set. The task-list page in particular would be slower with real data.
 
 ## Second round: layout shift, mobile LCP and TBT (branch `perf/mobile-and-seo`)
@@ -159,6 +159,26 @@ CHROME_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome lighthouse http
 # trace of a slow run: the same command with -G (saves latest-run/trace.json); find the longest RunTask, then its UpdateLayoutTree children
 # Playwright: Node.prototype.appendChild wrapped to count calls with this === document.documentElement
 ```
+
+## Dashboard cards rendered on the server (before and after)
+
+The cards above the fold on `/worker/dashboard` (level, recommended tasks, badges, invite) and `/buyer/dashboard` (invite) used to be client components that fetched `/api/v1/...` after hydration. They are now async server components, each inside its own `Suspense` whose fallback is the same `CardPlaceholder` with the same min-heights as before (#131), so CLS stays at 0. The API routes still exist and call the same functions (`src/lib/dashboard-cards.ts`). Auth is the page's own session check, the locale comes from `getLocale()` (the next-intl cookie), and only the copy button and the impression/click logging stay client code. A card whose query throws is left out instead of failing the page.
+
+**Method:** Lighthouse 13.8.0, mobile preset (simulated slow 4G, 4x CPU), performance category only, signed in as the demo worker / buyer, two local production builds side by side (`origin/main` on port 3700 and this branch on 3800, each with its own in-memory MongoDB and demo data), **8 runs per variant per page**, one run at a time, interleaved (base/var order swapped on every other round), a new `x-real-ip` per run. Lab data on a shared 4-vCPU VM; no CDN, no real network. Three variant runs of the buyer page failed (no trace) and were retried; no base run failed. Not run in Bangla and not run with a large data set.
+
+| Page | Variant | Performance (median, range) | LCP simulated (median, range) | LCP observed in the trace (median) | CLS | TBT (median, range) |
+|---|---|---|---|---|---|---|
+| worker | before | 60 (55 to 71) | 5.81 s (5.75 to 6.26) | 0.93 s | 0.000 | 756 ms (305 to 1040) |
+| worker | after | 72 (55 to 77) | 5.52 s (1.23 to 5.68) | 0.54 s | 0.000 | 469 ms (198 to 1264) |
+| buyer | before | 60 (52 to 75) | 5.72 s (5.63 to 5.92) | 0.93 s | 0.000 to 0.001 | 743 ms (213 to 1459) |
+| buyer | after | 86 (65 to 99) | 1.46 s (1.07 to 5.55) | 0.30 s | 0.000 to 0.001 | 503 ms (105 to 720) |
+
+How to read it honestly:
+
+- The LCP element moved from "text that appears after the API calls" to "text in the first HTML" (it is the level card's list on the worker page and the invite card's text on the buyer page). The unthrottled LCP in the trace fell on both pages (worker 0.93 to 0.54 s, buyer 0.93 to 0.30 s).
+- The **simulated** LCP, which is the number the score uses, is **bimodal** after the change: on the buyer page 7 of 8 runs are 1.07 to 1.78 s and 1 is 5.55 s; on the worker page 7 of 8 runs are 5.41 to 5.68 s and 1 is 1.23 s. The page is the same in all of them, so this is Lighthouse's simulation including or leaving out the render-blocking CSS and script in its estimate, not a change in what the server sends. The worker page therefore only improved by about 0.3 s (5 %) in the simulated LCP in the typical run; the large simulated gain is on the buyer page. The 5.5 s that remains on the worker page is the same CSS and JavaScript cost described above, which this change does not touch.
+- TBT ranges overlap widely between the variants (the same Chromium is noisy); do not read the TBT medians as a gain.
+- The server now does the card queries before the HTML is complete (the document download took 61 to 168 ms on the worker page after, against 41 to 71 ms before). That is the cost of moving the work from the browser to the server; with a real database and a real network it would be larger and was not measured.
 
 ## PWA and installability
 
