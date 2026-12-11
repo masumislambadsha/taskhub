@@ -13,6 +13,8 @@ vi.mock("@/lib/auth", () => ({ auth: authMock }));
 
 import { GET as ticketsGet } from "@/app/api/v1/admin/support/tickets/route";
 import { GET as ticketGet, PATCH as ticketPatch } from "@/app/api/v1/admin/support/tickets/[id]/route";
+import { POST as replyPost } from "@/app/api/v1/admin/support/tickets/[id]/reply/route";
+import Outbox from "@/models/Outbox";
 import { GET as feedbackGet } from "@/app/api/v1/admin/support/feedback/route";
 
 let db: Awaited<ReturnType<typeof startTestDb>>;
@@ -151,5 +153,51 @@ describe("admin help feedback", () => {
   it("is for admins only", async () => {
     as(null);
     expect((await feedback()).status).toBe(401);
+  });
+});
+
+describe("admin reply to a support ticket", () => {
+  const reply = (id: unknown, body: unknown) => replyPost(new NextRequest(url("tickets/x/reply"), { method: "POST", body: JSON.stringify(body) }), ctx(id));
+  const open = () => SupportTicket.create({ userId: uid, email: "person@example.test", message: "help me", status: "open" });
+
+  it("stores the reply, notifies the user once and writes an audit entry without the text", async () => {
+    await Outbox.deleteMany({});
+    await AuditLog.collection.deleteMany({});
+    const t = await open();
+    as("admin");
+    const res = await reply(t._id, { message: "  We fixed it.  " });
+    expect(res.status).toBe(200);
+    const stored = await SupportTicket.findById(t._id).lean();
+    expect(stored?.replies).toHaveLength(1);
+    expect(stored?.replies[0].message).toBe("We fixed it.");
+    const rows = await Outbox.find({ type: "notification" }).lean();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].payload).toMatchObject({ toUserId: String(uid), toEmail: "person@example.test", key: "supportReply", params: { reply: "We fixed it." } });
+    const audit = await AuditLog.findOne({ action: "support.ticket_reply", targetId: String(t._id) }).lean();
+    expect(audit).toBeTruthy();
+    expect(JSON.stringify(audit)).not.toContain("We fixed it.");
+  });
+
+  it("refuses non-admins, the demo admin, bad text, closed and missing tickets", async () => {
+    await Outbox.deleteMany({});
+    const t = await open();
+    as("worker");
+    expect((await reply(t._id, { message: "hello" })).status).toBe(401);
+    as("demo_admin");
+    expect((await reply(t._id, { message: "hello" })).status).toBe(403);
+    as("admin");
+    const short = await reply(t._id, { message: " a " });
+    expect(short.status).toBe(400);
+    expect((await short.json()).code).toBe("SUPPORT_REPLY_INVALID");
+    expect((await reply(t._id, { message: "x".repeat(2001) })).status).toBe(400);
+    expect((await reply(t._id, null)).status).toBe(400);
+    expect((await reply(new mongoose.Types.ObjectId(), { message: "hello" })).status).toBe(404);
+    expect((await reply("nope", { message: "hello" })).status).toBe(404);
+    await SupportTicket.updateOne({ _id: t._id }, { status: "closed" });
+    const closed = await reply(t._id, { message: "hello" });
+    expect(closed.status).toBe(409);
+    expect((await closed.json()).code).toBe("TICKET_CLOSED");
+    expect((await SupportTicket.findById(t._id).lean())?.replies).toHaveLength(0);
+    expect(await Outbox.countDocuments({})).toBe(0);
   });
 });

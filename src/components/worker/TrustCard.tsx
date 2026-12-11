@@ -1,21 +1,11 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
-import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import CardPlaceholder from "@/components/shared/CardPlaceholder";
+import { earningLimitsFor, trustFor } from "@/lib/dashboard-cards";
+import type { TrustComponents } from "@/lib/trust";
 
-interface TrustData {
-  score: number;
-  level: number;
-  levelName: string;
-  components: Record<string, number>;
-  explanation: string[];
-  levels: Array<{ level: number; name: string; min: number }>;
-}
-
-const PARTS: Array<[string, number]> = [
+const PARTS: Array<[keyof TrustComponents, number]> = [
   ["approvalRate", 40],
   ["volume", 15],
   ["accountAge", 10],
@@ -24,22 +14,18 @@ const PARTS: Array<[string, number]> = [
   ["fraud", 15],
 ];
 
-/** The worker's level and score, with every component, and what would move them up. */
-export default function TrustCard() {
-  const t = useTranslations("trustCard");
-  const locale = useLocale() as Locale;
+/** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
+export async function TrustCardFallback() {
+  const t = await getTranslations("trustCard");
+  return <CardPlaceholder label={t("label")} className="min-h-[584px] sm:min-h-[342px]" />;
+}
+
+/** The worker's level and score, with every component, and what would move them up. Rendered on the server. */
+export default async function TrustCard({ userId }: { userId: string }) {
+  const [t, localeName, data, limits] = await Promise.all([getTranslations("trustCard"), getLocale(), trustFor(userId).catch(() => null), earningLimitsFor(userId).catch(() => null)]);
+  const locale = localeName as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const levelName = (name: string) => (t.has(`levels.${name}`) ? t(`levels.${name}`) : name);
-  const { data } = useQuery<TrustData>({
-    queryKey: ["trust"],
-    queryFn: () => axios.get("/api/v1/user/trust").then((r) => r.data),
-    staleTime: 60_000,
-  });
-  const limits = useQuery<{ cap: number; used: number; remaining: number; resetsAt: string }>({
-    queryKey: ["earning-limits"],
-    queryFn: () => axios.get("/api/v1/user/earning-limits").then((r) => r.data),
-    staleTime: 30_000,
-  }).data;
   if (!data) return null;
 
   return (

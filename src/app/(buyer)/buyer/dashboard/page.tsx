@@ -11,7 +11,8 @@ import StatCard from "@/components/shared/StatCard";
 import Badge from "@/components/ui/Badge";
 import Link from "next/link";
 import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
-import ReferralCard from "@/components/ReferralCard";
+import { Suspense } from "react";
+import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
 
 export default async function BuyerDashboard() {
@@ -23,8 +24,9 @@ export default async function BuyerDashboard() {
 
   const buyerId = new mongoose.Types.ObjectId(session!.user.id);
 
-  const [totalTasks, openTasks, closedTasks, pendingSubmissions] =
-    await Promise.all([
+  // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
+  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const stage1 = Promise.all([
       Task.countDocuments({ buyerId: session!.user.id }),
       Task.countDocuments({ buyerId: session!.user.id, status: "open" }),
       Task.countDocuments({ buyerId: session!.user.id, status: "closed" }),
@@ -34,8 +36,7 @@ export default async function BuyerDashboard() {
       }),
     ]);
 
-  const [coinsSpentAgg, approvedCount, rejectedCount, recentSubmissions] =
-    await Promise.all([
+  const stage2 = Promise.all([
       Task.aggregate([
         { $match: { buyerId } },
         {
@@ -62,16 +63,8 @@ export default async function BuyerDashboard() {
         .lean(),
     ]);
 
-  const coinsSpent = coinsSpentAgg[0]?.total ?? 0;
-  const totalSubmissions = approvedCount + rejectedCount + pendingSubmissions;
-  const approvalRate =
-    totalSubmissions > 0
-      ? Math.round((approvedCount / totalSubmissions) * 100)
-      : 0;
 
-  
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
-  const dailyTasks = await Task.aggregate([
+  const stage3 = Promise.resolve(Task.aggregate([
     { $match: { buyerId, createdAt: { $gte: sevenDaysAgo } } },
     {
       $group: {
@@ -80,7 +73,15 @@ export default async function BuyerDashboard() {
       },
     },
     { $sort: { _id: 1 } },
-  ]);
+  ]));
+  const [[totalTasks, openTasks, closedTasks, pendingSubmissions], [coinsSpentAgg, approvedCount, rejectedCount, recentSubmissions], dailyTasks] =
+    await Promise.all([stage1, stage2, stage3]);
+  const coinsSpent = coinsSpentAgg[0]?.total ?? 0;
+  const totalSubmissions = approvedCount + rejectedCount + pendingSubmissions;
+  const approvalRate =
+    totalSubmissions > 0
+      ? Math.round((approvedCount / totalSubmissions) * 100)
+      : 0;
 
   const taskMap: Record<string, number> = {};
   for (let i = 6; i >= 0; i--) {
@@ -117,7 +118,9 @@ export default async function BuyerDashboard() {
       </div>
 
       
-      <ReferralCard />
+      <Suspense fallback={<ReferralCardFallback />}>
+        <ReferralCard userId={session!.user.id} />
+      </Suspense>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label={t("totalTasks")} value={totalTasks} icon="task" />

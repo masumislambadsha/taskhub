@@ -137,7 +137,7 @@ npm run perf:explain          # query timings on a large seeded dataset
 | Failure tests ([docs/chaos.md](docs/chaos.md)) | web, Redis, MongoDB restart, MongoDB pause, worker: 0 to 3 failed requests of about 5,800 each; a forced MongoDB step-down: 1.8% failed (13.6% with `directConnection`); **ledger reconcile ok after every run, no coin lost or doubled**. measured on a shared sandbox VM with 4 CPUs and 15.7 GB RAM, not on the target VPS |
 | Rolling restart with `deploy/deploy.sh` under load | **not zero-downtime: 0.33% and 0.79% of requests failed (all 502 on writes) in two runs**, reconcile ok. measured on a shared sandbox VM with 4 CPUs and 15.7 GB RAM, not on the target VPS |
 | Backup and restore drill | 353,702 documents (187 MB): backup 1.5 s, restore 5.9 s, reconcile ok on the restored copy; found and fixed a restore script that restored nothing. Local, stand-in `aws`, no real bucket |
-| Lighthouse 13.8.0 ([docs/lighthouse.md](docs/lighthouse.md)) | **lab data, shared 4-vCPU sandbox VM, Lighthouse 13.8.0, median of 3, local production build, no CDN.** Accessibility 100 on 7 of 9 pages and 96 on the other 2 (after fixing contrast, headings, landmarks and link names; 89 to 96 before), best practices and SEO 100 on all 9. Performance on desktop 94 to 100 (signed-in worker dashboard 76, CLS 0.48); on mobile with Lighthouse's simulated slow 4G: 65 to 97 on most pages but **74 on the landing page (TBT 1,119 ms), 70 on a task page (LCP 5.8 s) and 39 on the worker dashboard (CLS 0.92)**: not fixed, no target claimed. Chromium's own installability check on the production build: no errors, service worker active, 3 icons. |
+| Lighthouse 13.8.0 ([docs/lighthouse.md](docs/lighthouse.md)) | **lab data, shared 4-vCPU sandbox VM, Lighthouse 13.8.0, median of 3, local production build, no CDN.** Accessibility 100 on 7 of 9 pages and 96 on the other 2 (after fixing contrast, headings, landmarks and link names; 89 to 96 before), best practices and SEO 100 on all 9. Performance on desktop 94 to 100 (signed-in worker dashboard 76, CLS 0.48); on mobile with Lighthouse's simulated slow 4G: 65 to 97 on most pages but **74 on the landing page (TBT 1,119 ms), 70 on a task page (LCP 5.8 s) and 39 on the worker dashboard (CLS 0.92)**: no target claimed. A second round ([docs/lighthouse.md](docs/lighthouse.md), same method, 54 more runs) **fixed the layout shift** (worker dashboard CLS 0.92 to 0.00 on mobile and 0.48 to 0.00 on desktop, buyer 0.10 to 0.00; reserved card heights) and made the signed-in dashboards 68 and 74 on mobile, but **did not fix mobile LCP** (about 5.8 s on the task page and the dashboards, cause found: a late client-fetched text block and the Suspense reveal; the task page is bimodal, 1.0 s or 5.8 s run to run) and the landing page measured **44** on mobile in that series because of a bimodal mode (TBT 4.2 s). A follow-up ([landing regression investigation](docs/lighthouse.md#landing-regression-investigation)) found the cause (GSAP measuring elements that were still hidden inside the streamed page, about 100 forced style recalculations in one 1.9 s task), showed it was **not** introduced by that branch (it occurs in 18 of 59 runs on the commit before it, 14 of 34 on it) and fixed it: 0 of 24 runs with the fix hit it (lab data, shared 4-vCPU sandbox VM, Lighthouse 13.8.0, local production build); the landing page's other mobile mode (LCP 5.8 s, score about 70) remains. `robots.txt` and `sitemap.xml` now exist, so the signed-in dashboards score 63 on Lighthouse SEO (disallowed on purpose). Chromium's own installability check on the production build: no errors, service worker active, 3 icons. |
 | OWASP ZAP 2.17.1 baseline and API scans ([docs/zap-scan.md](docs/zap-scan.md)) | automated scanner against a local production build, unauthenticated, **not a penetration test**: 0 fails; baseline 4 warnings left and API scan 2 warnings left, every alert triaged. Found and fixed: `X-Powered-By` header, credentials in the URL when a form is submitted before the script loads, three ways to make the task list answer 500 (regex, sort and NUL byte in query parameters), a language cookie without `HttpOnly`. Left: CSP `img-src https:` and `style-src 'unsafe-inline'` (on purpose / known), and false positives explained in the document |
 | Grafana dashboard under load | real screenshot, [docs/screenshots/grafana-under-load.png](docs/screenshots/grafana-under-load.png) |
 
@@ -159,6 +159,20 @@ npm run perf:explain          # query timings on a large seeded dataset
 | Worker dashboard | The same page in Bangla (some trust-card sentences are still English: they come from the server) |
 | ![Buyer dashboard](docs/screenshots/buyer-dashboard.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
 | Buyer dashboard | Admin dashboard, signed in as the read-only demo admin |
+
+### Demo
+
+![TaskHub demo, an 8x speed preview](docs/demo/taskhub-demo-preview.gif)
+
+[Watch the full recording (MP4, 2 min 59 s, 2.7 MB)](docs/demo/taskhub-demo.mp4). The tour: the landing page and the switch to Bangla; a buyer signs in and posts a task through the real form; a worker finds it and submits proof; the buyer approves and the balances change; a short look at the read-only demo admin (Support and AI spend); and the chat with the voice and video call buttons.
+
+**What this is, honestly:** a scripted screen recording of the app running on a local machine with the demo data, driven by Playwright in Chromium with on-screen captions. It is not a live deployment and it has no narration. Every screen and number in it comes from the running app (the captions' balances are read from the database at that moment); nothing is mocked. How it works and the scene list: [docs/demo-video.md](docs/demo-video.md).
+
+Regenerate it (needs Chromium for Playwright and `ffmpeg`; the production build comes first and is the longest step):
+
+```bash
+npm run demo:video
+```
 
 ### Operations
 
