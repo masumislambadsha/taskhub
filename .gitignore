@@ -75,3 +75,4 @@ load/chat-users.csv
 scripts/ai-eval/out/
 measure-out/
 demo-video-out/
+e2e/.auth/

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminSignedIn, approveWorker, register, signedIn, unique } from "./helpers";
+import { approveWorker, register, signedIn, signedInAs, unique } from "./helpers";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 
@@ -39,11 +39,9 @@ test("the registration and password-reset pages follow the chosen language", asy
   await expect(page.getByRole("heading", { name: "লিংকটি সঠিক নয়" })).toBeVisible();
 });
 
-test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ browser, request }) => {
+test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ browser }) => {
   for (const role of ["buyer", "worker"] as const) {
-    const user = await register(request, role);
-    if (role === "worker") await approveWorker(user.email);
-    const { context, page } = await signedIn(browser, user);
+    const { context, page } = await signedInAs(browser, role);
     await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
     await page.goto(`/${role}/dashboard`);
     await expect(page.getByText("আবার স্বাগতম").first()).toBeVisible();
@@ -105,10 +103,8 @@ test("the worker task list and task page follow the chosen language", async ({ b
   await context.close();
 });
 
-test("the worker earnings, withdrawals and confirmation pages follow the chosen language", async ({ browser, request }) => {
-  const worker = await register(request, "worker");
-  await approveWorker(worker.email);
-  const { context, page } = await signedIn(browser, worker);
+test("the worker earnings, withdrawals and confirmation pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "worker");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/earnings");
   await expect(page.getByRole("heading", { name: "আয়ের পোর্টাল" })).toBeVisible();
@@ -372,8 +368,8 @@ test("the About page follows the chosen language and no longer shows made-up usa
   await bn.close();
 });
 
-test("the admin dashboard and outbox follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin dashboard and outbox follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/dashboard");
   await expect(page.getByRole("heading", { name: "অ্যাডমিন ড্যাশবোর্ড" })).toBeVisible();
@@ -383,8 +379,8 @@ test("the admin dashboard and outbox follow the chosen language", async ({ brows
   await context.close();
 });
 
-test("the admin withdrawals and tasks pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin withdrawals and tasks pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/withdrawals");
   await expect(page.getByRole("heading", { name: "উত্তোলন ব্যবস্থাপনা" })).toBeVisible();
@@ -395,8 +391,8 @@ test("the admin withdrawals and tasks pages follow the chosen language", async (
   await context.close();
 });
 
-test("the admin worker-applications, fraud, audit and submissions pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin worker-applications, fraud, audit and submissions pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/worker-applications");
   await expect(page.getByText("ওয়ার্কার আবেদন").first()).toBeVisible();
@@ -411,8 +407,8 @@ test("the admin worker-applications, fraud, audit and submissions pages follow t
   await context.close();
 });
 
-test("the admin activity, profile and categories pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin activity, profile and categories pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/activity");
   await expect(page.getByRole("heading", { name: "কার্যকলাপের লগ" })).toBeVisible();
@@ -426,8 +422,8 @@ test("the admin activity, profile and categories pages follow the chosen languag
   await context.close();
 });
 
-test("the admin users and stats pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin users and stats pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? BASE_URL }]);
   await page.goto("/admin/users");
   await expect(page.getByRole("heading", { name: "ব্যবহারকারী ব্যবস্থাপনা" })).toBeVisible();
@@ -440,8 +436,8 @@ test("the admin users and stats pages follow the chosen language", async ({ brow
   await context.close();
 });
 
-test("the admin payment events, payments and disputes pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin payment events, payments and disputes pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/admin/payment-events");
   await expect(page.getByRole("heading", { name: "পেমেন্ট ইভেন্ট" })).toBeVisible();
@@ -506,8 +502,8 @@ test("the public help and blog pages follow the chosen language", async ({ brows
   await context.close();
 });
 
-test("the admin support and AI spend pages follow the chosen language", async ({ browser, request }) => {
-  const { context, page } = await adminSignedIn(browser, request);
+test("the admin support and AI spend pages follow the chosen language", async ({ browser }) => {
+  const { context, page } = await signedInAs(browser, "admin");
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
   await page.goto("/admin/support");
   await expect(page.getByRole("heading", { name: "সাপোর্ট" })).toBeVisible();
