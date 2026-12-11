@@ -24,13 +24,27 @@ npm run test:e2e -- --repeat-each=10   # a flakiness check
 - `linked-accounts.spec.ts`: three accounts through the real sign-up form in one browser share a device ID, the third is flagged, and an admin bans the group from the fraud screen.
 - `auto-approve.spec.ts`: a worker submits, nobody reviews, the buyer's list counts down, and at the end of the window the BullMQ worker approves it: the submission is `approved` by `system`, the worker is paid exactly once (balances, one `submission_payout` ledger transaction with the `approve:<id>` key, one audit entry), the worker and the buyer are each notified once, and a late manual approval is refused. It takes about 1.7 minutes (window 90 s, `E2E_AUTO_APPROVE_AFTER_MS`).
 - `linked-accounts.spec.ts` also checks the device cookie: the server's httpOnly `th_device` cookie wins over a different `x-device-id` header, which only serves clients with no cookie.
+- `topup-bd.spec.ts`: buyer top-up through the fake bKash and SSLCommerz APIs. bKash: cancelling credits nothing; paying credits 150 coins once (the app executes the payment with "bKash" and checks status, amount and currency) and a repeated callback adds nothing. SSLCommerz: failing credits nothing; paying sends both the IPN and the browser success redirect and credits once; a replayed IPN adds nothing; IPNs for a second, unpaid payment carrying a made-up val_id and another payment's val_id are refused.
 - `i18n.spec.ts`: the Bangla pages (public, worker, buyer and admin screens) show Bangla headings and digits; the admin tests sign in with two-factor.
 
 ## What is not covered, and shortcuts taken
 
 - Admin two-factor is now ON in the e2e stack, as in production: `adminSignedIn` (in `e2e/helpers.ts`) makes an admin by changing the role in the database, signs in through the form and enrols two-factor through the app's own endpoints. Approving a **worker** is still done in the database (`approveWorker`), not through the admin page. Auto-approve is tested in the browser only against the second stack described below; the main stack has no queue.
-- Buyer top-up runs against a fake Stripe API that the runner starts (see below), not the real Stripe; bKash and SSLCommerz have no fake. Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
+- Buyer top-up runs against a fake Stripe API that the runner starts (see below), not the real Stripe; bKash and SSLCommerz run against their own fakes (below). Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
 - The nightly real Stripe test-mode payment is not set up.
+- There is no CI job that starts the `docker compose` stack and smoke-tests it (see "The compose stack in CI" below for what was tried).
+
+## Saved logins (storage state)
+
+`playwright.config.ts` has two projects: `setup` (`e2e/auth.setup.ts`) and `specs`, which depends on it, so `setup` runs first even when you pick one spec or use `-g`. It registers one shared account per role (an approved worker, a buyer with 100,000 coins, an admin who has enrolled two-factor), signs each in through the real sign-in form and saves the cookies to `e2e/.auth/<role>.json` (git-ignored, rewritten every run), with the accounts in `accounts.json`. `signedInAs(browser, role)` in `helpers.ts` opens a context from that file and lands on the dashboard without the sign-in form. It is used only by specs that read pages (`headers.spec.ts`, the Bangla page checks in `i18n.spec.ts`: the buyer and worker dashboards, worker earnings, and the seven admin tests). Specs that change an account (money, withdrawals, disputes, chat, sign-in limits, two-factor) still make unique users with `register` and `signedIn`, and `adminSignedIn` (a new admin with a new two-factor enrolment) is unchanged, because those tests need an account nobody else touched. The sign-in form itself is still exercised by `setup`, `rate-limit.spec.ts`, and every spec that uses `signedIn`.
+
+## The fake bKash and SSLCommerz APIs
+
+`run.ts` starts both next to the fake Stripe (ports web+4 and web+5, `E2E_BKASH_PORT`, `E2E_SSLCOMMERZ_PORT`) and sets the app's existing `BKASH_BASE_URL`, `SSLCOMMERZ_BASE_URL` and credentials to them; no app code changed, because both clients already read those variables (the real sandboxes are used the same way). The fake bKash implements token grant, create payment, execute payment and a page with Confirm and Cancel; execute answers `Completed` only after the buyer confirmed. The fake SSLCommerz implements session init, the validation API (it knows only val_ids it issued), and a page with Pay, Fail and Cancel; paying sends the server-to-server IPN and then returns the browser to the app's success URL by a form POST. What they do not do: signatures, OTP and PIN screens, refunds, partial payments, delayed or out-of-order IPNs, and a mismatching amount (the amount check is covered by unit tests in `src/lib/payments`).
+
+## The compose stack in CI (not built)
+
+Tried and not finished, so no job, `compose.ci.yml` or smoke script was committed. On this sandbox the images could be pulled (`mirror.gcr.io`, with `docker tag` to the names `compose.yml` uses) and `docker build` needed the sandbox's CA certificate and https apt sources injected through a throwaway patched copy of the Dockerfiles. With that, the realtime image built, but the web image's `next build` then failed with `No space left on device` (the shared disk was full), so the web, worker and nginx services never started and no smoke test ran. Nothing about the stack booting or answering behind Nginx was verified. The job is still to do: `docker compose -f compose.yml -f compose.ci.yml up -d --build --wait`, then a smoke script against port 80.
 
 ## The auto-approve stack
 
@@ -48,7 +62,7 @@ Each simulated person gets their own `X-Real-IP`, as real people have, so the pe
 
 ## Results
 
-All 12 spec files (43 tests) were run together once against a production build (`E2E_BUILD=1`) on the machine this was written on: 43 passed in 1.9 minutes. That run was not repeated, so there is still no repeat count or CI history for the newer specs. The paragraph below is the earlier measurement of the first three specs.
+(Earlier measurement.) All 12 spec files (43 tests) were run together once against a production build (`E2E_BUILD=1`) on the machine this was written on: 43 passed in 1.9 minutes. That run was not repeated, so there is still no repeat count or CI history for the newer specs. The paragraph below is the earlier measurement of the first three specs.
 
 Run 10 times in a row (`--repeat-each=10`, 30 test runs) against the dev server on the machine this was built on: 30 passed. Against a production build, one run of all three passed. CI runs them once per push; no CI history exists yet, so the "10 in a row in CI" target is not met or measured.
 
