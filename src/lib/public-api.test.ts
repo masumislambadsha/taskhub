@@ -34,6 +34,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
 
 import { GET as keysGet, POST as keysPost } from "@/app/api/v1/api-keys/route";
 import { DELETE as keyDelete } from "@/app/api/v1/api-keys/[id]/route";
+import { scheduleAiTaskPolicy } from "@/lib/queue/auto-approve-queue";
 import { GET as extTasksGet, POST as extTasksPost } from "@/app/api/v1/external/tasks/route";
 import { GET as extTaskGet } from "@/app/api/v1/external/tasks/[id]/route";
 import { POST as extTaskClose } from "@/app/api/v1/external/tasks/[id]/close/route";
@@ -219,6 +220,8 @@ describe("tasks through the API", () => {
     expect(await replay.json()).toEqual(task);
     expect(await coins(buyer._id)).toBe(970); // charged once
     expect(await Task.countDocuments()).toBe(1);
+    // The AI policy check is queued for the posted task (once; the replay returns the stored answer).
+    expect(vi.mocked(scheduleAiTaskPolicy).mock.calls.filter(([id]) => id === task.id)).toHaveLength(1);
     expect((await reconcile()).ok).toBe(true);
   });
 
