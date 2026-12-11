@@ -20,10 +20,11 @@ import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/shared/StatCard";
 import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
-import TrustCard from "@/components/worker/TrustCard";
-import RecommendedTasks from "@/components/worker/RecommendedTasks";
-import BadgesCard from "@/components/worker/BadgesCard";
-import ReferralCard from "@/components/ReferralCard";
+import { Suspense } from "react";
+import TrustCard, { TrustCardFallback } from "@/components/worker/TrustCard";
+import RecommendedTasks, { RecommendedTasksFallback } from "@/components/worker/RecommendedTasks";
+import BadgesCard, { BadgesCardFallback } from "@/components/worker/BadgesCard";
+import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 
 export default async function WorkerDashboard() {
   const session = await auth();
@@ -128,10 +129,19 @@ export default async function WorkerDashboard() {
         </Link>
       </div>
 
-      <TrustCard />
-      <RecommendedTasks />
-      <BadgesCard />
-      <ReferralCard />
+      {/* Each card is read on the server and streamed in; the fallback has the loaded card's height (#131). */}
+      <Suspense fallback={<TrustCardFallback />}>
+        <TrustCard userId={session!.user.id} />
+      </Suspense>
+      <Suspense fallback={<RecommendedTasksFallback />}>
+        <RecommendedTasks userId={session!.user.id} />
+      </Suspense>
+      <Suspense fallback={<BadgesCardFallback />}>
+        <BadgesCard userId={session!.user.id} />
+      </Suspense>
+      <Suspense fallback={<ReferralCardFallback />}>
+        <ReferralCard userId={session!.user.id} />
+      </Suspense>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label={t("totalSubmissions")} value={total} icon="assignment" />

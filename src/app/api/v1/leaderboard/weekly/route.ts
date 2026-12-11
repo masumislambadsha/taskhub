@@ -2,7 +2,7 @@ import { withAuthGuard } from "@/lib/auth-unavailable";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { weeklyLeaderboard } from "@/lib/gamification/leaderboard";
+import { weeklyFor } from "@/lib/dashboard-cards";
 
 /**
  * This week's top 10 (Monday to Sunday, Dhaka time) and, for a signed-in worker, their own rank.
@@ -10,14 +10,8 @@ import { weeklyLeaderboard } from "@/lib/gamification/leaderboard";
  */
 async function handleGET() {
   await connectDB();
-  const [board, session] = await Promise.all([weeklyLeaderboard(), auth()]);
-  const you = session?.user?.role === "worker" ? board.entries.find((e) => e.userId === session.user.id) : undefined;
-  return NextResponse.json({
-    weekKey: board.weekKey,
-    top: board.entries.slice(0, 10).map(({ rank, name, coins }) => ({ rank, name, coins })),
-    qualified: board.entries.length,
-    ...(session?.user?.role === "worker" ? { you: you ? { rank: you.rank, coins: you.coins } : null } : {}),
-  });
+  const session = await auth();
+  return NextResponse.json(await weeklyFor(session?.user?.role === "worker" ? session.user.id : undefined));
 }
 
 export const GET = withAuthGuard(handleGET);
