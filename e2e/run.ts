@@ -6,6 +6,8 @@
  *   - a fake Resend API that keeps every email in memory (the app is pointed at it with
  *     RESEND_BASE_URL, so the real email code runs and the tests read the mail from it),
  *   - a fake Stripe API for buyer top-up (the app is pointed at it with E2E_STRIPE_API_URL),
+ *   - a fake bKash API and a fake SSLCommerz API (the app already reads their base URLs from
+ *     BKASH_BASE_URL and SSLCOMMERZ_BASE_URL, so the real payment code runs unchanged),
  * then runs Playwright against them. No real payment gateway, email or AI service is used.
  * With E2E_BUILD=1 (or E2E_AUTO_APPROVE=1, which needs the production build) it also starts a second
  * stack for e2e/auto-approve.spec.ts: a Redis server, the BullMQ worker (src/worker/index.ts) and a
@@ -25,6 +27,8 @@ const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100);
 const SOCKET_PORT = Number(process.env.E2E_SOCKET_PORT ?? 3101);
 const MAIL_PORT = Number(process.env.E2E_MAIL_PORT ?? WEB_PORT + 2);
 const STRIPE_PORT = Number(process.env.E2E_STRIPE_PORT ?? WEB_PORT + 3);
+const BKASH_PORT = Number(process.env.E2E_BKASH_PORT ?? WEB_PORT + 4);
+const SSLCOMMERZ_PORT = Number(process.env.E2E_SSLCOMMERZ_PORT ?? WEB_PORT + 5);
 const AUTO_APPROVE = process.env.E2E_AUTO_APPROVE ? process.env.E2E_AUTO_APPROVE === "1" : process.env.E2E_BUILD === "1";
 const WEB2_PORT = Number(process.env.E2E_AUTO_WEB_PORT ?? WEB_PORT + 10);
 const REDIS_PORT = Number(process.env.E2E_REDIS_PORT ?? WEB_PORT + 11);
@@ -195,6 +199,117 @@ async function startFakeStripe(): Promise<void> {
   }, STRIPE_PORT);
 }
 
+/**
+ * A stand-in for the bKash tokenized-checkout API with what buyer top-up uses: grant a token, create a
+ * payment (answers with a page where the "buyer" presses Pay or Cancel), and execute it. As with the real
+ * one, execute answers Completed only after the buyer paid, and the app credits coins only on that answer.
+ * Payment pages and callbacks go through the app's own /api/bkash/callback.
+ */
+interface FakeBkashPayment {
+  paymentID: string;
+  amount: string;
+  invoice: string;
+  callbackURL: string;
+  state: "initiated" | "paid" | "cancelled";
+  trxID?: string;
+}
+async function startFakeBkash(): Promise<void> {
+  const payments = new Map<string, FakeBkashPayment>();
+  await listen(async (req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    if (req.method === "POST" && url.pathname === "/tokenized/checkout/token/grant") {
+      return json(res, 200, { statusCode: "0000", statusMessage: "Successful", id_token: `e2e-bkash-token-${randomBytes(6).toString("hex")}`, token_type: "Bearer", expires_in: 3600 });
+    }
+    if (req.method === "POST" && url.pathname === "/tokenized/checkout/create") {
+      const body = JSON.parse(await readBody(req)) as { amount: string; merchantInvoiceNumber: string; callbackURL: string };
+      const paymentID = `TR${randomBytes(8).toString("hex")}`;
+      payments.set(paymentID, { paymentID, amount: body.amount, invoice: body.merchantInvoiceNumber, callbackURL: body.callbackURL, state: "initiated" });
+      return json(res, 200, { statusCode: "0000", statusMessage: "Successful", paymentID, bkashURL: `http://localhost:${BKASH_PORT}/pay/${paymentID}`, merchantInvoiceNumber: body.merchantInvoiceNumber });
+    }
+    if (req.method === "POST" && url.pathname === "/tokenized/checkout/execute") {
+      const { paymentID } = JSON.parse(await readBody(req)) as { paymentID: string };
+      const p = payments.get(paymentID);
+      if (!p) return json(res, 200, { statusCode: "2062", statusMessage: "The payment ID is not found" });
+      if (p.state !== "paid") return json(res, 200, { statusCode: "2056", statusMessage: "Payment not authorized", paymentID, transactionStatus: p.state === "cancelled" ? "Cancelled" : "Initiated" });
+      return json(res, 200, { statusCode: "0000", statusMessage: "Successful", paymentID, trxID: p.trxID, transactionStatus: "Completed", amount: p.amount, currency: "BDT", intent: "sale", merchantInvoiceNumber: p.invoice });
+    }
+    const pay = /^\/pay\/([^/]+)$/.exec(url.pathname);
+    if (pay) {
+      const p = payments.get(pay[1]);
+      if (!p) return json(res, 404, { error: "no such payment" });
+      if (req.method === "POST") {
+        const cancel = new URLSearchParams(await readBody(req)).get("action") === "cancel";
+        p.state = cancel ? "cancelled" : "paid";
+        if (!cancel) p.trxID = `E2E${randomBytes(5).toString("hex").toUpperCase()}`;
+        res.writeHead(303, { location: `${p.callbackURL}?paymentID=${p.paymentID}&status=${cancel ? "cancel" : "success"}` });
+        return res.end();
+      }
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end(`<!doctype html><title>Fake bKash</title><h1>Fake bKash checkout</h1><p>${p.amount} BDT</p><form method="post"><button name="action" value="pay" type="submit">Confirm payment</button><button name="action" value="cancel" type="submit">Cancel payment</button></form>`);
+    }
+    json(res, 404, { statusCode: "9999", statusMessage: "unknown route" });
+  }, BKASH_PORT);
+}
+
+/**
+ * A stand-in for SSLCommerz: session init (answers with a gateway page), the validation API, and the
+ * browser and server-to-server notices a real payment produces: the success redirect (a form POST from the
+ * buyer's browser) and the IPN (a POST from the gateway's server, sent when the buyer pays). The app credits
+ * coins only after asking the validation API about the val_id, as it does with the real one.
+ */
+interface FakeSslPayment {
+  tranId: string;
+  amount: string;
+  successUrl: string;
+  failUrl: string;
+  cancelUrl: string;
+  ipnUrl: string;
+  valId?: string;
+  bankTranId?: string;
+}
+async function startFakeSslCommerz(): Promise<void> {
+  const payments = new Map<string, FakeSslPayment>();
+  const byVal = new Map<string, FakeSslPayment>();
+  await listen(async (req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    if (req.method === "POST" && url.pathname === "/gwprocess/v4/api.php") {
+      const f = new URLSearchParams(await readBody(req));
+      const tranId = f.get("tran_id") ?? "";
+      payments.set(tranId, { tranId, amount: f.get("total_amount") ?? "0", successUrl: f.get("success_url") ?? "", failUrl: f.get("fail_url") ?? "", cancelUrl: f.get("cancel_url") ?? "", ipnUrl: f.get("ipn_url") ?? "" });
+      return json(res, 200, { status: "SUCCESS", sessionkey: randomBytes(8).toString("hex"), GatewayPageURL: `http://localhost:${SSLCOMMERZ_PORT}/pay/${encodeURIComponent(tranId)}` });
+    }
+    if (req.method === "GET" && url.pathname === "/validator/api/validationserverAPI.php") {
+      const p = byVal.get(url.searchParams.get("val_id") ?? "");
+      if (!p) return json(res, 200, { status: "INVALID_TRANSACTION" });
+      return json(res, 200, { status: "VALID", tran_id: p.tranId, val_id: p.valId, amount: p.amount, currency_type: "BDT", currency_amount: p.amount, bank_tran_id: p.bankTranId });
+    }
+    const pay = /^\/pay\/([^/]+)$/.exec(url.pathname);
+    if (pay) {
+      const p = payments.get(decodeURIComponent(pay[1]));
+      if (!p) return json(res, 404, { error: "no such payment" });
+      if (req.method === "POST") {
+        const action = new URLSearchParams(await readBody(req)).get("action");
+        const target = action === "cancel" ? p.cancelUrl : action === "fail" ? p.failUrl : p.successUrl;
+        const fields: Record<string, string> = { tran_id: p.tranId, status: action === "cancel" ? "CANCELLED" : action === "fail" ? "FAILED" : "VALID", amount: p.amount, currency: "BDT" };
+        if (action === "pay") {
+          p.valId = `E2EVAL${randomBytes(8).toString("hex")}`;
+          p.bankTranId = `E2EBANK${randomBytes(5).toString("hex")}`;
+          byVal.set(p.valId, p);
+          fields.val_id = p.valId;
+          // The gateway's own server-to-server notice, as the real one sends when the buyer pays.
+          await fetch(p.ipnUrl, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields).toString() }).catch(() => undefined);
+        }
+        const inputs = Object.entries(fields).map(([k, v]) => `<input type="hidden" name="${k}" value="${v}">`).join("");
+        res.writeHead(200, { "content-type": "text/html" });
+        return res.end(`<!doctype html><title>Returning</title><form id="f" method="post" action="${target}">${inputs}</form><script>document.getElementById("f").submit()</script>`);
+      }
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end(`<!doctype html><title>Fake SSLCommerz</title><h1>Fake SSLCommerz checkout</h1><p>${p.amount} BDT</p><form method="post"><button name="action" value="pay" type="submit">Pay now</button><button name="action" value="fail" type="submit">Fail payment</button><button name="action" value="cancel" type="submit">Cancel payment</button></form>`);
+    }
+    json(res, 404, { status: "FAILED", failedreason: "unknown route" });
+  }, SSLCOMMERZ_PORT);
+}
+
 /** Waits until something accepts connections on a local TCP port (a Redis server is not HTTP). */
 async function waitForPort(port: number, ms = 30_000): Promise<void> {
   const until = Date.now() + ms;
@@ -239,6 +354,14 @@ async function main() {
     RESEND_BASE_URL: `http://127.0.0.1:${MAIL_PORT}`,
     STRIPE_SECRET_KEY: "sk_test_e2e_fake_key",
     E2E_STRIPE_API_URL: `http://localhost:${STRIPE_PORT}`,
+    BKASH_BASE_URL: `http://127.0.0.1:${BKASH_PORT}`,
+    BKASH_APP_KEY: "e2e-bkash-app-key",
+    BKASH_APP_SECRET: "e2e-bkash-app-secret",
+    BKASH_USERNAME: "e2e-bkash-user",
+    BKASH_PASSWORD: "e2e-bkash-pass",
+    SSLCOMMERZ_BASE_URL: `http://127.0.0.1:${SSLCOMMERZ_PORT}`,
+    SSLCOMMERZ_STORE_ID: "e2estore",
+    SSLCOMMERZ_STORE_PASSWORD: "e2estore@ssl",
     LOG_LEVEL: process.env.E2E_VERBOSE ? "error" : "silent",
     REDIS_URL: "",
     NODE_ENV: process.env.E2E_BUILD === "1" ? "production" : "development",
@@ -246,6 +369,8 @@ async function main() {
 
   await startMailCatcher();
   await startFakeStripe();
+  await startFakeBkash();
+  await startFakeSslCommerz();
   start("socket", "node", ["server/index.js"], { ...env, PORT: String(SOCKET_PORT), ALLOWED_ORIGINS: base });
   if (process.env.E2E_BUILD === "1") {
     await new Promise<void>((resolve, reject) => spawn("npx", ["next", "build"], { env: { ...process.env, ...env } as NodeJS.ProcessEnv, stdio: "inherit" }).on("exit", (c) => (c === 0 ? resolve() : reject(new Error("build failed")))));

@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import mongoose from "mongoose";
 // The same TOTP code the app uses (RFC 6238, node:crypto only), so a test computes the code an authenticator app would show.
@@ -45,6 +47,38 @@ export async function signedIn(browser: Browser, user: TestUser, opts: { baseURL
   const page = await context.newPage();
   await login(page, user);
   return { context, page };
+}
+
+/**
+ * Saved logins (Playwright `storageState`). The `setup` project (`e2e/auth.setup.ts`) registers one shared account
+ * per role, signs each in through the real form once, and writes the cookies here. Specs that only read pages reuse
+ * them with `signedInAs`, so they skip the sign-in screen (and its per-IP login limit). Specs that change an
+ * account's data keep making their own unique users with `register` and `signedIn`.
+ */
+export const AUTH_DIR = join(__dirname, ".auth");
+export type SharedRole = "worker" | "buyer" | "admin";
+export interface SharedAccounts {
+  worker: TestUser;
+  buyer: TestUser;
+  admin: TestUser & { mfaSecret: string };
+}
+export const stateFile = (role: SharedRole) => join(AUTH_DIR, `${role}.json`);
+
+export function sharedAccounts(): SharedAccounts {
+  const file = join(AUTH_DIR, "accounts.json");
+  if (!existsSync(file)) throw new Error("No saved logins: run the `setup` project first (npx playwright test --project=setup), or run a spec through `npm run test:e2e`.");
+  return JSON.parse(readFileSync(file, "utf8")) as SharedAccounts;
+}
+
+/** A browser context that is already signed in as the shared account of that role (no trip through the sign-in form). */
+export async function signedInAs(browser: Browser, role: SharedRole, opts: { baseURL?: string } = {}): Promise<{ context: BrowserContext; page: Page; user: TestUser }> {
+  const ip = `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${1 + (randomBytes(1)[0] % 250)}`;
+  const context = await browser.newContext({ storageState: stateFile(role), extraHTTPHeaders: { "x-real-ip": ip }, ...(opts.baseURL ? { baseURL: opts.baseURL } : {}) });
+  const page = await context.newPage();
+  const user = sharedAccounts()[role];
+  await page.goto(`/${role}/dashboard`);
+  await expect(page).toHaveURL(new RegExp(`/${role}/dashboard`), { timeout: 30_000 });
+  return { context, page, user };
 }
 
 let connected: Promise<typeof mongoose> | null = null;
