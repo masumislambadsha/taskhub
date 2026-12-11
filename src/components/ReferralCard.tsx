@@ -6,6 +6,7 @@ import axios from "axios";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import CardPlaceholder from "@/components/shared/CardPlaceholder";
 
 interface Data {
   code: string;
@@ -22,8 +23,9 @@ export default function ReferralCard() {
   const t = useTranslations("referral");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const { data } = useQuery<Data>({ queryKey: ["referrals"], queryFn: () => axios.get("/api/v1/user/referrals").then((r) => r.data), staleTime: 60_000 });
+  const { data, isPending } = useQuery<Data>({ queryKey: ["referrals"], queryFn: () => axios.get("/api/v1/user/referrals").then((r) => r.data), staleTime: 60_000 });
   const [copied, setCopied] = useState(false);
+  if (isPending) return <CardPlaceholder label={t("label")} className="min-h-[276px] sm:min-h-[212px]" />;
   if (!data) return null;
   async function copy() {
     try {

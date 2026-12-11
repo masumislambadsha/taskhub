@@ -5,6 +5,7 @@ import axios from "axios";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import CardPlaceholder from "@/components/shared/CardPlaceholder";
 
 interface Data {
   badges: Array<{ id: string; name: string; description: string; earned: boolean }>;
@@ -22,8 +23,11 @@ export default function BadgesCard() {
   const t = useTranslations("badgesCard");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const badges = useQuery<Data>({ queryKey: ["badges"], queryFn: () => axios.get("/api/v1/user/badges").then((r) => r.data), staleTime: 60_000 }).data;
-  const weekly = useQuery<Weekly>({ queryKey: ["weekly"], queryFn: () => axios.get("/api/v1/leaderboard/weekly").then((r) => r.data), refetchInterval: 60_000 }).data;
+  const badgesQuery = useQuery<Data>({ queryKey: ["badges"], queryFn: () => axios.get("/api/v1/user/badges").then((r) => r.data), staleTime: 60_000 });
+  const weeklyQuery = useQuery<Weekly>({ queryKey: ["weekly"], queryFn: () => axios.get("/api/v1/leaderboard/weekly").then((r) => r.data), refetchInterval: 60_000 });
+  const badges = badgesQuery.data;
+  const weekly = weeklyQuery.data;
+  if (badgesQuery.isPending || weeklyQuery.isPending) return <CardPlaceholder label={t("label")} className="min-h-[524px] sm:min-h-[368px]" />;
   if (!badges && !weekly) return null;
   return (
     <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-5" aria-label={t("label")}>
