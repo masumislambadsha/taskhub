@@ -12,12 +12,11 @@ gsap.registerPlugin(ScrollTrigger);
  * every target has no layout box, and GSAP then moves each element to the document root and back to read
  * its transform (about 100 times), which invalidates the style of the whole page each time: one main-thread
  * task of about 1.9 s (docs/lighthouse.md, "Landing regression investigation"). So the animations are built
- * only once the hero is rendered.
+ * only once every copy of the hero in the document is rendered (while the streamed copy is still hidden, the
+ * document briefly holds two).
  */
-const isRendered = () => {
-  const el = document.querySelector<HTMLElement>("[data-gsap='hero-title']");
-  return !el || el.offsetParent !== null;
-};
+const isRendered = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[data-gsap='hero-title']")).every((el) => el.offsetParent !== null);
 
 export function useGsapAnimations() {
   useEffect(() => {
