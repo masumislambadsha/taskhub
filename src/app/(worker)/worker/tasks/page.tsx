@@ -1,4 +1,6 @@
 "use client";
+
+import "@/app/heroui-components.css";
 import { MdToll } from "react-icons/md";
 import type { Selection } from "@heroui/react";
 import {

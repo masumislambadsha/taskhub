@@ -1,4 +1,6 @@
 "use client";
+
+import "@/app/heroui-components.css";
 import { MdCalendarToday, MdExpandLess, MdExpandMore } from 'react-icons/md';
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";

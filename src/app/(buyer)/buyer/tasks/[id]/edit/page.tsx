@@ -1,5 +1,7 @@
 "use client";
 
+import "@/app/heroui-components.css";
+
 import { MdArrowBack, MdCalendarToday, MdExpandMore } from "react-icons/md";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
