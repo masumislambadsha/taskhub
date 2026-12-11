@@ -36,10 +36,10 @@ import User from "@/models/User";
 import HomeAnimations from "@/components/HomeAnimations";
 import { IconType } from "react-icons";
 
-async function getTopWorkers() {
+async function queryTopWorkers() {
   try {
     await connectDB();
-    return User.find({ role: "worker", status: "active" })
+    return await User.find({ role: "worker", status: "active" })
       .sort("-coins")
       .limit(6)
       .select("name photoUrl coins")
@@ -47,6 +47,32 @@ async function getTopWorkers() {
   } catch {
     return [];
   }
+}
+
+// The list is kept in memory for a minute and served stale while it refreshes. Waiting for the database on
+// every request made the page suspend under `app/loading.tsx`: React then streams the content into a hidden
+// element and reveals it later, which in about a third of the mobile Lighthouse runs put the largest
+// contentful paint behind the scripts (7.7 s instead of 1.2 s; docs/lighthouse.md).
+const TOP_WORKERS_TTL_MS = 60_000;
+type TopWorkers = Awaited<ReturnType<typeof queryTopWorkers>>;
+let topWorkersCache: { at: number; value: TopWorkers } | undefined;
+let topWorkersRefresh: Promise<void> | undefined;
+
+function refreshTopWorkers(): Promise<void> {
+  topWorkersRefresh ??= queryTopWorkers()
+    .then((value) => {
+      topWorkersCache = { at: Date.now(), value };
+    })
+    .finally(() => {
+      topWorkersRefresh = undefined;
+    });
+  return topWorkersRefresh;
+}
+
+async function getTopWorkers(): Promise<TopWorkers> {
+  if (!topWorkersCache) await refreshTopWorkers();
+  else if (Date.now() - topWorkersCache.at > TOP_WORKERS_TTL_MS) void refreshTopWorkers();
+  return topWorkersCache?.value ?? [];
 }
 
 const FALLBACK_WORKERS = [
