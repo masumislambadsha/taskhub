@@ -194,6 +194,44 @@ jobs:
           cache-from: type=gha,scope=realtime
           cache-to: type=gha,mode=max,scope=realtime
 
+  # Builds and starts the real compose stack (nginx, web1, web2, realtime1, realtime2, worker, mongo, redis)
+  # and smoke-tests it through Nginx on port 80. No secrets: .env holds throwaway values generated in the job.
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Write CI .env (throwaway values, no secrets)
+        run: |
+          cat > .env <<EOT
+          NEXTAUTH_SECRET=$(openssl rand -hex 32)
+          SOCKET_JWT_SECRET=$(openssl rand -hex 32)
+          MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)
+          METRICS_TOKEN=$(openssl rand -hex 16)
+          LOG_LEVEL=warn
+          EOT
+
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait --wait-timeout 600
+        env:
+          GIT_SHA: ${{ github.sha }}
+
+      - name: Smoke test through Nginx
+        run: scripts/compose-smoke.sh
+
+      - name: Show container state and logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=100
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v --remove-orphans
+
   # Vulnerability scan of the three images the project ships: web, worker (the same Dockerfile, other
   # target) and realtime (server/Dockerfile). Fails on any HIGH or CRITICAL finding that has a fix
   # available. Findings the project has accepted are listed, each with a reason and an expiry date, in
