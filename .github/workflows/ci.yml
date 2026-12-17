@@ -169,7 +169,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
 
       - name: Build web image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: web
@@ -178,7 +178,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=root
 
       - name: Build worker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: worker
@@ -187,7 +187,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=root
 
       - name: Build realtime server image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./server
           push: false
@@ -265,7 +265,7 @@ jobs:
       # `load: true` puts the image in the runner's Docker so Trivy can read it. Same context, target and
       # cache scope as the `docker` job, so its layer cache is reused (this job only reads it).
       - name: Build ${{ matrix.name }} image for scanning
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           target: ${{ matrix.target }}
@@ -321,7 +321,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push web image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: web
@@ -340,7 +340,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=publish-web
 
       - name: Build and push worker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: worker
@@ -354,7 +354,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=publish-worker
 
       - name: Build and push realtime image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./server
           push: true
