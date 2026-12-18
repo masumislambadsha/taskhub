@@ -29,6 +29,7 @@
     "openapi:write": "tsx scripts/openapi-write.ts",
     "openapi:statuses": "tsx scripts/openapi-statuses.ts",
     "secrets:scan": "tsx scripts/secret-scan.ts",
+    "i18n:review": "tsx scripts/i18n-review-sheet.ts",
     "help:ingest": "tsx scripts/help-ingest.ts",
     "help:eval": "tsx scripts/help-eval.ts",
     "ledger:open": "tsx scripts/ledger-open.ts",
