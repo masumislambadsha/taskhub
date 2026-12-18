@@ -1,5 +1,6 @@
 import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
 import { requireApprovedWorker } from "@/lib/worker-verification";
+import { requireVerifiedEmail } from "@/lib/email-verification";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
@@ -82,6 +83,8 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
   await connectDB();
   const notApproved = await requireApprovedWorker(session.user.id);
   if (notApproved) return notApproved;
+  const unverified = await requireVerifiedEmail(session.user.id);
+  if (unverified) return unverified;
 
   await recordSighting(session.user.id, req.headers, "withdraw");
   await evaluateLinks(session.user.id);

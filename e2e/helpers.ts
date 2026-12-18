@@ -17,15 +17,35 @@ export interface TestUser {
   role: "worker" | "buyer" | "admin";
 }
 
-/** Creates an account through the public sign-up API (the same one the form uses). */
-export async function register(request: APIRequestContext, role: "worker" | "buyer", label: string = role, deviceId?: string): Promise<TestUser> {
+/** The token in the link of the newest verification email sent to this address (read from the fake Resend). */
+export async function verificationToken(email: string, subject = "Confirm your TaskHub email"): Promise<string> {
+  const mail = await mailTo(email, subject);
+  const token = /verify-email\?token=([a-f0-9]+)/.exec(mail.html)?.[1];
+  expect(token, "the verification link in the email").toBeTruthy();
+  return token!;
+}
+
+/** Opens the emailed verification link's API the way the page does: confirms the address and posts the sign-up coins. */
+export async function verifyEmail(request: APIRequestContext, email: string, deviceId?: string): Promise<void> {
+  // Same device header as the sign-up: a request without one is given a device cookie, which then wins over the header on later sign-ups.
+  const res = await request.post("/api/v1/auth/verify-email", { data: { token: await verificationToken(email) }, ...(deviceId ? { headers: { "x-device-id": deviceId } } : {}) });
+  expect(res.status(), await res.text()).toBe(200);
+}
+
+/**
+ * Creates an account through the public sign-up API (the same one the form uses) and, unless `verify: false`, confirms
+ * its address from the emailed link, so it has its sign-up coins and can earn, withdraw and top up like a real user.
+ */
+export async function register(request: APIRequestContext, role: "worker" | "buyer", label: string = role, deviceId?: string, opts: { verify?: boolean } = {}): Promise<TestUser> {
   const id = unique(label);
   const user: TestUser = { name: `E2E ${id}`, email: `${id}@e2e.test`, role };
+  const device = deviceId ?? `e2e-device-${randomBytes(6).toString("hex")}`;
   const res = await request.post("/api/v1/auth/register", {
     data: { name: user.name, email: user.email, password: PASSWORD, confirmPassword: PASSWORD, role },
-    headers: { "x-device-id": deviceId ?? `e2e-device-${randomBytes(6).toString("hex")}` },
+    headers: { "x-device-id": device },
   });
   expect(res.status(), await res.text()).toBe(201);
+  if (opts.verify !== false) await verifyEmail(request, user.email, device);
   return user;
 }
 

@@ -10,6 +10,7 @@ export const DISALLOWED_PATHS = [
   "/auth/",
   "/forgot-password",
   "/reset-password",
+  "/verify-email",
   "/payment-return",
   "/offline",
 ];

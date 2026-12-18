@@ -18,6 +18,12 @@ export const LIMITS = {
   login_ip: { points: 30, windowSec: 15 * 60, failMode: "closed" },
   /** 5 sign-ups per hour per IP and device. */
   signup: { points: 5, windowSec: 60 * 60, failMode: "closed" },
+  /** 3 "someone tried to sign up with your address" emails per hour per inbox, so a taken address cannot be used to flood its owner. */
+  signup_taken_mail: { points: 3, windowSec: 60 * 60, failMode: "closed" },
+  /** 3 verification emails per hour per account (the "send again" button), and a sign-up's first one counts separately. */
+  email_verification: { points: 3, windowSec: 60 * 60, failMode: "closed" },
+  /** 600 verification-link attempts per hour per IP. Generous on purpose: many people share one carrier IP, and the token is 256 random bits, so guessing it is not the risk. */
+  email_verification_ip: { points: 600, windowSec: 60 * 60, failMode: "open" },
   /** 5 two-factor codes per 15 minutes per user (the database lockout is a second line). */
   mfa: { points: 5, windowSec: 15 * 60, failMode: "closed" },
   /** 30 submissions per hour per worker. */

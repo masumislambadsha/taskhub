@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { db, register, userDoc } from "./helpers";
+import { db, mailTo, register, userDoc } from "./helpers";
 
 /** One person making many accounts (roadmap 3.2): same device flags the group, the same inbox is refused. */
 test("three accounts on one device are flagged, and the same Gmail inbox cannot register twice", async ({ request }) => {
@@ -20,5 +20,10 @@ test("three accounts on one device are flagged, and the same Gmail inbox cannot 
   const first = await request.post("/api/v1/auth/register", { data: { name: "Gmail One", email: `${local}@gmail.com`, password: "E2e-pass-1234", confirmPassword: "E2e-pass-1234", role: "worker" }, headers: { "x-device-id": `${device}-gmail` } });
   expect(first.status()).toBe(201);
   const second = await request.post("/api/v1/auth/register", { data: { name: "Gmail Two", email: `${local.slice(0, 4)}.${local.slice(4)}+x@gmail.com`, password: "E2e-pass-1234", confirmPassword: "E2e-pass-1234", role: "worker" }, headers: { "x-device-id": `${device}-gmail` } });
-  expect(second.status()).toBe(409);
+  // The answer is the same as for a new address (it does not reveal who is registered), but no second account is made
+  // and the inbox's owner is told by email.
+  expect(second.status()).toBe(201);
+  expect(await second.json()).toEqual(await first.json());
+  expect(await (await db()).collection("users").countDocuments({ emailNormalized: `${local}@gmail.com` })).toBe(1);
+  await mailTo(`${local.slice(0, 4)}.${local.slice(4)}+x@gmail.com`, "Someone tried to sign up");
 });
