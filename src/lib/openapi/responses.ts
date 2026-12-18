@@ -53,7 +53,7 @@ const okBody = z.strictObject({ ok: z.literal(true) });
 export const errorBody = z
   .looseObject({
     error: z.union([z.string(), z.looseObject({})]).describe("A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."),
-    code: z.string().optional().describe("A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text."),
+    code: z.string().optional().describe("A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text."),
   })
   .describe("The error answer of the website's routes.");
 
@@ -271,7 +271,10 @@ const check = z.union([z.strictObject({ ok: z.boolean(), ms: z.number() }), z.st
 /** The success answer of each operation, keyed like `OPERATIONS` in registry.ts. */
 export const RESPONSES: Record<string, ResponseSpec> = {
   // ---- account
-  "POST /api/v1/auth/register": { status: 201, description: "The account was made.", schema: okBody, also: { 409: { description: "The email (or the same Gmail inbox) already has an account.", schema: errorBody } } },
+  "POST /api/v1/auth/register": { status: 201, description: "Always this answer for a valid request, whether the account was made or the address was already registered (its owner is told by email).", schema: z.strictObject({ ok: z.literal(true), verificationRequired: z.literal(true) }) },
+  "POST /api/v1/auth/verify-email": { schema: okBody },
+  "GET /api/v1/auth/email-verification": { schema: z.strictObject({ verified: z.boolean() }) },
+  "POST /api/v1/auth/email-verification": { schema: okBody, also: { 409: { description: "The address is already confirmed.", schema: errorBody } } },
   "POST /api/v1/auth/login": { description: "The token and the user.", schema: tokenAnswer },
   "GET /api/v1/auth/me": { description: "The claims in the token.", schema: z.looseObject({ id: z.string(), name: z.string().optional(), email: z.string().optional(), role: z.string().optional(), coins: z.number().optional(), picture: z.string().nullable().optional() }) },
   "GET /api/v1/auth/google/mobile-token": { description: "The token and the user.", schema: tokenAnswer },

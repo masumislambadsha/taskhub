@@ -88,7 +88,13 @@ function RegisterForm() {
         password: data.password,
         redirect: false,
       });
-      if (res?.error) throw new Error("Login failed after registration");
+      if (res?.error) {
+        // Sign-up answers the same for a new and a taken address, so a failed sign-in here means the address already had
+        // an account with another password (its owner has been emailed). Say only what is true for both.
+        toast.success(t("checkEmail"));
+        router.push("/login");
+        return;
+      }
       toast.success(t("welcome"));
       router.push(
         data.role === "buyer" ? "/buyer/dashboard" : "/worker/dashboard",

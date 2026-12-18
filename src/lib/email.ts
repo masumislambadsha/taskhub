@@ -70,6 +70,44 @@ export async function sendPasswordResetEmail(
   }
 }
 
+function simpleCard(t: (k: string) => string, ns: "verify" | "alreadyRegistered", url: string): string {
+  return `
+      <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:32px;color:#004030;">
+        <h1 style="font-size:22px;margin:0 0 12px;">${t(`${ns}.title`)}</h1>
+        <p style="font-size:15px;line-height:1.6;">${t(`${ns}.body`)}</p>
+        <p><a href="${url}" style="display:inline-block;padding:14px 28px;background:#004030;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">${t(`${ns}.button`)}</a></p>
+        <p style="font-size:13px;color:rgba(0,64,48,0.6);line-height:1.6;">${t(`${ns}.ignore`)}</p>
+        <p style="font-size:12px;color:rgba(0,64,48,0.4);">${t("footer")}</p>
+      </div>`;
+}
+
+/** The link a new account opens to prove the address is theirs. It works once, for 24 hours. */
+export async function sendEmailVerificationEmail(email: string, verifyUrl: string): Promise<void> {
+  const t = emailTranslator(await localeOfEmail(email));
+  const { error } = await getResend().emails.send({
+    from: "TaskHub <onboarding@resend.dev>",
+    to: email,
+    subject: t("verify.subject"),
+    html: simpleCard(t, "verify", verifyUrl),
+  });
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Sent to the owner of an address when someone signs up with it again. Sign-up answers the same way for a new and a
+ * taken address (so it cannot be used to find out who is registered), and this is how the owner learns of it.
+ */
+export async function sendAlreadyRegisteredEmail(email: string, signInUrl: string): Promise<void> {
+  const t = emailTranslator(await localeOfEmail(email));
+  const { error } = await getResend().emails.send({
+    from: "TaskHub <onboarding@resend.dev>",
+    to: email,
+    subject: t("alreadyRegistered.subject"),
+    html: simpleCard(t, "alreadyRegistered", signInUrl),
+  });
+  if (error) throw new Error(error.message);
+}
+
 /** The link a worker opens to confirm a withdrawal request. It works for 30 minutes. */
 export async function sendWithdrawalConfirmationEmail(
   email: string,

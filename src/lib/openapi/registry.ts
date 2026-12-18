@@ -53,7 +53,10 @@ const profilePatch = z.object({ name: z.string(), image: z.string().optional(), 
  */
 export const OPERATIONS: Record<string, Operation> = {
   // ---- account
-  "POST /api/v1/auth/register": { tag: "Account", summary: "Create an account", auth: "public", body: registerSchema, notes: "Limited per IP and device. A second account for the same inbox (Gmail dots and +tags) is refused with 409." },
+  "POST /api/v1/auth/register": { tag: "Account", summary: "Create an account", auth: "public", body: registerSchema, notes: "Limited per IP and device. The answer is 201 whether or not the address (or the same Gmail inbox, ignoring dots and +tags) already has an account, so it cannot be used to find out who is registered; the owner of a taken address gets an email instead. A new account is sent a verification link and gets its sign-up coins only when it is confirmed." },
+  "POST /api/v1/auth/verify-email": { tag: "Account", summary: "Confirm an email address with the emailed token", auth: "public", body: z.object({ token: z.string() }), notes: "A token works once and expires after 24 hours. Confirming posts the sign-up coins. 600 attempts per IP per hour." },
+  "GET /api/v1/auth/email-verification": { tag: "Account", summary: "Whether the signed-in account has confirmed its email address", auth: "session" },
+  "POST /api/v1/auth/email-verification": { tag: "Account", summary: "Send the signed-in account a new verification link", auth: "session", notes: "The previous link stops working. 3 per hour per account." },
   "POST /api/v1/auth/login": { tag: "Account", summary: "Sign in for the mobile app and get a bearer token", auth: "public", body: loginSchema, notes: "Same limits as the web form: 5 attempts per account and 30 per IP in 15 minutes (429 with Retry-After)." },
   "GET /api/v1/auth/me": { tag: "Account", summary: "The signed-in user's claims, from a bearer token", auth: "bearer" },
   "GET /api/v1/auth/google/mobile-token": { tag: "Account", summary: "Exchange a Google sign-in for a bearer token (mobile)", auth: "public" },

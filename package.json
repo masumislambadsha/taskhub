@@ -24,6 +24,7 @@
     "perf:explain": "tsx scripts/perf-explain.ts",
     "workers:approve-existing": "tsx scripts/approve-existing-workers.ts",
     "users:backfill-email-normalized": "tsx scripts/backfill-email-normalized.ts",
+    "users:backfill-email-verified": "tsx scripts/backfill-email-verified.ts",
     "test:e2e": "tsx e2e/run.ts",
     "audit:gate": "tsx scripts/audit-gate.ts",
     "openapi:write": "tsx scripts/openapi-write.ts",

@@ -7,6 +7,7 @@ import FraudFlag from "@/models/FraudFlag";
 import Task from "@/models/Task";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import { requireApprovedWorker } from "@/lib/worker-verification";
+import { requireVerifiedEmail } from "@/lib/email-verification";
 import { levelName } from "@/lib/trust";
 import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
 import { isAllowedProofImageUrl } from "@/lib/fraud/duplicate-proof";
@@ -99,6 +100,8 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
   await connectDB();
   const notApproved = await requireApprovedWorker(session.user.id);
   if (notApproved) return notApproved;
+  const unverified = await requireVerifiedEmail(session.user.id);
+  if (unverified) return unverified;
 
   await recordSighting(session.user.id, req.headers, "submit");
   await evaluateLinks(session.user.id);

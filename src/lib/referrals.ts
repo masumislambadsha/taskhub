@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { Types } from "mongoose";
 import { logger } from "@/lib/logger";
+import { isEmailVerified } from "@/lib/email-verification";
 import { SYSTEM_ACCOUNTS, userAccount } from "@/lib/ledger/accounts";
 import { postTransaction } from "@/lib/ledger/post";
 import { inLedgerTransaction } from "@/lib/ledger/run";
@@ -137,6 +138,9 @@ export async function processReferrals(now = new Date()): Promise<ProcessResult>
 
   const due = await Referral.find({ status: "qualified", payableAt: { $lte: now } }).sort({ payableAt: 1 }).limit(200);
   for (const r of due) {
+    // A reward waits (it is not refused) until both people have confirmed their address.
+    const unverified = await User.find({ _id: { $in: [r.referrerId, r.referredId] } }).select("emailVerifiedAt emailVerificationRequired").lean();
+    if (unverified.some((u) => !isEmailVerified(u))) continue;
     const reason = await blockReason(r);
     const paidThisMonth = reason ? 0 : await Referral.countDocuments({ referrerId: r.referrerId, status: "paid", paidAt: { $gte: monthStart(now) } });
     const final = reason ?? (paidThisMonth >= MONTHLY_CAP ? "monthly_cap" : null);

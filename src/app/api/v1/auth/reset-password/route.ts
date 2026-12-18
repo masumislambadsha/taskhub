@@ -6,6 +6,7 @@ import PasswordResetToken from "@/models/PasswordResetToken";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { hashResetToken } from "@/lib/reset-token";
 import { apiError } from "@/lib/api-errors";
+import { markEmailProven } from "@/lib/email-verification";
 
 /** Sets a new password from an emailed token. A token works once (it is deleted by the same query that finds it). */
 export async function POST(req: NextRequest) {
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest) {
   // Receiving the link proves the address, and a reset signs every other session and mobile token out (a stolen
   // session must not survive the password change).
   const now = new Date();
-  await User.updateOne({ email: record.email }, { passwordHash, emailProvedAt: now, tokensInvalidBefore: now });
+  const user = await User.findOneAndUpdate({ email: record.email }, { passwordHash, emailProvedAt: now, tokensInvalidBefore: now }, { projection: "emailVerifiedAt emailVerificationRequired" }).lean();
+  // The link reached the inbox, so a sign-up still waiting for its verification link is confirmed too.
+  if (user && !user.emailVerifiedAt && user.emailVerificationRequired) await markEmailProven(String(user._id));
   return NextResponse.json({ ok: true });
 }

@@ -28,6 +28,8 @@ export const HELPER_STATUSES: Readonly<Record<string, readonly number[]>> = {
   rejectOversizedBody: [400, 411, 413],
   /** src/lib/worker-verification.ts: 403 `WORKER_NOT_APPROVED`. */
   requireApprovedWorker: [403],
+  /** src/lib/email-verification.ts: 403 `EMAIL_NOT_VERIFIED`. */
+  requireVerifiedEmail: [403],
   /** src/lib/idempotency.ts: 400 (bad key), 422 (key reused for a different request), 409 (same key still running). */
   withIdempotency: [400, 409, 422],
   /** src/lib/api-keys.ts: 401 (no or unknown key), 403 (suspended account or missing scope), 429 (plan limit). */

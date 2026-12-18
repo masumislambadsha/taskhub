@@ -453,12 +453,9 @@ test("the admin payment events, payments and disputes pages follow the chosen la
 test("server error codes and form validation sentences show in Bangla, and the API still sends the English sentence", async ({ browser, request, page, context }) => {
   // The API keeps the English sentence in `error` and adds a stable `code`.
   const taken = await register(request, "worker", "bn-codes");
-  const dup = await request.post("/api/v1/auth/register", {
-    data: { name: taken.name, email: taken.email, password: "E2e-pass-1234", confirmPassword: "E2e-pass-1234", role: "worker" },
-    headers: { "x-device-id": `e2e-device-${unique("dup")}` },
-  });
-  expect(dup.status()).toBe(409);
-  expect(await dup.json()).toMatchObject({ error: "Email already registered", code: "EMAIL_TAKEN" });
+  const bad = await request.post("/api/v1/auth/verify-email", { data: { token: "f".repeat(64) } });
+  expect(bad.status()).toBe(400);
+  expect(await bad.json()).toMatchObject({ error: "This verification link is invalid or has expired.", code: "VERIFICATION_TOKEN_INVALID" });
 
   // The registration form's Zod sentences are shown in Bangla.
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);

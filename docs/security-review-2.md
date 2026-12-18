@@ -48,7 +48,7 @@ These claims were tested by reading the code and, where noted, by reasoning abou
 Things I could not turn into a failing test, or that are design choices to decide on. None of them is fixed here.
 
 1. **The sign-in JSON path through the real Auth.js HTTP endpoint** was read in the library source and tested at `authorizeCredentials`, not by sending an HTTP request to a running server with a CSRF token and a JSON body.
-2. **Registration never verifies the e-mail address** (fix 2 only closes the Google takeover). It also tells a caller whether an address is registered (`EMAIL_TAKEN`), which the forgot-password route was careful not to do. Sign-up bonuses are real coins, so unverified throwaway addresses are the cheapest way to farm them; the per-IP-and-device limit and the admin approval of workers are the only brakes.
+2. **Registration never verifies the e-mail address** (fix 2 only closes the Google takeover). **Done afterwards: see "Email verification" below.** It also tells a caller whether an address is registered (`EMAIL_TAKEN`), which the forgot-password route was careful not to do. Sign-up bonuses are real coins, so unverified throwaway addresses are the cheapest way to farm them; the per-IP-and-device limit and the admin approval of workers are the only brakes.
 3. **A frozen withdrawal can be cancelled by its worker** (`cancelWithdrawal` does not look at `frozenAt`). This is only reachable if a banned account is un-suspended while the freeze stands, because a suspended user's session no longer works.
 4. **Open sockets and socket tokens outlive a suspension** (token lifetime 10 minutes, the socket until it closes).
 5. **`tasks/reco-events` and `tasks/[id]/view` have no rate limit** and write rows for any worker, so an account can grow the collections.
@@ -73,6 +73,18 @@ Each item was first tried as a failing test. Items 2 (e-mail verification at sig
 | 10. Idempotency lock taken over after 60 s | **Confirmed, fixed** | Test `does not take over a slow request that is still running` failed in the sense that the lock aged past the window and a retry could claim it. A running request now renews `lockedAt` every 15 s (a heartbeat), so only a holder that stopped renewing (a crash) can be taken over after 60 s. Tests: `idempotency.test.ts`. |
 
 Still open from the list above: items 1, 2 (another change), 6 (prompt injection, needs a live model).
+
+## Email verification (added after the review)
+
+The proper fix for finding 2 and for the cheap-coin-farming concern in "Suspected" item 2.
+
+- A password sign-up creates the account with **no coins** and emails a one-time link (`/verify-email?token=...`). The token is random, only its SHA-256 is stored (`EmailVerificationToken`), it expires after 24 hours, and the query that finds it deletes it, so it works once. The page sends the token with a POST, so a mail scanner that opens the link cannot use it up.
+- Opening the link sets `User.emailVerifiedAt` and, in the same transaction, posts the sign-up bonus (ledger key `signup:<userId>`, the key sign-up used before, so nobody can get it twice). A Google sign-in or a password-reset link also proves the address and does the same.
+- Until then the account can sign in, but `requireVerifiedEmail` (`src/lib/email-verification.ts`, read from the database, 403 `EMAIL_NOT_VERIFIED`) stops submitting work, requesting a withdrawal and starting a top-up, and referral rewards wait (they are not refused) until both people are verified. A banner on every worker and buyer page has a "send the link again" button (3 an hour per account; a new link replaces the old one).
+- Sign-up now answers `201 { ok, verificationRequired }` for a taken address as well, **so it no longer reveals who is registered**. The owner of a taken address gets an email saying so (3 an hour per inbox). `EMAIL_TAKEN` is gone.
+- **Migration.** `npm run users:backfill-email-verified` (`--dry-run`, `--batch=N`, refuses production without `ALLOW_PRODUCTION_MIGRATION=1`) marks accounts from before this change as verified. It is safe in any order with the deploy: password sign-ups made after the change carry `emailVerificationRequired`, the script never touches those, and the app treats an account with neither field as verified, so nobody is locked out in between.
+- Tests: `src/lib/email-verification.test.ts` (route level, in-memory MongoDB) and `e2e/email-verification.spec.ts` (through the browser, with the fake Resend).
+- **Not solved by this:** the shared sender `onboarding@resend.dev` can only deliver to the address that owns the Resend account until a sending domain is verified in Resend, so on a real deployment **no new user will receive the link** (and the password-reset and withdrawal emails have the same limit) until `from` is changed to a verified domain. Verification is also not a defence against a person with many real inboxes; the device and payout-number checks and worker approval are still the brakes for that.
 
 ## Not covered
 
