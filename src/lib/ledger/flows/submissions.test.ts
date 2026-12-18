@@ -4,6 +4,7 @@ import LedgerAccount from "@/models/LedgerAccount";
 import LedgerTransaction from "@/models/LedgerTransaction";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
+import TaskView from "@/models/TaskView";
 import User from "@/models/User";
 import {
   coinsOf,
@@ -44,6 +45,28 @@ async function fundedTask(buyerCoins = 100, workers = 3, reward = 10) {
   if (!res.ok) throw new Error("setup failed");
   return { buyer, task: res.task };
 }
+
+describe("updateFundedTask: the reward cannot be lowered once a worker has opened the task", () => {
+  const edit = (buyer: { _id: unknown }, task: { _id: unknown }, payableAmount: number) =>
+    updateFundedTask({ taskId: String(task._id), buyerId: String(buyer._id), data: taskInput({ requiredWorkers: 3, payableAmount }) });
+
+  it("allows lowering while nobody has looked, and raising at any time", async () => {
+    const { buyer, task } = await fundedTask(200, 3, 10);
+    expect((await edit(buyer, task, 8)).ok).toBe(true);
+    await TaskView.create({ taskId: task._id, workerId: new mongoose.Types.ObjectId(), viewedAt: new Date() });
+    expect((await edit(buyer, task, 12)).ok).toBe(true);
+  });
+
+  it("refuses to lower it after a worker opened the task, and nothing moves", async () => {
+    const { buyer, task } = await fundedTask(100, 3, 10);
+    await TaskView.create({ taskId: task._id, workerId: new mongoose.Types.ObjectId(), viewedAt: new Date() });
+    const res = await edit(buyer, task, 1);
+    expect(res).toEqual({ ok: false, reason: "reward_locked" });
+    expect((await Task.findById(task._id))?.payableAmount).toBe(10);
+    expect(await escrowOf(task._id)).toBe(30);
+    expect((await reconcile()).ok).toBe(true);
+  });
+});
 
 describe("approveSubmission", () => {
   it("pays the worker out of escrow", async () => {

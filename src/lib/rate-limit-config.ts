@@ -42,6 +42,8 @@ export const LIMITS = {
   upload: { points: 10, windowSec: 60, failMode: "open" },
   /** 60 navigator commands per hour per user (each is one small AI call, also counted in the daily AI budget). */
   navigator: { points: 60, windowSec: 60 * 60, failMode: "closed" },
+  /** 120 task-view and recommendation-event writes per minute per worker (a list page logs a few at a time). */
+  task_events: { points: 120, windowSec: 60, failMode: "open" },
   /** 20 AI requests per day per user and feature. */
   ai: { points: 20, windowSec: 24 * 60 * 60, failMode: "closed" },
 } as const;
