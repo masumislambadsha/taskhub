@@ -9,11 +9,7 @@ import { randomUUID } from "node:crypto";
 import { connectDB } from "./db";
 import { applyTokenToSession, assertSessionVerified, refreshToken, resolveBearerUser } from "./auth-session";
 import User from "@/models/User";
-import { WORKER_INITIAL_COINS } from "@/lib/constants";
-import {
-  createUserWithBonus,
-  isDuplicateKeyError,
-} from "@/lib/ledger/flows/users";
+import { ensureGoogleUser } from "@/lib/google-signin";
 
 /** Auth.js cannot answer 429, so a blocked sign-in fails with this code and the login page shows the wait. */
 class TooManyLoginAttempts extends CredentialsSignin {
@@ -47,30 +43,14 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async signIn({ user, account }) {
-      if (account?.provider === "google") {
-        await connectDB();
-        const existing = await User.findOne({ email: user.email! });
-        if (!existing) {
-          try {
-            await createUserWithBonus({
-              data: {
-                name: user.name!,
-                email: user.email!,
-                photoUrl: user.image ?? undefined,
-                role: "worker",
-              },
-              bonus: WORKER_INITIAL_COINS,
-            });
-          } catch (err) {
-            // A concurrent first sign-in already created the user.
-            if (!isDuplicateKeyError(err)) throw err;
-          }
-        }
-      }
+      if (account?.provider === "google") await ensureGoogleUser(user);
       return true;
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
+        // A fresh sign-in: Auth.js has not stamped the token yet, and `refreshToken` compares its issue time
+        // with the account's "sign everyone out" moment.
+        token.iat = Math.floor(Date.now() / 1000);
         if (user.id && !user.id.match(/^[0-9a-fA-F]{24}$/) && user.email) {
           await connectDB();
           const dbUser = await User.findOne({
@@ -111,7 +91,7 @@ export const auth = async () => {
   const h = await headers();
   const authHeader = h.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
-    let decoded: { id?: unknown } | null = null;
+    let decoded: { id?: unknown; iat?: unknown } | null = null;
     try {
       const token = authHeader.slice(7);
       const url = process.env.NEXTAUTH_URL || "http://localhost:3000";

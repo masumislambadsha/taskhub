@@ -7,6 +7,14 @@ import User from "@/models/User";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
 import { apiError } from "@/lib/api-errors";
+import { z } from "zod";
+import { httpUrl } from "@/lib/validators/http-url";
+
+const profileSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  image: httpUrl().optional().or(z.literal("")),
+  about: z.string().max(2000).optional(),
+});
 
 async function handleGET() {
   const session = await auth();
@@ -35,9 +43,15 @@ async function handlePATCH(req: NextRequest) {
   const refused = refuseDemoAdmin(session);
   if (refused) return refused;
 
-  const { name, image, about } = await req.json();
-  if (!name?.trim())
-    return apiError("NAME_REQUIRED", 400);
+  const raw = await req.json().catch(() => null);
+  // Only text of a sensible size; `image` is shown to other users as a picture, so it must be an http(s) URL.
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success) {
+    return typeof (raw as { name?: unknown } | null)?.name === "string" && !(raw as { name: string }).name.trim()
+      ? apiError("NAME_REQUIRED", 400)
+      : apiError("VALIDATION_FAILED", 400);
+  }
+  const { name, image, about } = parsed.data;
 
   await connectDB();
   await User.findByIdAndUpdate(session.user.id, {

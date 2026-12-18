@@ -20,6 +20,7 @@ type LeanUser = {
   coins: number;
   photoUrl?: string;
   status?: string;
+  tokensInvalidBefore?: Date;
 };
 
 /**
@@ -38,7 +39,18 @@ export class AuthUnavailableError extends Error {
 /** Set on the token (and on the session) while the database could not be reached. Never means "verified". */
 export const AUTH_UNAVAILABLE_CLAIM = "authUnavailable";
 
-async function findActiveUser(id: unknown): Promise<LeanUser | null> {
+/**
+ * True when the token was issued before the account's "sign everyone out" moment (set when an unproven address is
+ * proven by Google, and when a password is reset). A token with no issue time cannot be shown to be newer, so it
+ * fails too. Compared in whole seconds, because that is how `iat` is stored.
+ */
+function issuedBeforeCutoff(iat: unknown, cutoff: Date | undefined): boolean {
+  if (!cutoff) return false;
+  if (typeof iat !== "number") return true;
+  return iat < Math.floor(cutoff.getTime() / 1000);
+}
+
+async function findActiveUser(id: unknown, iat?: unknown): Promise<LeanUser | null> {
   // A missing or malformed id is an invalid session, not a database problem.
   if (typeof id !== "string" || !mongoose.isValidObjectId(id)) return null;
   let user: LeanUser | null;
@@ -49,6 +61,7 @@ async function findActiveUser(id: unknown): Promise<LeanUser | null> {
     throw new AuthUnavailableError(err);
   }
   if (!user || user.status === "suspended") return null;
+  if (issuedBeforeCutoff(iat, user.tokensInvalidBefore)) return null;
   return user;
 }
 
@@ -90,7 +103,7 @@ export async function refreshToken(
 ): Promise<JWT | null> {
   let user: LeanUser | null;
   try {
-    user = await findActiveUser(token.id);
+    user = await findActiveUser(token.id, token.iat);
   } catch (err) {
     if (!(err instanceof AuthUnavailableError)) throw err;
     // Keep the browser's cookie (the session may be fine) but mark the token: nothing in it is trusted until the next
@@ -109,9 +122,9 @@ export async function refreshToken(
 
 /** The user a Bearer token stands for, or `null` if deleted or suspended. */
 export async function resolveBearerUser(
-  decoded: { id?: unknown } | null | undefined,
+  decoded: { id?: unknown; iat?: unknown } | null | undefined,
 ): Promise<SessionUser | null> {
-  const user = await findActiveUser(decoded?.id);
+  const user = await findActiveUser(decoded?.id, decoded?.iat);
   if (!user) return null;
   return {
     id: user._id.toString(),

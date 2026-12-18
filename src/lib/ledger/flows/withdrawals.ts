@@ -52,9 +52,8 @@ export async function requestWithdrawal(args: {
   const { worker, coins } = args;
   if (!Number.isInteger(coins) || coins < MIN_WITHDRAWAL_COINS) return { ok: false, reason: "below_minimum" };
 
-  // Limits.
-  const sumSince = async (since: Date) => {
-    const [row] = await Withdrawal.aggregate<{ total: number }>([
+  const sumSince = async (since: Date, session?: mongoose.ClientSession) => {
+    const agg = Withdrawal.aggregate<{ total: number }>([
       {
         $match: {
           workerId: new mongoose.Types.ObjectId(worker.id),
@@ -64,15 +63,24 @@ export async function requestWithdrawal(args: {
       },
       { $group: { _id: null, total: { $sum: "$coinRequested" } } },
     ]);
+    if (session) agg.session(session);
+    const [row] = await agg;
     return row?.total ?? 0;
   };
-  const [day, week] = await Promise.all([sumSince(new Date(now.getTime() - DAY)), sumSince(new Date(now.getTime() - 7 * DAY))]);
   // Higher trust levels may withdraw more (roadmap 3.4).
   const multiplier = WITHDRAWAL_LIMIT_MULTIPLIER[await ensureTrustLevel(worker.id)];
   const dailyLimit = Math.floor(WITHDRAWAL_DAILY_LIMIT_COINS * multiplier);
   const weeklyLimit = Math.floor(WITHDRAWAL_WEEKLY_LIMIT_COINS * multiplier);
-  if (day + coins > dailyLimit) return { ok: false, reason: "daily_limit" };
-  if (week + coins > weeklyLimit) return { ok: false, reason: "weekly_limit" };
+  const overLimit = async (session?: mongoose.ClientSession): Promise<"daily_limit" | "weekly_limit" | null> => {
+    // One after the other: a transaction's session does not run operations in parallel.
+    const day = await sumSince(new Date(now.getTime() - DAY), session);
+    const week = await sumSince(new Date(now.getTime() - 7 * DAY), session);
+    if (day + coins > dailyLimit) return "daily_limit";
+    if (week + coins > weeklyLimit) return "weekly_limit";
+    return null;
+  };
+  const early = await overLimit();
+  if (early) return { ok: false, reason: early };
 
   const number = normalizeAccountNumber(args.accountNumber);
   // Assess before recording this number, so "first used just now" is detected.
@@ -86,8 +94,12 @@ export async function requestWithdrawal(args: {
 
   try {
     return await inLedgerTransaction(async (session): Promise<RequestWithdrawalResult> => {
-      const exists = await User.exists({ _id: worker.id }).session(session);
-      if (!exists) return { ok: false, reason: "worker_missing" };
+      // Writing the worker's own document makes two simultaneous requests conflict, so the second one is retried
+      // after the first has committed and sees its withdrawal when it counts the limits below.
+      const locked = await User.findOneAndUpdate({ _id: worker.id }, { $set: { lastWithdrawRequestAt: now } }, { session }).select("_id").lean();
+      if (!locked) return { ok: false, reason: "worker_missing" };
+      const late = await overLimit(session);
+      if (late) return { ok: false, reason: late };
 
       await PayoutAccount.updateOne(
         { userId: worker.id, paymentSystem: args.paymentSystem, accountNumber: number },

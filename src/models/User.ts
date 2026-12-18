@@ -47,6 +47,12 @@ export interface IUserDoc extends Document {
   workerRejectionReason?: string;
   /** Written on every submission so two of a worker's submissions at once conflict and the daily cap is exact. */
   lastSubmitAt?: Date;
+  /** Set when the owner proved the address (a reset link they received, or a Google sign-in). Sign-up does not check it. */
+  emailProvedAt?: Date;
+  /** Sessions and mobile tokens issued before this moment are no longer accepted. */
+  tokensInvalidBefore?: Date;
+  /** Written by every withdrawal request so two requests from one worker cannot both pass the daily and weekly limits. */
+  lastWithdrawRequestAt?: Date;
   /** The worker trust score (roadmap 3.4), recomputed by `ensureTrust` and the nightly sweep. */
   trust?: { score: number; level: 0 | 1 | 2 | 3; components: Record<string, number>; capped: boolean; computedAt: Date };
   /** One entry per day at most, for the chart; the newest 90 are kept. */
@@ -86,6 +92,9 @@ const UserSchema = new Schema<IUserDoc>(
     workerReviewedAt: { type: Date },
     workerRejectionReason: { type: String },
     lastSubmitAt: { type: Date },
+    emailProvedAt: { type: Date },
+    tokensInvalidBefore: { type: Date },
+    lastWithdrawRequestAt: { type: Date },
     trust: {
       type: new Schema(
         {

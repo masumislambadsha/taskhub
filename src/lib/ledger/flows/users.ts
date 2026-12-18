@@ -29,6 +29,7 @@ export async function createUserWithBonus(args: {
     workerStatus?: "unverified";
     passwordHash?: string;
     photoUrl?: string;
+    emailProvedAt?: Date;
     role: "worker" | "buyer" | "admin" | "demo_admin";
   };
   bonus: number;

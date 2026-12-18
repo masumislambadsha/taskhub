@@ -9,6 +9,7 @@ import { ensureTrustLevel } from "@/lib/trust-data";
 import { requireApprovedWorker } from "@/lib/worker-verification";
 import { levelName } from "@/lib/trust";
 import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
+import { isAllowedProofImageUrl } from "@/lib/fraud/duplicate-proof";
 import { submitWork } from "@/lib/ledger/flows/submissions";
 import { submissionSchema } from "@/lib/validators/submission";
 import { drainOutboxQuietly } from "@/lib/outbox";
@@ -20,16 +21,27 @@ import { submissionEventData } from "@/lib/submission-actions";
 import { scheduleAiProofCheck, scheduleAutoApprove, scheduleProofHash } from "@/lib/queue/auto-approve-queue";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiError } from "@/lib/api-errors";
+import { isAdminRole } from "@/lib/roles";
+import { mfaProblem, mfaResponse } from "@/lib/admin-guard";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);
 
+  // A worker and a buyer see their own; any other role (an admin) sees every submission, so it needs the same
+  // two-factor check as the admin routes, or a password alone would read them all.
+  if (session.user.role !== "worker" && session.user.role !== "buyer") {
+    if (!isAdminRole(session.user.role)) return apiError("FORBIDDEN", 403);
+    const problem = await mfaProblem(session);
+    if (problem) return mfaResponse(problem);
+  }
+
   await connectDB();
   const { searchParams } = new URL(req.url);
-  const page = parseInt(searchParams.get("page") ?? "1");
-  const limit = parseInt(searchParams.get("limit") ?? "10");
+  // Numbers that are not numbers fall back to the defaults, and a page is at most 100 submissions.
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1") || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") ?? "10") || 10));
   const status = searchParams.get("status");
 
   const query: Record<string, unknown> = {};
@@ -103,6 +115,12 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
         { error: parsed.error.flatten() },
         { status: 400 },
       );
+
+    // The duplicate-screenshot check and the AI proof check can only read images on the upload host. A screenshot
+    // anywhere else would skip both, so it is not accepted (uploads from the app always land on that host).
+    if (parsed.data.proofImageUrl && !isAllowedProofImageUrl(parsed.data.proofImageUrl)) {
+      return apiError("VALIDATION_FAILED", 400, { error: "Upload the screenshot through TaskHub." });
+    }
 
     await connectDB();
 
