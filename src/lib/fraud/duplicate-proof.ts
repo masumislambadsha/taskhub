@@ -26,6 +26,16 @@ function allowedHosts(): Set<string> {
   return new Set(["i.ibb.co", "ibb.co", ...extra]);
 }
 
+/** True for an https URL on a host the fingerprinting can read. A screenshot anywhere else would never be hashed or checked. */
+export function isAllowedProofImageUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && !u.username && !u.password && allowedHosts().has(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Downloads a proof image. Only https URLs on the allowed hosts, no redirects
  * (a redirect could point at an internal address), at most 5 MB, 10 seconds.

@@ -1007,6 +1007,7 @@
                     "anyOf": [
                       {
                         "type": "string",
+                        "maxLength": 2000,
                         "format": "uri"
                       },
                       {
@@ -3329,6 +3330,7 @@
                     "anyOf": [
                       {
                         "type": "string",
+                        "maxLength": 2000,
                         "format": "uri"
                       },
                       {
@@ -5507,6 +5509,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -5537,13 +5549,16 @@
                 "properties": {
                   "details": {
                     "type": "string",
-                    "minLength": 10
+                    "minLength": 10,
+                    "maxLength": 10000
                   },
                   "proofLinks": {
                     "minItems": 1,
+                    "maxItems": 10,
                     "type": "array",
                     "items": {
                       "type": "string",
+                      "maxLength": 2000,
                       "format": "uri"
                     }
                   },
@@ -5551,6 +5566,7 @@
                     "anyOf": [
                       {
                         "type": "string",
+                        "maxLength": 2000,
                         "format": "uri"
                       },
                       {
@@ -6500,6 +6516,7 @@
                     "anyOf": [
                       {
                         "type": "string",
+                        "maxLength": 2000,
                         "format": "uri"
                       },
                       {
@@ -9011,11 +9028,13 @@
                   },
                   "paymentSystem": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 50
                   },
                   "accountNumber": {
                     "type": "string",
-                    "minLength": 3
+                    "minLength": 3,
+                    "maxLength": 100
                   }
                 },
                 "required": [
@@ -10309,6 +10328,7 @@
                     "anyOf": [
                       {
                         "type": "string",
+                        "maxLength": 2000,
                         "format": "uri"
                       },
                       {

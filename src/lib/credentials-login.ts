@@ -34,9 +34,12 @@ export async function authorizeCredentials(
   credentials: Partial<Record<"email" | "password", unknown>> | undefined,
   request?: { headers?: Headers },
 ): Promise<LoginUser | null> {
-  if (!credentials?.email || !credentials?.password) return null;
+  // Auth.js passes a JSON body through as it is, so these can be objects such as `{ "$ne": "" }`. Left alone, an
+  // object would reach the query below as an operator. Only text is an email or a password.
+  if (typeof credentials?.email !== "string" || typeof credentials?.password !== "string") return null;
+  if (!credentials.email || !credentials.password) return null;
 
-  const email = String(credentials.email).toLowerCase();
+  const email = credentials.email.toLowerCase();
   const ip = request?.headers ? clientIp(request.headers) : "unknown";
   const [byAccount, byIp] = await Promise.all([consume("login_account", email), consume("login_ip", ip)]);
   if (!byAccount.ok || !byIp.ok) {
@@ -47,7 +50,7 @@ export async function authorizeCredentials(
   const user = await User.findOne({ email: credentials.email });
   if (!user || !user.passwordHash) return null;
   if (user.status === "suspended") throw new Error("Account suspended");
-  const valid = await bcrypt.compare(String(credentials.password), user.passwordHash);
+  const valid = await bcrypt.compare(credentials.password, user.passwordHash);
   if (!valid) return null;
 
   await resetLimit("login_account", email);

@@ -14,7 +14,6 @@ async function handleGET(req: NextRequest) {
   }
 
   const role = session.user.role;
-  console.log("[/api/auth/me] session.user:", JSON.stringify(session.user));
 
   if (shouldRedirect) {
     const dest =

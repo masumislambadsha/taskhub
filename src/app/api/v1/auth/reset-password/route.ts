@@ -26,6 +26,9 @@ export async function POST(req: NextRequest) {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  await User.updateOne({ email: record.email }, { passwordHash });
+  // Receiving the link proves the address, and a reset signs every other session and mobile token out (a stolen
+  // session must not survive the password change).
+  const now = new Date();
+  await User.updateOne({ email: record.email }, { passwordHash, emailProvedAt: now, tokensInvalidBefore: now });
   return NextResponse.json({ ok: true });
 }

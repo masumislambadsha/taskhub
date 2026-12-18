@@ -24,10 +24,14 @@ export interface AuditEntry {
 /** For things the platform does by itself, such as an automatic approval. */
 export const SYSTEM_AUDIT: AuditContext = { actorId: "system", actorRole: "system" };
 
-/** The client IP behind the proxy: the first `x-forwarded-for` address, else `x-real-ip`. */
+/**
+ * The client IP behind the proxy: `x-real-ip`, which Nginx sets to the address it saw, else the first
+ * `x-forwarded-for` address. The first `x-forwarded-for` entry is whatever the client sent, so it comes second.
+ */
 export function clientIp(headers: Headers): string | undefined {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip") || undefined;
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
 }
 
 export function auditContextFrom(
