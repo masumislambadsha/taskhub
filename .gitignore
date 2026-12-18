@@ -76,3 +76,6 @@ scripts/ai-eval/out/
 measure-out/
 demo-video-out/
 e2e/.auth/
+
+# Let's Encrypt certificates and keys written by deploy/tls.sh (compose.tls.yml)
+/data/certbot/

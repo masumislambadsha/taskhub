@@ -186,6 +186,7 @@ npm run demo:video
 ### Design docs
 
 - [ADR 0001: VPS deployment](docs/adr/0001-vps-deployment.md)
+- [Deploy to one Ubuntu VPS with Docker Compose and Let's Encrypt](docs/deploy.md) (the self-contained layout; not run on a real server)
 - [ADR 0002: Coin ledger](docs/adr/0002-coin-ledger.md)
 - [ADR 0003: Holding a rejected reward in escrow](docs/adr/0003-rejection-hold.md)
 - [ADR 0004: Rate limits](docs/adr/0004-rate-limits.md)
