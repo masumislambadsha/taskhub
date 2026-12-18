@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import RecoEvent from "@/models/RecoEvent";
 import { apiError } from "@/lib/api-errors";
+import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 
 const body = z.object({
   list: z.enum(["recommended", "latest"]),
@@ -17,6 +18,8 @@ const body = z.object({
 async function handlePOST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
+  const limit = await consume("task_events", session.user.id);
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: "Invalid event" });
   await connectDB();

@@ -234,6 +234,8 @@ async function endAndReturn(args: {
   to: "rejected" | "cancelled";
   set: Record<string, unknown>;
   workerId?: string;
+  /** The worker's own cancel never ends a frozen request; only an admin decision may. */
+  skipFrozen?: boolean;
   audit?: AuditContext;
   auditAction?: string;
   reason?: string;
@@ -247,6 +249,7 @@ async function endAndReturn(args: {
         _id: args.withdrawalId,
         status: { $in: args.from },
         ...(args.workerId ? { workerId: args.workerId } : {}),
+        ...(args.skipFrozen ? { frozenAt: { $exists: false } } : {}),
       },
       { $set: { status: args.to, processedAt: new Date(), ...args.set } },
       { session, returnDocument: "after" },
@@ -308,6 +311,7 @@ export function cancelWithdrawal(args: { withdrawalId: string; workerId: string 
     workerId: args.workerId,
     from: ["awaiting_confirmation", "pending"],
     to: "cancelled",
+    skipFrozen: true,
     set: { cancelledAt: new Date(), cancelReason: "cancelled by the worker" },
   });
 }

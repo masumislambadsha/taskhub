@@ -6,8 +6,14 @@ import { isDuplicateKeyError } from "@/lib/ledger/flows/users";
 
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
-/** A request that has held a key this long without finishing is treated as crashed. */
+/**
+ * A request that has not touched its lock for this long is treated as crashed. A running request renews the lock
+ * every `heartbeatMs`, so a slow request (a payment provider taking minutes) is never mistaken for a crashed one.
+ */
 export const STALE_LOCK_MS = 60_000;
+export const HEARTBEAT_MS = 15_000;
+/** Mutable only so tests can shorten the timings. */
+export const idempotencyTiming = { staleMs: STALE_LOCK_MS, heartbeatMs: HEARTBEAT_MS };
 
 const KEY_PATTERN = /^[A-Za-z0-9_:.-]{8,128}$/;
 
@@ -32,8 +38,8 @@ function sha256(text: string): string {
  * - A non-2xx response or a thrown error releases the key, so the client can
  *   fix the problem and retry with the same key. Handlers only change data on
  *   their success path, so nothing is lost by releasing.
- * - A request that held the key for over a minute without finishing (a crash)
- *   can be taken over by a retry.
+ * - A running request renews its lock every 15 seconds. A request whose lock
+ *   was not renewed for a minute (a crash) can be taken over by a retry.
  */
 export async function withIdempotency(
   req: NextRequest,
@@ -99,7 +105,7 @@ export async function withIdempotency(
         userId,
         key,
         status: "in_progress",
-        lockedAt: { $lt: new Date(now.getTime() - STALE_LOCK_MS) },
+        lockedAt: { $lt: new Date(now.getTime() - idempotencyTiming.staleMs) },
       },
       { $set: { lockedAt: now } },
     );
@@ -114,13 +120,21 @@ export async function withIdempotency(
   const claimed = await claim();
   if (claimed !== "claimed") return claimed;
 
+  // Keep the lock fresh while the handler runs, so only a crashed holder can be taken over.
+  const heartbeat = setInterval(() => {
+    IdempotencyKey.updateOne({ userId, key, requestHash, status: "in_progress" }, { $set: { lockedAt: new Date() } }).catch(() => {});
+  }, idempotencyTiming.heartbeatMs);
+  heartbeat.unref?.();
+
   let res: Response;
   try {
     res = await handler();
   } catch (err) {
+    clearInterval(heartbeat);
     await IdempotencyKey.deleteOne({ userId, key, requestHash }).catch(() => {});
     throw err;
   }
+  clearInterval(heartbeat);
 
   if (res.status >= 200 && res.status < 300) {
     await IdempotencyKey.updateOne(

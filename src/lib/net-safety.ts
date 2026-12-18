@@ -42,14 +42,16 @@ export function isPrivateAddress(ip: string): boolean {
   }
   if (kind === 6) {
     const lower = ip.toLowerCase();
-    // An IPv4 address written as IPv6 (::ffff:10.0.0.1 or ::ffff:0a00:0001) is judged as the IPv4 address.
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
-    if (mapped) return isPrivateAddress(mapped[1]);
-    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(lower);
-    if (hex) {
-      const hi = parseInt(hex[1], 16);
-      const lo = parseInt(hex[2], 16);
-      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    // An IPv4 address written as IPv6 (mapped ::ffff:a.b.c.d, compatible ::a.b.c.d, ::ffff:0:a.b.c.d, in any
+    // spelling) is judged as the IPv4 address it contains.
+    const groups = expandV6(lower);
+    if (groups) {
+      const zeroTo = (n: number) => groups.slice(0, n).every((g) => g === 0);
+      const embedded = [(groups[6] >> 8) & 255, groups[6] & 255, (groups[7] >> 8) & 255, groups[7] & 255].join(".");
+      const compat = zeroTo(6); // ::a.b.c.d
+      const mapped = zeroTo(5) && groups[5] === 0xffff; // ::ffff:a.b.c.d
+      const siit = zeroTo(4) && groups[4] === 0xffff && groups[5] === 0; // ::ffff:0:a.b.c.d
+      if (compat || mapped || siit) return isPrivateAddress(embedded);
     }
     if (lower === "::" || lower === "::1") return true;
     const first = parseInt(lower.split(":")[0] || "0", 16);
@@ -61,6 +63,26 @@ export function isPrivateAddress(ip: string): boolean {
     return false;
   }
   return true; // not an IP at all: never trust it
+}
+
+/** The eight 16-bit groups of an IPv6 address (any valid spelling, including a trailing dotted IPv4), or null. */
+function expandV6(ip: string): number[] | null {
+  let text = ip.split("%")[0];
+  const dotted = /^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(text);
+  if (dotted) {
+    const o = dotted[2].split(".").map(Number);
+    if (o.some((n) => n > 255)) return null;
+    text = `${dotted[1]}${((o[0] << 8) | o[1]).toString(16)}:${((o[2] << 8) | o[3]).toString(16)}`;
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+  if (fill < 0 || (halves.length === 1 && head.length !== 8)) return null;
+  const all = [...head, ...Array(fill).fill("0"), ...tail];
+  if (all.length !== 8 || all.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return all.map((g) => parseInt(g, 16));
 }
 
 export class UnsafeUrlError extends Error {}

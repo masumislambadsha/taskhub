@@ -25,6 +25,15 @@ describe("isPrivateAddress", () => {
     }
   });
 
+  it("blocks every spelling of an IPv4 address inside IPv6 (mapped, compatible, long form)", () => {
+    for (const ip of ["::ffff:127.0.0.1", "::127.0.0.1", "0:0:0:0:0:ffff:7f00:1", "0:0:0:0:0:ffff:127.0.0.1", "::7f00:1", "::a9fe:a9fe", "0000:0000:0000:0000:0000:ffff:0a00:0001", "::ffff:0:7f00:1", "64:ff9b::127.0.0.1", "::FFFF:10.0.0.1"]) {
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    }
+    for (const ip of ["::ffff:8.8.8.8", "::8.8.8.8", "0:0:0:0:0:ffff:808:808"]) {
+      expect(isPrivateAddress(ip), ip).toBe(false);
+    }
+  });
+
   it("never trusts something that is not an IP address", () => {
     expect(isPrivateAddress("example.com")).toBe(true);
     expect(isPrivateAddress("")).toBe(true);

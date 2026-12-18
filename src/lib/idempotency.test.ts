@@ -6,7 +6,7 @@ import { startTestDb } from "@/lib/payments/test-utils";
 
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
 
-import { STALE_LOCK_MS, withIdempotency } from "./idempotency";
+import { idempotencyTiming, STALE_LOCK_MS, withIdempotency } from "./idempotency";
 
 let db: Awaited<ReturnType<typeof startTestDb>>;
 
@@ -170,6 +170,31 @@ describe("withIdempotency", () => {
     const res = await withIdempotency(request({ a: 1 }), "u1", h);
     expect(res.status).toBe(201);
     expect(h).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not take over a slow request that is still running, however long it takes", async () => {
+    const saved = { ...idempotencyTiming };
+    idempotencyTiming.staleMs = 300;
+    idempotencyTiming.heartbeatMs = 60;
+    try {
+      let release!: () => void;
+      const slow = vi.fn(
+        () => new Promise<Response>((resolve) => { release = () => resolve(NextResponse.json({ ok: true }, { status: 201 })); }),
+      );
+      const first = withIdempotency(request({ a: 1 }), "u1", slow);
+      await new Promise((r) => setTimeout(r, 900)); // three times the stale window
+      const h = counting();
+      const retry = await withIdempotency(request({ a: 1 }), "u1", h);
+      expect(retry.status).toBe(409);
+      expect(h).not.toHaveBeenCalled();
+      release();
+      expect((await first).status).toBe(201);
+      expect(slow).toHaveBeenCalledTimes(1);
+      // And a completed request still replays.
+      expect((await withIdempotency(request({ a: 1 }), "u1", counting())).headers.get("Idempotent-Replay")).toBe("true");
+    } finally {
+      Object.assign(idempotencyTiming, saved);
+    }
   });
 
   it("does not take over a key whose first request is still fresh", async () => {

@@ -17,6 +17,8 @@ const {
   isLegitimateConversation,
 } = require("./lib/conversations");
 
+const { createAccountStatus } = require("./lib/account-status");
+
 const MAX_CONTENT_LENGTH = 2000;
 const MAX_RECEIVER_NAME_LENGTH = 100;
 
@@ -25,16 +27,44 @@ function conversationIdOf(payload) {
   return payload && typeof payload === "object" ? payload.conversationId : undefined;
 }
 
-module.exports = function registerSocketHandlers(io, { chatLimiter, presence, metrics, calls } = {}) {
+module.exports = function registerSocketHandlers(
+  io,
+  { chatLimiter, presence, metrics, calls, accountStatus = createAccountStatus(), sweepMs = 30_000 } = {},
+) {
   if (!getSocketJwtSecret()) {
     logger.error(
       "SOCKET_JWT_SECRET is missing or shorter than 32 characters: every socket connection will be rejected",
     );
   }
   io.use(require("./middleware/socketAuth"));
+  // A suspended account is refused at connect time (the token outlives the suspension by up to 10 minutes).
+  io.use(async (socket, next) => {
+    if (await accountStatus.isSuspended(socket.userId, { fresh: true })) return next(new Error("Unauthorized"));
+    next();
+  });
 
   io.on("connection", (socket) => {
     logger.info({ userId: socket.userId }, "user connected");
+
+    // An open socket must not outlive a suspension: every incoming event re-checks the (briefly cached)
+    // account status, and an idle socket is re-checked on a timer.
+    function dropIfSuspended(suspended) {
+      if (!suspended) return false;
+      deny("suspended", undefined, "account suspended");
+      socket.disconnect(true);
+      return true;
+    }
+    socket.use((packet, next) => {
+      accountStatus
+        .isSuspended(socket.userId)
+        .then((suspended) => (dropIfSuspended(suspended) ? next(new Error("Unauthorized")) : next()))
+        .catch(() => next());
+    });
+    const sweep = setInterval(() => {
+      accountStatus.isSuspended(socket.userId, { fresh: true }).then(dropIfSuspended).catch(() => {});
+    }, sweepMs);
+    sweep.unref?.();
+    socket.on("disconnect", () => clearInterval(sweep));
 
     // Every user has a room of their own, so the web app and the worker can reach
     // them from anywhere (through the Redis emitter) without knowing which

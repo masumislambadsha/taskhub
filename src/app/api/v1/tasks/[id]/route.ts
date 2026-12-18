@@ -55,6 +55,7 @@ async function handlePUT(
       return NextResponse.json({ error: "INSUFFICIENT_COINS" }, { status: 400 });
     if (result.reason === "escrow_insufficient")
       return apiError("ESCROW_OUT_OF_BALANCE", 409);
+    if (result.reason === "reward_locked") return apiError("REWARD_LOCKED", 409);
     return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json(result.task);

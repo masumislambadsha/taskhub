@@ -197,6 +197,17 @@ describe("cancelling and expiring", () => {
     expect((await cancelWithdrawal({ withdrawalId: fresh.id, workerId: other.id })).ok).toBe(false);
   });
 
+  it("a frozen withdrawal cannot be cancelled by the worker, but an admin can still reject it", async () => {
+    const { w, id } = await confirmed(200);
+    await Withdrawal.updateOne({ _id: id }, { $set: { frozenAt: new Date() } });
+    expect((await cancelWithdrawal({ withdrawalId: id, workerId: w.id })).ok).toBe(false);
+    expect((await Withdrawal.findById(id))?.status).toBe("pending");
+    expect(await payouts()).toBe(200);
+    const rej = await rejectWithdrawal({ withdrawalId: id, audit, reason: "linked to a banned account" });
+    expect(rej.ok).toBe(true);
+    expect((await reconcile()).ok).toBe(true);
+  });
+
   it("unconfirmed requests are cancelled after 24 hours and the coins return; confirmed ones are kept", async () => {
     const stale = await requested(200, 500);
     const fresh = await requested(200, 500);

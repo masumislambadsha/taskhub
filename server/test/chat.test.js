@@ -62,7 +62,7 @@ const usersCollection = () => mongoose.connection.db.collection("users");
 const oid = (id) => new mongoose.Types.ObjectId(id);
 
 /** One realtime instance wired like index.js. `redisUrl` joins it to others. */
-async function startInstance({ redisUrl, offlineDelayMs = 80, kv } = {}) {
+async function startInstance({ redisUrl, offlineDelayMs = 80, kv, socketOptions = {} } = {}) {
   const httpServer = http.createServer();
   const io = new Server(httpServer, { transports: ["websocket"] });
   const adapter = attachRedisAdapter(io, redisUrl);
@@ -77,7 +77,7 @@ async function startInstance({ redisUrl, offlineDelayMs = 80, kv } = {}) {
     offlineDelayMs,
     heartbeatMs: 50,
   });
-  registerSocketHandlers(io, { presence });
+  registerSocketHandlers(io, { presence, ...socketOptions });
   await new Promise((resolve) => httpServer.listen(0, resolve));
   return {
     io,
@@ -515,5 +515,40 @@ test("presence announcements cross instances", needsRedis, async () => {
   } finally {
     await one.close();
     await two.close();
+  }
+});
+
+// --------------------------------------------------------------------- suspended accounts
+
+test("a suspended account cannot connect, and an open socket is dropped when its owner is suspended", async () => {
+  const { createAccountStatus } = require("../lib/account-status");
+  const inst = await startInstance({ socketOptions: { accountStatus: createAccountStatus({ ttlMs: 20 }), sweepMs: 60 } });
+  await usersCollection().insertMany([
+    { _id: oid(ALICE), status: "active" },
+    { _id: oid(BOB), status: "suspended" },
+  ]);
+  try {
+    // Refused at the door, even with a valid token.
+    await assert.rejects(client(inst.url, BOB), /Unauthorized/);
+
+    // Connected, then suspended: the next event is refused and the socket is closed.
+    const alice = await client(inst.url, ALICE);
+    alice.emit("join:conversation", CONVERSATION);
+    await sleep(100);
+    const closed = once(alice, "disconnect");
+    await usersCollection().updateOne({ _id: oid(ALICE) }, { $set: { status: "suspended" } });
+    await sleep(40); // past the cache
+    alice.emit("message:send", { conversationId: CONVERSATION, taskId: TASK, receiverId: BOB, content: "still here?" });
+    await closed;
+    assert.equal(await Message.countDocuments({}), 0);
+
+    // An idle socket is dropped by the periodic check.
+    await usersCollection().updateOne({ _id: oid(ALICE) }, { $set: { status: "active" } });
+    const idle = await client(inst.url, ALICE);
+    const idleClosed = once(idle, "disconnect");
+    await usersCollection().updateOne({ _id: oid(ALICE) }, { $set: { status: "suspended" } });
+    await idleClosed;
+  } finally {
+    await inst.close();
   }
 });

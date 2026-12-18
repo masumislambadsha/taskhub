@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import LedgerAccount from "@/models/LedgerAccount";
+import TaskView from "@/models/TaskView";
 import Task, { type ITaskDoc } from "@/models/Task";
 import type { TaskFormData } from "@/lib/validators/task";
 import { escrowAccount, userAccount } from "../accounts";
@@ -66,10 +67,11 @@ export async function createFundedTask(args: {
 
 export type UpdateTaskResult =
   | { ok: true; task: ITaskDoc }
-  | { ok: false; reason: "not_found" | "insufficient_coins" | "escrow_insufficient" };
+  | { ok: false; reason: "not_found" | "insufficient_coins" | "escrow_insufficient" | "reward_locked" };
 
 /**
- * Edits a task. If the edit changes the value of its open slots
+ * Edits a task. The reward per worker cannot be lowered once a worker has opened the task
+ * (no bait and switch); raising it is always allowed. If the edit changes the value of its open slots
  * (requiredWorkers x payableAmount), the difference is moved between the
  * buyer and the escrow in the same transaction (key
  * `task-adjust:<id>:<n>`): raising it charges the buyer, lowering it refunds
@@ -91,6 +93,12 @@ export async function updateFundedTask(args: {
 
       const task = await Task.findOne({ _id: taskId, buyerId }).session(session);
       if (!task) return { ok: false, reason: "not_found" };
+
+      if (data.payableAmount < task.payableAmount) {
+        // A worker who opened it may be working on it for the price they saw. (Work already submitted keeps the
+        // price at submit time, and the reject path settles any difference, so submissions need no lock.)
+        if (await TaskView.exists({ taskId: task._id }).session(session)) return { ok: false, reason: "reward_locked" };
+      }
 
       const before = openSlotValue(task);
       Object.assign(task, data);
