@@ -1,0 +1,147 @@
+# HTTPS version of docker/nginx/default.conf, used by compose.tls.yml (see docs/deploy.md).
+# The Nginx image fills in ${DOMAIN} from the container environment when it starts (templates in
+# /etc/nginx/templates), so nothing here is edited by hand. Everything from the `upstream` blocks down is the
+# same as docker/nginx/default.conf; only the server blocks differ. Keep the two in step.
+#
+# Port 80 answers Let's Encrypt's HTTP-01 check from a shared directory and redirects everything else.
+# Port 443 holds the real server. Certificates live in /etc/letsencrypt (a bind mount written by certbot).
+
+# Docker gives every container a new IP when it is recreated (a rolling restart, `up --force-recreate`, a new
+# image). Without `resolve`, Nginx looks the names up once at start and keeps sending traffic to the old IP, which
+# another container may now own: found while load testing, when requests meant for the web app reached a realtime
+# container and came back 404. `resolve` (Nginx 1.27.3 and later) re-reads the names through Docker's DNS.
+resolver 127.0.0.11 valid=2s ipv6=off;
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# Web: least_conn spreads load, and an instance that fails 3 times is skipped for
+# 10 seconds, so stopping web1 does not take the site down.
+upstream web {
+    zone web 64k;
+    least_conn;
+    server web1:3000 resolve max_fails=3 fail_timeout=10s;
+    server web2:3000 resolve max_fails=3 fail_timeout=10s;
+}
+
+# Realtime: one client always lands on the same instance (needed only if
+# long-polling is ever re-enabled; see docs/adr/0005-realtime-instances.md). If
+# you put Cloudflare in front, first restore the real client IP with
+# set_real_ip_from and real_ip_header, or every user hashes to one instance.
+upstream realtime {
+    zone realtime 64k;
+    hash $remote_addr consistent;
+    server realtime1:3001 resolve;
+    server realtime2:3001 resolve;
+}
+
+
+# Anything that is not our own host name: no answer. (Port 80 still serves the ACME check below for ${DOMAIN}.)
+server {
+    listen 80 default_server;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    client_max_body_size 6m;          # proof screenshots
+
+    # Slow clients (slow-loris): hold a connection and a worker slot by sending a header or a body a byte at a
+    # time. The defaults are 60 s; these are shorter, and the reasoning is in docs/security.md ("Slow clients").
+    # client_body_timeout and send_timeout count the gap between two reads or writes, not the whole transfer,
+    # so a slow but steady upload is not cut off. WebSocket traffic on /socket.io/ is not affected once upgraded
+    # (proxy_read_timeout governs it).
+    client_header_timeout 10s;
+    client_body_timeout 20s;
+    send_timeout 30s;
+    keepalive_timeout 15s;
+    keepalive_requests 200;
+    reset_timedout_connection on;
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/javascript image/svg+xml;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    # No Strict-Transport-Security here: the web app sets it itself in production (src/lib/security-headers.ts).
+
+    location /socket.io/ {
+        proxy_pass http://realtime;
+        # A stopped container's address does not answer. Without this, a client whose hash lands on it waits for
+        # Nginx's 60 s connect timeout and gives up first (Socket.io's own limit is 20 s), so nobody moved to the
+        # other instance until the stopped one came back (measured in the local chaos test, docs/local-measurements.md).
+        proxy_connect_timeout 2s;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-ID $request_id;
+        proxy_read_timeout 75s;       # longer than Socket.io's ping cycle
+    }
+
+    # Prometheus scrapes the web containers directly; the internet cannot read metrics.
+    location = /api/metrics { return 404; }
+
+    # The streamed help answer (Server-Sent Events): no buffering, no retry on another instance (the answer is
+    # already half sent), and a read timeout above the app's own 60 s stream limit (HELP_STREAM_TIMEOUT_MS).
+    location = /api/v1/help/stream {
+        proxy_pass http://web;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_next_upstream off;
+        proxy_read_timeout 90s;
+        gzip off;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-ID $request_id;
+    }
+
+    location / {
+        proxy_pass http://web;
+        # If an instance dies mid-request, try the other one (safe: GETs, and
+        # state-changing calls carry Idempotency-Keys).
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-ID $request_id;
+    }
+}

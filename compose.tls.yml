@@ -1,0 +1,96 @@
+# HTTPS and production settings for a single VPS, layered on compose.yml. Walkthrough: docs/deploy.md.
+#
+#   docker compose -f compose.yml -f compose.tls.yml up -d --build --wait
+# (or put COMPOSE_FILE=compose.yml:compose.tls.yml in .env and drop the -f flags).
+#
+# What it changes compared with compose.yml:
+#   - nginx listens on 80 and 443, uses docker/nginx/tls.conf.template (the host name comes from DOMAIN) and reads
+#     the certificates certbot writes to ./data/certbot (deploy/tls.sh creates and renews them).
+#   - the public URL is https://${DOMAIN} instead of http://localhost: the NEXT_PUBLIC_* values baked into the web
+#     image at build time, NEXTAUTH_URL, and the realtime server's CORS origin.
+#   - ATLAS_MONGODB_URI (optional) points the app at MongoDB Atlas instead of the bundled mongo container.
+#   - every service restarts by itself (after a crash or a reboot) and logs rotate (3 files of 10 MB).
+#   - mongo is published on 127.0.0.1:27017 only, so scripts/backup-mongo.sh can reach it from the host.
+# Needs Docker Compose 2.24 or newer (the `!override` tag).
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-public-url: &public-url
+  NEXTAUTH_URL: https://${DOMAIN:?set DOMAIN in .env (for example taskhub.example.com)}
+  # The browser copies of these are baked into the web image at build time (web-build-args below). The servers also
+  # read them at run time (the CORS allow-list), so they must match.
+  NEXT_PUBLIC_APP_URL: https://${DOMAIN:?set DOMAIN in .env}
+  NEXT_PUBLIC_SOCKET_URL: https://${DOMAIN:?set DOMAIN in .env}
+  MONGODB_URI: ${ATLAS_MONGODB_URI:-mongodb://mongo:27017/taskhub?directConnection=true}
+
+x-web-build-args: &web-build-args
+  NEXT_PUBLIC_SOCKET_URL: https://${DOMAIN:?set DOMAIN in .env}
+  NEXT_PUBLIC_APP_URL: https://${DOMAIN:?set DOMAIN in .env}
+  SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+
+services:
+  nginx:
+    restart: unless-stopped
+    logging: *default-logging
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./docker/nginx/tls.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./data/certbot/conf:/etc/letsencrypt:ro
+      - ./data/certbot/www:/var/www/certbot:ro
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      # Only substitute ${DOMAIN}; Nginx's own $host, $remote_addr and so on stay as they are.
+      NGINX_ENVSUBST_FILTER: ^DOMAIN$$
+
+  web1:
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      args: *web-build-args
+    environment: *public-url
+
+  web2:
+    restart: unless-stopped
+    logging: *default-logging
+    build:
+      args: *web-build-args
+    environment: *public-url
+
+  realtime1:
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *public-url
+
+  realtime2:
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *public-url
+
+  worker:
+    restart: unless-stopped
+    logging: *default-logging
+    environment: *public-url
+
+  mongo:
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:27017:27017"
+
+  redis:
+    restart: unless-stopped
+    logging: *default-logging
+
+  # Certificate tool, never started by `up`. deploy/tls.sh runs it (`docker compose run --rm certbot ...`).
+  certbot:
+    image: certbot/certbot:v4.0.0
+    profiles: [tools]
+    volumes:
+      - ./data/certbot/conf:/etc/letsencrypt
+      - ./data/certbot/www:/var/www/certbot

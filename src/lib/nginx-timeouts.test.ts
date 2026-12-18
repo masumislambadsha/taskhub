@@ -9,7 +9,7 @@ const seconds = (conf: string, directive: string) => {
 };
 
 /** Slow-client limits (docs/security.md, "Slow clients"). `nginx -t` on both files was run by hand; this keeps the values from drifting. */
-describe.each(["deploy/nginx/taskhub.conf", "docker/nginx/default.conf"])("%s: slow-client timeouts", (file) => {
+describe.each(["deploy/nginx/taskhub.conf", "docker/nginx/default.conf", "docker/nginx/tls.conf.template"])("%s: slow-client timeouts", (file) => {
   const conf = read(file);
 
   it("sets short header, body, send and keep-alive timeouts, all shorter than Nginx's 60 s and 75 s defaults", () => {
