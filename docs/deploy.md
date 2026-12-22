@@ -398,6 +398,15 @@ Containers restart after a crash or a reboot (`restart: unless-stopped`). Logs r
 
 ## 14. Updating and rolling back
 
+**Email verification and existing accounts.** Since PR #160, accounts made through sign-up must click an emailed link before they can earn, submit work, withdraw or top up. A fresh database needs nothing. If you restore or migrate a database that already has users (for example from the old Vercel and Render setup), run the backfill once so those users count as verified and are not locked out:
+
+```bash
+npm run users:backfill-email-verified -- --dry-run   # report only, writes nothing
+npm run users:backfill-email-verified                # do it
+```
+
+It is idempotent, safe before or after the deploy, and never touches accounts made through the new sign-up. It refuses to run against a production database unless `ALLOW_PRODUCTION_MIGRATION=1` is set. Like the other scripts it needs a checkout with Node 22 and `npm ci`, with `MONGODB_URI` pointing at the database. It was not run against a real server. Verification emails go out through Resend; the shared `onboarding@resend.dev` sender only reaches the Resend account owner, so verify a sending domain in Resend before real users sign up.
+
 **Update:**
 
 ```bash
