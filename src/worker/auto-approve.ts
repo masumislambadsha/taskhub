@@ -9,6 +9,7 @@ import { expireUnconfirmedWithdrawals } from "@/lib/ledger/flows/withdrawals";
 import { createLogger } from "@/lib/logger";
 import { refreshGamification } from "@/lib/gamification/badges";
 import { processReferrals } from "@/lib/referrals";
+import { awardWeeklyPrizes } from "@/lib/gamification/prizes";
 import { backfillEmbeddings, embedTask } from "@/lib/search/vector";
 import { refreshProfiles } from "@/lib/search/hybrid";
 import { emitTaskCompletedIfDone, emitWebhookEvent } from "@/lib/webhooks";
@@ -36,6 +37,8 @@ import {
   AI_TASK_POLICY_JOB,
   AI_WORKER_PREREVIEW_JOB,
   EMBED_TASK_JOB,
+  WEEKLY_PRIZES_JOB,
+  WEEKLY_PRIZES_CRON,
   AUTO_APPROVE_QUEUE,
   SWEEP_EVERY_MS,
   SWEEP_JOB,
@@ -187,6 +190,13 @@ async function runAutoApproveJob(job: Job): Promise<unknown> {
     await drainOutbox();
     return result;
   }
+  if (job.name === WEEKLY_PRIZES_JOB) {
+    const res = await awardWeeklyPrizes();
+    if (res.status === "paid") log.info({ weekKey: res.weekKey, winners: res.awards.length, totalCoins: res.totalCoins }, "weekly leaderboard prizes paid");
+    // The winners' notices were queued with the payments.
+    await drainOutboxQuietly();
+    return { status: res.status };
+  }
   if (job.name === OUTBOX_DRAIN_JOB) {
     const drained = await drainOutbox();
     if (drained.sent || drained.retried || drained.failed) log.info(drained, "outbox drained");
@@ -225,6 +235,9 @@ export async function startAutoApproveWorker(connection: Redis): Promise<AutoApp
   // start, so submissions that came due while the worker was down are caught.
   await queue.upsertJobScheduler(SWEEP_JOB, { every: SWEEP_EVERY_MS }, { name: SWEEP_JOB });
   await queue.add(SWEEP_JOB, {}, { jobId: `${SWEEP_JOB}-startup-${Date.now()}`, removeOnComplete: true });
+  // Weekly prizes: Monday 00:10 in Dhaka, and once now in case the worker was down on Monday. Paying is idempotent per week.
+  await queue.upsertJobScheduler(WEEKLY_PRIZES_JOB, WEEKLY_PRIZES_CRON, { name: WEEKLY_PRIZES_JOB });
+  await queue.add(WEEKLY_PRIZES_JOB, {}, { jobId: `${WEEKLY_PRIZES_JOB}-startup-${Date.now()}`, removeOnComplete: true });
   // Sends queued notifications, emails and webhooks every 30 seconds.
   await queue.upsertJobScheduler(OUTBOX_DRAIN_JOB, { every: OUTBOX_EVERY_MS }, { name: OUTBOX_DRAIN_JOB });
 

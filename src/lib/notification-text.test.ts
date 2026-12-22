@@ -23,7 +23,7 @@ beforeEach(async () => {
   await Notification.deleteMany({});
 });
 
-const params = { task: "Logo", worker: "Rina", coins: 20, usd: 1, reason: "blurry", note: "n", reference: "r1", reply: "Done", message: "Still stuck" };
+const params = { task: "Logo", worker: "Rina", coins: 20, usd: 1, reason: "blurry", note: "n", reference: "r1", reply: "Done", message: "Still stuck", rank: 1, week: "2026-W48" };
 
 describe("notificationText", () => {
   it("renders every notification key in both languages without falling back", () => {

@@ -10,6 +10,7 @@ export const LEDGER_TX_TYPES = [
   "topup",
   "signup_bonus",
   "referral_reward",
+  "weekly_prize",
   "task_fund",
   "task_adjust",
   "task_reprice",
