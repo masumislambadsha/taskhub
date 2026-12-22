@@ -30,7 +30,9 @@ Every one of these operations has a field-by-field response schema in `docs/open
 
 Add an endpoint with `POST /api/v1/webhooks` (`url`, `events`). The URL must be a public `https://` address: `localhost`, private and internal addresses (10.x, 172.16-31.x, 192.168.x, 169.254.x, local IPv6) are refused when you add it **and again each time we connect**, we do not follow redirects, and a delivery times out after 10 seconds. You get a signing secret (`whsec_...`) once.
 
-Events: `submission.created`, `submission.approved`, `submission.rejected` (`task.completed` is not sent yet). The body is `{ "id", "type", "created", "data" }`; `data` describes the submission (worker name and ID, task, status, reward; never an email address).
+Events: `submission.created`, `submission.approved`, `submission.rejected`, `task.completed`. The body is `{ "id", "type", "created", "data" }`; for `submission.*` events `data` describes the submission (worker name and ID, task, status, reward; never an email address).
+
+`task.completed` is sent once per task, when every slot is taken and every submission on the task has been decided (approved, or rejected with its appeal window over). Its `data` is `{ taskId, taskTitle, requiredWorkers, approvedSubmissions, payableAmount, completedAt }`. It is not sent for a task that reached its deadline or was closed with open slots, nor while a rejection can still be appealed (an appeal could give the slot back). It travels the same signed, retried path as the other events.
 
 Every request has the headers `TaskHub-Event`, `TaskHub-Delivery` and
 

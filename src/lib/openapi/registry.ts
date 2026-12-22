@@ -42,7 +42,7 @@ const dispute = z.object({ submissionId: z.string(), statement: z.string().min(3
 const createSession = z.object({ packageId: z.string(), gateway: z.enum(["stripe", "bkash", "sslcommerz"]) });
 const changePassword = z.object({ currentPassword: z.string(), newPassword: z.string().min(6) });
 const createKeyBody = z.object({ name: z.string().min(1).max(60), scopes: z.array(z.enum(["tasks:read", "tasks:write", "submissions:read", "submissions:review"])).min(1) });
-const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(["submission.created", "submission.approved", "submission.rejected"])).min(1) });
+const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(["submission.created", "submission.approved", "submission.rejected", "task.completed"])).min(1) });
 const rejectBody = z.object({ reason: z.string().max(500).optional() });
 const profilePatch = z.object({ name: z.string(), image: z.string().optional(), about: z.string().optional() });
 

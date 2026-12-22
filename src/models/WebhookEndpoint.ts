@@ -1,7 +1,7 @@
 import mongoose, { Schema, Model } from "mongoose";
 
-/** The events that are sent. (`task.completed` from the roadmap is not built: it is not listed so nobody subscribes to an event that never comes.) */
-export const WEBHOOK_EVENTS = ["submission.created", "submission.approved", "submission.rejected"] as const;
+/** The events that are sent. `task.completed` is sent once, when every slot of a task is taken and every submission on it has been decided. */
+export const WEBHOOK_EVENTS = ["submission.created", "submission.approved", "submission.rejected", "task.completed"] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 export interface IWebhookEndpointDoc {

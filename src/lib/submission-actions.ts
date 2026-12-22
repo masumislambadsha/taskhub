@@ -1,7 +1,7 @@
 import { approveSubmission, rejectSubmission } from "@/lib/ledger/flows/submissions";
 import { drainOutboxQuietly } from "@/lib/outbox";
 import { cancelAutoApprove, scheduleDisputeWindow } from "@/lib/queue/auto-approve-queue";
-import { emitWebhookEvent } from "@/lib/webhooks";
+import { emitTaskCompletedIfDone, emitWebhookEvent } from "@/lib/webhooks";
 import type { ErrorCode } from "@/lib/error-codes";
 import type { ISubmissionDoc } from "@/models/Submission";
 
@@ -57,5 +57,6 @@ export async function decideSubmission(args: { submissionId: string; buyerId: st
   // The worker's notice was queued with the decision; send it now.
   await drainOutboxQuietly();
   await emitWebhookEvent(buyerId, action === "approve" ? "submission.approved" : "submission.rejected", submissionEventData(submission), `${submissionId}:${action === "approve" ? "approved" : "rejected"}`);
+  await emitTaskCompletedIfDone(String(submission.taskId));
   return { ok: true, submission };
 }

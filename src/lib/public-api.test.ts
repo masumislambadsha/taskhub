@@ -15,7 +15,7 @@ import { drainOutbox, backoffMs } from "@/lib/outbox";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { createApiKey, hashKey, KEY_PREFIX, MAX_ACTIVE_KEYS } from "./api-keys";
-import { createEndpoint, redeliver, signatureHeader, verifyWebhookSignature } from "./webhooks";
+import { createEndpoint, emitTaskCompletedIfDone, redeliver, signatureHeader, verifyWebhookSignature } from "./webhooks";
 
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
@@ -382,7 +382,7 @@ describe("webhooks", () => {
     process.env.WEBHOOK_ALLOW_PRIVATE = "1";
     const r = await receiver();
     expect(await createEndpoint(String(buyer._id), r.url, [])).toMatchObject({ ok: false, reason: "bad_events" });
-    expect(await createEndpoint(String(buyer._id), r.url, ["task.completed"])).toMatchObject({ ok: false, reason: "bad_events" });
+    expect(await createEndpoint(String(buyer._id), r.url, ["task.deleted"])).toMatchObject({ ok: false, reason: "bad_events" });
   });
 
   it("makes an endpoint with a secret shown once, stored encrypted, and limits them to 5", async () => {
@@ -430,6 +430,52 @@ describe("webhooks", () => {
     expect(JSON.stringify(r.seen)).not.toMatch(/@example\.test/); // no email addresses
     const log = await WebhookDelivery.find({}).sort({ createdAt: 1 }).lean();
     expect(log.map((d) => [d.event, d.status, d.attempts])).toEqual([["submission.created", "delivered", 1], ["submission.approved", "delivered", 1]]);
+  });
+
+  it("sends a signed task.completed once, only when every slot is taken and every submission is decided", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const r = await receiver();
+    const ep = await createEndpoint(String(buyer._id), r.url, ["task.completed"]);
+    if (!ep.ok) throw new Error("setup");
+    const created = await createFundedTask({ buyerId: String(buyer._id), buyerName: "B", buyerEmail: buyer.email, data: taskInput({ requiredWorkers: 2, payableAmount: 10 }) });
+    if (!created.ok) throw new Error("setup failed");
+    const w1 = await createUser(0);
+    const w2 = await createUser(0);
+    const s1 = await createPendingSubmission(created.task, w1._id);
+    // One slot is still open: deciding the first submission is not the end of the task.
+    await extApprove(req("/x", { method: "POST", key }), ctx({ id: String(s1._id) }));
+    await drainOutbox({ types: ["webhook"] });
+    expect(r.seen).toHaveLength(0);
+    // The second worker fills the last slot, but it is pending until the buyer decides.
+    const s2 = await createPendingSubmission(created.task, w2._id);
+    expect(await emitTaskCompletedIfDone(String(created.task._id))).toBe(false);
+    await extApprove(req("/x", { method: "POST", key }), ctx({ id: String(s2._id) }));
+    await drainOutbox({ types: ["webhook"] });
+    expect(r.seen).toHaveLength(1);
+    const call = r.seen[0];
+    expect(verifyWebhookSignature(ep.secret, String(call.headers["taskhub-signature"]), call.body)).toBe(true);
+    expect(call.headers["taskhub-event"]).toBe("task.completed");
+    expect(JSON.parse(call.body)).toMatchObject({ type: "task.completed", data: { taskId: String(created.task._id), requiredWorkers: 2, approvedSubmissions: 2, payableAmount: 10 } });
+    // Asking again (a replay, a sweep) never sends a second one.
+    await emitTaskCompletedIfDone(String(created.task._id));
+    await drainOutbox({ types: ["webhook"] });
+    expect(r.seen).toHaveLength(1);
+    expect(await WebhookDelivery.countDocuments({ event: "task.completed" })).toBe(1);
+  });
+
+  it("does not send task.completed while a rejection is still on hold (an appeal could give the slot back)", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const r = await receiver();
+    const ep = await createEndpoint(String(buyer._id), r.url, ["task.completed"]);
+    if (!ep.ok) throw new Error("setup");
+    const created = await createFundedTask({ buyerId: String(buyer._id), buyerName: "B", buyerEmail: buyer.email, data: taskInput({ requiredWorkers: 1, payableAmount: 10 }) });
+    if (!created.ok) throw new Error("setup failed");
+    const w = await createUser(0);
+    const s = await createPendingSubmission(created.task, w._id);
+    await extReject(req("/x", { method: "POST", key, body: { reason: "Blurry screenshot" } }), ctx({ id: String(s._id) }));
+    await drainOutbox({ types: ["webhook"] });
+    expect(r.seen).toHaveLength(0);
+    expect(await WebhookDelivery.countDocuments()).toBe(0);
   });
 
   it("does not send events nobody subscribed to, nor to another buyer's endpoints, nor to a switched-off endpoint", async () => {

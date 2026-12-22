@@ -11,7 +11,7 @@ import { refreshGamification } from "@/lib/gamification/badges";
 import { processReferrals } from "@/lib/referrals";
 import { backfillEmbeddings, embedTask } from "@/lib/search/vector";
 import { refreshProfiles } from "@/lib/search/hybrid";
-import { emitWebhookEvent } from "@/lib/webhooks";
+import { emitTaskCompletedIfDone, emitWebhookEvent } from "@/lib/webhooks";
 import { submissionEventData } from "@/lib/submission-actions";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { runProofCheck } from "@/lib/ai/proof-check";
@@ -77,6 +77,7 @@ export async function autoApproveAndNotify(
   // The worker's and the buyer's notices were queued with the approval.
   await drainOutboxQuietly();
   await emitWebhookEvent(String(s.taskBuyerId), "submission.approved", submissionEventData(s), `${submissionId}:approved`);
+  await emitTaskCompletedIfDone(String(s.taskId));
   return res;
 }
 
