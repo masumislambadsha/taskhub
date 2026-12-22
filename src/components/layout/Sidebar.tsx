@@ -91,6 +91,7 @@ const adminNav: NavItem[] = [
   { href: "/admin/ai-spend", label: "aiSpend", icon: MdAnalytics },
   { href: "/admin/stats", label: "analytics", icon: MdAnalytics },
   { href: "/admin/categories", label: "categories", icon: MdCategory },
+  { href: "/admin/settings", label: "economySettings", icon: MdSettings },
   { href: "/admin/activity", label: "activityLog", icon: MdReceiptLong },
 ];
 

@@ -42,6 +42,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events` | GET | admin |  |
 | `/api/v1/admin/referrals` | GET | admin (read-only demo admin allowed) | Counts by status, block reasons and the total cost in coins. No personal data. |
+| `/api/v1/admin/settings` | DELETE,GET,PUT | admin; saving and resetting need step-up 2FA (read-only demo admin refused) | Daily earning caps, withdrawal limits and trust-level thresholds. Zod-validated, version-checked (409 on a stale version), reason required, audit-logged in the same transaction. |
 | `/api/v1/admin/stats` | GET | admin |  |
 | `/api/v1/admin/tasks` | GET,PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/users/[id]/mfa-reset` | POST | admin + step-up 2FA (read-only demo admin refused) |  |

@@ -68,7 +68,7 @@ describe("trust components", () => {
 
 describe("levels", () => {
   it("L0 below 30, L1 30-59, L2 60-79, L3 80+", () => {
-    expect([0, 29, 30, 59, 60, 79, 80, 100].map(levelForScore)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+    expect([0, 29, 30, 59, 60, 79, 80, 100].map((s) => levelForScore(s))).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
   });
 
   it("an active, reliable worker reaches Trusted without verification", () => {

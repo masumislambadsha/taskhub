@@ -1,4 +1,5 @@
-import { DAILY_EARNING_CAP, type TrustLevel } from "./trust";
+import { defaultEconomy } from "./app-settings";
+import type { TrustLevel } from "./trust";
 
 /** Dhaka is UTC+6 all year (no daylight saving). */
 const DHAKA_OFFSET_MS = 6 * 3600 * 1000;
@@ -17,13 +18,11 @@ export function dhakaNextMidnight(now = new Date()): Date {
 
 /**
  * The most a worker of this level may have earned or have waiting for review in
- * one Dhaka day, in coins. Defaults come from `DAILY_EARNING_CAP`; set
- * `EARNING_CAPS=100,300,800,2000` (levels 0 to 3) to change them without a deploy of code.
+ * one Dhaka day, in coins. `caps` are the levels 0 to 3 in force (the admin's saved settings, see
+ * `getEconomySettings`); without them the defaults apply: `DAILY_EARNING_CAP`, or the `EARNING_CAPS=100,300,800,2000` env.
  */
-export function dailyCapFor(level: TrustLevel | number): number {
-  const fromEnv = (process.env.EARNING_CAPS ?? "").split(",").map((n) => Number(n.trim()));
-  if (fromEnv.length === 4 && fromEnv.every((n) => Number.isFinite(n) && n > 0)) return fromEnv[Math.min(3, Math.max(0, level))];
-  return DAILY_EARNING_CAP[Math.min(3, Math.max(0, level)) as TrustLevel];
+export function dailyCapFor(level: TrustLevel | number, caps: readonly number[] = defaultEconomy().dailyEarningCaps): number {
+  return caps[Math.min(3, Math.max(0, level))];
 }
 
 export const DAILY_CAP_MESSAGE = "Daily limit reached. It resets at midnight, Dhaka time.";

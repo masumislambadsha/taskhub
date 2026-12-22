@@ -55,13 +55,18 @@ export interface TrustResult {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function levelForScore(score: number): TrustLevel {
+/** The levels with the score each one starts at; `mins` are the starts of levels 1 to 3 (the admin's saved settings), else the defaults. */
+export function levelsFor(mins?: readonly number[]): ReadonlyArray<{ level: TrustLevel; name: string; min: number }> {
+  return LEVELS.map((l) => ({ level: l.level as TrustLevel, name: l.name, min: l.level === 0 || !mins ? l.min : mins[l.level - 1] }));
+}
+
+export function levelForScore(score: number, mins?: readonly number[]): TrustLevel {
   let level: TrustLevel = 0;
-  for (const l of LEVELS) if (score >= l.min) level = l.level;
+  for (const l of levelsFor(mins)) if (score >= l.min) level = l.level;
   return level;
 }
 
-export function computeTrust(input: TrustInput): TrustResult {
+export function computeTrust(input: TrustInput, mins?: readonly number[]): TrustResult {
   const decided = input.approved90 + input.rejected90;
   const components: TrustComponents = {
     // Up to 40: the share of decided submissions that were approved, once there are enough of them.
@@ -80,7 +85,7 @@ export function computeTrust(input: TrustInput): TrustResult {
   const raw = Object.values(components).reduce((a, b) => a + b, 0);
   const capped = input.confirmedFlags > 0 && raw > FRAUD_CAP;
   const score = Math.round(Math.min(100, capped ? FRAUD_CAP : raw));
-  return { score, level: levelForScore(score), components, capped };
+  return { score, level: levelForScore(score, mins), components, capped };
 }
 
 export function levelName(level: number): string {
@@ -88,9 +93,9 @@ export function levelName(level: number): string {
 }
 
 /** A sentence for the worker: where they are and what would move them up. */
-export function explainTrust(result: TrustResult, input: TrustInput): string[] {
+export function explainTrust(result: TrustResult, input: TrustInput, mins?: readonly number[]): string[] {
   const lines: string[] = [];
-  const next = LEVELS.find((l) => l.level === result.level + 1);
+  const next = levelsFor(mins).find((l) => l.level === result.level + 1);
   lines.push(
     next
       ? `Your level: ${levelName(result.level)} (${result.score}). ${next.min - result.score} more points to reach ${next.name}.`

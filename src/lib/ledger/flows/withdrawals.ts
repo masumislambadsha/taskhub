@@ -1,5 +1,5 @@
 import { ensureTrustLevel } from "@/lib/trust-data";
-import { WITHDRAWAL_LIMIT_MULTIPLIER } from "@/lib/trust";
+import { getEconomySettings } from "@/lib/app-settings";
 import { createHash, randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import Withdrawal, { RESERVED_STATUSES, type IWithdrawalDoc } from "@/models/Withdrawal";
@@ -15,9 +15,7 @@ import { coinsToUsdWithdraw } from "@/lib/coins";
 import {
   MIN_WITHDRAWAL_COINS,
   WITHDRAWAL_CONFIRM_LINK_MS,
-  WITHDRAWAL_DAILY_LIMIT_COINS,
   WITHDRAWAL_UNCONFIRMED_EXPIRY_MS,
-  WITHDRAWAL_WEEKLY_LIMIT_COINS,
 } from "@/lib/constants";
 import { assessWithdrawalRisk, normalizeAccountNumber } from "@/lib/withdrawal-risk";
 
@@ -68,9 +66,10 @@ export async function requestWithdrawal(args: {
     return row?.total ?? 0;
   };
   // Higher trust levels may withdraw more (roadmap 3.4).
-  const multiplier = WITHDRAWAL_LIMIT_MULTIPLIER[await ensureTrustLevel(worker.id)];
-  const dailyLimit = Math.floor(WITHDRAWAL_DAILY_LIMIT_COINS * multiplier);
-  const weeklyLimit = Math.floor(WITHDRAWAL_WEEKLY_LIMIT_COINS * multiplier);
+  const economy = await getEconomySettings();
+  const multiplier = economy.withdrawalMultipliers[await ensureTrustLevel(worker.id)];
+  const dailyLimit = Math.floor(economy.withdrawalDailyLimit * multiplier);
+  const weeklyLimit = Math.floor(economy.withdrawalWeeklyLimit * multiplier);
   const overLimit = async (session?: mongoose.ClientSession): Promise<"daily_limit" | "weekly_limit" | null> => {
     // One after the other: a transaction's session does not run operations in parallel.
     const day = await sumSince(new Date(now.getTime() - DAY), session);

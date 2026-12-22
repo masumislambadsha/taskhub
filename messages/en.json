@@ -49,7 +49,8 @@
     "withdrawals": "Withdrawals",
     "workerApplications": "Worker applications",
     "support": "Support",
-    "aiSpend": "AI Spend"
+    "aiSpend": "AI Spend",
+    "economySettings": "Limits and levels"
   },
   "auth": {
     "login": {
@@ -234,6 +235,8 @@
     "TICKET_CLOSED": "This ticket is closed. Reopen it before replying.",
     "TICKET_CLOSED_FOR_USER": "This request is resolved. Open a new request if you still need help.",
     "TICKET_FOLLOW_UP_LIMIT": "This request has reached its limit of messages. Open a new request.",
+    "SETTINGS_INVALID": "Some settings are not valid. Check the highlighted fields.",
+    "SETTINGS_CONFLICT": "Someone else changed these settings. Reload and try again.",
     "MFA_ALREADY_SET_UP": "Two-factor is already set up.",
     "MFA_LOCKED": "Too many wrong codes. Try again later.",
     "MFA_CODE_WRONG": "That code is not right.",
@@ -2531,6 +2534,42 @@
     "colBot": "Bot",
     "userFollowUps": "Messages from the user",
     "userReplied": "User replied"
+  },
+  "adminSettings": {
+    "title": "Limits and levels",
+    "subtitle": "The daily earning caps, withdrawal limits and trust-level thresholds. A change takes effect within about 10 seconds on every server. Every save is written to the audit log.",
+    "loading": "Loading…",
+    "sourceSaved": "Saved settings in force, last changed {when}.",
+    "sourceDefault": "Nothing saved: the built-in defaults are in force.",
+    "level": "Level {n}",
+    "caps": {
+      "title": "Daily earning caps",
+      "help": "The most coins a worker of each trust level may earn, or have waiting for review, in one Dhaka day. A higher level cannot have a lower cap."
+    },
+    "withdrawal": {
+      "title": "Withdrawal limits",
+      "help": "The base limits per worker in coins, before the multiplier of their level. The weekly limit cannot be lower than the daily one.",
+      "daily": "Daily limit (coins)",
+      "weekly": "Weekly limit (coins)"
+    },
+    "multipliers": {
+      "title": "Multiplier by level"
+    },
+    "levels": {
+      "title": "Trust level thresholds",
+      "help": "The trust score at which each level starts (level 0 starts at 0). A worker's level changes the next time their score is computed, within a day.",
+      "starts": "Level {n} starts at score"
+    },
+    "reason": {
+      "label": "Reason for the change",
+      "help": "At least 5 characters. It is written to the audit log."
+    },
+    "save": "Save changes",
+    "reset": "Reset to defaults",
+    "saved": "Settings saved",
+    "resetDone": "Settings reset to the defaults",
+    "stepUpNote": "Saving asks for your two-factor code if you have not entered one in the last 15 minutes.",
+    "readOnlyTitle": "Read-only demo: changes are disabled"
   },
   "adminAiSpend": {
     "title": "AI spend",
