@@ -196,6 +196,7 @@ npm run demo:video
 - [Streaming the help answer](docs/help-streaming.md)
 - [End-to-end tests](docs/e2e.md)
 - [API reference](docs/openapi.json): an OpenAPI 3.1 description of the 56 public operations, generated from the routes' Zod schemas and served at `/api/docs` (page) and `/api/openapi` (JSON); a test fails when a route is added without being documented
+- [Admin API guide](docs/admin-api.md): how the internal `/api/v1/admin/*` routes are authenticated (admin role, two-factor, 15-minute step-up, read-only demo admin) and audited, with curl examples; the full reference is `docs/openapi-admin.json` (not served by the app), and a test fails when a route, its guard or `docs/security-routes.md` disagrees with it
 - [Security](docs/security.md): threat model, a review of all 93 routes ([checklist](docs/security-routes.md)), what was found and fixed with tests, and what is still open
 - [Query performance](docs/performance.md): explain results before and after adding indexes (task list 34.8 ms to 1.3 ms, review queues about 85 ms to under 1 ms, on 100,000 tasks and 300,000 submissions)
 - [Measurements on a sandbox VM](docs/local-measurements.md): load tests (k6, Artillery), the dashboard under load, the backup and restore drill, and how to reproduce them with registry mirrors
