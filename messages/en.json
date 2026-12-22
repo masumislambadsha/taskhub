@@ -1157,7 +1157,9 @@
     "payout": "Payout per Worker",
     "imageUrl": "Task Image URL",
     "saving": "Saving…",
-    "save": "Save Changes"
+    "save": "Save Changes",
+    "minSeconds": "Minimum time on the task (seconds, optional)",
+    "minSecondsHelp": "For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task."
   },
   "newTask": {
     "uploading": "Uploading image…",

@@ -42,6 +42,8 @@ export interface ITask {
   completionDate: string;
   submissionInfo: string;
   imageUrl?: string;
+  /** Seconds a worker must have the task open before submitting (0 or missing: no minimum). */
+  minSeconds?: number;
   status: TaskStatus;
   createdAt: string;
   updatedAt: string;

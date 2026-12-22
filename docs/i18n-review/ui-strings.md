@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2052 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2054 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -35,6 +35,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerDisputes](#buyerdisputes) — 22 strings
 - [blog](#blog) — 20 strings
 - [leaderboard](#leaderboard) — 17 strings
+- [editTask](#edittask) — 19 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
 - [trustCard](#trustcard) — 16 strings
@@ -50,7 +51,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [taskForm](#taskform) — 14 strings
 - [buyerTask](#buyertask) — 20 strings
 - [withdrawalActions](#withdrawalactions) — 11 strings
-- [editTask](#edittask) — 17 strings
 - [emailBanner](#emailbanner) — 4 strings
 - [validation](#validation) — 7 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
@@ -1428,6 +1428,32 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `leaderboard.join` | Join as Worker | কর্মী হিসেবে যোগ দিন |
 | `leaderboard.browse` | Browse Tasks | টাস্ক দেখুন |
 
+## editTask
+
+19 strings, 393 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `editTask.saveTitle` | Save changes? | পরিবর্তন সংরক্ষণ করবেন? |
+| `editTask.saveText` | Your task will be updated with the new details. | আপনার টাস্ক নতুন বিবরণ দিয়ে হালনাগাদ হবে। |
+| `editTask.saveYes` | Yes, save | হ্যাঁ, সংরক্ষণ করুন |
+| `editTask.cancel` | Cancel | বাতিল |
+| `editTask.updated` | Task updated! | টাস্ক হালনাগাদ হয়েছে! |
+| `editTask.title` | Edit Task | টাস্ক সম্পাদনা |
+| `editTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
+| `editTask.description` | Description | বিবরণ |
+| `editTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
+| `editTask.category` | Category | ক্যাটেগরি |
+| `editTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
+| `editTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
+| `editTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
+| `editTask.payout` | Payout per Worker | প্রতি কর্মীর পাওনা |
+| `editTask.imageUrl` | Task Image URL | টাস্কের ছবির URL |
+| `editTask.saving` | Saving… | সংরক্ষণ হচ্ছে… |
+| `editTask.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `editTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
+| `editTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
+
 ## messages
 
 17 strings, 372 characters of English.
@@ -1775,30 +1801,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `withdrawalActions.resend` | Resend email | ইমেইল আবার পাঠান |
 | `withdrawalActions.cancelHint` | Cancel and get your coins back | বাতিল করে কয়েন ফেরত নিন |
 | `withdrawalActions.cancel` | Cancel | বাতিল |
-
-## editTask
-
-17 strings, 249 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `editTask.saveTitle` | Save changes? | পরিবর্তন সংরক্ষণ করবেন? |
-| `editTask.saveText` | Your task will be updated with the new details. | আপনার টাস্ক নতুন বিবরণ দিয়ে হালনাগাদ হবে। |
-| `editTask.saveYes` | Yes, save | হ্যাঁ, সংরক্ষণ করুন |
-| `editTask.cancel` | Cancel | বাতিল |
-| `editTask.updated` | Task updated! | টাস্ক হালনাগাদ হয়েছে! |
-| `editTask.title` | Edit Task | টাস্ক সম্পাদনা |
-| `editTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
-| `editTask.description` | Description | বিবরণ |
-| `editTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
-| `editTask.category` | Category | ক্যাটেগরি |
-| `editTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
-| `editTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
-| `editTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
-| `editTask.payout` | Payout per Worker | প্রতি কর্মীর পাওনা |
-| `editTask.imageUrl` | Task Image URL | টাস্কের ছবির URL |
-| `editTask.saving` | Saving… | সংরক্ষণ হচ্ছে… |
-| `editTask.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
 
 ## emailBanner
 
