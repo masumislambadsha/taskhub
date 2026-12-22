@@ -5,6 +5,10 @@ updates:
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      # Types must match the pinned runtime (Node 22); bump together with the runtime, not on its own.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -12,6 +16,9 @@ updates:
     directory: /server
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -21,6 +28,14 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # The whole stack (CI, engines, Dockerfiles) runs Node 22; move runtimes together, deliberately.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /server
     schedule: { interval: weekly }
+    ignore:
+      # The whole stack (CI, engines, Dockerfiles) runs Node 22; move runtimes together, deliberately.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
