@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import type { EconomySettings } from "@/lib/app-settings";
+import PrizeSettingsCard from "@/components/admin/PrizeSettingsCard";
 
 interface State {
   settings: EconomySettings;
@@ -184,6 +185,8 @@ export default function AdminSettingsPage() {
         </div>
         <p className="mt-3 text-xs text-primary/70">{t("stepUpNote")}</p>
       </section>
+
+      <PrizeSettingsCard />
     </div>
   );
 }

@@ -15,6 +15,9 @@ export const AI_PROOF_CHECK_JOB = "ai-proof-check";
 export const AI_TASK_POLICY_JOB = "ai-task-policy";
 export const AI_WORKER_PREREVIEW_JOB = "ai-worker-prereview";
 export const EMBED_TASK_JOB = "embed-task";
+/** Pays the weekly leaderboard prizes: repeats every Monday just after midnight in Dhaka, and once at worker start (a missed run is caught up; a week is paid once). */
+export const WEEKLY_PRIZES_JOB = "weekly-prizes";
+export const WEEKLY_PRIZES_CRON = { pattern: "10 0 * * 1", tz: "Asia/Dhaka" } as const;
 /** Wait a moment after the submission so the image host has the file. */
 export const PROOF_HASH_DELAY_MS = 2000;
 export const OUTBOX_DRAIN_JOB = "outbox-drain";

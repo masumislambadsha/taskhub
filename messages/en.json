@@ -532,6 +532,7 @@
     "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}",
     "taskClosed": "Your task \"{task}\" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance.",
     "workerApproved": "Your worker application was approved. You can start earning now.",
+    "weeklyPrize": "You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins.",
     "workerRejected": "Your worker application was not approved: {reason}. You can fix it and apply again.",
     "withdrawalRejected": "Your withdrawal request was rejected and the coins were returned. Reason: {reason}",
     "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
@@ -720,6 +721,7 @@
       "topup": "Coins purchased",
       "signup_bonus": "Welcome bonus",
       "referral_reward": "Referral reward",
+      "weekly_prize": "Weekly leaderboard prize",
       "task_fund": "Task funded",
       "task_adjust": "Task budget changed",
       "task_reprice": "Task budget changed",
@@ -2561,6 +2563,20 @@
       "title": "Trust level thresholds",
       "help": "The trust score at which each level starts (level 0 starts at 0). A worker's level changes the next time their score is computed, within a day.",
       "starts": "Level {n} starts at score"
+    },
+    "prizes": {
+      "title": "Weekly leaderboard prizes",
+      "help": "Pays coins from the promotions account to the top workers of the week that just ended (Monday to Sunday, Dhaka time). The job runs on Monday just after midnight; a week is paid once. A worker must be approved, active, have a confirmed email and be on the leaderboard (level 1 or above, no fraud flag).",
+      "enabled": "Pay weekly prizes",
+      "list": "Prizes by place, in coins (comma separated, highest first, up to 10)",
+      "listHint": "The number of values is how many workers are paid. Example: 50, 30, 20",
+      "minCoins": "Least coins earned in the week to win a prize",
+      "save": "Save prize settings",
+      "reset": "Reset prizes to defaults",
+      "saved": "Prize settings saved",
+      "resetDone": "Prize settings reset to the defaults",
+      "off": "Prizes are off.",
+      "on": "Prizes are on."
     },
     "reason": {
       "label": "Reason for the change",
