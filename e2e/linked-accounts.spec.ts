@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { adminSignedIn, db, PASSWORD, signedIn, register, unique, userDoc } from "./helpers";
 
 /**

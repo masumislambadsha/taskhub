@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { test as setup } from "@playwright/test";
+import { test as setup } from "./fixtures";
 import { approveWorker, AUTH_DIR, enrollMfa, grantCoins, login, makeAdmin, register, stateFile, type SharedAccounts } from "./helpers";
 
 /**

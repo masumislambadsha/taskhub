@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { db, mailTo, register, userDoc } from "./helpers";
 
 /** One person making many accounts (roadmap 3.2): same device flags the group, the same inbox is refused. */
