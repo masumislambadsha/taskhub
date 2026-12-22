@@ -2,10 +2,11 @@ import mongoose from "mongoose";
 import { badgesOf, evaluateBadges } from "@/lib/gamification/badges";
 import { weeklyLeaderboard } from "@/lib/gamification/leaderboard";
 import { REFERRAL_REWARD_COINS, HOLD_MS, WORKER_QUALIFY_APPROVALS, summaryOf } from "@/lib/referrals";
+import { getEconomySettings } from "@/lib/app-settings";
 import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "@/lib/earning-limits";
 import { recommend } from "@/lib/search/hybrid";
 import { ensureTrustLevel, recomputeTrust } from "@/lib/trust-data";
-import { LEVELS, explainTrust, levelName } from "@/lib/trust";
+import { explainTrust, levelName, levelsFor } from "@/lib/trust";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 
@@ -21,14 +22,15 @@ export async function trustFor(userId: string) {
   const res = await recomputeTrust(userId);
   if (!res) return null;
   const user = await User.findById(userId).select("trustHistory").lean();
+  const mins = (await getEconomySettings()).levelMins;
   return {
     score: res.result.score,
     level: res.result.level,
     levelName: levelName(res.result.level),
     components: res.result.components,
     capped: res.result.capped,
-    explanation: explainTrust(res.result, res.input),
-    levels: LEVELS,
+    explanation: explainTrust(res.result, res.input, mins),
+    levels: levelsFor(mins),
     history: user?.trustHistory ?? [],
   };
 }
@@ -41,7 +43,7 @@ export async function earningLimitsFor(userId: string) {
     { $match: { workerId: new mongoose.Types.ObjectId(userId), status: { $in: ["pending", "approved"] }, createdAt: { $gte: dhakaDayStart(now) } } },
     { $group: { _id: null, total: { $sum: "$payableAmount" } } },
   ]);
-  const cap = dailyCapFor(level);
+  const cap = dailyCapFor(level, (await getEconomySettings()).dailyEarningCaps);
   const used = row?.total ?? 0;
   return { level, cap, used, remaining: Math.max(0, cap - used), resetsAt: dhakaNextMidnight(now) };
 }

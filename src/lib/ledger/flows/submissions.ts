@@ -10,6 +10,7 @@ import { autoApproveAtFrom } from "@/lib/auto-approve";
 import { disputeWindowMs } from "@/lib/dispute-window";
 import User from "@/models/User";
 import TaskView from "@/models/TaskView";
+import { getEconomySettings } from "@/lib/app-settings";
 import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "@/lib/earning-limits";
 import { recordAudit, SYSTEM_AUDIT } from "@/lib/audit";
 import { queueNotification } from "@/lib/outbox";
@@ -100,7 +101,7 @@ export async function submitWork(args: {
     // Daily earning cap by level: what was earned or is waiting for review today, plus this reward.
     // Writing the worker's own document makes two submissions at once conflict, so the second sees the first.
     const me = await User.findOneAndUpdate({ _id: worker.id }, { $set: { lastSubmitAt: now } }, { session, returnDocument: "after" }).select("trust").lean();
-    const cap = dailyCapFor(me?.trust?.level ?? 0);
+    const cap = dailyCapFor(me?.trust?.level ?? 0, (await getEconomySettings()).dailyEarningCaps);
     const [row] = await Submission.aggregate<{ total: number }>([
       { $match: { workerId: new mongoose.Types.ObjectId(worker.id), status: { $in: ["pending", "approved"] }, createdAt: { $gte: dhakaDayStart(now) } } },
       { $group: { _id: null, total: { $sum: "$payableAmount" } } },

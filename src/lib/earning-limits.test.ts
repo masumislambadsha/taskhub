@@ -38,10 +38,10 @@ describe("Dhaka day", () => {
   });
 
   it("caps come from the level table, or from EARNING_CAPS", () => {
-    expect([0, 1, 2, 3].map(dailyCapFor)).toEqual([100, 300, 800, 2000]);
+    expect([0, 1, 2, 3].map((l) => dailyCapFor(l))).toEqual([100, 300, 800, 2000]);
     expect(DAILY_EARNING_CAP[3]).toBe(2000);
     process.env.EARNING_CAPS = "10, 20, 30, 40";
-    expect([0, 1, 2, 3].map(dailyCapFor)).toEqual([10, 20, 30, 40]);
+    expect([0, 1, 2, 3].map((l) => dailyCapFor(l))).toEqual([10, 20, 30, 40]);
     process.env.EARNING_CAPS = "garbage";
     expect(dailyCapFor(0)).toBe(100);
     expect(dailyCapFor(99)).toBe(2000);

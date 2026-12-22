@@ -3,6 +3,7 @@ import Dispute from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
+import { getEconomySettings } from "./app-settings";
 import { computeTrust, type TrustInput, type TrustLevel, type TrustResult } from "./trust";
 
 const DAY = 24 * 3600 * 1000;
@@ -52,7 +53,7 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
 export async function recomputeTrust(userId: string, now = new Date()): Promise<{ input: TrustInput; result: TrustResult } | null> {
   const input = await gatherTrustInput(userId, now);
   if (!input) return null;
-  const result = computeTrust(input);
+  const result = computeTrust(input, (await getEconomySettings()).levelMins);
   const id = new Types.ObjectId(userId);
   await User.updateOne(
     { _id: id },

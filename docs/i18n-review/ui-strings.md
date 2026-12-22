@@ -2,12 +2,12 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2025 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2052 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 95 strings
+- [errors](#errors) — 97 strings
 - [landing](#landing) — 84 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
@@ -40,11 +40,11 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [trustCard](#trustcard) — 16 strings
 - [bulkTasks](#bulktasks) — 13 strings
 - [workerEarnings](#workerearnings) — 15 strings
+- [sidebar](#sidebar) — 30 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
 - [buyerTasks](#buyertasks) — 23 strings
 - [coinActivity](#coinactivity) — 22 strings
-- [sidebar](#sidebar) — 29 strings
 - [withdrawalConfirm](#withdrawalconfirm) — 7 strings
 - [buyerProfile](#buyerprofile) — 24 strings
 - [taskForm](#taskform) — 14 strings
@@ -64,6 +64,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [common](#common) — 4 strings
 - [adminStats](#adminstats) — 71 strings
 - [adminFraud](#adminfraud) — 40 strings
+- [adminSettings](#adminsettings) — 24 strings
 - [adminUsers](#adminusers) — 42 strings
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
@@ -156,7 +157,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-95 strings, 4360 characters of English.
+97 strings, 4476 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -247,6 +248,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
 | `errors.TICKET_CLOSED_FOR_USER` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
 | `errors.TICKET_FOLLOW_UP_LIMIT` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
+| `errors.SETTINGS_INVALID` | Some settings are not valid. Check the highlighted fields. | কিছু সেটিং সঠিক নয়। চিহ্নিত ঘরগুলো দেখুন। |
+| `errors.SETTINGS_CONFLICT` | Someone else changed these settings. Reload and try again. | অন্য কেউ এই সেটিং বদলেছেন। পেজ রিলোড করে আবার চেষ্টা করুন। |
 | `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
 | `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
 | `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
@@ -1538,6 +1541,43 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerEarnings.taskRef` | Task #{id} | টাস্ক #{id} |
 | `workerEarnings.withdrawalVia` | Withdrawal via {system} | {system} মাধ্যমে উত্তোলন |
 
+## sidebar
+
+30 strings, 324 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `sidebar.activityLog` | Activity Log | কার্যকলাপের লগ |
+| `sidebar.analytics` | Analytics | বিশ্লেষণ |
+| `sidebar.auditLog` | Audit Log | অডিট লগ |
+| `sidebar.browseTasks` | Browse Tasks | টাস্ক খুঁজুন |
+| `sidebar.buyCoins` | Buy Coins | কয়েন কিনুন |
+| `sidebar.categories` | Categories | ক্যাটাগরি |
+| `sidebar.dashboard` | Dashboard | ড্যাশবোর্ড |
+| `sidebar.disputes` | Disputes | বিরোধ |
+| `sidebar.earnings` | Earnings | আয় |
+| `sidebar.fraudFlags` | Fraud flags | জালিয়াতির পতাকা |
+| `sidebar.manageTasks` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
+| `sidebar.manageUsers` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
+| `sidebar.messages` | Messages | বার্তা |
+| `sidebar.myProfile` | My Profile | আমার প্রোফাইল |
+| `sidebar.mySubmissions` | My Submissions | আমার জমা |
+| `sidebar.myTasks` | My Tasks | আমার টাস্ক |
+| `sidebar.outbox` | Outbox | আউটবক্স |
+| `sidebar.paymentEvents` | Payment Events | পেমেন্টের ঘটনা |
+| `sidebar.paymentHistory` | Payment History | পেমেন্টের ইতিহাস |
+| `sidebar.payments` | Payments | পেমেন্ট |
+| `sidebar.postTask` | Post Task | টাস্ক পোস্ট করুন |
+| `sidebar.reviewSubmissions` | Review Submissions | জমা পর্যালোচনা |
+| `sidebar.settings` | Settings | সেটিংস |
+| `sidebar.submissions` | Submissions | জমা |
+| `sidebar.verification` | Verification | যাচাইকরণ |
+| `sidebar.withdrawals` | Withdrawals | উত্তোলন |
+| `sidebar.workerApplications` | Worker applications | ওয়ার্কার আবেদন |
+| `sidebar.support` | Support | সাপোর্ট |
+| `sidebar.aiSpend` | AI Spend | এআই খরচ |
+| `sidebar.economySettings` | Limits and levels | সীমা ও লেভেল |
+
 ## referral
 
 10 strings, 316 characters of English.
@@ -1624,42 +1664,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
 | `coinActivity.types.reversal` | Correction | সংশোধন |
 | `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
-
-## sidebar
-
-29 strings, 307 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `sidebar.activityLog` | Activity Log | কার্যকলাপের লগ |
-| `sidebar.analytics` | Analytics | বিশ্লেষণ |
-| `sidebar.auditLog` | Audit Log | অডিট লগ |
-| `sidebar.browseTasks` | Browse Tasks | টাস্ক খুঁজুন |
-| `sidebar.buyCoins` | Buy Coins | কয়েন কিনুন |
-| `sidebar.categories` | Categories | ক্যাটাগরি |
-| `sidebar.dashboard` | Dashboard | ড্যাশবোর্ড |
-| `sidebar.disputes` | Disputes | বিরোধ |
-| `sidebar.earnings` | Earnings | আয় |
-| `sidebar.fraudFlags` | Fraud flags | জালিয়াতির পতাকা |
-| `sidebar.manageTasks` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
-| `sidebar.manageUsers` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
-| `sidebar.messages` | Messages | বার্তা |
-| `sidebar.myProfile` | My Profile | আমার প্রোফাইল |
-| `sidebar.mySubmissions` | My Submissions | আমার জমা |
-| `sidebar.myTasks` | My Tasks | আমার টাস্ক |
-| `sidebar.outbox` | Outbox | আউটবক্স |
-| `sidebar.paymentEvents` | Payment Events | পেমেন্টের ঘটনা |
-| `sidebar.paymentHistory` | Payment History | পেমেন্টের ইতিহাস |
-| `sidebar.payments` | Payments | পেমেন্ট |
-| `sidebar.postTask` | Post Task | টাস্ক পোস্ট করুন |
-| `sidebar.reviewSubmissions` | Review Submissions | জমা পর্যালোচনা |
-| `sidebar.settings` | Settings | সেটিংস |
-| `sidebar.submissions` | Submissions | জমা |
-| `sidebar.verification` | Verification | যাচাইকরণ |
-| `sidebar.withdrawals` | Withdrawals | উত্তোলন |
-| `sidebar.workerApplications` | Worker applications | ওয়ার্কার আবেদন |
-| `sidebar.support` | Support | সাপোর্ট |
-| `sidebar.aiSpend` | AI Spend | এআই খরচ |
 
 ## withdrawalConfirm
 
@@ -2090,6 +2094,37 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.policyCategory.harassment` | Harassment | হয়রানি |
 | `adminFraud.policyCategory.platform_tos` | Breaks another platform's terms | অন্য প্ল্যাটফর্মের শর্ত ভঙ্গ |
 | `adminFraud.policyCategory.other` | Other policy concern | অন্য নীতিগত উদ্বেগ |
+
+## adminSettings
+
+24 strings, 1122 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminSettings.title` | Limits and levels | সীমা ও লেভেল |
+| `adminSettings.subtitle` | The daily earning caps, withdrawal limits and trust-level thresholds. A change takes effect within about 10 seconds on every server. Every save is written to the audit log. | দৈনিক আয়ের সীমা, উত্তোলনের সীমা এবং ট্রাস্ট লেভেলের স্কোর। পরিবর্তন প্রতিটি সার্ভারে প্রায় ১০ সেকেন্ডের মধ্যে কার্যকর হয়। প্রতিটি সেভ অডিট লগে লেখা হয়। |
+| `adminSettings.loading` | Loading… | লোড হচ্ছে… |
+| `adminSettings.sourceSaved` | Saved settings in force, last changed {when}. | সংরক্ষিত সেটিং চালু আছে, সর্বশেষ বদল: {when}। |
+| `adminSettings.sourceDefault` | Nothing saved: the built-in defaults are in force. | কিছু সংরক্ষিত নেই: ডিফল্ট মান চালু আছে। |
+| `adminSettings.level` | Level {n} | লেভেল {n} |
+| `adminSettings.caps.title` | Daily earning caps | দৈনিক আয়ের সীমা |
+| `adminSettings.caps.help` | The most coins a worker of each trust level may earn, or have waiting for review, in one Dhaka day. A higher level cannot have a lower cap. | ঢাকার একটি দিনে প্রতিটি ট্রাস্ট লেভেলের ওয়ার্কার সর্বোচ্চ কত কয়েন আয় করতে পারেন (বা রিভিউয়ের অপেক্ষায় রাখতে পারেন)। উচ্চ লেভেলের সীমা নিচের লেভেলের চেয়ে কম হতে পারবে না। |
+| `adminSettings.withdrawal.title` | Withdrawal limits | উত্তোলনের সীমা |
+| `adminSettings.withdrawal.help` | The base limits per worker in coins, before the multiplier of their level. The weekly limit cannot be lower than the daily one. | লেভেলের গুণক প্রয়োগের আগে প্রতি ওয়ার্কারের মূল সীমা (কয়েনে)। সাপ্তাহিক সীমা দৈনিক সীমার চেয়ে কম হতে পারবে না। |
+| `adminSettings.withdrawal.daily` | Daily limit (coins) | দৈনিক সীমা (কয়েন) |
+| `adminSettings.withdrawal.weekly` | Weekly limit (coins) | সাপ্তাহিক সীমা (কয়েন) |
+| `adminSettings.multipliers.title` | Multiplier by level | লেভেল অনুযায়ী গুণক |
+| `adminSettings.levels.title` | Trust level thresholds | ট্রাস্ট লেভেলের স্কোর |
+| `adminSettings.levels.help` | The trust score at which each level starts (level 0 starts at 0). A worker's level changes the next time their score is computed, within a day. | যে ট্রাস্ট স্কোরে প্রতিটি লেভেল শুরু হয় (লেভেল ০ শুরু হয় ০ থেকে)। ওয়ার্কারের লেভেল পরের বার স্কোর হিসাব করার সময়, এক দিনের মধ্যে বদলায়। |
+| `adminSettings.levels.starts` | Level {n} starts at score | লেভেল {n} শুরু হয় স্কোর |
+| `adminSettings.reason.label` | Reason for the change | পরিবর্তনের কারণ |
+| `adminSettings.reason.help` | At least 5 characters. It is written to the audit log. | কমপক্ষে ৫টি অক্ষর। এটি অডিট লগে লেখা হয়। |
+| `adminSettings.save` | Save changes | পরিবর্তন সংরক্ষণ করুন |
+| `adminSettings.reset` | Reset to defaults | ডিফল্টে ফিরুন |
+| `adminSettings.saved` | Settings saved | সেটিং সংরক্ষিত হয়েছে |
+| `adminSettings.resetDone` | Settings reset to the defaults | সেটিং ডিফল্টে ফিরেছে |
+| `adminSettings.stepUpNote` | Saving asks for your two-factor code if you have not entered one in the last 15 minutes. | গত ১৫ মিনিটে টু-ফ্যাক্টর কোড না দিয়ে থাকলে সংরক্ষণের সময় কোড চাওয়া হবে। |
+| `adminSettings.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ |
 
 ## adminUsers
 
