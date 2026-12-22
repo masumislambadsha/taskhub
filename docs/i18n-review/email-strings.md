@@ -2,15 +2,15 @@
 
 The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 
-25 strings, 0 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+28 strings, 0 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
-- [emails](#emails) — 25 strings
+- [emails](#emails) — 28 strings
 
 ## emails
 
-25 strings, 1575 characters of English.
+28 strings, 1715 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -39,3 +39,6 @@ The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 | `emails.supportReply.subject` | We replied to your TaskHub support request | আপনার TaskHub সাপোর্ট অনুরোধের উত্তর দেওয়া হয়েছে |
 | `emails.supportReply.title` | Support replied to your request | সাপোর্ট আপনার অনুরোধের উত্তর দিয়েছে |
 | `emails.supportReply.footer` | You can read this reply and answer it on the Support page while signed in. Please do not reply to this email. | সাইন ইন করে সাপোর্ট পেজে এই উত্তর দেখতে ও তার জবাব দিতে পারবেন। অনুগ্রহ করে এই ইমেইলের উত্তর দেবেন না। |
+| `emails.supportFollowUp.subject` | A user followed up on a support ticket | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ পাঠিয়েছেন |
+| `emails.supportFollowUp.title` | New follow-up on a support ticket | সাপোর্ট টিকিটে নতুন ফলো-আপ |
+| `emails.supportFollowUp.footer` | Open the Support screen in the admin area to answer it (ticket {id}). | উত্তর দিতে অ্যাডমিন এলাকার সাপোর্ট স্ক্রিন খুলুন (টিকিট {id})। |

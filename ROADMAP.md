@@ -1370,7 +1370,6 @@ Written 22 December 2026 after a sweep of this file and a grep of the repo for T
 | Approving a worker through the admin page in the e2e suite (4.3) | Small; the approval is still done in the database in the specs |
 | `minSeconds` on the edit-task form (3.3); an admin screen for earning caps and settings | Small and medium |
 | 24-hour Redis cache of popular query embeddings, and a "smart search" box in the worker task list (4.1) | Medium |
-| Admins are not notified of a user's support follow-up (the list marker is the only signal); follow-ups are not emailed | Small, needs a decision on who is notified |
 | Bundle-size work for the mobile LCP race in `docs/lighthouse.md` (socket client, framer-motion, messages sent to every page) | Needs interleaved Lighthouse runs; only a measured win should be kept, and none was measured |
 | The weekly leaderboard prizes (5.4), `task.completed` webhook event (5.5), client retries after a rolling restart (4.4) | Medium |
 | Admin API documentation (4.7) | Left out on purpose |
