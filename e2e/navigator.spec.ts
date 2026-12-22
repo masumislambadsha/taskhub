@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** Roadmap 5.8: with no AI key (as in CI) the box falls back to the closest pages; it never changes anything. */
 test("Ctrl+K opens the navigator and suggests the right page without a model", async ({ page }) => {

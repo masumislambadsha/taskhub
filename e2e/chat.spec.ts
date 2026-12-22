@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { getConversationId } from "../src/lib/conversation";
 import { register, signedIn, unique, userDoc } from "./helpers";
 

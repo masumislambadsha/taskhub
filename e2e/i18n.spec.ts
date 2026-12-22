@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { approveWorker, register, signedIn, signedInAs, unique } from "./helpers";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
@@ -54,8 +54,7 @@ test("the landing page follows the chosen language, including the FAQ", async ({
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("মাইক্রো টাস্ক করে আয় করুন");
-  // Scoped to <main>: right after domcontentloaded the streamed page can still hold a hidden copy of the FAQ outside it,
-  // and a strict-mode violation is not retried (this failed on CI with two matches while the page was still streaming).
+  // Scoped to <main> as well: the streamed hidden copy of the page (see e2e/fixtures.ts) has its own, inaccessible <main>.
   await expect(page.getByRole("main").getByText("আমি আমার আয় কীভাবে উত্তোলন করব?")).toBeVisible();
   await expect(page.getByRole("link", { name: "এখনই শুরু করুন" })).toBeVisible();
   await expect(page.getByText("Precision Engineering")).toHaveCount(0);
