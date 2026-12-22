@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useNavigatorFilters } from "@/lib/navigator/use-filters";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTaskGrid } from "@/components/ui/Skeleton";
+import SmartSearch from "@/components/worker/SmartSearch";
 
 export default function WorkerTasksPage() {
   const t = useTranslations("workerTasks");
@@ -69,7 +70,8 @@ export default function WorkerTasksPage() {
         </p>
       </div>
 
-      
+      <SmartSearch />
+
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 flex flex-col sm:flex-row  gap-3">
         <Input
           id="nav-field-search"

@@ -93,7 +93,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "DELETE /api/v1/tasks/{id}": { tag: "Tasks", summary: "Delete your task and get back the coins of unfilled slots", auth: "buyer" },
   "POST /api/v1/tasks/{id}/view": { tag: "Tasks", summary: "Record that a worker opened the task (starts the minimum-time clock)", auth: "worker" },
   "POST /api/v1/tasks/draft": { tag: "Tasks", summary: "Draft a task from a rough idea with AI", auth: "buyer", body: idea, notes: "Returns a draft or a policy problem; nothing is created. 20 per buyer per day." },
-  "GET /api/v1/tasks/search": { tag: "Tasks", summary: "Search by meaning and by words", auth: "worker", query: { q: "The search text, at least 2 characters" } },
+  "GET /api/v1/tasks/search": { tag: "Tasks", summary: "Smart search: by meaning and by words, or by words only when no embeddings model is configured", auth: "worker", query: { q: "The search text, at least 2 characters" } },
   "GET /api/v1/tasks/recommended": { tag: "Tasks", summary: "Recommended for you", auth: "worker" },
   "POST /api/v1/tasks/reco-events": { tag: "Tasks", summary: "Log impressions and clicks on recommendation lists", auth: "worker", body: recoEvent },
   // ---- submissions

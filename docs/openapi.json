@@ -7676,7 +7676,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Search by meaning and by words",
+        "summary": "Smart search: by meaning and by words, or by words only when no embeddings model is configured",
         "description": "A signed-in worker.",
         "operationId": "getV1TasksSearch",
         "parameters": [
@@ -7768,11 +7768,20 @@
                     },
                     "embeddingModel": {
                       "type": "string"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "semantic",
+                        "keywords"
+                      ],
+                      "description": "`keywords` when no embeddings model is configured: the results are plain keyword matches."
                     }
                   },
                   "required": [
                     "results",
-                    "embeddingModel"
+                    "embeddingModel",
+                    "mode"
                   ],
                   "additionalProperties": false
                 }

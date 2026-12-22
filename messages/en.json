@@ -652,7 +652,18 @@
     "coins": "coins",
     "slotsLeft": "slots left",
     "deadline": "Deadline: {date}",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "smart": {
+      "label": "Smart search",
+      "placeholder": "Describe what you want to do, for example: write short product descriptions",
+      "go": "Search",
+      "searching": "Searching…",
+      "tooShort": "Write at least 2 characters.",
+      "modeSemantic": "Matched by meaning and by words.",
+      "modeKeywords": "Matched by words in the title and category. Matching by meaning is not switched on for this site yet.",
+      "none": "No open tasks match \"{q}\".",
+      "coins": "{n} coins"
+    }
   },
   "workerTask": {
     "uploading": "Uploading image…",
