@@ -33,7 +33,7 @@ jobs:
           if [ -z "$MONGODB_URI" ]; then echo "DEMO_MONGODB_URI is not set: nothing to do."; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v5
         if: steps.have.outputs.run == 'true'
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         if: steps.have.outputs.run == 'true'
         with:
           node-version: 22
