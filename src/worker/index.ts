@@ -10,6 +10,8 @@ import { createWorkerMetrics } from "./metrics";
 import { startQueueBoard } from "./queue-board";
 import type { Server } from "node:http";
 import { ingestHelp } from "@/lib/help/ingest";
+import { initTracing, type TracingHandle } from "@/lib/otel";
+import { traceRedis } from "@/lib/otel/redis";
 
 const log = createLogger("worker");
 
@@ -21,6 +23,7 @@ const SHUTDOWN_TIMEOUT_MS = 10000;
 let shuttingDown = false;
 let autoApprove: AutoApproveRuntime | null = null;
 let queueBoard: Server | null = null;
+let tracing: TracingHandle | null = null;
 
 const redis = REDIS_URL
   ? new Redis(REDIS_URL, {
@@ -123,11 +126,13 @@ async function shutdown(signal: string): Promise<void> {
     if (mongoOk()) await mongoose.disconnect();
     log.info("shutdown complete");
     await Sentry.close(2000);
+    await tracing?.shutdown();
     process.exit(0);
   } catch (err) {
     log.error({ err }, "error during shutdown");
     Sentry.captureException(err);
     await Sentry.close(2000);
+    await tracing?.shutdown();
     process.exit(1);
   }
 }
@@ -144,6 +149,9 @@ server.listen(HEALTH_PORT, () => {
 });
 
 async function start(): Promise<void> {
+  // OpenTelemetry tracing: a no-op unless OTEL_EXPORTER_OTLP_ENDPOINT is set. Before the first database call.
+  tracing = await initTracing("taskhub-worker");
+  if (redis) traceRedis(redis);
   await connectMongoWithRetry();
   // The help articles are part of the deploy: embed what changed (nothing happens when they are the same).
   ingestHelp()

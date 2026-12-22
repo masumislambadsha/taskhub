@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import { logger } from "@/lib/logger";
+import { otelEnabled } from "@/lib/otel/config";
+import { attachMongoTracing } from "@/lib/otel/mongo";
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -25,10 +27,14 @@ async function connectWithRetry(
   }
 
   try {
-    return await mongoose.connect(MONGODB_URI, {
+    const connected = await mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
       serverSelectionTimeoutMS: 10000,
+      // Command events are only emitted (and cost a little) when OpenTelemetry tracing is on.
+      monitorCommands: otelEnabled(),
     });
+    if (otelEnabled()) attachMongoTracing(connected.connection.getClient());
+    return connected;
   } catch (err) {
     if (retries > 0) {
       logger.warn(

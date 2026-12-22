@@ -41,6 +41,7 @@ import {
   SWEEP_JOB,
   defaultJobOptions,
 } from "@/lib/queue/auto-approve-queue";
+import { bullmqTelemetry } from "@/lib/otel/bullmq";
 
 const log = createLogger("worker");
 
@@ -209,10 +210,11 @@ export interface AutoApproveRuntime {
  * repeating sweep. `connection` must have `maxRetriesPerRequest: null`.
  */
 export async function startAutoApproveWorker(connection: Redis): Promise<AutoApproveRuntime> {
-  const queue = new Queue(AUTO_APPROVE_QUEUE, { connection, defaultJobOptions });
+  const queue = new Queue(AUTO_APPROVE_QUEUE, { connection, defaultJobOptions, telemetry: bullmqTelemetry() });
   const worker = new Worker(AUTO_APPROVE_QUEUE, processAutoApproveJob, {
     connection,
     concurrency: 5,
+    telemetry: bullmqTelemetry(),
   });
   worker.on("failed", (job, err) =>
     log.error({ err, jobId: job?.id, attemptsMade: job?.attemptsMade }, "auto-approve job failed"),

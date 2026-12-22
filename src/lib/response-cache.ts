@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 import { logger } from "@/lib/logger";
+import { traceRedis } from "@/lib/otel/redis";
 
 /** The two Redis commands the cache uses, so a test can pass a stand-in. */
 export interface CacheClient {
@@ -19,6 +20,7 @@ function redis(): CacheClient | null {
     // Fail fast: a cache must never make a request slower than the database would have.
     const r = new Redis(url, { maxRetriesPerRequest: 1, connectTimeout: 1000, commandTimeout: 500, retryStrategy: (n) => Math.min(n * 500, 5000) });
     r.on("error", () => {});
+    traceRedis(r);
     client = r as unknown as CacheClient;
     clientUrl = url;
   }
