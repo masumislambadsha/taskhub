@@ -29,10 +29,10 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/fraud-flags` | GET | admin |  |
 | `/api/v1/admin/ledger/open` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/ledger/reconcile` | GET | admin |  |
-| `/api/v1/admin/mfa/enable` | POST | session |  |
-| `/api/v1/admin/mfa/setup` | POST | session |  |
-| `/api/v1/admin/mfa/status` | GET | session |  |
-| `/api/v1/admin/mfa/verify` | POST | session |  |
+| `/api/v1/admin/mfa/enable` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/setup` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/status` | GET | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/verify` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/outbox/[id]/retry` | POST | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/outbox` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/support/feedback` | GET | admin | Help-bot thumbs; holds no emails. |
