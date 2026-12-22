@@ -4,6 +4,9 @@ import mongoose from "mongoose";
 import SupportTicket, { MAX_FOLLOW_UPS } from "@/models/SupportTicket";
 import { startTestDb } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
+import User from "@/models/User";
+import Outbox from "@/models/Outbox";
+import { notificationText } from "@/lib/notification-text";
 
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
@@ -26,6 +29,8 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.reset();
   await SupportTicket.deleteMany({});
+  await Outbox.deleteMany({});
+  await User.deleteMany({});
   resetMemoryLimits();
 });
 
@@ -96,6 +101,69 @@ describe("GET /api/v1/help/ticket and /[id]", () => {
     expect((await (await oneGet(new NextRequest("https://app.test/x"), ctx(t._id))).json()).ticket.unread).toBe(0);
     await SupportTicket.updateOne({ _id: t._id }, { $push: { replies: { adminId, message: "r2", createdAt: new Date(Date.now() + 60_000) } } });
     expect((await (await oneGet(new NextRequest("https://app.test/x"), ctx(t._id))).json()).ticket.unread).toBe(1);
+  });
+});
+
+describe("admin notice of a follow-up", () => {
+  const mkAdmins = async () => {
+    const a1 = await User.create({ name: "a1", email: "a1@example.test", role: "admin" });
+    const a2 = await User.create({ name: "a2", email: "a2@example.test", role: "admin", locale: "bn" });
+    await User.create({ name: "gone", email: "gone@example.test", role: "admin", status: "suspended" });
+    await User.create({ name: "w", email: "w@example.test", role: "worker" });
+    return [a1, a2];
+  };
+
+  it("notifies every active admin in-app and emails them in their language, escaped, and nobody else", async () => {
+    const [a1, a2] = await mkAdmins();
+    const t = await seed();
+    asUser(me);
+    expect((await reply(t._id, "Still <b>broken</b>")).status).toBe(201);
+    const notes = await Outbox.find({ type: "notification" }).lean();
+    expect(notes.map((n) => String(n.payload.toUserId)).sort()).toEqual([String(a1._id), String(a2._id)].sort());
+    expect(notes[0].payload).toMatchObject({ key: "supportFollowUp", actionRoute: "/admin/support" });
+    const emails = await Outbox.find({ type: "email" }).lean();
+    expect(emails).toHaveLength(2);
+    const bySubject = Object.fromEntries(emails.map((e) => [(e.payload as { to: string }).to, e.payload as { subject: string; html: string }]));
+    expect(bySubject["a1@example.test"].subject).toBe("A user followed up on a support ticket");
+    expect(bySubject["a2@example.test"].subject).toContain("ফলো-আপ");
+    expect(bySubject["a1@example.test"].html).toContain("&lt;b&gt;broken&lt;/b&gt;");
+    expect(bySubject["a1@example.test"].html).not.toContain("<b>broken");
+  });
+
+  it("emails only the first follow-up since support last answered, but notifies on every one", async () => {
+    await mkAdmins();
+    const t = await seed({ replies: [{ adminId, message: "r1", createdAt: at(1) }] });
+    asUser(me);
+    await reply(t._id, "first follow-up");
+    await new Promise((r) => setTimeout(r, 5));
+    await reply(t._id, "second follow-up");
+    expect(await Outbox.countDocuments({ type: "notification" })).toBe(4);
+    expect(await Outbox.countDocuments({ type: "email" })).toBe(2);
+    // A new support reply starts a new round: the next follow-up is emailed again.
+    await SupportTicket.updateOne({ _id: t._id }, { $push: { replies: { adminId, message: "r2", createdAt: new Date(Date.now() + 1000) } } });
+    await new Promise((r) => setTimeout(r, 5));
+    await reply(t._id, "third follow-up");
+    expect(await Outbox.countDocuments({ type: "email" })).toBe(4);
+  });
+
+  it("queues nothing for a refused follow-up, and works with no admins", async () => {
+    await mkAdmins();
+    const t = await seed({ status: "closed" });
+    asUser(me);
+    expect((await reply(t._id, "too late")).status).toBe(409);
+    expect(await Outbox.countDocuments({})).toBe(0);
+    await User.deleteMany({});
+    const open = await seed();
+    expect((await reply(open._id, "hello")).status).toBe(201);
+    expect(await Outbox.countDocuments({})).toBe(0);
+  });
+
+  it("has the notice text in English and Bangla", () => {
+    for (const locale of ["en", "bn"] as const) {
+      const out = notificationText(locale, "supportFollowUp", { message: "hi" }, "FALLBACK");
+      expect(out).not.toBe("FALLBACK");
+      expect(out).toContain("hi");
+    }
   });
 });
 

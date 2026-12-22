@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2024 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2025 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -13,7 +13,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
 - [auth](#auth) — 83 strings, 1 ⚠
-- [notifications](#notifications) — 23 strings
+- [notifications](#notifications) — 24 strings
 - [newTask](#newtask) — 66 strings
 - [contact](#contact) — 36 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
@@ -649,7 +649,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## notifications
 
-23 strings, 1837 characters of English.
+24 strings, 1892 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -676,6 +676,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
 | `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
 | `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
+| `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
 
 ## newTask
 

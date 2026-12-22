@@ -533,7 +533,8 @@
     "withdrawalRejected": "Your withdrawal request was rejected and the coins were returned. Reason: {reason}",
     "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
     "taskPolicyConfirmed": "Your task \"{task}\" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.",
-    "supportReply": "An admin replied to your support request: {reply}"
+    "supportReply": "An admin replied to your support request: {reply}",
+    "supportFollowUp": "A user added a follow-up to a support ticket: {message}"
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
@@ -570,6 +571,11 @@
       "subject": "We replied to your TaskHub support request",
       "title": "Support replied to your request",
       "footer": "You can read this reply and answer it on the Support page while signed in. Please do not reply to this email."
+    },
+    "supportFollowUp": {
+      "subject": "A user followed up on a support ticket",
+      "title": "New follow-up on a support ticket",
+      "footer": "Open the Support screen in the admin area to answer it (ticket {id})."
     }
   },
   "status": {
