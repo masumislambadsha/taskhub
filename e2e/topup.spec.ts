@@ -6,6 +6,8 @@ import { createTask, db, register, signedIn, userDoc } from "./helpers";
  * it creates a Checkout Session, the browser leaves for the checkout page, and coins are credited only
  * after the app asks "Stripe" whether the session is paid.
  */
+test.skip(process.env.E2E_REAL_STRIPE === "1", "this spec pays on the fake Stripe; stripe-real.spec.ts covers the real test mode");
+
 test("a buyer buys 150 coins through the fake payment provider and the coins arrive exactly once", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);

@@ -14,6 +14,8 @@
  * second app instance with REDIS_URL and a short AUTO_APPROVE_AFTER_MS, all on the same database.
  * The main app keeps REDIS_URL empty and the 72-hour window, so the other specs are unaffected.
  * E2E_AUTO_APPROVE=0 turns the second stack off (the spec is then skipped).
+ * E2E_REAL_STRIPE=1 with E2E_STRIPE_TEST_KEY=sk_test_... uses Stripe's real test mode instead of the fake API, for
+ * e2e/stripe-real.spec.ts only (the nightly workflow does this; see e2e/stripe-mode.ts). Live keys are refused.
  * Admin two-factor stays ON (the production default): the tests enrol an admin for real.
  * Extra arguments go to `playwright test` (for example `-g chat`).
  */
@@ -22,6 +24,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { randomBytes } from "node:crypto";
 import { connect } from "node:net";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
+import { stripeMode } from "./stripe-mode";
 
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100);
 const SOCKET_PORT = Number(process.env.E2E_SOCKET_PORT ?? 3101);
@@ -35,6 +38,7 @@ const REDIS_PORT = Number(process.env.E2E_REDIS_PORT ?? WEB_PORT + 11);
 const WORKER_PORT = Number(process.env.E2E_WORKER_PORT ?? WEB_PORT + 12);
 /** The review window of the second stack: long enough to see a countdown, short enough for a test. */
 const AUTO_APPROVE_AFTER_MS = process.env.E2E_AUTO_APPROVE_AFTER_MS ?? "90000";
+const STRIPE = stripeMode(process.env); // throws before anything starts when a real run has no test key
 const secret = "e2e-secret-e2e-secret-e2e-secret-123456";
 const children: ChildProcess[] = [];
 
@@ -352,8 +356,9 @@ async function main() {
     // The real email and Stripe code run against the fake APIs started below.
     RESEND_API_KEY: "re_e2e_fake_key",
     RESEND_BASE_URL: `http://127.0.0.1:${MAIL_PORT}`,
-    STRIPE_SECRET_KEY: "sk_test_e2e_fake_key",
-    E2E_STRIPE_API_URL: `http://localhost:${STRIPE_PORT}`,
+    // The fake Stripe API by default; with E2E_REAL_STRIPE=1 the real test mode (see stripe-mode.ts), and no override address.
+    STRIPE_SECRET_KEY: STRIPE.real ? STRIPE.key : "sk_test_e2e_fake_key",
+    ...(STRIPE.real ? {} : { E2E_STRIPE_API_URL: `http://localhost:${STRIPE_PORT}` }),
     BKASH_BASE_URL: `http://127.0.0.1:${BKASH_PORT}`,
     BKASH_APP_KEY: "e2e-bkash-app-key",
     BKASH_APP_SECRET: "e2e-bkash-app-secret",
@@ -398,7 +403,7 @@ async function main() {
 
   const code = await new Promise<number>((resolve) => {
     const pw = spawn("npx", ["playwright", "test", ...process.argv.slice(2)], {
-      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
+      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, E2E_REAL_STRIPE: STRIPE.real ? "1" : "0", ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
       stdio: "inherit",
     });
     pw.on("exit", (c) => resolve(c ?? 1));
