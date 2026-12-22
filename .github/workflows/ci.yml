@@ -375,7 +375,7 @@ jobs:
     steps:
       # Secrets reach the VPS as environment variables (envs:), never as part of the script text.
       - name: Deploy on the VPS
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@v1.2.5
         env:
           IMAGE_TAG: ${{ github.sha }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
