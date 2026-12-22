@@ -59,7 +59,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/webhooks` | GET,POST | buyer session | Lists the buyer's own endpoints without secrets. Creating refuses non-https and private or internal addresses (checked again when connecting) and returns the signing secret once, stored encrypted. |
 | `/api/v1/webhooks/[id]` | DELETE | buyer session (owner) | Removes the buyer's own endpoint; queued deliveries for it are dropped. |
 | `/api/v1/webhook-deliveries` | GET | buyer session | The buyer's own delivery log. |
-| `/api/v1/webhook-deliveries/[id]/redeliver` | POST | buyer session (owner) | Re-sends the buyer's own delivery. |
+| `/api/v1/webhook-deliveries/[id]/redeliver` | POST | buyer session (owner) | Re-sends the buyer's own delivery; 10 a minute per buyer (`webhook_redeliver`, fails closed) so it cannot be looped against a third party's endpoint. |
 | `/api/v1/external/tasks` | GET,POST | API key (tasks:read / tasks:write) | Own tasks only. POST funds the task through the ledger, idempotent. Per-key rate limit of 60 a minute. Errors are RFC 9457 problems. |
 | `/api/v1/external/tasks/[id]` | GET | API key (tasks:read) | Own task only; another buyer's task is a 404, not a 403. |
 | `/api/v1/external/tasks/[id]/close` | POST | API key (tasks:write) | Own open task only; refunds the unfilled slots through the ledger, idempotent. |

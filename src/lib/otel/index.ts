@@ -1,4 +1,5 @@
 import { otelConfig, type OtelConfig } from "./config";
+import { redactingProcessor } from "./redact";
 
 /**
  * Starts OpenTelemetry tracing (roadmap 2.7) when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and does nothing at
@@ -66,7 +67,7 @@ async function start(config: OtelConfig): Promise<TracingHandle> {
       "deployment.environment.name": process.env.NODE_ENV ?? "development",
     }),
     sampler: new sdk.ParentBasedSampler({ root: new sdk.TraceIdRatioBasedSampler(config.sampleRatio) }),
-    spanProcessors: [new sdk.BatchSpanProcessor({ exporter, maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 5000, exportTimeoutMillis: 10_000 })],
+    spanProcessors: [redactingProcessor(new sdk.BatchSpanProcessor({ exporter, maxQueueSize: 2048, maxExportBatchSize: 512, scheduledDelayMillis: 5000, exportTimeoutMillis: 10_000 }))],
   });
   const contextOk = context.setGlobalContextManager(new AsyncLocalStorageContextManager());
   const providerOk = trace.setGlobalTracerProvider(provider);

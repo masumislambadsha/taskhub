@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { connectDB } from "./db";
 import { applyTokenToSession, assertSessionVerified, refreshToken, resolveBearerUser } from "./auth-session";
 import User from "@/models/User";
-import { ensureGoogleUser } from "@/lib/google-signin";
+import { ensureGoogleUser, googleEmailVerified } from "@/lib/google-signin";
 
 /** Auth.js cannot answer 429, so a blocked sign-in fails with this code and the login page shows the wait. */
 class TooManyLoginAttempts extends CredentialsSignin {
@@ -42,8 +42,11 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider === "google") await ensureGoogleUser(user);
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google") {
+        if (!googleEmailVerified(profile)) return false;
+        await ensureGoogleUser(user);
+      }
       return true;
     },
     async jwt({ token, user, trigger, session }) {
