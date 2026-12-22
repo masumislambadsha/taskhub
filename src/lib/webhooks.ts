@@ -3,6 +3,8 @@ import { decryptSecret, encryptSecret } from "@/lib/mfa-crypto";
 import { checkWebhookUrl, safePost, safeLookup } from "@/lib/net-safety";
 import { queueOutbox } from "@/lib/outbox";
 import { logger } from "@/lib/logger";
+import Submission from "@/models/Submission";
+import Task from "@/models/Task";
 import WebhookDelivery from "@/models/WebhookDelivery";
 import WebhookEndpoint, { WEBHOOK_EVENTS, type WebhookEvent } from "@/models/WebhookEndpoint";
 
@@ -81,6 +83,36 @@ export async function emitWebhookEvent(userId: string, event: WebhookEvent, data
   } catch (err) {
     log.warn({ err, event, eventKey }, "could not queue webhook events");
     return 0;
+  }
+}
+
+/**
+ * Sends `task.completed` when a task is done: every slot is taken (`filledWorkers >= requiredWorkers`) and no
+ * submission on it is still waiting for a decision (pending, or rejected with an unsettled hold that could still
+ * give the slot back). Call it after any decision; it checks the state itself, so calling it too early or twice is
+ * harmless (the event key `<taskId>:completed` queues it once per endpoint). A task closed at its deadline with
+ * open slots is not "completed" and sends nothing. Never throws.
+ */
+export async function emitTaskCompletedIfDone(taskId: string): Promise<boolean> {
+  try {
+    const task = await Task.findById(taskId).select("title buyerId requiredWorkers filledWorkers payableAmount").lean();
+    if (!task || task.filledWorkers < task.requiredWorkers) return false;
+    const undecided = await Submission.countDocuments({
+      taskId: task._id,
+      $or: [{ status: "pending" }, { status: "rejected", "rejectionHold.windowEndsAt": { $exists: true }, "rejectionHold.settledAt": { $exists: false } }],
+    });
+    if (undecided > 0) return false;
+    const approved = await Submission.countDocuments({ taskId: task._id, status: "approved" });
+    const queued = await emitWebhookEvent(
+      String(task.buyerId),
+      "task.completed",
+      { taskId: String(task._id), taskTitle: task.title, requiredWorkers: task.requiredWorkers, approvedSubmissions: approved, payableAmount: task.payableAmount, completedAt: new Date().toISOString() },
+      `${task._id}:completed`,
+    );
+    return queued > 0;
+  } catch (err) {
+    log.warn({ err, taskId }, "could not check task completion for webhooks");
+    return false;
   }
 }
 

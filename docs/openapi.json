@@ -9084,7 +9084,8 @@
                       "enum": [
                         "submission.created",
                         "submission.approved",
-                        "submission.rejected"
+                        "submission.rejected",
+                        "task.completed"
                       ]
                     }
                   }
