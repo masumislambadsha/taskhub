@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { register, signedIn, unique } from "./helpers";
+import { createTask, register, signedIn, unique } from "./helpers";
 
 /**
  * Regression: posting a task with neither device box ticked used to fail silently. The two checkboxes share one
@@ -37,5 +37,36 @@ test("a buyer can post a task through the form without ticking any device box", 
   await expect(page.locator(".swal2-confirm"), "the confirm dialog did not open: the form did not validate").toBeVisible({ timeout: 15_000 });
   await page.locator(".swal2-confirm").click();
   await page.waitForURL(/\/buyer\/tasks\/[0-9a-f]{24}/, { timeout: 30_000 });
+  await context.close();
+});
+
+/**
+ * The edit-task form has the same "minimum time on the task" box as the new-task form: a buyer can set it on an
+ * existing task, see it again after reloading, and empty the box to remove it.
+ */
+test("a buyer sets and removes the minimum time on an existing task from the edit form", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const task = await createTask(page, { requiredWorkers: 1, payableAmount: 5 });
+  const minutes = async () => (await (await page.request.get(`/api/v1/tasks/${task._id}`)).json()).minSeconds;
+  expect(await minutes()).toBe(0);
+
+  await page.goto(`/buyer/tasks/${task._id}/edit`);
+  const box = page.getByLabel("Minimum time on the task (seconds, optional)");
+  await expect(box).toBeVisible();
+  await expect(box).toHaveValue("0");
+  await box.fill("120");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await page.locator(".swal2-confirm").click();
+  await page.waitForURL(/\/buyer\/tasks$/, { timeout: 30_000 });
+  expect(await minutes()).toBe(120);
+
+  await page.goto(`/buyer/tasks/${task._id}/edit`);
+  await expect(page.getByLabel("Minimum time on the task (seconds, optional)")).toHaveValue("120");
+  await page.getByLabel("Minimum time on the task (seconds, optional)").fill("");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await page.locator(".swal2-confirm").click();
+  await page.waitForURL(/\/buyer\/tasks$/, { timeout: 30_000 });
+  expect(await minutes()).toBe(0);
   await context.close();
 });

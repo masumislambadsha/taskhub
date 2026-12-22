@@ -74,6 +74,7 @@ export default function EditTaskPage() {
         completionDate: task.completionDate.split("T")[0],
         submissionInfo: task.submissionInfo,
         imageUrl: task.imageUrl ?? "",
+        minSeconds: task.minSeconds ?? 0,
       });
     }
   }, [task, reset]);
@@ -321,6 +322,25 @@ export default function EditTaskPage() {
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               placeholder="https://..."
             />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-primary mb-1.5" htmlFor="edit-min-seconds">
+              {t("minSeconds")}
+            </label>
+            {/* An empty box means no minimum: send 0, so a buyer can remove a minimum they set earlier. */}
+            <input
+              id="edit-min-seconds"
+              {...register("minSeconds", { setValueAs: (v) => (v === "" || v == null ? 0 : Number(v)) })}
+              type="number"
+              min={0}
+              max={3600}
+              placeholder="0"
+              className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
+            />
+            <p className="text-xs text-primary/70 mt-1">{t("minSecondsHelp")}</p>
+            {errors.minSeconds && (
+              <p className="text-red-500 text-xs mt-1">{tx.validation(errors.minSeconds.message)}</p>
+            )}
           </div>
           <button
             type="submit"
