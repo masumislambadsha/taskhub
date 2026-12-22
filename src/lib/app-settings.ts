@@ -102,7 +102,7 @@ export type SaveResult = { ok: true; state: EconomyState } | { ok: false; reason
 const AUDITED = ["dailyEarningCaps", "withdrawalDailyLimit", "withdrawalWeeklyLimit", "withdrawalMultipliers", "levelMins"] as const;
 
 /**
- * Saves (or, with `settings: null`, resets to the defaults by deleting the document). `expectedVersion` is the
+ * Saves (or, with `settings: null`, resets to the defaults by emptying the document, which keeps counting versions). `expectedVersion` is the
  * version the admin was looking at (0 when nothing was saved); a different one means someone else saved first.
  * The change and its audit entry commit together.
  */
@@ -116,7 +116,8 @@ export async function saveEconomySettings(args: {
     const current = await AppSetting.findById(KEY, null, { session }).lean();
     const currentVersion = current?.version ?? 0;
     if (currentVersion !== args.expectedVersion) return { ok: false, reason: "conflict" };
-    const before = current ? pick(current.value, AUDITED) : pick(defaultEconomy() as unknown as Record<string, unknown>, AUDITED);
+    const savedNow = current ? economySchema.safeParse(current.value) : null;
+    const before = pick((savedNow?.success ? savedNow.data : defaultEconomy()) as unknown as Record<string, unknown>, AUDITED);
     const actor = new mongoose.Types.ObjectId(args.audit.actorId);
     if (args.settings) {
       await AppSetting.updateOne(
@@ -125,7 +126,9 @@ export async function saveEconomySettings(args: {
         { upsert: true, session },
       );
     } else {
-      await AppSetting.deleteOne({ _id: KEY }, { session });
+      // Not deleted: the version must never go back, or a form opened before the reset could be saved over what was
+      // saved after it. An empty value does not pass the rules, so the defaults apply (see `readEconomyState`).
+      await AppSetting.updateOne({ _id: KEY }, { $set: { value: {}, updatedBy: actor, updatedAt: new Date() }, $inc: { version: 1 } }, { upsert: true, session });
     }
     await recordAudit(
       args.audit,

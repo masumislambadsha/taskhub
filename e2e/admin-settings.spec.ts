@@ -25,7 +25,7 @@ test("an admin changes the earning caps and withdrawal limits, and the platform 
   await a.page.getByTestId("settings-reason").fill("Trying a bad value");
   await a.page.getByTestId("settings-save").click();
   await expect(a.page.getByTestId("error-dailyEarningCaps")).toBeVisible();
-  expect(await (await db()).collection("app_settings").countDocuments({})).toBe(0);
+  expect(await (await db()).collection("app_settings").countDocuments({ value: { $ne: {} } })).toBe(0); // a reset keeps the document (empty) so the version never goes back
 
   // A good change. The step-up is made stale first, so saving asks for a code (the prompt repeats the save after it).
   await a.page.getByTestId("cap-1").fill("300");
@@ -63,7 +63,7 @@ test("an admin changes the earning caps and withdrawal limits, and the platform 
   await a.page.getByTestId("settings-reset").click();
   await expect(a.page.getByText("Settings reset to the defaults")).toBeVisible();
   await expect(a.page.getByTestId("cap-0")).toHaveValue("100");
-  expect(await (await db()).collection("app_settings").countDocuments({})).toBe(0);
+  expect(await (await db()).collection("app_settings").countDocuments({ value: { $ne: {} } })).toBe(0); // a reset keeps the document (empty) so the version never goes back
   expect((await (await w.page.request.get("/api/v1/user/earning-limits")).json()).cap).toBe(100);
   expect(JSON.stringify(await (await a.page.request.get("/api/v1/admin/audit?action=settings.economy.reset")).json())).toContain("Launch week is over");
 

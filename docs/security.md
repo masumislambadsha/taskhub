@@ -1,6 +1,6 @@
 # Security
 
-What the assets and attack paths are, what a review of this codebase found, what was fixed (each with the test that proves it), and what is still open. Written by the person who wrote most of the code, so read it as a self-review, not an independent audit or a penetration test. A second review by an AI agent that did not write the code is in [security-review-2.md](security-review-2.md) (also not a substitute for a human tester).
+What the assets and attack paths are, what a review of this codebase found, what was fixed (each with the test that proves it), and what is still open. Written by the person who wrote most of the code, so read it as a self-review, not an independent audit or a penetration test. A second review by an AI agent that did not write the code is in [security-review-2.md](security-review-2.md), and a third, of what was merged after it, in [security-review-3.md](security-review-3.md) (neither is a substitute for a human tester).
 
 ## How the review was done
 

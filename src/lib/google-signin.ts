@@ -2,7 +2,8 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { createUserWithBonus, isDuplicateKeyError } from "@/lib/ledger/flows/users";
 import { WORKER_INITIAL_COINS } from "@/lib/constants";
-import { markEmailProven } from "@/lib/email-verification";
+import { isEmailVerified, markEmailProven } from "@/lib/email-verification";
+import { normalizeEmail } from "@/lib/fraud/signals";
 
 /**
  * Runs after Google has vouched for an address: creates the account the first time, and closes a pre-registration
@@ -16,23 +17,43 @@ export async function ensureGoogleUser(user: { email?: string | null; name?: str
   await connectDB();
   const existing = await User.findOne({ email: user.email! });
   if (!existing) {
-    try {
-      await createUserWithBonus({
+    // One inbox, one account (sign-up enforces this with `emailNormalized`; a Gmail address with dots or a +tag is the
+    // same inbox). A Google account claims its inbox the same way, so a later sign-up with another spelling is "taken".
+    // If a password account already holds the inbox under another spelling, this account cannot take the claim (the
+    // index is unique), and the bonus is withheld when that account is verified (the inbox already got its bonus). An
+    // unverified holder does not count: anyone can register an address they do not own, and the real owner must not
+    // lose their bonus to it.
+    const emailNormalized = normalizeEmail(user.email!);
+    const holder = await User.findOne({ emailNormalized }).select("emailVerifiedAt emailVerificationRequired").lean();
+    const bonusPaidToInbox = Boolean(holder) && isEmailVerified(holder);
+    const create = (claim: boolean) =>
+      createUserWithBonus({
         data: {
           name: user.name!,
           email: user.email!,
+          ...(claim ? { emailNormalized } : {}),
           photoUrl: user.image ?? undefined,
           role: "worker",
           emailProvedAt: new Date(),
           emailVerifiedAt: new Date(),
         },
-        bonus: WORKER_INITIAL_COINS,
+        bonus: bonusPaidToInbox ? 0 : WORKER_INITIAL_COINS,
       });
+    try {
+      await create(!holder);
     } catch (err) {
-      // A concurrent first sign-in already created the user.
       if (!isDuplicateKeyError(err)) throw err;
+      // Either a concurrent first sign-in already created this user, or a sign-up took the inbox's claim a moment ago:
+      // in the second case the account is still created, without the claim.
+      if (!(await User.exists({ email: user.email! }))) await create(false);
     }
     return;
+  }
+  // Google accounts made before inboxes were claimed get their claim now, if nobody else holds it.
+  if (!existing.emailNormalized) {
+    await User.updateOne({ _id: existing._id, emailNormalized: { $exists: false } }, { $set: { emailNormalized: normalizeEmail(user.email!) } }).catch((err) => {
+      if (!isDuplicateKeyError(err)) throw err;
+    });
   }
   if (!existing.emailProvedAt) {
     const now = new Date();

@@ -6,6 +6,7 @@ import { hybridSearch, searchMode } from "@/lib/search/hybrid";
 import { getEmbedder } from "@/lib/search/embeddings";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import { apiError } from "@/lib/api-errors";
+import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 
 /**
  * Smart search for a signed-in worker. With a real embeddings model: meaning and words together (hybrid, the query's
@@ -17,6 +18,9 @@ async function handleGET(req: NextRequest) {
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim().slice(0, 200);
   if (q.length < 2) return apiError("SEARCH_TOO_SHORT", 400);
+  // Each new query is a paid embeddings call with a real model; the cache only helps repeats.
+  const limit = await consume("search", session.user.id);
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   await connectDB();
   const level = await ensureTrustLevel(session.user.id);
   const embedder = getEmbedder();
