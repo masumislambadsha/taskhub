@@ -119,7 +119,7 @@ export async function replyToTicket(id: string, adminId: string, message: string
           message: `An admin replied to your support request: ${message}`,
           key: "supportReply",
           params: { reply: message },
-          actionRoute: "/support",
+          actionRoute: `/support/tickets/${id}`,
           type: "info",
         },
         `support-reply:${id}:${reply.createdAt.getTime()}:${adminId}`,

@@ -19,6 +19,7 @@ interface Ticket {
   createdAt: string;
   conversation?: Array<{ role: "user" | "assistant"; text: string }>;
   replies?: Array<{ message: string; createdAt: string }>;
+  followUps?: Array<{ message: string; createdAt: string }>;
 }
 interface Feedback {
   _id: string;
@@ -82,6 +83,12 @@ function StatusPill({ status }: { status: "open" | "closed" }) {
   const t = useTranslations("adminSupport");
   const color = status === "open" ? "bg-blue-100 text-blue-800" : "bg-green-100 text-green-800";
   return <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${color}`}>{t(`status.${status}`)}</span>;
+}
+
+/** The user wrote after the last admin reply (or there is a follow-up and no reply yet). */
+function userWaiting(r: Pick<Ticket, "replies" | "followUps">) {
+  const last = (xs?: Array<{ createdAt: string }>) => (xs && xs.length ? Math.max(...xs.map((x) => new Date(x.createdAt).getTime())) : 0);
+  return last(r.followUps) > last(r.replies);
 }
 
 function Tickets({ locale }: { locale: Locale }) {
@@ -174,7 +181,12 @@ function Tickets({ locale }: { locale: Locale }) {
                   <td className="px-4 py-3 max-w-sm">
                     <div className="truncate" title={r.message}>{r.message}</div>
                   </td>
-                  <td className="px-4 py-3"><StatusPill status={r.status} /></td>
+                  <td className="px-4 py-3">
+                    <StatusPill status={r.status} />
+                    {r.status === "open" && userWaiting(r) && (
+                      <span className="ml-2 inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" data-testid="admin-ticket-user-replied">{t("userReplied")}</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <button onClick={() => setOpenId(openId === r._id ? null : r._id)} className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary">
                       {openId === r._id ? t("hide") : t("view")}
@@ -220,6 +232,19 @@ function Tickets({ locale }: { locale: Locale }) {
                   <ul className="space-y-2">
                     {ticket.replies!.map((r, i) => (
                       <li key={i} className="text-sm rounded-lg p-3 bg-secondary/10">
+                        <div className="text-xs text-primary/70 mb-1">{formatDateTime(r.createdAt, locale)}</div>
+                        <div className="whitespace-pre-wrap">{r.message}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {(ticket.followUps ?? []).length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-primary mb-2">{t("userFollowUps")}</h3>
+                  <ul className="space-y-2">
+                    {ticket.followUps!.map((r, i) => (
+                      <li key={i} className="text-sm rounded-lg p-3 bg-primary/5" data-testid="admin-ticket-followup">
                         <div className="text-xs text-primary/70 mb-1">{formatDateTime(r.createdAt, locale)}</div>
                         <div className="whitespace-pre-wrap">{r.message}</div>
                       </li>

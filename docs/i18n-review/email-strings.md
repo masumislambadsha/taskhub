@@ -10,7 +10,7 @@ The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 
 ## emails
 
-25 strings, 1566 characters of English.
+25 strings, 1575 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -38,4 +38,4 @@ The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 | `emails.withdrawal.ignore` | If you did not ask for this, do not click the link. The request is cancelled and your coins are returned if it is not confirmed within 24 hours. Consider changing your password. | আপনি এটি না চেয়ে থাকলে লিংকে ক্লিক করবেন না। ২৪ ঘণ্টার মধ্যে নিশ্চিত না হলে অনুরোধটি বাতিল হবে এবং আপনার কয়েন ফেরত যাবে। পাসওয়ার্ড বদলানোর কথা ভাবুন। |
 | `emails.supportReply.subject` | We replied to your TaskHub support request | আপনার TaskHub সাপোর্ট অনুরোধের উত্তর দেওয়া হয়েছে |
 | `emails.supportReply.title` | Support replied to your request | সাপোর্ট আপনার অনুরোধের উত্তর দিয়েছে |
-| `emails.supportReply.footer` | You can also read this reply on the Support page while signed in. Please do not reply to this email. | সাইন ইন করে সাপোর্ট পেজেও এই উত্তর দেখতে পারবেন। অনুগ্রহ করে এই ইমেইলের উত্তর দেবেন না। |
+| `emails.supportReply.footer` | You can read this reply and answer it on the Support page while signed in. Please do not reply to this email. | সাইন ইন করে সাপোর্ট পেজে এই উত্তর দেখতে ও তার জবাব দিতে পারবেন। অনুগ্রহ করে এই ইমেইলের উত্তর দেবেন না। |

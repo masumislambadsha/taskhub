@@ -232,6 +232,8 @@
     "INVALID_FLAG_STATUS": "Choose dismiss or confirm.",
     "SUPPORT_REPLY_INVALID": "Write a reply of 2 to 2000 characters.",
     "TICKET_CLOSED": "This ticket is closed. Reopen it before replying.",
+    "TICKET_CLOSED_FOR_USER": "This request is resolved. Open a new request if you still need help.",
+    "TICKET_FOLLOW_UP_LIMIT": "This request has reached its limit of messages. Open a new request.",
     "MFA_ALREADY_SET_UP": "Two-factor is already set up.",
     "MFA_LOCKED": "Too many wrong codes. Try again later.",
     "MFA_CODE_WRONG": "That code is not right.",
@@ -567,7 +569,7 @@
     "supportReply": {
       "subject": "We replied to your TaskHub support request",
       "title": "Support replied to your request",
-      "footer": "You can also read this reply on the Support page while signed in. Please do not reply to this email."
+      "footer": "You can read this reply and answer it on the Support page while signed in. Please do not reply to this email."
     }
   },
   "status": {
@@ -1546,7 +1548,26 @@
       "you": "Your message",
       "team": "Support replied",
       "noReplies": "No reply yet. We usually answer within 24 hours on business days.",
-      "loadError": "We could not load your requests."
+      "loadError": "We could not load your requests.",
+      "unread": "{count, plural, one {# new reply} other {# new replies}}",
+      "view": "Open conversation"
+    },
+    "ticket": {
+      "back": "Back to support",
+      "yourMessage": "Your message",
+      "you": "You",
+      "team": "Support",
+      "open": "Open",
+      "closed": "Resolved",
+      "loadError": "We could not load this request.",
+      "notFound": "This request was not found. It may belong to another account.",
+      "signIn": "Sign in to see your support requests.",
+      "replyLabel": "Write a reply",
+      "replyPlaceholder": "Add more details or answer support",
+      "send": "Send reply",
+      "sending": "Sending...",
+      "closedNote": "This request is resolved. Open a new request if you still need help.",
+      "limitNote": "This request has reached its limit of messages. Open a new request."
     }
   },
   "faqPage": {
@@ -2495,7 +2516,9 @@
     "colQuestion": "Question",
     "colAnswer": "Answer",
     "colHelpful": "Helpful",
-    "colBot": "Bot"
+    "colBot": "Bot",
+    "userFollowUps": "Messages from the user",
+    "userReplied": "User replied"
   },
   "adminAiSpend": {
     "title": "AI spend",

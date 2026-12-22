@@ -28,9 +28,28 @@ test("a support reply is emailed and shown on the user's Support page", async ({
   await w.page.reload();
   await expect(w.page.getByTestId("my-ticket-reply")).toContainText("We released it. It is in your account now.");
 
+  // The reply is unread until the user opens the conversation; opening it clears the marker.
+  await expect(w.page.getByTestId("my-ticket-unread")).toHaveText("1 new reply");
+  await w.page.getByTestId("my-ticket-open").click();
+  await expect(w.page).toHaveURL(new RegExp(`/support/tickets/${ticketId}$`));
+  await expect(w.page.getByTestId("ticket-support-reply")).toContainText("We released it. It is in your account now.");
+  await w.page.goto("/support");
+  await expect(w.page.getByTestId("my-ticket")).toBeVisible();
+  await expect(w.page.getByTestId("my-ticket-unread")).toHaveCount(0);
+
+  // The user answers on the ticket page; the admin sees the follow-up and the "User replied" marker.
+  await w.page.goto(`/support/tickets/${ticketId}`);
+  await w.page.getByLabel("Write a reply").fill("Thank you, I can see the coins now.");
+  await w.page.getByRole("button", { name: "Send reply" }).click();
+  await expect(w.page.getByTestId("ticket-follow-up")).toContainText("Thank you, I can see the coins now.");
+  const adminView = await a.page.request.get(`/api/v1/admin/support/tickets/${ticketId}`);
+  expect((await adminView.json()).ticket.followUps[0].message).toBe("Thank you, I can see the coins now.");
+  await a.page.goto("/admin/support");
+  await expect(a.page.getByTestId("admin-ticket-user-replied")).toBeVisible();
+
   // The same page in Bangla.
   await w.context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: process.env.E2E_BASE_URL ?? "http://localhost:3100" }]);
-  await w.page.reload();
+  await w.page.goto("/support");
   await expect(w.page.getByRole("heading", { name: "আপনার সাপোর্ট অনুরোধ" })).toBeVisible();
   await expect(w.page.getByText("সাপোর্টের উত্তর").first()).toBeVisible();
 

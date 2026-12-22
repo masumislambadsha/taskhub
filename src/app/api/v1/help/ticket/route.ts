@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import SupportTicket from "@/models/SupportTicket";
 import { apiError } from "@/lib/api-errors";
+import { ticketForUser } from "@/lib/support-tickets";
 
 const body = z.object({
   message: z.string().trim().min(5).max(2000),
@@ -31,14 +32,9 @@ async function handleGET() {
   if (!session) return apiError("UNAUTHORIZED", 401);
   await connectDB();
   const rows = await SupportTicket.find({ userId: session.user.id }, { conversation: 0 }).sort({ createdAt: -1, _id: -1 }).limit(20).lean();
-  const tickets = rows.map((t) => ({
-    id: String(t._id),
-    message: t.message,
-    status: t.status,
-    createdAt: t.createdAt,
-    replies: t.replies.map((r) => ({ message: r.message, createdAt: r.createdAt })),
-  }));
-  return NextResponse.json({ tickets }, { headers: { "Cache-Control": "private, no-store" } });
+  const tickets = rows.map(ticketForUser);
+  const unread = tickets.reduce((n, t) => n + t.unread, 0);
+  return NextResponse.json({ tickets, unread }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export const POST = withAuthGuard(handlePOST);

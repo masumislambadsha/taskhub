@@ -44,6 +44,8 @@ export const LIMITS = {
   csp_report: { points: 60, windowSec: 60, failMode: "open" },
   /** 5 support tickets per hour per user. */
   support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
+  /** 20 follow-up messages on support tickets per hour per user. */
+  support_follow_up: { points: 20, windowSec: 60 * 60, failMode: "closed" },
   /** 10 image uploads per minute per user. */
   upload: { points: 10, windowSec: 60, failMode: "open" },
   /** 60 navigator commands per hour per user (each is one small AI call, also counted in the daily AI budget). */
