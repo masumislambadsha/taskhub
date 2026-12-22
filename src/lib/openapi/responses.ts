@@ -323,7 +323,7 @@ export const RESPONSES: Record<string, ResponseSpec> = {
     description: "A draft, or a policy problem. Nothing is created. `draft` has the form fields.",
     schema: z.looseObject({ draft: z.looseObject({}).optional(), policyIssue: z.unknown().optional() }),
   },
-  "GET /api/v1/tasks/search": { schema: z.strictObject({ results: z.array(compactTask), embeddingModel: z.string() }) },
+  "GET /api/v1/tasks/search": { schema: z.strictObject({ results: z.array(compactTask), embeddingModel: z.string(), mode: z.enum(["semantic", "keywords"]).describe("`keywords` when no embeddings model is configured: the results are plain keyword matches.") }) },
   "GET /api/v1/tasks/recommended": { schema: z.strictObject({ source: z.enum(["newest", "profile"]).describe("`newest` when there is no history to learn from yet."), tasks: z.array(compactTask) }) },
   "POST /api/v1/tasks/reco-events": { schema: okBody },
   "GET /api/v1/tasks/bulk": { description: "The CSV template.", contentType: "text/csv", schema: z.string() },

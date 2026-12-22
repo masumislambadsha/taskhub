@@ -2,7 +2,8 @@ import { Types } from "mongoose";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
-import { getEmbedder, tokens, type Embedder } from "./embeddings";
+import { getEmbedder, HASH_MODEL, tokens, type Embedder } from "./embeddings";
+import { embedQuery } from "./query-cache";
 import { meanVector, reciprocalRankFusion, vectorSearch, type VectorFilter } from "./vector";
 
 const PROFILE_WINDOW_DAYS = 60;
@@ -28,17 +29,25 @@ async function keywordSearch(query: string, filter: VectorFilter, limit: number)
 }
 
 /**
+ * Smart search is only "smart" with a real embeddings model. With the local hashing embedder (no key; it matches shared
+ * words only) the search is plain keyword search, and says so, instead of presenting word overlap as meaning.
+ */
+export function searchMode(embedder: Embedder = getEmbedder()): "semantic" | "keywords" {
+  return embedder.model === HASH_MODEL ? "keywords" : "semantic";
+}
+
+/**
  * Hybrid search: keyword results and vector results merged by reciprocal rank
  * fusion. Keywords catch exact names; vectors catch meaning (with a real embedding
  * model; the local hashing one only catches shared words).
  */
-export async function hybridSearch(query: string, who: Searcher, opts: { limit?: number; embedder?: Embedder } = {}) {
+export async function hybridSearch(query: string, who: Searcher, opts: { limit?: number; embedder?: Embedder; keywordOnly?: boolean } = {}) {
   const limit = opts.limit ?? 20;
   const embedder = opts.embedder ?? getEmbedder();
   const filter: VectorFilter = { maxMinLevel: who.level, excludeBuyerId: who.userId };
   const [keyword, vector] = await Promise.all([
     keywordSearch(query, filter, limit * 2),
-    embedder.embed(query).then((v) => vectorSearch(v, embedder.model, filter, limit * 2)),
+    opts.keywordOnly ? Promise.resolve([]) : embedQuery(embedder, query).then((v) => vectorSearch(v, embedder.model, filter, limit * 2)),
   ]);
   const fused = reciprocalRankFusion([keyword, vector.map((v) => v.id)]).slice(0, limit);
   const tasks = await Task.find({ _id: { $in: fused.map((f) => f.id) } })

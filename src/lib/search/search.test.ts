@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import RecoEvent from "@/models/RecoEvent";
@@ -8,7 +8,9 @@ import Task from "@/models/Task";
 import User from "@/models/User";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
-import { hashEmbedder, tokens, voyageEmbedder } from "./embeddings";
+import { hashEmbedder, tokens, voyageEmbedder, type Embedder } from "./embeddings";
+import { QUERY_EMBEDDING_TTL_SECONDS, embedQuery, queryEmbeddingKey } from "./query-cache";
+import { setCacheClientForTests, type CacheClient } from "@/lib/response-cache";
 import { computeProfileVector, hitRateAtK, hybridSearch, recommend, refreshProfiles } from "./hybrid";
 import { backfillEmbeddings, cosine, embedTask, meanVector, reciprocalRankFusion, vectorSearch } from "./vector";
 
@@ -168,6 +170,69 @@ describe("search and recommendations", () => {
   });
 });
 
+/** A Redis stand-in that remembers the TTL each key was written with. */
+function fakeRedis() {
+  const data = new Map<string, string>();
+  const ttl = new Map<string, number>();
+  const client: CacheClient = {
+    async get(k) {
+      return data.get(k) ?? null;
+    },
+    async set(k, v, _mode, seconds) {
+      data.set(k, v);
+      ttl.set(k, seconds);
+      return "OK";
+    },
+  };
+  return { client, data, ttl };
+}
+function countingEmbedder(model = "fake-model"): Embedder & { calls: string[] } {
+  const calls: string[] = [];
+  return { model, dimensions: 3, calls, async embed(text) { calls.push(text); return [1, 0, 0]; } };
+}
+
+describe("query embedding cache", () => {
+  afterEach(() => setCacheClientForTests(undefined));
+
+  it("keeps a query's vector for 24 hours, so the same words (any case or spacing) embed once", async () => {
+    const redis = fakeRedis();
+    setCacheClientForTests(redis.client);
+    const e = countingEmbedder();
+    expect(await embedQuery(e, "Write product descriptions")).toEqual([1, 0, 0]);
+    expect(await embedQuery(e, "  write   PRODUCT descriptions ")).toEqual([1, 0, 0]);
+    expect(e.calls).toHaveLength(1);
+    expect(QUERY_EMBEDDING_TTL_SECONDS).toBe(86_400);
+    const key = queryEmbeddingKey(e.model, "write product descriptions");
+    expect([...redis.ttl.entries()]).toEqual([[`cache:${key}`, 86_400]]);
+    expect(key).not.toContain("product"); // the search text is not in the key
+    await embedQuery(e, "translate a page");
+    expect(e.calls).toHaveLength(2);
+    // Another model never reuses the vector.
+    await embedQuery(countingEmbedder("other-model"), "write product descriptions");
+    expect(redis.data.size).toBe(3);
+  });
+
+  it("does not cache a failed embedding, works without Redis, and leaves the free local embedder alone", async () => {
+    const redis = fakeRedis();
+    setCacheClientForTests(redis.client);
+    let fail = true;
+    const flaky: Embedder = { model: "flaky", dimensions: 3, async embed() { if (fail) throw new Error("down"); return [0, 1, 0]; } };
+    await expect(embedQuery(flaky, "hello there")).rejects.toThrow("down");
+    expect(redis.data.size).toBe(0);
+    fail = false;
+    expect(await embedQuery(flaky, "hello there")).toEqual([0, 1, 0]);
+    setCacheClientForTests(null); // no Redis configured
+    const e = countingEmbedder();
+    await embedQuery(e, "same words");
+    await embedQuery(e, "same words");
+    expect(e.calls).toHaveLength(2);
+    setCacheClientForTests(redis.client);
+    const before = redis.data.size;
+    await embedQuery(hashEmbedder, "free embedder");
+    expect(redis.data.size).toBe(before);
+  });
+});
+
 describe("routes", () => {
   it("search is for workers, needs a real query, and returns ranked results", async () => {
     const { make } = await seed();
@@ -180,8 +245,54 @@ describe("routes", () => {
     expect((await call("y")).status).toBe(400);
     const res = await call("youtube channel");
     expect(res.status).toBe(200);
-    expect((await res.json()).results.length).toBeGreaterThan(0);
+    const body = await res.json();
+    expect(body.results.length).toBeGreaterThan(0);
+    expect(body.mode).toBe("keywords"); // the default local setup has no embeddings key: plain keyword search, said so
     expect((await recoGet()).status).toBe(200);
+  });
+
+  it("smart search without embeddings is keyword search: it never calls an embeddings service and finds nothing for words that are not there", async () => {
+    const { make } = await seed();
+    await make("Translate a product page into Bangla", "Translation", "Natural Bangla please.");
+    const w = await worker();
+    authMock.mockResolvedValue({ user: { id: String(w._id), role: "worker" } });
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const call = (q: string) => searchGet(new NextRequest(`https://app.test/api/v1/tasks/search?q=${encodeURIComponent(q)}`));
+    const hit = await (await call("translate bangla")).json();
+    expect(hit.mode).toBe("keywords");
+    expect(hit.results.map((r: { title: string }) => r.title)).toEqual(["Translate a product page into Bangla"]);
+    expect((await (await call("zebra giraffe")).json()).results).toEqual([]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it("with an embeddings model configured, smart search embeds the query once for 24 hours and says it matched by meaning", async () => {
+    const { make } = await seed();
+    await make("Translate a product page into Bangla", "Translation", "Natural Bangla please.");
+    const w = await worker();
+    authMock.mockResolvedValue({ user: { id: String(w._id), role: "worker" } });
+    vi.stubEnv("VOYAGE_API_KEY", "test-key");
+    vi.stubEnv("EMBEDDING_MODEL", "voyage-test");
+    vi.stubEnv("EMBEDDING_DIMENSIONS", "4");
+    const redis = fakeRedis();
+    setCacheClientForTests(redis.client);
+    const fetchStub = vi.fn(async () => new Response(JSON.stringify({ data: [{ embedding: [1, 0, 0, 0] }] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchStub);
+    try {
+      const call = () => searchGet(new NextRequest("https://app.test/api/v1/tasks/search?q=translate%20bangla"));
+      const first = await (await call()).json();
+      const second = await (await call()).json();
+      expect(first.mode).toBe("semantic");
+      expect(first.embeddingModel).toBe("voyage-test");
+      expect(second.results).toEqual(first.results);
+      expect(first.results.length).toBeGreaterThan(0); // the keyword half still finds the task
+      expect(fetchStub).toHaveBeenCalledTimes(1); // the second search used the cached vector
+      expect(redis.data.size).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      setCacheClientForTests(undefined);
+    }
   });
 
   it("logs impressions and clicks for the two lists, validated", async () => {
