@@ -237,6 +237,67 @@ CHROME_PATH=... lighthouse http://localhost:3871/worker/dashboard --output=json 
 # on latest-run/trace.json and devtoolslog.json and print optimisticEstimate.nodeTimings
 ```
 
+## Fewer script bytes before the first paint (branch `perf/defer-scripts`)
+
+**Every number in this section: lab data, shared 4-vCPU sandbox VM (load average 2 to 3 during the runs, partly my own Lighthouse runs), Lighthouse 13.8.0 from npm, mobile preset with default simulated throttling, performance category only, local production builds of `origin/main` (`a318549`) and of this branch, built with a throwaway `NEXT_PUBLIC_SENTRY_DSN` (`http://k@127.0.0.1:9/1`, nothing listens there) so the Sentry SDK is really shipped, as it is with a DSN in production; same in-memory database and demo data (`scripts/measure-stack.ts`), variants served side by side from separate build directories, interleaved (base, A, B, C, then reversed on the next round), one run at a time, a new `x-real-ip` per run.** Lab data only.
+
+The previous section ended with "what would win the race is fewer script bytes before the first paint". These are the changes, each in its own build so that a step that did not help could be dropped:
+
+- **A: three lazy loads.** (1) The socket.io client (43 KB gzipped) is a dynamic import in `src/hooks/useSocket.ts`: it is fetched when the page has loaded and the browser is idle (at once on the chat page, which needs it; `getRealtimeSocket` is now async and `callStore.receive` gets the socket from the call overlay). (2) Sentry (about 45 KB gzipped of the first chunk): `src/instrumentation-client.ts` imports the SDK dynamically through `src/lib/sentry-lazy.ts`, which keeps uncaught errors and unhandled rejections with two small listeners until the SDK is there (idle after load, or at once at the first error), then sends them through it; `error.tsx` and `global-error.tsx` use `captureLazily`; `onRouterTransitionStart` is forwarded once the SDK has loaded. (3) framer-motion: `<LazyMotion features={domAnimation}>` in `Providers` with the `m` component instead of `motion` in the sidebar, navbar, dashboard shell, spinner and counters; the animation features are their own chunk. `animate`, `useInView`, `AnimatePresence` stay in the first chunks (the saving there is about 5 KB, not the 45 KB I hoped for).
+- **B: zod out of the first chunk.** `instrumentation-client.ts` set `z.config({ jitless: true })` through `import { z } from "zod"`, which put the whole schema library (31 KB gzipped) into every page. It now imports `config` from `zod/v4/core` (the same module instance, so the setting still applies; the CSP test for `securitypolicyviolation` stays the guard).
+- **C: i18n namespaces by route group.** `src/i18n/scopes.ts` lists the namespaces only one group uses (admin, public, buyer: 41 of the 78); the root layout sends the rest, and the layout of each group adds its own through `src/components/ScopedMessages.tsx` (a client provider that merges with the outer messages, same locale and time zone). `src/i18n/scopes.test.ts` fails if client code outside a scope's folders reads one of its namespaces, if a namespace is in two scopes or none, or if a group layout stops adding its scope. Worker pages and shared components keep everything they use in the root.
+
+### What changed in bytes (gzipped, from the HTML of the page signed in as the demo worker)
+
+| | scripts in the HTML | document |
+|---|---|---|
+| `/worker/dashboard` base | 471 KB (25 files) | 50.4 KB |
+| A | 382 KB | 50.4 KB |
+| B | 356 KB | 50.4 KB |
+| C | about 356 KB | 31.4 KB (buyer dashboard 47.2 to 31.2 KB, `/` 60.5 to 52.5 KB) |
+
+### Results (10 interleaved runs per variant for B and C; A and its twin of base: 8; worker dashboard signed in, landing signed out)
+
+| Page | Variant | Performance (median, range) | LCP simulated (median, range) | Runs with LCP over 3 s | TBT (median) |
+|---|---|---|---|---|---|
+| `/worker/dashboard` | base | 70 (63 to 93) | 5.48 s (1.40 to 5.53) | 7 of 9 | 418 ms |
+| | B (A + zod) | 74 (63 to 93) | 4.54 s (0.98 to 5.02) | 6 of 10 | 454 ms |
+| | C (B + messages) | 77 (64 to 91) | 4.42 s (0.83 to 4.76) | 7 of 10 | 451 ms |
+| `/` | base | 78 (54 to 84) | 1.40 s (1.03 to 6.02) | 4 of 10 | 921 ms |
+| | B | 78 (66 to 81) | 1.26 s (1.03 to 5.79) | 2 of 10 | 875 ms |
+| | C | 72 (59 to 86) | 3.05 s (1.05 to 5.71) | 5 of 10 | 842 ms |
+
+The two modes separately (all runs of the A, B, C series pooled with the base runs of the same series):
+
+| Page | Variant | slow mode (runs, median, range) | fast mode (runs, median, range) |
+|---|---|---|---|
+| `/worker/dashboard` | base | 13, 5.48 s (5.38 to 5.55) | 4, 1.41 s (1.40 to 1.42) |
+| | A | 5, 4.60 s (4.45 to 5.04) | 3, 1.04 s (1.02 to 1.41) |
+| | B | 12, 4.67 s (4.45 to 5.02) | 6, 1.01 s (0.98 to 1.41) |
+| | C | 7, 4.44 s (4.41 to 4.76) | 3, 0.87 s (0.83 to 1.26) |
+| `/` | base | 5, 5.75 s (5.73 to 6.02) | 13, 1.40 s (1.03 to 1.43) |
+| | A | 2, 4.88 s (4.77 to 4.98) | 6, 1.11 s (1.03 to 1.44) |
+| | B | 4, 5.27 s (4.69 to 5.83) | 14, 1.13 s (1.01 to 1.41) |
+| | C | 5, 4.76 s (4.69 to 5.71) | 5, 1.41 s (1.05 to 1.41) |
+
+Read with care:
+
+- **What is real:** 115 KB less script (and 19 KB less document on the worker dashboard) before the first paint, and in the slow mode the simulated LCP of the dashboard is about 1 s shorter (5.48 to 4.44 s) and the landing page's about 1 s shorter (5.75 to 4.76 s), as bytes in the simulated download predict. The fast mode is about 0.4 s shorter on the dashboard (1.41 to 0.87 s, with 3 to 6 runs per cell).
+- **What is not:** the race is still not won. The share of runs in the slow mode did not fall on the dashboard (7 of 9 before, 7 of 10 after); on the landing page it went 4 of 10, 2 of 10, 5 of 10 for base, B and C, which is the noise of a bimodal measure with 10 runs, not a trend in either direction (the landing medians, 1.40 / 1.26 / 3.05 s, mostly say which mode the middle run fell in). The score of the dashboard moved from a median of 70 to 77, not to the 90s. TBT did not improve (the idle loading of Sentry and the socket client runs inside the measured window; ranges overlap).
+- Sentry's pageload transaction now starts when the SDK has loaded (idle after `load`), not at the top of the page: errors are still caught from the first moment (the kept ones are sent once it loads), but pageload timings in Sentry are less exact than before. That is the trade for the 45 KB; tell me if it is not wanted and drop `src/lib/sentry-lazy.ts`.
+- With no DSN configured at build time the old build already shipped the SDK in the first chunk (the static import in `error.tsx`); the new build does not ship it at all in that case.
+
+### Commands
+
+```
+# worktree of origin/main with `npm ci` (and `npm ci --prefix server`); NEXT_PUBLIC_SENTRY_DSN=http://k@127.0.0.1:9/1 for every build
+MEASURE_WEB_PORT=3871 MEASURE_SOCKET_PORT=3872 MEASURE_OUT=out/stack.json npx tsx scripts/measure-stack.ts   # base, builds and serves
+# the branch: the same environment as the stack (MONGODB_URI etc.), a local, uncommitted `distDir: process.env.DIST_DIR` in next.config.ts,
+# DIST_DIR=.next-B next build; DIST_DIR=.next-B next start -p 3874 (one build directory per variant)
+# per run, alternating the variants: lighthouse http://localhost:<port><page> --output=json --quiet --only-categories=performance \
+#   --chrome-flags='--headless --no-sandbox' --extra-headers=headers.json     # Cookie from out/stack.json, x-real-ip per run
+```
+
 ## PWA and installability
 
 Lighthouse 12 and later removed the PWA category, and Lighthouse 13.8.0 has no installability audit (the only audits matching "manifest", "install" or "service worker" are `meta-viewport` and `viewport-insight`). So the installability check is Chromium's own: `npx tsx scripts/pwa-check.ts http://localhost:3600` (new) asks Chromium over the DevTools Protocol for `Page.getInstallabilityErrors` and `Page.getAppManifest`, checks that the service worker takes control, and fetches every manifest icon. It uses a persistent browser profile, because a normal Playwright context is incognito and Chromium then reports the error `in-incognito`. Result on the local production build (HTTP on `localhost`, which counts as a secure context):

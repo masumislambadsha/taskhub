@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useMotionValue, useTransform, animate, motion } from "framer-motion";
+import { useMotionValue, useTransform, animate, m } from "framer-motion";
 import { useInView } from "framer-motion";
 
 const STATS = [
@@ -39,9 +39,9 @@ function CountUp({
   }, [inView, count, end]);
 
   return (
-    <motion.span ref={ref} className="tabular-nums">
+    <m.span ref={ref} className="tabular-nums">
       {rounded}
-    </motion.span>
+    </m.span>
   );
 }
 

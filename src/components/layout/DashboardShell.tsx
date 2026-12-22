@@ -12,7 +12,7 @@ import HamburgerIcon from "@/components/ui/HamburgerIcon";
 import DarkThemeToggle from "@/components/DarkThemeToggle";
 import { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { roleLabel } from "@/lib/roles";
 import Badge from "@/components/ui/Badge";
 
@@ -94,14 +94,14 @@ export default function DashboardShell({
               <AnimatePresence>
                 {profileOpen && (
                   <>
-                    <motion.div
+                    <m.div
                       className="fixed inset-0 z-30"
                       onClick={() => setProfileOpen(false)}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                     />
-                    <motion.div
+                    <m.div
                       className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-primary/5 py-2 z-40"
                       initial={{ opacity: 0, y: -6, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -149,7 +149,7 @@ export default function DashboardShell({
                         <MdLogout className="text-lg" />
                         Sign out
                       </button>
-                    </motion.div>
+                    </m.div>
                   </>
                 )}
               </AnimatePresence>

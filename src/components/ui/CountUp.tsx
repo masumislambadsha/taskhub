@@ -7,7 +7,7 @@ import {
   useMotionValue,
   useTransform,
   animate,
-  motion,
+  m,
   useInView,
 } from "framer-motion";
 
@@ -51,8 +51,8 @@ export default function CountUp({
   }, [inView, value, count, duration]);
 
   return (
-    <motion.span ref={ref} className={className}>
+    <m.span ref={ref} className={className}>
       {rounded}
-    </motion.span>
+    </m.span>
   );
 }

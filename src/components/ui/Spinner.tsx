@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 type SpinnerVariant = "dna" | "coin" | "task" | "earnings" | "hub";
 type SpinnerSize = "sm" | "md" | "lg" | "xl";
@@ -38,7 +38,7 @@ function DNASpinner({ size }: { size: number }) {
             className="absolute w-full flex justify-between items-center"
             style={{ top: `${progress * 85}%` }}
           >
-            <motion.span
+            <m.span
               className="rounded-full"
               style={{
                 width: nodeSize,
@@ -58,7 +58,7 @@ function DNASpinner({ size }: { size: number }) {
                 delay,
               }}
             />
-            <motion.span
+            <m.span
               className="flex-1 mx-1"
               style={{
                 height: 1.5,
@@ -72,7 +72,7 @@ function DNASpinner({ size }: { size: number }) {
                 delay,
               }}
             />
-            <motion.span
+            <m.span
               className="rounded-full"
               style={{
                 width: nodeSize,
@@ -109,7 +109,7 @@ function CoinSpinner({ size }: { size: number }) {
       style={{ width: size, height: size, perspective: size * 4 }}
       className="flex items-center justify-center"
     >
-      <motion.div
+      <m.div
         style={{
           width: r * 2,
           height: r * 2,
@@ -172,9 +172,9 @@ function CoinSpinner({ size }: { size: number }) {
             HUB
           </span>
         </div>
-      </motion.div>
+      </m.div>
       
-      <motion.div
+      <m.div
         style={{
           position: "absolute",
           bottom: size * 0.04,
@@ -203,7 +203,7 @@ function TaskSpinner({ size }: { size: number }) {
       className="relative flex flex-col justify-center gap-0"
     >
       {Array.from({ length: items }).map((_, i) => (
-        <motion.div
+        <m.div
           key={i}
           className="flex items-center gap-2"
           style={{ height: rowH }}
@@ -217,7 +217,7 @@ function TaskSpinner({ size }: { size: number }) {
           }}
         >
           
-          <motion.div
+          <m.div
             style={{
               width: checkSize,
               height: checkSize,
@@ -238,12 +238,12 @@ function TaskSpinner({ size }: { size: number }) {
             }}
           >
             
-            <motion.svg
+            <m.svg
               viewBox="0 0 12 12"
               style={{ position: "absolute", inset: 2 }}
               initial={{ pathLength: 0 }}
             >
-              <motion.path
+              <m.path
                 d="M2 6 L5 9 L10 3"
                 fill="none"
                 stroke={BG}
@@ -258,8 +258,8 @@ function TaskSpinner({ size }: { size: number }) {
                   ease: "easeInOut",
                 }}
               />
-            </motion.svg>
-          </motion.div>
+            </m.svg>
+          </m.div>
           
           <div
             style={{
@@ -270,7 +270,7 @@ function TaskSpinner({ size }: { size: number }) {
               overflow: "hidden",
             }}
           >
-            <motion.div
+            <m.div
               style={{
                 height: "100%",
                 background: S,
@@ -288,7 +288,7 @@ function TaskSpinner({ size }: { size: number }) {
               }}
             />
           </div>
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );
@@ -311,7 +311,7 @@ function EarningsSpinner({ size }: { size: number }) {
       {Array.from({ length: coinCount }).map((_, i) => {
         const xOffset = (i / (coinCount - 1) - 0.5) * walletW * 0.7;
         return (
-          <motion.div
+          <m.div
             key={i}
             style={{
               position: "absolute",
@@ -343,7 +343,7 @@ function EarningsSpinner({ size }: { size: number }) {
             }}
           >
             ¢
-          </motion.div>
+          </m.div>
         );
       })}
 
@@ -398,7 +398,7 @@ function EarningsSpinner({ size }: { size: number }) {
           />
         </div>
         
-        <motion.div
+        <m.div
           style={{
             position: "absolute",
             bottom: 0,
@@ -455,7 +455,7 @@ function HubSpinner({ size }: { size: number }) {
           strokeDasharray="4 6"
         />
         
-        <motion.circle
+        <m.circle
           cx={cx}
           cy={cy}
           r={r}
@@ -471,7 +471,7 @@ function HubSpinner({ size }: { size: number }) {
       </svg>
 
       
-      <motion.div
+      <m.div
         style={{
           position: "absolute",
           width: nodeR * 0.55,
@@ -500,7 +500,7 @@ function HubSpinner({ size }: { size: number }) {
         const x = cx + r * Math.cos(toRad(n.angle));
         const y = cy + r * Math.sin(toRad(n.angle));
         return (
-          <motion.div
+          <m.div
             key={i}
             style={{
               position: "absolute",
@@ -528,12 +528,12 @@ function HubSpinner({ size }: { size: number }) {
             }}
           >
             {n.label}
-          </motion.div>
+          </m.div>
         );
       })}
 
       
-      <motion.div
+      <m.div
         style={{
           position: "absolute",
           width: nodeR * 1.1,
@@ -574,14 +574,14 @@ export default function Spinner({
     >
       {map[variant]}
       {label && (
-        <motion.p
+        <m.p
           className="text-xs font-semibold tracking-[0.2em] uppercase"
           style={{ color: S }}
           animate={{ opacity: [0.4, 1, 0.4] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
         >
           {label}
-        </motion.p>
+        </m.p>
       )}
     </div>
   );
