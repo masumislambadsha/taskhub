@@ -1067,6 +1067,8 @@ Set `numDimensions` to your embedding model's actual size.
 
 **A separate nightly test:** a real Stripe test-mode payment, with `stripe listen` forwarding webhooks.
 
+**Status: worker approval through the admin page is now tested** (`e2e/admin-worker-approval.spec.ts`): an admin (two-factor enrolled, step-up made stale so the prompt appears) opens the pending application in `/admin/worker-applications`, approves it, and the spec checks the stored decision, the audit entry, the worker's notice, that the worker's submission is refused before and accepted after, and that a second decision gets 409. Honest limit: the application is put in the `pending` state directly in the database, because the form and document upload steps are not driven by this spec. The other specs still use the `approveWorker` database shortcut for speed.
+
 **Good practice**
 - Save each role's login as `storageState` in a setup project.
 - Use web-first assertions (`await expect(locator).toHaveText(...)`) and never fixed sleeps.
@@ -1373,7 +1375,6 @@ Written 22 December 2026 after a sweep of this file and a grep of the repo for T
 | Item | Why it was not reached in the 22 December run |
 |---|---|
 | OpenTelemetry traces across web, worker and MongoDB with the trace ID in logs and Sentry (2.7) | Large; needs its own pull request and a local collector to verify |
-| Approving a worker through the admin page in the e2e suite (4.3) | Small; the approval is still done in the database in the specs |
 | 24-hour Redis cache of popular query embeddings, and a "smart search" box in the worker task list (4.1) | Medium |
 | Bundle-size work for the mobile LCP race in `docs/lighthouse.md` (socket client, framer-motion, messages sent to every page) | Needs interleaved Lighthouse runs; only a measured win should be kept, and none was measured |
 | The weekly leaderboard prizes (5.4) | Medium |
