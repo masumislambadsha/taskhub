@@ -65,7 +65,8 @@ export async function savePrizeSettings(args: { settings: PrizeSettings | null; 
   const ok = await inLedgerTransaction(async (session) => {
     const current = await AppSetting.findById(KEY, null, { session }).lean();
     if ((current?.version ?? 0) !== args.expectedVersion) return false;
-    const before = current ? pick(current.value, AUDITED) : pick(defaultPrizes() as unknown as Record<string, unknown>, AUDITED);
+    const savedNow = current ? prizeSchema.safeParse(current.value) : null;
+    const before = pick((savedNow?.success ? savedNow.data : defaultPrizes()) as unknown as Record<string, unknown>, AUDITED);
     if (args.settings) {
       await AppSetting.updateOne(
         { _id: KEY },
@@ -73,7 +74,8 @@ export async function savePrizeSettings(args: { settings: PrizeSettings | null; 
         { upsert: true, session },
       );
     } else {
-      await AppSetting.deleteOne({ _id: KEY }, { session });
+      // Not deleted, so the version never goes back (see `saveEconomySettings`): an empty value means the defaults.
+      await AppSetting.updateOne({ _id: KEY }, { $set: { value: {}, updatedBy: new Types.ObjectId(args.audit.actorId), updatedAt: new Date() }, $inc: { version: 1 } }, { upsert: true, session });
     }
     await recordAudit(
       args.audit,

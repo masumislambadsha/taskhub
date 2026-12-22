@@ -1,5 +1,6 @@
 import { SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import { tracingActive } from "./index";
+import { safeErrorLabel } from "./error-label";
 
 interface RedisLike {
   sendCommand: (command: { name: string }, ...rest: unknown[]) => unknown;
@@ -27,7 +28,7 @@ export function traceRedis<T extends object>(client: T): T {
     try {
       result = original(command, ...rest);
     } catch (err) {
-      span.setStatus({ code: SpanStatusCode.ERROR, message: err instanceof Error ? err.message.slice(0, 200) : "error" });
+      span.setStatus({ code: SpanStatusCode.ERROR, message: safeErrorLabel(err) });
       span.end();
       throw err;
     }
@@ -35,7 +36,7 @@ export function traceRedis<T extends object>(client: T): T {
       (result as Promise<unknown>).then(
         () => span.end(),
         (err: unknown) => {
-          span.setStatus({ code: SpanStatusCode.ERROR, message: err instanceof Error ? err.message.slice(0, 200) : "error" });
+          span.setStatus({ code: SpanStatusCode.ERROR, message: safeErrorLabel(err) });
           span.end();
         },
       );

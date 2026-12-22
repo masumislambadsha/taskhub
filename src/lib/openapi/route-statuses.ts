@@ -39,7 +39,7 @@ export const ROUTE_STATUSES: Readonly<Record<string, readonly number[]>> = {
   "GET /api/v1/tasks": [],
   "GET /api/v1/tasks/bulk": [503],
   "GET /api/v1/tasks/recommended": [401, 503],
-  "GET /api/v1/tasks/search": [400, 401, 503],
+  "GET /api/v1/tasks/search": [400, 401, 429, 503],
   "GET /api/v1/tasks/{id}": [404, 503],
   "GET /api/v1/user/badges": [401, 404, 503],
   "GET /api/v1/user/earning-limits": [401, 503],

@@ -1,6 +1,7 @@
 import { context, propagation, ROOT_CONTEXT, SpanKind as OtelSpanKind, trace, type Context, type Span as OtelSpan } from "@opentelemetry/api";
 import type { Telemetry } from "bullmq";
 import { tracingActive } from "./index";
+import { safeErrorLabel } from "./error-label";
 
 /**
  * The `telemetry` option of a BullMQ `Queue` or `Worker`. BullMQ then makes a span for adding a job and for
@@ -18,7 +19,8 @@ export function bullmqTelemetry(): Telemetry | undefined {
       for (const [k, v] of Object.entries(attrs)) if (v !== undefined) span.setAttribute(k, v as never);
     },
     addEvent: (name: string, attrs?: Record<string, unknown>) => void span.addEvent(name, attrs as never),
-    recordException: (e: unknown) => void span.recordException(typeof e === "string" ? e : (e as Error)),
+    // The class and code only: a job error's message can quote the data the job was working on.
+    recordException: (e: unknown) => void span.recordException({ name: safeErrorLabel(e), message: "" }),
     end: () => span.end(),
   });
   return {

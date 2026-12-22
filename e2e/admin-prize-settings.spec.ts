@@ -18,7 +18,7 @@ test("an admin turns the weekly prizes on, with a reason, and back to the defaul
   await a.page.getByTestId("prize-reason").fill("Trying a bad list");
   await a.page.getByTestId("prize-save").click();
   await expect(a.page.getByTestId("error-prize-prizes")).toBeVisible();
-  expect(await (await db()).collection("app_settings").countDocuments({})).toBe(0);
+  expect(await (await db()).collection("app_settings").countDocuments({ value: { $ne: {} } })).toBe(0); // a reset keeps the document (empty) so the version never goes back
 
   // A good change, asking for a code because the step-up is stale.
   await a.page.getByTestId("prize-list").fill("40, 25");
@@ -47,7 +47,7 @@ test("an admin turns the weekly prizes on, with a reason, and back to the defaul
   await a.page.getByTestId("prize-reset").click();
   await expect(a.page.getByText("Prize settings reset to the defaults")).toBeVisible();
   await expect(a.page.getByTestId("prize-state")).toContainText("Prizes are off");
-  expect(await (await db()).collection("app_settings").countDocuments({})).toBe(0);
+  expect(await (await db()).collection("app_settings").countDocuments({ value: { $ne: {} } })).toBe(0); // a reset keeps the document (empty) so the version never goes back
   expect(JSON.stringify(await (await a.page.request.get("/api/v1/admin/audit?action=settings.weeklyPrizes.reset")).json())).toContain("Pausing the prizes");
   await a.context.close();
 });

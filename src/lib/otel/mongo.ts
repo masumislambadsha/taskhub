@@ -1,5 +1,6 @@
 import { SpanKind, SpanStatusCode, trace, type Span } from "@opentelemetry/api";
 import { tracingActive } from "./index";
+import { safeErrorLabel } from "./error-label";
 
 /** The driver's own housekeeping: not worth a span each. */
 const IGNORED = new Set(["hello", "ismaster", "isMaster", "ping", "saslStart", "saslContinue", "endSessions", "buildInfo", "getnonce"]);
@@ -63,8 +64,8 @@ export function attachMongoTracing(client: Monitorable): void {
     const span = open.get(e.requestId);
     if (!span) return;
     open.delete(e.requestId);
-    const message = e.failure instanceof Error ? e.failure.message : "command failed";
-    span.setStatus({ code: SpanStatusCode.ERROR, message: message.slice(0, 200) });
+    // Never the driver's message: a duplicate-key error quotes the value (an e-mail address, a token hash).
+    span.setStatus({ code: SpanStatusCode.ERROR, message: safeErrorLabel(e.failure) });
     span.end();
   });
 }

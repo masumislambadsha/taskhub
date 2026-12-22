@@ -18,8 +18,8 @@ Set the same variables on the web and worker containers (`compose.prod.yml`). Th
 ## What you get
 
 - **HTTP routes:** Next.js makes the request spans itself (route, method, status) once a tracer provider is registered, so every page and API route appears. We register the provider from Next's instrumentation hook (`src/instrumentation.ts`, before Sentry's config is loaded).
-- **MongoDB:** one span per command (`find taskhub.tasks`, `update taskhub.users`), from the driver's command monitoring events. The connection is opened with `monitorCommands: true` only when tracing is on. Only the command, database and collection name are recorded, never a filter or a document. Driver housekeeping (`hello`, `ping`, auth) is skipped.
-- **Redis:** one span per ioredis command (`redis GET`), command name only, never keys or values. It covers the rate limiter, the response cache, the realtime emitter, the queue producer and the worker's connection (the health check's short-lived connection is left out).
+- **MongoDB:** one span per command (`find taskhub.tasks`, `update taskhub.users`), from the driver's command monitoring events. The connection is opened with `monitorCommands: true` only when tracing is on. Only the command, database and collection name are recorded, never a filter or a document. A failed command records the error's class and code (`MongoServerError DuplicateKey`), never its message: the driver's message quotes the duplicated value, such as an e-mail address. Driver housekeeping (`hello`, `ping`, auth) is skipped.
+- **Redis:** one span per ioredis command (`redis GET`), command name only, never keys or values (a failure records the error class and Redis's error code, not its message). It covers the rate limiter, the response cache, the realtime emitter, the queue producer and the worker's connection (the health check's short-lived connection is left out).
 - **BullMQ:** adding a job and processing it are spans (BullMQ's own `telemetry` option), and the trace context travels inside the job, so the worker's span is a child of the request that queued it.
 
 ## How little it costs
