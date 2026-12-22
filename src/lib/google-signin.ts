@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { createUserWithBonus, isDuplicateKeyError } from "@/lib/ledger/flows/users";
 import { WORKER_INITIAL_COINS } from "@/lib/constants";
+import { markEmailProven } from "@/lib/email-verification";
 
 /**
  * Runs after Google has vouched for an address: creates the account the first time, and closes a pre-registration
@@ -23,6 +24,7 @@ export async function ensureGoogleUser(user: { email?: string | null; name?: str
           photoUrl: user.image ?? undefined,
           role: "worker",
           emailProvedAt: new Date(),
+          emailVerifiedAt: new Date(),
         },
         bonus: WORKER_INITIAL_COINS,
       });
@@ -32,10 +34,13 @@ export async function ensureGoogleUser(user: { email?: string | null; name?: str
     }
     return;
   }
-  if (existing.emailProvedAt) return;
-  const now = new Date();
-  await User.updateOne(
-    { _id: existing._id, emailProvedAt: { $exists: false } },
-    { $set: { emailProvedAt: now, tokensInvalidBefore: now }, $unset: { passwordHash: "" } },
-  );
+  if (!existing.emailProvedAt) {
+    const now = new Date();
+    await User.updateOne(
+      { _id: existing._id, emailProvedAt: { $exists: false } },
+      { $set: { emailProvedAt: now, tokensInvalidBefore: now }, $unset: { passwordHash: "" } },
+    );
+  }
+  // Google proved the address, so a password sign-up that was waiting for its link is verified now (and gets its bonus).
+  if (!existing.emailVerifiedAt && existing.emailVerificationRequired) await markEmailProven(String(existing._id));
 }

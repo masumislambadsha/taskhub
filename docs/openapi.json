@@ -897,7 +897,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -1806,7 +1806,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -1848,6 +1848,164 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/email-verification": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Whether the signed-in account has confirmed its email address",
+        "description": "Signed-in user (session cookie, or bearer token for the mobile app).",
+        "operationId": "getV1AuthEmail-verification",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verified": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "verified"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Send the signed-in account a new verification link",
+        "description": "Signed-in user (session cookie, or bearer token for the mobile app). The previous link stops working. 3 per hour per account.",
+        "operationId": "postV1AuthEmail-verification",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is already confirmed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": true
+                        }
+                      ],
+                      "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
+                    },
+                    "code": {
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "description": "The error answer of the website's routes."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5812,7 +5970,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -6688,7 +6846,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -8736,7 +8894,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -9247,7 +9405,7 @@
                       "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
                     },
                     "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
                       "type": "string"
                     }
                   },
@@ -10292,7 +10450,7 @@
           "Account"
         ],
         "summary": "Create an account",
-        "description": "No sign-in needed. Limited per IP and device. A second account for the same inbox (Gmail dots and +tags) is refused with 409.",
+        "description": "No sign-in needed. Limited per IP and device. The answer is 201 whether or not the address (or the same Gmail inbox, ignoring dots and +tags) already has an account, so it cannot be used to find out who is registered; the owner of a taken address gets an email instead. A new account is sent a verification link and gets its sign-up coins only when it is confirmed.",
         "operationId": "postV1AuthRegister",
         "requestBody": {
           "required": true,
@@ -10356,7 +10514,7 @@
         "security": [],
         "responses": {
           "201": {
-            "description": "The account was made.",
+            "description": "Always this answer for a valid request, whether the account was made or the address was already registered (its owner is told by email).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10365,10 +10523,15 @@
                     "ok": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "verificationRequired": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
-                    "ok"
+                    "ok",
+                    "verificationRequired"
                   ],
                   "additionalProperties": false
                 }
@@ -10381,40 +10544,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The email (or the same Gmail inbox) already has an account.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": true
-                        }
-                      ],
-                      "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
-                    },
-                    "code": {
-                      "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error"
-                  ],
-                  "additionalProperties": true,
-                  "description": "The error answer of the website's routes."
                 }
               }
             }
@@ -10486,6 +10615,104 @@
                 "required": [
                   "token",
                   "password"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Confirm an email address with the emailed token",
+        "description": "No sign-in needed. A token works once and expires after 24 hours. Confirming posts the sign-up coins. 600 attempts per IP per hour.",
+        "operationId": "postV1AuthVerify-email",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
                 ]
               }
             }
@@ -13033,6 +13260,16 @@
               }
             }
           },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
             "content": {
@@ -15361,7 +15598,7 @@
             "description": "A message or code, or the field errors (`formErrors`, `fieldErrors`) of a validation failure."
           },
           "code": {
-            "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_TAKEN, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
+            "description": "A stable machine code (the list is `ERROR_CODES` in src/lib/error-codes.ts), for example EMAIL_NOT_VERIFIED, DEVICE_NOT_ALLOWED, DAILY_CAP, TOO_FAST. `params` may carry values for a placeholder in the translated text.",
             "type": "string"
           }
         },

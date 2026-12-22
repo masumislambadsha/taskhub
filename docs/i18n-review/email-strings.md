@@ -2,15 +2,15 @@
 
 The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 
-15 strings, 0 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+25 strings, 0 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
-- [emails](#emails) — 15 strings
+- [emails](#emails) — 25 strings
 
 ## emails
 
-15 strings, 884 characters of English.
+25 strings, 1566 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -20,6 +20,16 @@ The `emails.*` keys. See [README](README.md) for how to review and send fixes.
 | `emails.reset.body` | We received a request to reset your TaskHub password. Click the button below to choose a new one. This link will expire in 1 hour. | আপনার টাস্কহাব পাসওয়ার্ড রিসেটের একটি অনুরোধ পেয়েছি। নতুন পাসওয়ার্ড বেছে নিতে নিচের বোতামে ক্লিক করুন। লিংকটি ১ ঘণ্টা পর্যন্ত কাজ করবে। |
 | `emails.reset.button` | Reset Password | পাসওয়ার্ড রিসেট করুন |
 | `emails.reset.ignore` | If you didn't request this, you can safely ignore this email. Your password won't change until you click the link above. | আপনি এটি না চেয়ে থাকলে এই ইমেইল নির্দ্বিধায় উপেক্ষা করুন। উপরের লিংকে ক্লিক না করা পর্যন্ত আপনার পাসওয়ার্ড বদলাবে না। |
+| `emails.verify.subject` | Confirm your TaskHub email address | আপনার টাস্কহাব ইমেইল ঠিকানা নিশ্চিত করুন |
+| `emails.verify.title` | Confirm your email | আপনার ইমেইল নিশ্চিত করুন |
+| `emails.verify.body` | Welcome to TaskHub. Confirm that this address is yours to start earning, withdraw and top up, and to receive your starter coins. This link works once and expires in 24 hours. | টাস্কহাবে স্বাগতম। ঠিকানাটি যে আপনার তা নিশ্চিত করুন, তাহলে আপনি আয় করতে, উত্তোলন করতে ও কয়েন কিনতে পারবেন এবং শুরুর কয়েন পাবেন। লিংকটি একবারই কাজ করবে এবং ২৪ ঘণ্টা পর মেয়াদ শেষ হবে। |
+| `emails.verify.button` | Confirm email | ইমেইল নিশ্চিত করুন |
+| `emails.verify.ignore` | If you did not create a TaskHub account, you can ignore this email and nothing will happen. | আপনি টাস্কহাবে অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন, কিছুই হবে না। |
+| `emails.alreadyRegistered.subject` | Someone tried to sign up to TaskHub with your email | কেউ আপনার ইমেইল দিয়ে টাস্কহাবে সাইন আপ করার চেষ্টা করেছে |
+| `emails.alreadyRegistered.title` | You already have an account | আপনার আগে থেকেই একটি অ্যাকাউন্ট আছে |
+| `emails.alreadyRegistered.body` | Someone just tried to create a TaskHub account with this email address, but it already belongs to an account. If that was you, sign in instead, or reset your password if you forgot it. | কেউ এইমাত্র এই ইমেইল ঠিকানা দিয়ে টাস্কহাবে অ্যাকাউন্ট খোলার চেষ্টা করেছে, কিন্তু ঠিকানাটি আগে থেকেই একটি অ্যাকাউন্টের। আপনি নিজে করে থাকলে সাইন ইন করুন, পাসওয়ার্ড ভুলে গেলে রিসেট করুন। |
+| `emails.alreadyRegistered.button` | Sign in | সাইন ইন |
+| `emails.alreadyRegistered.ignore` | If it was not you, no action is needed. Your account and password have not changed. | আপনি না করে থাকলে কিছু করতে হবে না। আপনার অ্যাকাউন্ট ও পাসওয়ার্ড বদলায়নি। |
 | `emails.withdrawal.subject` | Confirm your TaskHub withdrawal | আপনার টাস্কহাব উত্তোলন নিশ্চিত করুন |
 | `emails.withdrawal.title` | Confirm your withdrawal | আপনার উত্তোলন নিশ্চিত করুন |
 | `emails.withdrawal.coins` | {coins} coins | {coins} কয়েন |

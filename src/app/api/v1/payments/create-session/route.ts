@@ -9,12 +9,16 @@ import { initSSLCommerz } from "@/lib/sslcommerz";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { apiError } from "@/lib/api-errors";
+import { requireVerifiedEmail } from "@/lib/email-verification";
 
 export const POST = withRequestLogging("/api/v1/payments/create-session", async function POST(req: NextRequest) {
   const session = await auth();
   if (!session || session.user.role !== "buyer") {
     return apiError("UNAUTHORIZED", 401);
   }
+  await connectDB();
+  const unverified = await requireVerifiedEmail(session.user.id);
+  if (unverified) return unverified;
 
   return withIdempotency(req, session.user.id, async () => {
     const { packageId, gateway } = await req.json();

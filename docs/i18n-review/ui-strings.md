@@ -2,19 +2,19 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-1983 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+1997 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
+- [errors](#errors) — 93 strings
 - [landing](#landing) — 84 strings
-- [errors](#errors) — 90 strings
 - [support](#support) — 65 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
+- [auth](#auth) — 83 strings, 1 ⚠
 - [notifications](#notifications) — 23 strings
 - [newTask](#newtask) — 66 strings
-- [auth](#auth) — 76 strings, 1 ⚠
 - [contact](#contact) — 36 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
 - [dashboard](#dashboard) — 57 strings
@@ -51,6 +51,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerTask](#buyertask) — 20 strings
 - [withdrawalActions](#withdrawalactions) — 11 strings
 - [editTask](#edittask) — 17 strings
+- [emailBanner](#emailbanner) — 4 strings
 - [validation](#validation) — 7 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
 - [workerTasks](#workertasks) — 14 strings
@@ -153,6 +154,106 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `faqPage.items.payments.refund.q` | Can I get a refund on purchased coins? | কেনা কয়েনের কি রিফান্ড পাওয়া যায়? |
 | `faqPage.items.payments.refund.a` | All coin purchases are final and non-refundable as stated in our Terms of Service. If you believe a charge was made in error, contact support immediately with your payment receipt. | সেবার শর্তাবলিতে বলা আছে, কয়েন কেনা চূড়ান্ত এবং ফেরতযোগ্য নয়। ভুলে চার্জ হয়েছে মনে হলে পেমেন্টের রসিদসহ এখনই সাপোর্টে যোগাযোগ করুন। |
 
+## errors
+
+93 strings, 4225 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `errors.INSUFFICIENT_COINS` | You don't have enough coins for this. | এর জন্য আপনার যথেষ্ট কয়েন নেই। |
+| `errors.UNAUTHORIZED` | Please sign in to continue. | চালিয়ে যেতে সাইন ইন করুন। |
+| `errors.FORBIDDEN` | You don't have permission to do that. | এটি করার অনুমতি আপনার নেই। |
+| `errors.NOT_FOUND` | We couldn't find that. | এটি খুঁজে পাওয়া যায়নি। |
+| `errors.RATE_LIMITED` | Too many requests. Please wait a moment and try again. | অনেক বেশি অনুরোধ। একটু অপেক্ষা করে আবার চেষ্টা করুন। |
+| `errors.VALIDATION_FAILED` | Some of the details are not valid. | কিছু তথ্য সঠিক নয়। |
+| `errors.DAILY_LIMIT_REACHED` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
+| `errors.UNKNOWN` | Something went wrong. Please try again. | কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন। |
+| `errors.DEVICE_NOT_ALLOWED` | This task can't be done on this kind of device. | এই ধরনের ডিভাইসে এই টাস্ক করা যাবে না। |
+| `errors.LEVEL_TOO_LOW` | Your level is too low for this task. | এই টাস্কের জন্য আপনার লেভেল যথেষ্ট নয়। |
+| `errors.BATCH_INVALID` | Some rows have errors. Nothing was posted. | কিছু সারিতে ভুল আছে। কিছুই পোস্ট হয়নি। |
+| `errors.INVALID_JSON` | That request could not be read. Please try again. | অনুরোধটি পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.INVALID_TOKEN` | Your sign-in is no longer valid. Please sign in again. | আপনার সাইন-ইন আর বৈধ নেই। অনুগ্রহ করে আবার সাইন ইন করুন। |
+| `errors.EMAIL_NOT_VERIFIED` | Confirm your email address first. We sent you a link; you can ask for another one at the top of the page. | আগে আপনার ইমেইল ঠিকানা নিশ্চিত করুন। আমরা একটি লিংক পাঠিয়েছি; পাতার উপরে গিয়ে আরেকটি চেয়ে নিতে পারেন। |
+| `errors.VERIFICATION_TOKEN_INVALID` | This verification link is invalid, was already used, or has expired. Sign in and ask for a new one. | এই যাচাই লিংকটি অবৈধ, আগেই ব্যবহার করা হয়েছে, অথবা মেয়াদোত্তীর্ণ। সাইন ইন করে নতুন একটি চেয়ে নিন। |
+| `errors.ALREADY_VERIFIED` | Your email address is already confirmed. | আপনার ইমেইল ঠিকানা আগেই নিশ্চিত করা হয়েছে। |
+| `errors.ACCOUNT_SUSPENDED` | This account has been suspended. | এই অ্যাকাউন্টটি স্থগিত করা হয়েছে। |
+| `errors.INVALID_CREDENTIALS` | The email or password is not right. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। |
+| `errors.EMAIL_REQUIRED` | Please enter your email address. | অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন। |
+| `errors.RESET_TOKEN_INVALID` | This reset link is invalid or has expired. Ask for a new one. | এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ। নতুন একটি চেয়ে নিন। |
+| `errors.CURRENT_PASSWORD_INCORRECT` | Your current password is incorrect. | আপনার বর্তমান পাসওয়ার্ড সঠিক নয়। |
+| `errors.NO_PASSWORD_SET` | This account has no password set, so it cannot be changed here. | এই অ্যাকাউন্টে কোনো পাসওয়ার্ড সেট করা নেই, তাই এখানে পরিবর্তন করা যাবে না। |
+| `errors.NAME_REQUIRED` | Please enter a name. | অনুগ্রহ করে একটি নাম লিখুন। |
+| `errors.TRUST_WORKERS_ONLY` | Only workers have a trust level. | শুধু কর্মীদের ট্রাস্ট লেভেল থাকে। |
+| `errors.ESCROW_OUT_OF_BALANCE` | This task's escrow does not add up. Please contact support. | এই টাস্কের এসক্রো হিসাব মিলছে না। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
+| `errors.REWARD_LOCKED` | A worker has already opened this task, so you can no longer lower its reward. | একজন কর্মী ইতিমধ্যে এই টাস্কটি খুলেছেন, তাই আপনি আর এর পুরস্কার কমাতে পারবেন না। |
+| `errors.TASK_NOT_DELETABLE` | This task cannot be deleted, or it no longer exists. | এই টাস্কটি মুছে ফেলা যাবে না, অথবা এটি আর নেই। |
+| `errors.SEARCH_TOO_SHORT` | Type at least 2 characters to search. | খুঁজতে অন্তত ২টি অক্ষর লিখুন। |
+| `errors.AI_UNAVAILABLE` | The AI assistant is not available right now. Please try again later. | এআই সহকারী এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে চেষ্টা করুন। |
+| `errors.AI_FAILED` | The AI could not answer this time. Please try again. | এআই এবার উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.DAILY_CAP` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
+| `errors.TOO_FAST` | Spend a little more time on this task first. You can submit in {seconds, number} seconds. | আগে এই টাস্কে আরও একটু সময় দিন। আপনি {seconds, number} সেকেন্ড পরে জমা দিতে পারবেন। |
+| `errors.TASK_NOT_AVAILABLE` | This task is not available. | এই টাস্কটি এখন পাওয়া যাচ্ছে না। |
+| `errors.SUBMISSION_PENDING` | You already have a submission waiting for review on this task. | এই টাস্কে আপনার একটি সাবমিশন ইতিমধ্যে রিভিউয়ের অপেক্ষায় আছে। |
+| `errors.TASK_FULL` | All the slots on this task are taken. | এই টাস্কের সব স্লট পূর্ণ হয়ে গেছে। |
+| `errors.INVALID_ACTION` | That action is not valid. | এই কাজটি বৈধ নয়। |
+| `errors.WORKER_MISSING` | The worker's account no longer exists. | কর্মীর অ্যাকাউন্টটি আর নেই। |
+| `errors.BUYER_MISSING` | The buyer's account no longer exists. | ক্রেতার অ্যাকাউন্টটি আর নেই। |
+| `errors.APPEAL_WINDOW_CLOSED` | The time to appeal this rejection has ended. | এই বাতিলের বিরুদ্ধে আপিলের সময় শেষ হয়ে গেছে। |
+| `errors.ALREADY_APPEALED` | This rejection has already been appealed. | এই বাতিলের বিরুদ্ধে ইতিমধ্যে আপিল করা হয়েছে। |
+| `errors.APPEAL_TOO_SHORT` | Explain why the rejection is unfair (at least 30 characters). | বাতিলটি কেন অন্যায্য তা বুঝিয়ে লিখুন (অন্তত ৩০টি অক্ষর)। |
+| `errors.TOO_MANY_APPEALS` | You can have at most 3 appeals open at once. | একসাথে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়। |
+| `errors.INVALID_EVIDENCE` | Evidence can be up to 5 image links. | প্রমাণ হিসেবে সর্বোচ্চ ৫টি ছবির লিংক দেওয়া যাবে। |
+| `errors.REPLY_WINDOW_CLOSED` | The 48 hours to reply have ended. | উত্তর দেওয়ার ৪৮ ঘণ্টা শেষ হয়ে গেছে। |
+| `errors.ALREADY_REPLIED` | You have already replied. | আপনি ইতিমধ্যে উত্তর দিয়েছেন। |
+| `errors.REPLY_TOO_SHORT` | Write at least 30 characters. | অন্তত ৩০টি অক্ষর লিখুন। |
+| `errors.BELOW_MINIMUM` | This is below the minimum withdrawal. | এটি সর্বনিম্ন উত্তোলনের চেয়ে কম। |
+| `errors.WEEKLY_LIMIT_REACHED` | This is over your weekly withdrawal limit. | এটি আপনার সাপ্তাহিক উত্তোলনের সীমা ছাড়িয়ে যায়। |
+| `errors.EMAIL_SEND_FAILED` | We could not send the email. Please try again. | ইমেইল পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.TRANSACTION_ID_REQUIRED` | Enter the bKash, Nagad or bank transaction ID. | বিকাশ, নগদ বা ব্যাংকের লেনদেন আইডি লিখুন। |
+| `errors.CANNOT_CANCEL` | This request can no longer be cancelled. | এই অনুরোধটি আর বাতিল করা যাবে না। |
+| `errors.WORKER_INSUFFICIENT_COINS` | The worker no longer has enough coins for this. | কর্মীর কাছে এর জন্য আর যথেষ্ট কয়েন নেই। |
+| `errors.REASON_REQUIRED` | A reason of at least 5 characters is required. | অন্তত ৫টি অক্ষরের একটি কারণ দিতে হবে। |
+| `errors.ALREADY_DECIDED` | A decision has already been made. | এ বিষয়ে ইতিমধ্যে সিদ্ধান্ত নেওয়া হয়েছে। |
+| `errors.APPLICATION_INCOMPLETE` | Your application is missing some details. | আপনার আবেদনে কিছু তথ্য বাকি আছে। |
+| `errors.TOO_MANY_ATTEMPTS` | You have used all 3 attempts. Please contact support. | আপনি ৩টি সুযোগই ব্যবহার করে ফেলেছেন। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
+| `errors.APPLICATION_NOT_SUBMITTABLE` | Your application cannot be submitted right now. | আপনার আবেদন এখন জমা দেওয়া যাবে না। |
+| `errors.APPLICATION_NOT_EDITABLE` | Your application cannot be edited right now. | আপনার আবেদন এখন সম্পাদনা করা যাবে না। |
+| `errors.FILE_REQUIRED` | Please attach a file. | অনুগ্রহ করে একটি ফাইল যুক্ত করুন। |
+| `errors.IMAGE_TOO_LARGE` | The image must be under 5 MB. | ছবিটি ৫ এমবির কম হতে হবে। |
+| `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
+| `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
+| `errors.INVALID_PACKAGE` | That coin package does not exist. | এই কয়েন প্যাকেজটি নেই। |
+| `errors.INVALID_GATEWAY` | That payment method is not available. | এই পেমেন্ট পদ্ধতিটি পাওয়া যাচ্ছে না। |
+| `errors.PAYMENT_NOT_VERIFIED` | We could not verify the payment yet. Please try again shortly. | পেমেন্টটি এখনও যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন। |
+| `errors.MESSAGE_REQUIRED` | Write a short message for support. | সাপোর্টের জন্য একটি ছোট বার্তা লিখুন। |
+| `errors.REJECTION_FINAL` | This rejection is already final. | এই বাতিলটি ইতিমধ্যে চূড়ান্ত। |
+| `errors.SERVICE_UNAVAILABLE` | The service is temporarily unavailable. You are still signed in. Please try again in a moment. | সেবাটি সাময়িকভাবে পাওয়া যাচ্ছে না। আপনি এখনও সাইন ইন আছেন। একটু পরে আবার চেষ্টা করুন। |
+| `errors.WORKER_NOT_APPROVED` | {status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}} | {status, select, pending {আপনার আবেদন রিভিউ করা হচ্ছে। অনুমোদিত হলে আপনি আয় শুরু করতে পারবেন।} rejected {আপনার আবেদন অনুমোদিত হয়নি। যাচাইকরণ পাতা খুলে ঠিক করে আবার আবেদন করুন।} other {আয় শুরু করতে আপনার যাচাইকরণ শেষ করুন।}} |
+| `errors.INVALID_DECISION` | Choose approve or reject. | অনুমোদন বা প্রত্যাখ্যান বেছে নিন। |
+| `errors.REPLAY_FAILED` | Could not replay this payment event. Try again. | এই পেমেন্ট ইভেন্ট আবার চালানো যায়নি। আবার চেষ্টা করুন। |
+| `errors.INVALID_ROLE` | Choose a valid role. | একটি সঠিক ভূমিকা বেছে নিন। |
+| `errors.INVALID_STATUS` | Choose a valid status. | একটি সঠিক স্ট্যাটাস বেছে নিন। |
+| `errors.NOTHING_TO_UPDATE` | There is nothing to change. | পরিবর্তন করার মতো কিছু নেই। |
+| `errors.CANNOT_CHANGE_SELF` | You can't change your own role or status. | আপনি নিজের ভূমিকা বা স্ট্যাটাস বদলাতে পারবেন না। |
+| `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
+| `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
+| `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
+| `errors.DISPUTE_DECISION_INVALID` | Choose a winner (worker or buyer) and write a note. | বিজয়ী (ওয়ার্কার বা ক্রেতা) বেছে নিন এবং একটি নোট লিখুন। |
+| `errors.LINK_EXPIRED` | This link has expired. Open the application again. | এই লিংকের মেয়াদ শেষ হয়ে গেছে। আবেদনটি আবার খুলুন। |
+| `errors.CATEGORY_EXISTS` | That category already exists. | এই ক্যাটাগরি আগে থেকেই আছে। |
+| `errors.INVALID_FLAG_STATUS` | Choose dismiss or confirm. | বাতিল বা নিশ্চিত করা বেছে নিন। |
+| `errors.SUPPORT_REPLY_INVALID` | Write a reply of 2 to 2000 characters. | ২ থেকে ২০০০ অক্ষরের উত্তর লিখুন। |
+| `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
+| `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
+| `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
+| `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
+| `errors.INVALID_LIMIT` | The limit must be a whole number above zero. | সীমা অবশ্যই শূন্যের চেয়ে বড় একটি পূর্ণসংখ্যা হতে হবে। |
+| `errors.TOKEN_FAILED` | Could not start the live connection. Try again. | লাইভ সংযোগ শুরু করা যায়নি। আবার চেষ্টা করুন। |
+| `errors.INVALID_SIGNATURE` | The signature is not valid. | স্বাক্ষর সঠিক নয়। |
+| `errors.PAYMENT_NOT_FOUND` | Payment not found, or it is already confirmed. | পেমেন্ট পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে। |
+| `errors.WITHDRAWAL_FROZEN` | This withdrawal is frozen because the account was banned together with a linked group. | অ্যাকাউন্টটি সংযুক্ত গ্রুপসহ নিষিদ্ধ হওয়ায় এই উত্তোলন আটকে আছে। |
+
 ## landing
 
 84 strings, 4176 characters of English.
@@ -243,103 +344,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.perks.trusted` | Trusted platform | বিশ্বস্ত প্ল্যাটফর্ম |
 | `landing.perks.fast` | Fast payouts | দ্রুত পেমেন্ট |
 | `landing.perks.support` | 24/7 support | ২৪/৭ সাপোর্ট |
-
-## errors
-
-90 strings, 3946 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `errors.INSUFFICIENT_COINS` | You don't have enough coins for this. | এর জন্য আপনার যথেষ্ট কয়েন নেই। |
-| `errors.UNAUTHORIZED` | Please sign in to continue. | চালিয়ে যেতে সাইন ইন করুন। |
-| `errors.FORBIDDEN` | You don't have permission to do that. | এটি করার অনুমতি আপনার নেই। |
-| `errors.NOT_FOUND` | We couldn't find that. | এটি খুঁজে পাওয়া যায়নি। |
-| `errors.RATE_LIMITED` | Too many requests. Please wait a moment and try again. | অনেক বেশি অনুরোধ। একটু অপেক্ষা করে আবার চেষ্টা করুন। |
-| `errors.VALIDATION_FAILED` | Some of the details are not valid. | কিছু তথ্য সঠিক নয়। |
-| `errors.DAILY_LIMIT_REACHED` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
-| `errors.UNKNOWN` | Something went wrong. Please try again. | কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন। |
-| `errors.DEVICE_NOT_ALLOWED` | This task can't be done on this kind of device. | এই ধরনের ডিভাইসে এই টাস্ক করা যাবে না। |
-| `errors.LEVEL_TOO_LOW` | Your level is too low for this task. | এই টাস্কের জন্য আপনার লেভেল যথেষ্ট নয়। |
-| `errors.BATCH_INVALID` | Some rows have errors. Nothing was posted. | কিছু সারিতে ভুল আছে। কিছুই পোস্ট হয়নি। |
-| `errors.INVALID_JSON` | That request could not be read. Please try again. | অনুরোধটি পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.INVALID_TOKEN` | Your sign-in is no longer valid. Please sign in again. | আপনার সাইন-ইন আর বৈধ নেই। অনুগ্রহ করে আবার সাইন ইন করুন। |
-| `errors.EMAIL_TAKEN` | An account with this email already exists. | এই ইমেইল দিয়ে আগে থেকেই একটি অ্যাকাউন্ট আছে। |
-| `errors.ACCOUNT_SUSPENDED` | This account has been suspended. | এই অ্যাকাউন্টটি স্থগিত করা হয়েছে। |
-| `errors.INVALID_CREDENTIALS` | The email or password is not right. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। |
-| `errors.EMAIL_REQUIRED` | Please enter your email address. | অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন। |
-| `errors.RESET_TOKEN_INVALID` | This reset link is invalid or has expired. Ask for a new one. | এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ। নতুন একটি চেয়ে নিন। |
-| `errors.CURRENT_PASSWORD_INCORRECT` | Your current password is incorrect. | আপনার বর্তমান পাসওয়ার্ড সঠিক নয়। |
-| `errors.NO_PASSWORD_SET` | This account has no password set, so it cannot be changed here. | এই অ্যাকাউন্টে কোনো পাসওয়ার্ড সেট করা নেই, তাই এখানে পরিবর্তন করা যাবে না। |
-| `errors.NAME_REQUIRED` | Please enter a name. | অনুগ্রহ করে একটি নাম লিখুন। |
-| `errors.TRUST_WORKERS_ONLY` | Only workers have a trust level. | শুধু কর্মীদের ট্রাস্ট লেভেল থাকে। |
-| `errors.ESCROW_OUT_OF_BALANCE` | This task's escrow does not add up. Please contact support. | এই টাস্কের এসক্রো হিসাব মিলছে না। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
-| `errors.TASK_NOT_DELETABLE` | This task cannot be deleted, or it no longer exists. | এই টাস্কটি মুছে ফেলা যাবে না, অথবা এটি আর নেই। |
-| `errors.SEARCH_TOO_SHORT` | Type at least 2 characters to search. | খুঁজতে অন্তত ২টি অক্ষর লিখুন। |
-| `errors.AI_UNAVAILABLE` | The AI assistant is not available right now. Please try again later. | এআই সহকারী এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে চেষ্টা করুন। |
-| `errors.AI_FAILED` | The AI could not answer this time. Please try again. | এআই এবার উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.DAILY_CAP` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
-| `errors.TOO_FAST` | Spend a little more time on this task first. You can submit in {seconds, number} seconds. | আগে এই টাস্কে আরও একটু সময় দিন। আপনি {seconds, number} সেকেন্ড পরে জমা দিতে পারবেন। |
-| `errors.TASK_NOT_AVAILABLE` | This task is not available. | এই টাস্কটি এখন পাওয়া যাচ্ছে না। |
-| `errors.SUBMISSION_PENDING` | You already have a submission waiting for review on this task. | এই টাস্কে আপনার একটি সাবমিশন ইতিমধ্যে রিভিউয়ের অপেক্ষায় আছে। |
-| `errors.TASK_FULL` | All the slots on this task are taken. | এই টাস্কের সব স্লট পূর্ণ হয়ে গেছে। |
-| `errors.INVALID_ACTION` | That action is not valid. | এই কাজটি বৈধ নয়। |
-| `errors.WORKER_MISSING` | The worker's account no longer exists. | কর্মীর অ্যাকাউন্টটি আর নেই। |
-| `errors.BUYER_MISSING` | The buyer's account no longer exists. | ক্রেতার অ্যাকাউন্টটি আর নেই। |
-| `errors.APPEAL_WINDOW_CLOSED` | The time to appeal this rejection has ended. | এই বাতিলের বিরুদ্ধে আপিলের সময় শেষ হয়ে গেছে। |
-| `errors.ALREADY_APPEALED` | This rejection has already been appealed. | এই বাতিলের বিরুদ্ধে ইতিমধ্যে আপিল করা হয়েছে। |
-| `errors.APPEAL_TOO_SHORT` | Explain why the rejection is unfair (at least 30 characters). | বাতিলটি কেন অন্যায্য তা বুঝিয়ে লিখুন (অন্তত ৩০টি অক্ষর)। |
-| `errors.TOO_MANY_APPEALS` | You can have at most 3 appeals open at once. | একসাথে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়। |
-| `errors.INVALID_EVIDENCE` | Evidence can be up to 5 image links. | প্রমাণ হিসেবে সর্বোচ্চ ৫টি ছবির লিংক দেওয়া যাবে। |
-| `errors.REPLY_WINDOW_CLOSED` | The 48 hours to reply have ended. | উত্তর দেওয়ার ৪৮ ঘণ্টা শেষ হয়ে গেছে। |
-| `errors.ALREADY_REPLIED` | You have already replied. | আপনি ইতিমধ্যে উত্তর দিয়েছেন। |
-| `errors.REPLY_TOO_SHORT` | Write at least 30 characters. | অন্তত ৩০টি অক্ষর লিখুন। |
-| `errors.BELOW_MINIMUM` | This is below the minimum withdrawal. | এটি সর্বনিম্ন উত্তোলনের চেয়ে কম। |
-| `errors.WEEKLY_LIMIT_REACHED` | This is over your weekly withdrawal limit. | এটি আপনার সাপ্তাহিক উত্তোলনের সীমা ছাড়িয়ে যায়। |
-| `errors.EMAIL_SEND_FAILED` | We could not send the email. Please try again. | ইমেইল পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.TRANSACTION_ID_REQUIRED` | Enter the bKash, Nagad or bank transaction ID. | বিকাশ, নগদ বা ব্যাংকের লেনদেন আইডি লিখুন। |
-| `errors.CANNOT_CANCEL` | This request can no longer be cancelled. | এই অনুরোধটি আর বাতিল করা যাবে না। |
-| `errors.WORKER_INSUFFICIENT_COINS` | The worker no longer has enough coins for this. | কর্মীর কাছে এর জন্য আর যথেষ্ট কয়েন নেই। |
-| `errors.REASON_REQUIRED` | A reason of at least 5 characters is required. | অন্তত ৫টি অক্ষরের একটি কারণ দিতে হবে। |
-| `errors.ALREADY_DECIDED` | A decision has already been made. | এ বিষয়ে ইতিমধ্যে সিদ্ধান্ত নেওয়া হয়েছে। |
-| `errors.APPLICATION_INCOMPLETE` | Your application is missing some details. | আপনার আবেদনে কিছু তথ্য বাকি আছে। |
-| `errors.TOO_MANY_ATTEMPTS` | You have used all 3 attempts. Please contact support. | আপনি ৩টি সুযোগই ব্যবহার করে ফেলেছেন। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
-| `errors.APPLICATION_NOT_SUBMITTABLE` | Your application cannot be submitted right now. | আপনার আবেদন এখন জমা দেওয়া যাবে না। |
-| `errors.APPLICATION_NOT_EDITABLE` | Your application cannot be edited right now. | আপনার আবেদন এখন সম্পাদনা করা যাবে না। |
-| `errors.FILE_REQUIRED` | Please attach a file. | অনুগ্রহ করে একটি ফাইল যুক্ত করুন। |
-| `errors.IMAGE_TOO_LARGE` | The image must be under 5 MB. | ছবিটি ৫ এমবির কম হতে হবে। |
-| `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
-| `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
-| `errors.INVALID_PACKAGE` | That coin package does not exist. | এই কয়েন প্যাকেজটি নেই। |
-| `errors.INVALID_GATEWAY` | That payment method is not available. | এই পেমেন্ট পদ্ধতিটি পাওয়া যাচ্ছে না। |
-| `errors.PAYMENT_NOT_VERIFIED` | We could not verify the payment yet. Please try again shortly. | পেমেন্টটি এখনও যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন। |
-| `errors.MESSAGE_REQUIRED` | Write a short message for support. | সাপোর্টের জন্য একটি ছোট বার্তা লিখুন। |
-| `errors.REJECTION_FINAL` | This rejection is already final. | এই বাতিলটি ইতিমধ্যে চূড়ান্ত। |
-| `errors.SERVICE_UNAVAILABLE` | The service is temporarily unavailable. You are still signed in. Please try again in a moment. | সেবাটি সাময়িকভাবে পাওয়া যাচ্ছে না। আপনি এখনও সাইন ইন আছেন। একটু পরে আবার চেষ্টা করুন। |
-| `errors.WORKER_NOT_APPROVED` | {status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}} | {status, select, pending {আপনার আবেদন রিভিউ করা হচ্ছে। অনুমোদিত হলে আপনি আয় শুরু করতে পারবেন।} rejected {আপনার আবেদন অনুমোদিত হয়নি। যাচাইকরণ পাতা খুলে ঠিক করে আবার আবেদন করুন।} other {আয় শুরু করতে আপনার যাচাইকরণ শেষ করুন।}} |
-| `errors.INVALID_DECISION` | Choose approve or reject. | অনুমোদন বা প্রত্যাখ্যান বেছে নিন। |
-| `errors.REPLAY_FAILED` | Could not replay this payment event. Try again. | এই পেমেন্ট ইভেন্ট আবার চালানো যায়নি। আবার চেষ্টা করুন। |
-| `errors.INVALID_ROLE` | Choose a valid role. | একটি সঠিক ভূমিকা বেছে নিন। |
-| `errors.INVALID_STATUS` | Choose a valid status. | একটি সঠিক স্ট্যাটাস বেছে নিন। |
-| `errors.NOTHING_TO_UPDATE` | There is nothing to change. | পরিবর্তন করার মতো কিছু নেই। |
-| `errors.CANNOT_CHANGE_SELF` | You can't change your own role or status. | আপনি নিজের ভূমিকা বা স্ট্যাটাস বদলাতে পারবেন না। |
-| `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
-| `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
-| `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
-| `errors.DISPUTE_DECISION_INVALID` | Choose a winner (worker or buyer) and write a note. | বিজয়ী (ওয়ার্কার বা ক্রেতা) বেছে নিন এবং একটি নোট লিখুন। |
-| `errors.LINK_EXPIRED` | This link has expired. Open the application again. | এই লিংকের মেয়াদ শেষ হয়ে গেছে। আবেদনটি আবার খুলুন। |
-| `errors.CATEGORY_EXISTS` | That category already exists. | এই ক্যাটাগরি আগে থেকেই আছে। |
-| `errors.INVALID_FLAG_STATUS` | Choose dismiss or confirm. | বাতিল বা নিশ্চিত করা বেছে নিন। |
-| `errors.SUPPORT_REPLY_INVALID` | Write a reply of 2 to 2000 characters. | ২ থেকে ২০০০ অক্ষরের উত্তর লিখুন। |
-| `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
-| `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
-| `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
-| `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
-| `errors.INVALID_LIMIT` | The limit must be a whole number above zero. | সীমা অবশ্যই শূন্যের চেয়ে বড় একটি পূর্ণসংখ্যা হতে হবে। |
-| `errors.TOKEN_FAILED` | Could not start the live connection. Try again. | লাইভ সংযোগ শুরু করা যায়নি। আবার চেষ্টা করুন। |
-| `errors.INVALID_SIGNATURE` | The signature is not valid. | স্বাক্ষর সঠিক নয়। |
-| `errors.PAYMENT_NOT_FOUND` | Payment not found, or it is already confirmed. | পেমেন্ট পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে। |
-| `errors.WITHDRAWAL_FROZEN` | This withdrawal is frozen because the account was banned together with a linked group. | অ্যাকাউন্টটি সংযুক্ত গ্রুপসহ নিষিদ্ধ হওয়ায় এই উত্তোলন আটকে আছে। |
 
 ## support
 
@@ -534,6 +538,96 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `howItWorks.needBody` | Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve. | কয়েক মিনিটে টাস্ক পোস্ট করুন, বাজেট ঠিক করুন এবং আসল কর্মীদের কাছ থেকে ফল পান — শুধু অনুমোদন করা কাজের জন্যই পরিশোধ করতে হয়। |
 | `howItWorks.post` | Post a Task | টাস্ক পোস্ট করুন |
 
+## auth
+
+83 strings, 1992 characters of English, 1 ⚠ untranslated.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `auth.login.title` | Welcome back | আবার স্বাগতম |
+| `auth.login.subtitle` | Sign in to your TaskHub account | আপনার TaskHub অ্যাকাউন্টে সাইন ইন করুন |
+| `auth.login.authFailed` | Authentication failed. Please try again. | যাচাই করা যায়নি। আবার চেষ্টা করুন। |
+| `auth.login.demo` | Try a demo account | ডেমো অ্যাকাউন্ট ব্যবহার করে দেখুন |
+| `auth.login.demo_worker` | Worker | ওয়ার্কার |
+| `auth.login.demo_buyer` | Buyer | বায়ার |
+| `auth.login.demo_admin` | Demo Admin (read-only) | ডেমো অ্যাডমিন (শুধু দেখার জন্য) |
+| `auth.login.demoHint` | One click auto-fills the credentials and signs you in. | এক ক্লিকে তথ্য পূরণ হবে এবং সাইন ইন হবে। |
+| `auth.login.email` | Email | ইমেইল |
+| `auth.login.emailPlaceholder` | you@example.com | ⚠ you@example.com |
+| `auth.login.password` | Password | পাসওয়ার্ড |
+| `auth.login.forgot` | Forgot password? | পাসওয়ার্ড ভুলে গেছেন? |
+| `auth.login.show` | Show password | পাসওয়ার্ড দেখান |
+| `auth.login.hide` | Hide password | পাসওয়ার্ড লুকান |
+| `auth.login.signIn` | Sign in | সাইন ইন |
+| `auth.login.signingIn` | Signing in… | সাইন ইন হচ্ছে… |
+| `auth.login.google` | Continue with Google | গুগল দিয়ে চালিয়ে যান |
+| `auth.login.noAccount` | Don't have an account? | অ্যাকাউন্ট নেই? |
+| `auth.login.signUp` | Sign up | সাইন আপ |
+| `auth.login.rateLimited` | Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}. | অনেকবার চেষ্টা হয়েছে। {minutes, plural, one {# মিনিট} other {# মিনিট}} পরে আবার চেষ্টা করুন। |
+| `auth.login.invalid` | Invalid credentials or account suspended | ভুল তথ্য অথবা অ্যাকাউন্ট স্থগিত |
+| `auth.login.generic` | Something went wrong | কিছু একটা ভুল হয়েছে |
+| `auth.register.welcome` | Welcome to TaskHub! | টাস্কহাবে স্বাগতম! |
+| `auth.register.failed` | Registration failed | নিবন্ধন করা যায়নি |
+| `auth.register.checkEmail` | We sent you an email. Open the link in it to confirm your address, then sign in. | আমরা আপনাকে একটি ইমেইল পাঠিয়েছি। ঠিকানা নিশ্চিত করতে তার লিংকটি খুলুন, তারপর সাইন ইন করুন। |
+| `auth.register.join` | Join TaskHub | টাস্কহাবে যোগ দিন |
+| `auth.register.howUse` | How would you like to use TaskHub? | আপনি টাস্কহাব কীভাবে ব্যবহার করতে চান? |
+| `auth.register.worker` | Worker | কর্মী |
+| `auth.register.buyer` | Buyer | ক্রেতা |
+| `auth.register.workerDesc` | Complete tasks & earn | কাজ করুন ও আয় করুন |
+| `auth.register.buyerDesc` | Post tasks & get work done | কাজ পোস্ট করুন, দ্রুত করিয়ে নিন |
+| `auth.register.orSignUpWith` | or sign up with | অথবা এর মাধ্যমে নিবন্ধন করুন |
+| `auth.register.orFill` | or fill in your details | অথবা আপনার তথ্য দিন |
+| `auth.register.google` | Continue with Google | গুগল দিয়ে চালিয়ে যান |
+| `auth.register.haveAccount` | Already have an account? | আগেই অ্যাকাউন্ট আছে? |
+| `auth.register.signIn` | Sign in | সাইন ইন করুন |
+| `auth.register.back` | Back | ফিরে যান |
+| `auth.register.create` | Create your account | আপনার অ্যাকাউন্ট তৈরি করুন |
+| `auth.register.signingUpAs` | Signing up as a | নিবন্ধন করছেন |
+| `auth.register.photo` | Profile Photo | প্রোফাইল ছবি |
+| `auth.register.optional` | optional | ঐচ্ছিক |
+| `auth.register.photoHint` | Paste an image URL, or upload a photo from your profile after you sign up. | ছবির লিংক দিন, অথবা নিবন্ধনের পর প্রোফাইল থেকে ছবি আপলোড করুন। |
+| `auth.register.preview` | Photo preview | ছবির প্রিভিউ |
+| `auth.register.fullName` | Full Name | পূর্ণ নাম |
+| `auth.register.namePlaceholder` | Your name | আপনার নাম |
+| `auth.register.email` | Email | ইমেইল |
+| `auth.register.password` | Password | পাসওয়ার্ড |
+| `auth.register.passwordPlaceholder` | Min 6 characters | কমপক্ষে ৬ অক্ষর |
+| `auth.register.confirmPassword` | Confirm Password | পাসওয়ার্ড নিশ্চিত করুন |
+| `auth.register.repeatPlaceholder` | Repeat password | পাসওয়ার্ড আবার লিখুন |
+| `auth.register.creating` | Creating account… | অ্যাকাউন্ট তৈরি হচ্ছে… |
+| `auth.register.createAccount` | Create Account | অ্যাকাউন্ট তৈরি করুন |
+| `auth.forgot.error` | Something went wrong. Please try again. | কিছু ভুল হয়েছে। আবার চেষ্টা করুন। |
+| `auth.forgot.checkInbox` | Check your inbox | আপনার ইনবক্স দেখুন |
+| `auth.forgot.sentTo` | If an account exists for <b>{email}</b>, we sent a password reset link. It expires in 1 hour. | <b>{email}</b> ঠিকানায় অ্যাকাউন্ট থাকলে আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়েছি। লিংকটি ১ ঘণ্টা পর্যন্ত কাজ করবে। |
+| `auth.forgot.backToSignIn` | Back to sign in | সাইন ইনে ফিরে যান |
+| `auth.forgot.title` | Forgot your password? | পাসওয়ার্ড ভুলে গেছেন? |
+| `auth.forgot.subtitle` | Enter your email and we'll send you a reset link. | আপনার ইমেইল দিন, আমরা একটি রিসেট লিংক পাঠাব। |
+| `auth.forgot.email` | Email address | ইমেইল ঠিকানা |
+| `auth.forgot.sending` | Sending… | পাঠানো হচ্ছে… |
+| `auth.forgot.send` | Send reset link | রিসেট লিংক পাঠান |
+| `auth.forgot.remember` | Remember your password? | পাসওয়ার্ড মনে পড়েছে? |
+| `auth.forgot.signIn` | Sign in | সাইন ইন করুন |
+| `auth.reset.tooShort` | Password must be at least 6 characters | পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে |
+| `auth.reset.mismatch` | Passwords do not match | পাসওয়ার্ড দুটি মেলেনি |
+| `auth.reset.error` | Something went wrong | কিছু ভুল হয়েছে |
+| `auth.reset.invalidTitle` | Invalid link | লিংকটি সঠিক নয় |
+| `auth.reset.invalidBody` | This reset link is missing or malformed. | এই রিসেট লিংকটি নেই অথবা ভুল। |
+| `auth.reset.requestNew` | Request a new link | নতুন লিংকের জন্য অনুরোধ করুন |
+| `auth.reset.doneTitle` | Password updated | পাসওয়ার্ড বদলানো হয়েছে |
+| `auth.reset.doneBody` | Your password has been reset. Redirecting you to sign in… | আপনার পাসওয়ার্ড রিসেট হয়েছে। সাইন ইন পেজে নিয়ে যাওয়া হচ্ছে… |
+| `auth.reset.title` | Set a new password | নতুন পাসওয়ার্ড দিন |
+| `auth.reset.subtitle` | Choose a strong password for your account. | আপনার অ্যাকাউন্টের জন্য একটি শক্ত পাসওয়ার্ড বেছে নিন। |
+| `auth.reset.newPassword` | New password | নতুন পাসওয়ার্ড |
+| `auth.reset.confirm` | Confirm password | পাসওয়ার্ড নিশ্চিত করুন |
+| `auth.reset.updating` | Updating… | বদলানো হচ্ছে… |
+| `auth.reset.reset` | Reset password | পাসওয়ার্ড রিসেট করুন |
+| `auth.verify.working` | Confirming your email… | আপনার ইমেইল নিশ্চিত করা হচ্ছে… |
+| `auth.verify.successTitle` | Email confirmed | ইমেইল নিশ্চিত হয়েছে |
+| `auth.verify.successBody` | Thank you. Your email address is confirmed, so you can now earn, withdraw and top up, and your starter coins are in your wallet. | ধন্যবাদ। আপনার ইমেইল ঠিকানা নিশ্চিত হয়েছে, তাই এখন আপনি আয় করতে, উত্তোলন করতে ও কয়েন কিনতে পারবেন, আর আপনার শুরুর কয়েন ওয়ালেটে জমা হয়েছে। |
+| `auth.verify.invalidTitle` | This link did not work | এই লিংকটি কাজ করেনি |
+| `auth.verify.invalidBody` | The link is invalid, was already used, or has expired. Sign in and ask for a new one from the banner at the top of the page. | লিংকটি অবৈধ, আগেই ব্যবহার করা হয়েছে, অথবা মেয়াদোত্তীর্ণ। সাইন ইন করে পাতার উপরের ব্যানার থেকে নতুন একটি চেয়ে নিন। |
+| `auth.verify.signIn` | Go to sign in | সাইন ইনে যান |
+
 ## notifications
 
 23 strings, 1837 characters of English.
@@ -636,89 +730,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `newTask.purchase` | Purchase more | আরও কিনুন |
 | `newTask.creating` | Creating… | তৈরি হচ্ছে… |
 | `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
-
-## auth
-
-76 strings, 1588 characters of English, 1 ⚠ untranslated.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `auth.login.title` | Welcome back | আবার স্বাগতম |
-| `auth.login.subtitle` | Sign in to your TaskHub account | আপনার TaskHub অ্যাকাউন্টে সাইন ইন করুন |
-| `auth.login.authFailed` | Authentication failed. Please try again. | যাচাই করা যায়নি। আবার চেষ্টা করুন। |
-| `auth.login.demo` | Try a demo account | ডেমো অ্যাকাউন্ট ব্যবহার করে দেখুন |
-| `auth.login.demo_worker` | Worker | ওয়ার্কার |
-| `auth.login.demo_buyer` | Buyer | বায়ার |
-| `auth.login.demo_admin` | Demo Admin (read-only) | ডেমো অ্যাডমিন (শুধু দেখার জন্য) |
-| `auth.login.demoHint` | One click auto-fills the credentials and signs you in. | এক ক্লিকে তথ্য পূরণ হবে এবং সাইন ইন হবে। |
-| `auth.login.email` | Email | ইমেইল |
-| `auth.login.emailPlaceholder` | you@example.com | ⚠ you@example.com |
-| `auth.login.password` | Password | পাসওয়ার্ড |
-| `auth.login.forgot` | Forgot password? | পাসওয়ার্ড ভুলে গেছেন? |
-| `auth.login.show` | Show password | পাসওয়ার্ড দেখান |
-| `auth.login.hide` | Hide password | পাসওয়ার্ড লুকান |
-| `auth.login.signIn` | Sign in | সাইন ইন |
-| `auth.login.signingIn` | Signing in… | সাইন ইন হচ্ছে… |
-| `auth.login.google` | Continue with Google | গুগল দিয়ে চালিয়ে যান |
-| `auth.login.noAccount` | Don't have an account? | অ্যাকাউন্ট নেই? |
-| `auth.login.signUp` | Sign up | সাইন আপ |
-| `auth.login.rateLimited` | Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}. | অনেকবার চেষ্টা হয়েছে। {minutes, plural, one {# মিনিট} other {# মিনিট}} পরে আবার চেষ্টা করুন। |
-| `auth.login.invalid` | Invalid credentials or account suspended | ভুল তথ্য অথবা অ্যাকাউন্ট স্থগিত |
-| `auth.login.generic` | Something went wrong | কিছু একটা ভুল হয়েছে |
-| `auth.register.welcome` | Welcome to TaskHub! | টাস্কহাবে স্বাগতম! |
-| `auth.register.failed` | Registration failed | নিবন্ধন করা যায়নি |
-| `auth.register.join` | Join TaskHub | টাস্কহাবে যোগ দিন |
-| `auth.register.howUse` | How would you like to use TaskHub? | আপনি টাস্কহাব কীভাবে ব্যবহার করতে চান? |
-| `auth.register.worker` | Worker | কর্মী |
-| `auth.register.buyer` | Buyer | ক্রেতা |
-| `auth.register.workerDesc` | Complete tasks & earn | কাজ করুন ও আয় করুন |
-| `auth.register.buyerDesc` | Post tasks & get work done | কাজ পোস্ট করুন, দ্রুত করিয়ে নিন |
-| `auth.register.orSignUpWith` | or sign up with | অথবা এর মাধ্যমে নিবন্ধন করুন |
-| `auth.register.orFill` | or fill in your details | অথবা আপনার তথ্য দিন |
-| `auth.register.google` | Continue with Google | গুগল দিয়ে চালিয়ে যান |
-| `auth.register.haveAccount` | Already have an account? | আগেই অ্যাকাউন্ট আছে? |
-| `auth.register.signIn` | Sign in | সাইন ইন করুন |
-| `auth.register.back` | Back | ফিরে যান |
-| `auth.register.create` | Create your account | আপনার অ্যাকাউন্ট তৈরি করুন |
-| `auth.register.signingUpAs` | Signing up as a | নিবন্ধন করছেন |
-| `auth.register.photo` | Profile Photo | প্রোফাইল ছবি |
-| `auth.register.optional` | optional | ঐচ্ছিক |
-| `auth.register.photoHint` | Paste an image URL, or upload a photo from your profile after you sign up. | ছবির লিংক দিন, অথবা নিবন্ধনের পর প্রোফাইল থেকে ছবি আপলোড করুন। |
-| `auth.register.preview` | Photo preview | ছবির প্রিভিউ |
-| `auth.register.fullName` | Full Name | পূর্ণ নাম |
-| `auth.register.namePlaceholder` | Your name | আপনার নাম |
-| `auth.register.email` | Email | ইমেইল |
-| `auth.register.password` | Password | পাসওয়ার্ড |
-| `auth.register.passwordPlaceholder` | Min 6 characters | কমপক্ষে ৬ অক্ষর |
-| `auth.register.confirmPassword` | Confirm Password | পাসওয়ার্ড নিশ্চিত করুন |
-| `auth.register.repeatPlaceholder` | Repeat password | পাসওয়ার্ড আবার লিখুন |
-| `auth.register.creating` | Creating account… | অ্যাকাউন্ট তৈরি হচ্ছে… |
-| `auth.register.createAccount` | Create Account | অ্যাকাউন্ট তৈরি করুন |
-| `auth.forgot.error` | Something went wrong. Please try again. | কিছু ভুল হয়েছে। আবার চেষ্টা করুন। |
-| `auth.forgot.checkInbox` | Check your inbox | আপনার ইনবক্স দেখুন |
-| `auth.forgot.sentTo` | If an account exists for <b>{email}</b>, we sent a password reset link. It expires in 1 hour. | <b>{email}</b> ঠিকানায় অ্যাকাউন্ট থাকলে আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়েছি। লিংকটি ১ ঘণ্টা পর্যন্ত কাজ করবে। |
-| `auth.forgot.backToSignIn` | Back to sign in | সাইন ইনে ফিরে যান |
-| `auth.forgot.title` | Forgot your password? | পাসওয়ার্ড ভুলে গেছেন? |
-| `auth.forgot.subtitle` | Enter your email and we'll send you a reset link. | আপনার ইমেইল দিন, আমরা একটি রিসেট লিংক পাঠাব। |
-| `auth.forgot.email` | Email address | ইমেইল ঠিকানা |
-| `auth.forgot.sending` | Sending… | পাঠানো হচ্ছে… |
-| `auth.forgot.send` | Send reset link | রিসেট লিংক পাঠান |
-| `auth.forgot.remember` | Remember your password? | পাসওয়ার্ড মনে পড়েছে? |
-| `auth.forgot.signIn` | Sign in | সাইন ইন করুন |
-| `auth.reset.tooShort` | Password must be at least 6 characters | পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে |
-| `auth.reset.mismatch` | Passwords do not match | পাসওয়ার্ড দুটি মেলেনি |
-| `auth.reset.error` | Something went wrong | কিছু ভুল হয়েছে |
-| `auth.reset.invalidTitle` | Invalid link | লিংকটি সঠিক নয় |
-| `auth.reset.invalidBody` | This reset link is missing or malformed. | এই রিসেট লিংকটি নেই অথবা ভুল। |
-| `auth.reset.requestNew` | Request a new link | নতুন লিংকের জন্য অনুরোধ করুন |
-| `auth.reset.doneTitle` | Password updated | পাসওয়ার্ড বদলানো হয়েছে |
-| `auth.reset.doneBody` | Your password has been reset. Redirecting you to sign in… | আপনার পাসওয়ার্ড রিসেট হয়েছে। সাইন ইন পেজে নিয়ে যাওয়া হচ্ছে… |
-| `auth.reset.title` | Set a new password | নতুন পাসওয়ার্ড দিন |
-| `auth.reset.subtitle` | Choose a strong password for your account. | আপনার অ্যাকাউন্টের জন্য একটি শক্ত পাসওয়ার্ড বেছে নিন। |
-| `auth.reset.newPassword` | New password | নতুন পাসওয়ার্ড |
-| `auth.reset.confirm` | Confirm password | পাসওয়ার্ড নিশ্চিত করুন |
-| `auth.reset.updating` | Updating… | বদলানো হচ্ছে… |
-| `auth.reset.reset` | Reset password | পাসওয়ার্ড রিসেট করুন |
 
 ## contact
 
@@ -1764,6 +1775,17 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `editTask.imageUrl` | Task Image URL | টাস্কের ছবির URL |
 | `editTask.saving` | Saving… | সংরক্ষণ হচ্ছে… |
 | `editTask.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+
+## emailBanner
+
+4 strings, 214 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `emailBanner.text` | Confirm your email address to earn, withdraw or top up, and to receive your starter coins. We sent you a link; check your inbox and spam folder. | আয় করতে, উত্তোলন করতে বা কয়েন কিনতে এবং শুরুর কয়েন পেতে আপনার ইমেইল ঠিকানা নিশ্চিত করুন। আমরা একটি লিংক পাঠিয়েছি; ইনবক্স ও স্প্যাম ফোল্ডার দেখুন। |
+| `emailBanner.resend` | Send the link again | লিংকটি আবার পাঠান |
+| `emailBanner.sending` | Sending… | পাঠানো হচ্ছে… |
+| `emailBanner.sent` | A new link is on its way. Check your inbox. | নতুন লিংক পাঠানো হচ্ছে। ইনবক্স দেখুন। |
 
 ## validation
 

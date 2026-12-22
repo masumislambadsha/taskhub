@@ -79,6 +79,7 @@
     "register": {
       "welcome": "Welcome to TaskHub!",
       "failed": "Registration failed",
+      "checkEmail": "We sent you an email. Open the link in it to confirm your address, then sign in.",
       "join": "Join TaskHub",
       "howUse": "How would you like to use TaskHub?",
       "worker": "Worker",
@@ -135,6 +136,14 @@
       "confirm": "Confirm password",
       "updating": "Updating…",
       "reset": "Reset password"
+    },
+    "verify": {
+      "working": "Confirming your email…",
+      "successTitle": "Email confirmed",
+      "successBody": "Thank you. Your email address is confirmed, so you can now earn, withdraw and top up, and your starter coins are in your wallet.",
+      "invalidTitle": "This link did not work",
+      "invalidBody": "The link is invalid, was already used, or has expired. Sign in and ask for a new one from the banner at the top of the page.",
+      "signIn": "Go to sign in"
     }
   },
   "errors": {
@@ -151,7 +160,9 @@
     "BATCH_INVALID": "Some rows have errors. Nothing was posted.",
     "INVALID_JSON": "That request could not be read. Please try again.",
     "INVALID_TOKEN": "Your sign-in is no longer valid. Please sign in again.",
-    "EMAIL_TAKEN": "An account with this email already exists.",
+    "EMAIL_NOT_VERIFIED": "Confirm your email address first. We sent you a link; you can ask for another one at the top of the page.",
+    "VERIFICATION_TOKEN_INVALID": "This verification link is invalid, was already used, or has expired. Sign in and ask for a new one.",
+    "ALREADY_VERIFIED": "Your email address is already confirmed.",
     "ACCOUNT_SUSPENDED": "This account has been suspended.",
     "INVALID_CREDENTIALS": "The email or password is not right.",
     "EMAIL_REQUIRED": "Please enter your email address.",
@@ -530,6 +541,20 @@
       "body": "We received a request to reset your TaskHub password. Click the button below to choose a new one. This link will expire in 1 hour.",
       "button": "Reset Password",
       "ignore": "If you didn't request this, you can safely ignore this email. Your password won't change until you click the link above."
+    },
+    "verify": {
+      "subject": "Confirm your TaskHub email address",
+      "title": "Confirm your email",
+      "body": "Welcome to TaskHub. Confirm that this address is yours to start earning, withdraw and top up, and to receive your starter coins. This link works once and expires in 24 hours.",
+      "button": "Confirm email",
+      "ignore": "If you did not create a TaskHub account, you can ignore this email and nothing will happen."
+    },
+    "alreadyRegistered": {
+      "subject": "Someone tried to sign up to TaskHub with your email",
+      "title": "You already have an account",
+      "body": "Someone just tried to create a TaskHub account with this email address, but it already belongs to an account. If that was you, sign in instead, or reset your password if you forgot it.",
+      "button": "Sign in",
+      "ignore": "If it was not you, no action is needed. Your account and password have not changed."
     },
     "withdrawal": {
       "subject": "Confirm your TaskHub withdrawal",
@@ -1213,6 +1238,12 @@
     "rejected": "Your application was not approved. Open Verification to fix it and apply again.",
     "unverified": "Finish your verification to start earning. Until then you can browse tasks but not submit work or withdraw.",
     "link": "Verification"
+  },
+  "emailBanner": {
+    "text": "Confirm your email address to earn, withdraw or top up, and to receive your starter coins. We sent you a link; check your inbox and spam folder.",
+    "resend": "Send the link again",
+    "sending": "Sending…",
+    "sent": "A new link is on its way. Check your inbox."
   },
   "trustCard": {
     "label": "Your level",

@@ -30,6 +30,9 @@ export async function createUserWithBonus(args: {
     passwordHash?: string;
     photoUrl?: string;
     emailProvedAt?: Date;
+    emailVerifiedAt?: Date;
+    emailVerificationRequired?: boolean;
+    locale?: "en" | "bn";
     role: "worker" | "buyer" | "admin" | "demo_admin";
   };
   bonus: number;
@@ -56,6 +59,51 @@ export async function createUserWithBonus(args: {
       );
     }
     return { userId: String(user._id), coins: Math.max(0, bonus) };
+  });
+}
+
+/**
+ * The address is proven: stamps `emailVerifiedAt` and, in the same transaction, posts the sign-up bonus the account
+ * did not get at registration (`system:promotions -N, user +N`, the same key `signup:<userId>` as before, so an account
+ * that already got its bonus cannot get it twice). Safe to call again and from two requests at once: only the call that
+ * flips `emailVerifiedAt` posts, and the ledger key is the second line.
+ * Returns `granted` (coins posted now) and whether the account was already verified.
+ */
+export async function verifyEmailAndGrantBonus(
+  userId: string,
+  bonusFor: (role: string) => number,
+): Promise<{ ok: true; alreadyVerified: boolean; granted: number } | { ok: false; reason: "not_found" }> {
+  if (!mongoose.isValidObjectId(userId)) return { ok: false, reason: "not_found" };
+  return inLedgerTransaction(async (session) => {
+    const now = new Date();
+    const flipped = await User.findOneAndUpdate(
+      { _id: userId, emailVerifiedAt: { $exists: false } },
+      { $set: { emailVerifiedAt: now, emailProvedAt: now } },
+      { session, returnDocument: "after", projection: "role ledgerOpenedAt" },
+    ).lean();
+    if (!flipped) {
+      const exists = await User.exists({ _id: userId }).session(session);
+      return exists ? { ok: true as const, alreadyVerified: true, granted: 0 } : { ok: false as const, reason: "not_found" as const };
+    }
+    const bonus = bonusFor(flipped.role);
+    let granted = 0;
+    if (bonus > 0) {
+      const { replayed } = await postTransaction(
+        {
+          type: "signup_bonus",
+          idempotencyKey: `signup:${userId}`,
+          entries: [
+            { accountId: SYSTEM_ACCOUNTS.PROMOTIONS, amount: -bonus },
+            { accountId: userAccount(userId), amount: bonus },
+          ],
+          meta: { userId },
+          createdBy: "system",
+        },
+        session,
+      );
+      if (!replayed) granted = bonus;
+    }
+    return { ok: true as const, alreadyVerified: false, granted };
   });
 }
 

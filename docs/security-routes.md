@@ -65,11 +65,13 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/external/submissions/[id]` | GET | API key (submissions:read) | Own tasks' submissions only; otherwise 404. |
 | `/api/v1/external/submissions/[id]/approve` | POST | API key (submissions:review) | Same function as the buyer's screen (`decideSubmission`); pays once even for simultaneous calls. |
 | `/api/v1/external/submissions/[id]/reject` | POST | API key (submissions:review) | Same function as the buyer's screen; the reward is held for the dispute window. |
+| `/api/v1/auth/email-verification` | GET,POST | session | GET: whether the account confirmed its address (from the database). POST: a new link (the old one stops working), 3 an hour per account; the token is stored as a hash. Test: `email-verification.test.ts`. |
+| `/api/v1/auth/verify-email` | POST | public by design | Needs the emailed token (stored as a hash, single use, 24 hours), limited to 600 attempts an hour per IP (shared carrier IPs; the token is 256 random bits); a POST so a mail scanner opening the link cannot use it up. Confirming posts the sign-up coins once (ledger key `signup:<id>`). Test: `email-verification.test.ts`. |
 | `/api/v1/auth/forgot-password` | POST | public by design | Same answer for known and unknown addresses; 3 emails an hour per address and 10 per IP; the token is stored as a hash. Test: `auth-routes.test.ts`. |
 | `/api/v1/auth/google/mobile-token` | GET | session |  |
 | `/api/v1/auth/login` | POST | public by design | Mobile token sign-in through the same limiter as the web form (5 per account and 30 per IP in 15 minutes). Test: `auth-routes.test.ts`. |
 | `/api/v1/auth/me` | GET | bearer token | Decodes the caller's own signed token and returns its claims. Returns nothing without a valid token. |
-| `/api/v1/auth/register` | POST | public by design | Limited per IP and device; refuses a second account for the same inbox (Gmail dots and tags). |
+| `/api/v1/auth/register` | POST | public by design | Limited per IP and device. Answers 201 for a new and for a taken address (including the same Gmail inbox with dots or tags), so it does not reveal who is registered; the owner of a taken address is emailed (3 an hour per inbox). A new account gets no sign-up coins until its address is confirmed. |
 | `/api/v1/auth/reset-password` | POST | public by design | Needs the emailed token (stored as a hash, single use, 1 hour), limited per IP. Test: `auth-routes.test.ts`. |
 | `/api/v1/categories` | GET | public by design | Read-only list of task categories. |
 | `/api/v1/contact` | POST | public by design | Public contact form, 5 messages an hour per IP, validated with Zod. Test: `auth-routes.test.ts`. |

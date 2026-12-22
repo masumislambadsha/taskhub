@@ -24,7 +24,7 @@ test("worker requests a withdrawal, confirms by email, admin approves and pays i
   expect((await userDoc(worker.email))?.coins).toBe(100);
 
   // The confirmation link only exists in the email. Open it as the worker and press the button.
-  const mail = await mailTo(worker.email, "");
+  const mail = await mailTo(worker.email, "Confirm your TaskHub withdrawal");
   const link = /href="([^"]*\/worker\/withdrawals\/confirm\?[^"]*)"/.exec(mail.html)?.[1];
   expect(link, "the email carries the confirmation link").toBeTruthy();
   await w.page.goto(link!);
