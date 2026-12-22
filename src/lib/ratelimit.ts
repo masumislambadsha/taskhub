@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { API_PLAN_LIMITS, LIMITS, type LimitName } from "@/lib/rate-limit-config";
 import { forgetMemoryKey, rateLimit as memoryLimit, resetRateLimits as resetMemory } from "@/lib/rate-limit-memory";
 import { logger } from "@/lib/logger";
+import { traceRedis } from "@/lib/otel/redis";
 
 export interface LimitResult {
   ok: boolean;
@@ -44,6 +45,7 @@ function redis(): Redis | null {
       retryStrategy: (times) => Math.min(times * 500, 5000),
     });
     client.on("error", () => {});
+    traceRedis(client);
     clientUrl = url;
   }
   return client;

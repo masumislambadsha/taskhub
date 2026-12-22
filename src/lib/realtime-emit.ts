@@ -1,6 +1,7 @@
 import { Emitter } from "@socket.io/redis-emitter";
 import Redis from "ioredis";
 import { logger } from "@/lib/logger";
+import { traceRedis } from "@/lib/otel/redis";
 
 let emitter: Emitter | null = null;
 let connection: Redis | null = null;
@@ -15,6 +16,7 @@ function getEmitter(): Emitter | null {
     // worker can reach a user on whichever realtime instance they are connected to.
     connection = new Redis(url, { maxRetriesPerRequest: 1, connectTimeout: 1000, commandTimeout: 1000 });
     connection.on("error", () => {});
+    traceRedis(connection);
     const redis = connection;
     // The emitter calls `publish` and drops the promise, so a Redis hiccup would
     // become an unhandled rejection (which can end the process). This client
