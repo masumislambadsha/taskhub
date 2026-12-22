@@ -6,12 +6,16 @@ import { Provider as ReduxProvider } from "react-redux";
 import { store } from "@/store";
 import { Toaster } from "react-hot-toast";
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { registerServiceWorker } from "@/lib/push-client";
+import { installRetry } from "@/lib/client-retry";
 import SmoothScroll from "./SmoothScroll";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   // The service worker (offline page, push) is only installed in production builds.
+  // Short retries for reads and for writes that carry an Idempotency-Key (see src/lib/client-retry.ts).
+  useEffect(() => installRetry(axios), []);
   useEffect(() => {
     if (process.env.NODE_ENV === "production") void registerServiceWorker();
     // The device ID used to live in local storage; it is now an httpOnly cookie the server sets.
