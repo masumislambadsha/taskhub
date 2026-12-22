@@ -1337,6 +1337,46 @@ Record with OBS Studio. Upload to YouTube as unlisted and to Google Drive set to
 
 ---
 
+# Remaining, blocked
+
+Written 22 December 2026 after a sweep of this file and a grep of the repo for TODO, FIXME, "not built", "not done" and "not implemented". Every item below was checked against the code at that date. Items marked "buildable" need nothing from outside (no key, server, phone, reviewer or other repo) and were simply not reached.
+
+## Blocked on something outside this repo
+
+| Item | Blocked on |
+|---|---|
+| AI proof check, task writer, worker pre-review, help bot, navigator: evaluation against a real model (accuracy numbers, "10 sample ideas", "15 phrases", the Claude citation and streaming path) (3.5, 3.6, 3.7, 4.2, 5.8) | An Anthropic API key and a few dollars; 60 to 100 labelled real proofs; ID images (none may be invented) |
+| Semantic search on Atlas Vector Search, hit rate on real data, a real embeddings model (4.1) | An Atlas cluster and a Voyage key |
+| Load tests, chaos tests, rolling restart and restore at real size, `nginx -t`, both web instances serving, a recorded `realtime1` stop, TLS, domain, uptime monitor, old-URL redirect (2.1, 2.2, 2.5, 2.6, 4.4) | A real VPS (this sandbox cannot run containers; all numbers so far come from one shared 4-CPU VM) |
+| Trace viewed in a real backend (2.7) | A running monitoring stack plus the traces below being built |
+| Deployed demo, demo database for the nightly reset, narrated video, Lighthouse on a deployed site, the 10-minute run-through, Grafana-under-load screenshot (4.5) | A deployment, a recording person and a demo database secret (`DEMO_MONGODB_URI`) |
+| Nightly Stripe test (written in this run, never run against Stripe) | The repository secret `STRIPE_TEST_SECRET_KEY` (a test-mode key); a first run will probably need a selector fix |
+| Image scans of the realtime image locally, Trivy runs | CI only (the sandbox has no Docker) |
+| Expo app fetching the signed socket token; Expo push (known gaps, 5.2) | The separate repo `taskhub-mobile-app` |
+| Web push arriving with the tab closed, PWA install on a real phone, iOS (5.2) | A phone, VAPID keys and a deployed HTTPS origin |
+| Voice and video calls across mobile data, Wi-Fi and TURN (5.9) | Two real devices on different networks and a TURN server |
+| MCP session from Claude Desktop or Claude Code over the network (5.7) | A deployed server and a human running the client |
+| Native-speaker review of all Bangla text, including the Bangla Terms and Privacy drafts (5.1) | A human reviewer (`docs/i18n-review/` has the sheets) |
+| Penetration test, review of the VPS, Nginx, Atlas and the mobile app (4.6) | A human tester and the real infrastructure |
+| Email or phone verification as a trust component beyond the email check, phone-based rules (3.2, 3.4, 5.6 `countries`), FingerprintJS | A phone provider (SMS costs) and a paid FingerprintJS plan |
+| Per-sender email address for support replies (4.2) | A verified sending domain at the email provider |
+| Real bKash and SSLCommerz sandbox payments, WebAuthn passkeys | Sandbox accounts and a decision to add passkeys |
+
+## Buildable, not built (nothing outside is needed)
+
+| Item | Why it was not reached in the 22 December run |
+|---|---|
+| OpenTelemetry traces across web, worker and MongoDB with the trace ID in logs and Sentry (2.7) | Large; needs its own pull request and a local collector to verify |
+| Approving a worker through the admin page in the e2e suite (4.3) | Small; the approval is still done in the database in the specs |
+| `minSeconds` on the edit-task form (3.3); an admin screen for earning caps and settings | Small and medium |
+| 24-hour Redis cache of popular query embeddings, and a "smart search" box in the worker task list (4.1) | Medium |
+| Admins are not notified of a user's support follow-up (the list marker is the only signal); follow-ups are not emailed | Small, needs a decision on who is notified |
+| Bundle-size work for the mobile LCP race in `docs/lighthouse.md` (socket client, framer-motion, messages sent to every page) | Needs interleaved Lighthouse runs; only a measured win should be kept, and none was measured |
+| The weekly leaderboard prizes (5.4), `task.completed` webhook event (5.5), client retries after a rolling restart (4.4) | Medium |
+| Admin API documentation (4.7) | Left out on purpose |
+
+---
+
 # Appendix A: Weekly schedule (about 15–20 hours a week)
 
 | Week | Work |
