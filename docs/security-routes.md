@@ -83,6 +83,9 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/help/stream` | POST | session | The streamed help answer (Server-Sent Events). Same checks as `/api/v1/help/ask` before the stream opens (session, Zod body, the shared 20 a day AI limit, the daily AI budget); only the model's answer is streamed. Headers `Cache-Control: no-store, no-transform`, `X-Accel-Buffering: no`. A disconnect aborts the request to the model; an overall timeout (`HELP_STREAM_TIMEOUT_MS`, 60 s) ends it with an `error` event. Test: `src/lib/help/stream.test.ts`. |
 | `/api/v1/help/feedback` | POST | session |  |
 | `/api/v1/help/ticket` | GET,POST | session | GET returns only the caller's own tickets (filtered by the session's user ID), without the attached chat or the replying admin's ID. |
+| `/api/v1/help/ticket/[id]` | GET | session | Reads one ticket only when `userId` equals the session's user (the query filters on both); anyone else's ticket is a 404, the same as a missing one. No attached chat, no replying admin's ID. |
+| `/api/v1/help/ticket/[id]/read` | POST | session | Sets `userSeenAt` only on the caller's own ticket (filter on `userId`); 404 otherwise. |
+| `/api/v1/help/ticket/[id]/reply` | POST | session | Adds the caller's follow-up with one conditional update (owner, still open, under 20 follow-ups); 20 an hour per user (`support_follow_up`, fails closed); 404 for someone else's ticket, 409 when resolved or full. The text is stored and shown escaped (React) and never sent by email. |
 | `/api/v1/leaderboard/weekly` | GET | public by design | The week's top 10: rank, name and coins only, no emails or IDs. Level L1 and above, no flagged workers, coins from linked buyers excluded; computed at most once a minute. |
 | `/api/v1/leaderboard` | GET | public by design | Read-only: names, coins and approval rate of the top 100 active workers. Emails are not returned. |
 | `/api/v1/messages/[conversationId]` | GET | session |  |

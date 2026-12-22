@@ -48,6 +48,8 @@ export const date = z
   .meta({ format: "date-time" });
 const int = z.number().int();
 const okBody = z.strictObject({ ok: z.literal(true) });
+const msgAt = z.strictObject({ message: z.string(), createdAt: z.string() });
+const ticketView = z.strictObject({ id: oid, message: z.string(), status: z.enum(["open", "closed"]), createdAt: z.string(), unread: int, canReply: z.boolean(), replies: z.array(msgAt), followUps: z.array(msgAt), thread: z.array(z.strictObject({ from: z.enum(["user", "support"]), message: z.string(), createdAt: z.string() })) });
 
 /** The error answer of the website's routes: `{ error }`, with a `code` on some, and for a validation failure `error` holds the field errors. */
 export const errorBody = z
@@ -479,7 +481,10 @@ export const RESPONSES: Record<string, ResponseSpec> = {
   "POST /api/v1/help/stream": { description: "A `text/event-stream`. Events: `delta` {text}, `reset` {}, `citations` {citations}, `done` {text, declined, usage}, or `error` {code}. The stream always ends with `done` or `error`.", contentType: "text/event-stream", schema: z.string() },
   "POST /api/v1/help/ask": { schema: z.strictObject({ text: z.string(), citations: z.array(z.strictObject({ docSlug: z.string(), docTitle: z.string(), heading: z.string(), href: z.string() })), declined: z.boolean().describe("True when the assistant said it does not know.") }) },
   "POST /api/v1/help/feedback": { schema: okBody },
-  "GET /api/v1/help/ticket": { schema: z.strictObject({ tickets: z.array(z.strictObject({ id: oid, message: z.string(), status: z.enum(["open", "closed"]), createdAt: z.string(), replies: z.array(z.strictObject({ message: z.string(), createdAt: z.string() })) })) }) },
+  "GET /api/v1/help/ticket": { schema: z.strictObject({ tickets: z.array(ticketView), unread: int }) },
+  "GET /api/v1/help/ticket/{id}": { schema: z.strictObject({ ticket: ticketView }), also: { 404: notFound("Not found, or not your request.") } },
+  "POST /api/v1/help/ticket/{id}/read": { schema: okBody },
+  "POST /api/v1/help/ticket/{id}/reply": { status: 201, schema: okBody },
   "POST /api/v1/help/ticket": { status: 201, schema: z.strictObject({ ok: z.literal(true), ticketId: oid }) },
 
   // ---- misc

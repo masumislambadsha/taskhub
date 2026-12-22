@@ -2,14 +2,14 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-1997 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2018 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 93 strings
+- [errors](#errors) — 95 strings
 - [landing](#landing) — 84 strings
-- [support](#support) — 65 strings
+- [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
 - [auth](#auth) — 83 strings, 1 ⚠
@@ -67,8 +67,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
 - [adminWithdrawals](#adminwithdrawals) — 34 strings
+- [adminSupport](#adminsupport) — 46 strings
 - [adminUsers](#adminusers) — 36 strings
-- [adminSupport](#adminsupport) — 44 strings
 - [adminTasks](#admintasks) — 37 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
@@ -156,7 +156,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-93 strings, 4225 characters of English.
+95 strings, 4360 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -245,6 +245,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.INVALID_FLAG_STATUS` | Choose dismiss or confirm. | বাতিল বা নিশ্চিত করা বেছে নিন। |
 | `errors.SUPPORT_REPLY_INVALID` | Write a reply of 2 to 2000 characters. | ২ থেকে ২০০০ অক্ষরের উত্তর লিখুন। |
 | `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
+| `errors.TICKET_CLOSED_FOR_USER` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
+| `errors.TICKET_FOLLOW_UP_LIMIT` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
 | `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
 | `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
 | `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
@@ -347,7 +349,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## support
 
-65 strings, 2501 characters of English.
+82 strings, 2954 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -416,6 +418,23 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `support.myTickets.team` | Support replied | সাপোর্টের উত্তর |
 | `support.myTickets.noReplies` | No reply yet. We usually answer within 24 hours on business days. | এখনও উত্তর আসেনি। সাধারণত কর্মদিবসে ২৪ ঘণ্টার মধ্যে উত্তর দিই। |
 | `support.myTickets.loadError` | We could not load your requests. | আপনার অনুরোধগুলো লোড করা যায়নি। |
+| `support.myTickets.unread` | {count, plural, one {# new reply} other {# new replies}} | {count, plural, one {#টি নতুন উত্তর} other {#টি নতুন উত্তর}} |
+| `support.myTickets.view` | Open conversation | কথোপকথন খুলুন |
+| `support.ticket.back` | Back to support | সাপোর্টে ফিরে যান |
+| `support.ticket.yourMessage` | Your message | আপনার বার্তা |
+| `support.ticket.you` | You | আপনি |
+| `support.ticket.team` | Support | সাপোর্ট |
+| `support.ticket.open` | Open | খোলা |
+| `support.ticket.closed` | Resolved | সমাধান হয়েছে |
+| `support.ticket.loadError` | We could not load this request. | এই অনুরোধটি লোড করা যায়নি। |
+| `support.ticket.notFound` | This request was not found. It may belong to another account. | এই অনুরোধটি পাওয়া যায়নি। এটি অন্য অ্যাকাউন্টের হতে পারে। |
+| `support.ticket.signIn` | Sign in to see your support requests. | আপনার সাপোর্ট অনুরোধ দেখতে সাইন ইন করুন। |
+| `support.ticket.replyLabel` | Write a reply | উত্তর লিখুন |
+| `support.ticket.replyPlaceholder` | Add more details or answer support | আরও তথ্য দিন বা সাপোর্টের প্রশ্নের উত্তর দিন |
+| `support.ticket.send` | Send reply | উত্তর পাঠান |
+| `support.ticket.sending` | Sending... | পাঠানো হচ্ছে... |
+| `support.ticket.closedNote` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
+| `support.ticket.limitNote` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
 
 ## about
 
@@ -2199,52 +2218,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminWithdrawals.previous` | Previous page | আগের পৃষ্ঠা |
 | `adminWithdrawals.next` | Next page | পরের পৃষ্ঠা |
 
-## adminUsers
-
-36 strings, 650 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminUsers.title` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
-| `adminUsers.subtitle` | View and manage all platform users | প্ল্যাটফর্মের সব ব্যবহারকারীকে দেখুন ও পরিচালনা করুন |
-| `adminUsers.allRoles` | All Roles | সব ভূমিকা |
-| `adminUsers.allStatus` | All Status | সব অবস্থা |
-| `adminUsers.clear` | Clear | মুছুন |
-| `adminUsers.cols.user` | User | ব্যবহারকারী |
-| `adminUsers.cols.role` | Role | ভূমিকা |
-| `adminUsers.cols.coins` | Coins | কয়েন |
-| `adminUsers.cols.status` | Status | অবস্থা |
-| `adminUsers.cols.joined` | Joined | যোগদান |
-| `adminUsers.cols.actions` | Actions | কার্যক্রম |
-| `adminUsers.empty` | No users found | কোনো ব্যবহারকারী পাওয়া যায়নি |
-| `adminUsers.joinedOn` | Joined {date} | যোগ দিয়েছেন {date} |
-| `adminUsers.suspend` | Suspend | স্থগিত করুন |
-| `adminUsers.activate` | Activate | সক্রিয় করুন |
-| `adminUsers.delete` | Delete | মুছে ফেলুন |
-| `adminUsers.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
-| `adminUsers.ownRole` | You cannot change your own role | আপনি নিজের ভূমিকা বদলাতে পারবেন না |
-| `adminUsers.ownStatus` | You cannot change your own status | আপনি নিজের অবস্থা বদলাতে পারবেন না |
-| `adminUsers.ownDelete` | You cannot delete your own account | আপনি নিজের অ্যাকাউন্ট মুছে ফেলতে পারবেন না |
-| `adminUsers.prev` | Previous page | আগের পৃষ্ঠা |
-| `adminUsers.next` | Next page | পরের পৃষ্ঠা |
-| `adminUsers.toast.updated` | User updated | ব্যবহারকারী হালনাগাদ হয়েছে |
-| `adminUsers.toast.deleted` | User deleted | ব্যবহারকারীকে মুছে ফেলা হয়েছে |
-| `adminUsers.swal.roleTitle` | Change Role? | ভূমিকা বদলাবেন? |
-| `adminUsers.swal.roleText` | Change {name}'s role to "{role}"? | {name}-এর ভূমিকা বদলে "{role}" করবেন? |
-| `adminUsers.swal.roleConfirm` | Yes, change it | হ্যাঁ, বদলান |
-| `adminUsers.swal.suspendTitle` | Suspend User? | ব্যবহারকারীকে স্থগিত করবেন? |
-| `adminUsers.swal.suspendText` | {name} will lose access to the platform. | {name} আর প্ল্যাটফর্মে ঢুকতে পারবেন না। |
-| `adminUsers.swal.suspendConfirm` | Yes, suspend | হ্যাঁ, স্থগিত করুন |
-| `adminUsers.swal.activateTitle` | Activate User? | ব্যবহারকারীকে সক্রিয় করবেন? |
-| `adminUsers.swal.activateText` | {name} will regain access to the platform. | {name} আবার প্ল্যাটফর্মে ঢুকতে পারবেন। |
-| `adminUsers.swal.activateConfirm` | Yes, activate | হ্যাঁ, সক্রিয় করুন |
-| `adminUsers.swal.deleteTitle` | Delete User? | ব্যবহারকারীকে মুছে ফেলবেন? |
-| `adminUsers.swal.deleteText` | This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone. | {name}-কে স্থায়ীভাবে মুছে ফেলা হবে এবং তাঁর হাতে থাকা কয়েন বাজেয়াপ্ত হবে। এটি আর ফেরানো যাবে না। |
-| `adminUsers.swal.deleteConfirm` | Yes, delete | হ্যাঁ, মুছে ফেলুন |
-
 ## adminSupport
 
-44 strings, 633 characters of English.
+46 strings, 667 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2292,6 +2268,51 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSupport.colAnswer` | Answer | উত্তর |
 | `adminSupport.colHelpful` | Helpful | সহায়ক |
 | `adminSupport.colBot` | Bot | বট |
+| `adminSupport.userFollowUps` | Messages from the user | ব্যবহারকারীর বার্তা |
+| `adminSupport.userReplied` | User replied | ব্যবহারকারী উত্তর দিয়েছেন |
+
+## adminUsers
+
+36 strings, 650 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminUsers.title` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
+| `adminUsers.subtitle` | View and manage all platform users | প্ল্যাটফর্মের সব ব্যবহারকারীকে দেখুন ও পরিচালনা করুন |
+| `adminUsers.allRoles` | All Roles | সব ভূমিকা |
+| `adminUsers.allStatus` | All Status | সব অবস্থা |
+| `adminUsers.clear` | Clear | মুছুন |
+| `adminUsers.cols.user` | User | ব্যবহারকারী |
+| `adminUsers.cols.role` | Role | ভূমিকা |
+| `adminUsers.cols.coins` | Coins | কয়েন |
+| `adminUsers.cols.status` | Status | অবস্থা |
+| `adminUsers.cols.joined` | Joined | যোগদান |
+| `adminUsers.cols.actions` | Actions | কার্যক্রম |
+| `adminUsers.empty` | No users found | কোনো ব্যবহারকারী পাওয়া যায়নি |
+| `adminUsers.joinedOn` | Joined {date} | যোগ দিয়েছেন {date} |
+| `adminUsers.suspend` | Suspend | স্থগিত করুন |
+| `adminUsers.activate` | Activate | সক্রিয় করুন |
+| `adminUsers.delete` | Delete | মুছে ফেলুন |
+| `adminUsers.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
+| `adminUsers.ownRole` | You cannot change your own role | আপনি নিজের ভূমিকা বদলাতে পারবেন না |
+| `adminUsers.ownStatus` | You cannot change your own status | আপনি নিজের অবস্থা বদলাতে পারবেন না |
+| `adminUsers.ownDelete` | You cannot delete your own account | আপনি নিজের অ্যাকাউন্ট মুছে ফেলতে পারবেন না |
+| `adminUsers.prev` | Previous page | আগের পৃষ্ঠা |
+| `adminUsers.next` | Next page | পরের পৃষ্ঠা |
+| `adminUsers.toast.updated` | User updated | ব্যবহারকারী হালনাগাদ হয়েছে |
+| `adminUsers.toast.deleted` | User deleted | ব্যবহারকারীকে মুছে ফেলা হয়েছে |
+| `adminUsers.swal.roleTitle` | Change Role? | ভূমিকা বদলাবেন? |
+| `adminUsers.swal.roleText` | Change {name}'s role to "{role}"? | {name}-এর ভূমিকা বদলে "{role}" করবেন? |
+| `adminUsers.swal.roleConfirm` | Yes, change it | হ্যাঁ, বদলান |
+| `adminUsers.swal.suspendTitle` | Suspend User? | ব্যবহারকারীকে স্থগিত করবেন? |
+| `adminUsers.swal.suspendText` | {name} will lose access to the platform. | {name} আর প্ল্যাটফর্মে ঢুকতে পারবেন না। |
+| `adminUsers.swal.suspendConfirm` | Yes, suspend | হ্যাঁ, স্থগিত করুন |
+| `adminUsers.swal.activateTitle` | Activate User? | ব্যবহারকারীকে সক্রিয় করবেন? |
+| `adminUsers.swal.activateText` | {name} will regain access to the platform. | {name} আবার প্ল্যাটফর্মে ঢুকতে পারবেন। |
+| `adminUsers.swal.activateConfirm` | Yes, activate | হ্যাঁ, সক্রিয় করুন |
+| `adminUsers.swal.deleteTitle` | Delete User? | ব্যবহারকারীকে মুছে ফেলবেন? |
+| `adminUsers.swal.deleteText` | This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone. | {name}-কে স্থায়ীভাবে মুছে ফেলা হবে এবং তাঁর হাতে থাকা কয়েন বাজেয়াপ্ত হবে। এটি আর ফেরানো যাবে না। |
+| `adminUsers.swal.deleteConfirm` | Yes, delete | হ্যাঁ, মুছে ফেলুন |
 
 ## adminTasks
 
