@@ -23,11 +23,18 @@ export default function CallOverlay() {
 
   useEffect(() => {
     if (!userId) return;
-    const socket = getRealtimeSocket(userId);
-    const onIncoming = (info: { callId: string; video: boolean; name?: string }) => callStore.receive(userId, info);
-    socket.on("call:incoming", onIncoming);
+    let cancelled = false;
+    let off: (() => void) | undefined;
+    // Not immediate: the realtime client loads after the page has settled, not before its first paint.
+    void getRealtimeSocket(userId, false).then((socket) => {
+      if (cancelled) return;
+      const onIncoming = (info: { callId: string; video: boolean; name?: string }) => callStore.receive(info, socket);
+      socket.on("call:incoming", onIncoming);
+      off = () => socket.off("call:incoming", onIncoming);
+    });
     return () => {
-      socket.off("call:incoming", onIncoming);
+      cancelled = true;
+      off?.();
     };
   }, [userId]);
 

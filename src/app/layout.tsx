@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { rootMessages } from "@/i18n/scopes";
 import "@fontsource-variable/noto-sans-bengali";
 import Providers from "@/components/Providers";
 import CommandBox from "@/components/navigator/CommandBox";
@@ -64,7 +65,7 @@ export default async function RootLayout({
         className="min-h-screen bg-background text-on-background antialiased"
         suppressHydrationWarning
       >
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={rootMessages(messages)}>
           <Providers>
             {children}
             <CommandBox />

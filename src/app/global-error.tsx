@@ -1,6 +1,6 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
+import { captureLazily } from "@/lib/sentry-lazy";
 import { useEffect } from "react";
 
 // Renders when the root layout itself fails. Replaces the whole document.
@@ -12,8 +12,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // No-op when Sentry is not initialised.
-    Sentry.captureException(error);
+    // Reported once the Sentry SDK has loaded; nothing happens when Sentry is not configured.
+    captureLazily(error);
   }, [error]);
 
   return (

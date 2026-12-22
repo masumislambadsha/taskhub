@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import axios from "axios";
+import type { Socket } from "socket.io-client";
 import { getRealtimeSocket } from "@/hooks/useSocket";
 import { CallSession, type CallDeps, type CallState, type StreamLike } from "./call-session";
 
@@ -23,9 +24,9 @@ const set = (patch: Partial<CallView>) => {
 const browserMedia = (constraints: { audio: boolean; video: boolean }) =>
   navigator.mediaDevices.getUserMedia(constraints as MediaStreamConstraints) as unknown as Promise<StreamLike>;
 
-function depsFor(userId: string): CallDeps {
+function depsFor(socket: Socket): CallDeps {
   return {
-    socket: getRealtimeSocket(userId) as unknown as CallDeps["socket"],
+    socket: socket as unknown as CallDeps["socket"],
     fetchIce: () => axios.get("/api/v1/calls/ice").then((r) => r.data),
     createPeer: (config) => new RTCPeerConnection(config as RTCConfiguration) as unknown as ReturnType<CallDeps["createPeer"]>,
     getMedia: browserMedia,
@@ -47,13 +48,15 @@ export const callStore = {
   async start(userId: string, conversationId: string, video: boolean, peerName: string) {
     if (session) return;
     set({ peerName, local: null, remote: null });
-    session = await CallSession.outgoing(depsFor(userId), conversationId, video);
+    const socket = await getRealtimeSocket(userId);
+    if (session) return;
+    session = await CallSession.outgoing(depsFor(socket), conversationId, video);
   },
-  receive(userId: string, info: { callId: string; video: boolean; name?: string }) {
+  receive(info: { callId: string; video: boolean; name?: string }, socket: Socket) {
     // Already in a call: the server marked us busy, so this should not happen; ignore it if it does.
     if (session) return;
     set({ peerName: info.name ?? null, local: null, remote: null });
-    session = CallSession.incoming(depsFor(userId), info);
+    session = CallSession.incoming(depsFor(socket), info);
   },
   accept: () => void session?.accept(),
   reject: () => session?.reject(),

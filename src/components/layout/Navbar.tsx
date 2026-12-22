@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import Logo from "@/components/ui/Logo";
 import HamburgerIcon from "@/components/ui/HamburgerIcon";
@@ -197,7 +197,7 @@ export default function Navbar() {
       
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <m.div
             key="mobile-menu"
             className="lg:hidden fixed inset-x-0 top-20 h-[calc(100dvh-5rem)] z-50 bg-white flex flex-col px-6 pt-6 pb-10 overflow-y-auto"
             initial={{ y: "-100%", opacity: 0 }}
@@ -218,7 +218,7 @@ export default function Navbar() {
           >
             <nav className="flex flex-col gap-1">
               {navLinks.map(({ href, key }, i) => (
-                <motion.div
+                <m.div
                   key={href}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -236,11 +236,11 @@ export default function Navbar() {
                   >
                     {t(key)}
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
             </nav>
 
-            <motion.div
+            <m.div
               className="mt-auto pt-8 border-t border-primary/10"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -333,8 +333,8 @@ export default function Navbar() {
                   </Link>
                 </div>
               )}
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

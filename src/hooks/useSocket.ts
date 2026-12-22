@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { useSession } from "next-auth/react";
 import { IMessage, PresenceState } from "@/types";
 
@@ -14,12 +14,37 @@ let socketInstance: Socket | null = null;
 // ID of the user the current socket belongs to, so we reconnect when it changes.
 let socketUserId: string | null = null;
 
-/** The shared realtime socket for this user (also used by calls). */
-export function getRealtimeSocket(userId: string): Socket {
-  return getSocket(userId);
+// The socket.io client (about 43 KB gzipped) is a separate chunk that is only fetched when a
+// realtime socket is first wanted, so it is not part of the scripts the page needs for its first paint.
+let ioLoader: Promise<typeof import("socket.io-client")["io"]> | null = null;
+function loadIo() {
+  ioLoader ??= import("socket.io-client").then((m) => m.io);
+  return ioLoader;
 }
 
-function getSocket(userId: string): Socket {
+/** Resolves once the page has loaded and the browser has a quiet moment (or after `maxWaitMs`). */
+function whenIdle(maxWaitMs = 4000): Promise<void> {
+  return new Promise((resolve) => {
+    const go = () => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => resolve(), { timeout: maxWaitMs });
+      else setTimeout(resolve, 1);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  });
+}
+
+/**
+ * The shared realtime socket for this user (also used by calls). `immediate` skips the wait for an idle
+ * moment: the chat page needs the socket at once; the notification bell and the call overlay do not.
+ */
+export async function getRealtimeSocket(userId: string, immediate = true): Promise<Socket> {
+  if (!immediate) await whenIdle();
+  const io = await loadIo();
+  return getSocket(userId, io);
+}
+
+function getSocket(userId: string, io: typeof import("socket.io-client")["io"]): Socket {
   if (socketInstance && socketUserId !== userId) {
     socketInstance.disconnect();
     socketInstance = null;
@@ -90,64 +115,77 @@ export function useSocket({
   }, [onReconnect]);
 
   useEffect(() => {
-    if (!session?.user?.id) return;
+    const userId = session?.user?.id;
+    if (!userId) return;
 
-    const socket = getSocket(session.user.id);
-    socketRef.current = socket;
-
-    if (conversationId) {
-      socket.emit("join:conversation", conversationId);
-    }
-
-    // Every message that reaches this device is acknowledged, so the sender sees
-    // two grey ticks. The server only accepts it from the message's recipient.
-    const ackDelivered = (msg: IMessage) => {
-      if (msg.receiverId === session.user.id) socket.emit("message:delivered", { messageId: msg._id });
-    };
-    socket.on("message:receive", ackDelivered);
-    if (onMessage) socket.on("message:receive", onMessage);
-    if (onTypingStart) socket.on("typing:start", onTypingStart);
-    if (onTypingStop) socket.on("typing:stop", onTypingStop);
-    if (onDelivered) socket.on("message:delivered", onDelivered);
-    if (onRead) socket.on("conversation:read", onRead);
-    if (onPresence) socket.on("presence:update", onPresence);
-    if (onNotification) socket.on("notification:new", onNotification);
-
-    // Track the connection so the page can say "Reconnecting…", and catch up
-    // after a reconnect (anything missed while away comes from the server over REST).
-    let wasDisconnected = false;
-    // Not set synchronously in the effect: the socket may already be connected.
-    queueMicrotask(() => setConnection(socket.connected ? "connected" : "connecting"));
-    const handleConnect = () => {
-      setConnection("connected");
-      if (conversationId) socket.emit("join:conversation", conversationId);
-      if (wasDisconnected) {
-        wasDisconnected = false;
-        onReconnectRef.current?.();
-      }
-    };
-    const handleDisconnect = () => {
-      wasDisconnected = true;
-      setConnection("reconnecting");
-    };
-    socket.on("connect", handleConnect);
-    socket.on("disconnect", handleDisconnect);
-    socket.on("connect_error", handleDisconnect);
-
+    let cancelled = false;
+    let detach: (() => void) | undefined;
+    // The chat page (it has a conversation) connects at once; anything else waits for the page to settle.
+    void getRealtimeSocket(userId, Boolean(conversationId)).then((socket) => {
+      if (!cancelled) detach = attach(socket, userId);
+    });
     return () => {
-      socket.off("connect", handleConnect);
-      socket.off("disconnect", handleDisconnect);
-      socket.off("connect_error", handleDisconnect);
-      if (onNotification) socket.off("notification:new", onNotification);
-      if (conversationId) socket.emit("leave:conversation", conversationId);
-      socket.off("message:receive", ackDelivered);
-      if (onMessage) socket.off("message:receive", onMessage);
-      if (onTypingStart) socket.off("typing:start", onTypingStart);
-      if (onTypingStop) socket.off("typing:stop", onTypingStop);
-      if (onDelivered) socket.off("message:delivered", onDelivered);
-      if (onRead) socket.off("conversation:read", onRead);
-      if (onPresence) socket.off("presence:update", onPresence);
+      cancelled = true;
+      detach?.();
     };
+
+    function attach(socket: Socket, userIdNow: string) {
+      socketRef.current = socket;
+
+      if (conversationId) {
+        socket.emit("join:conversation", conversationId);
+      }
+
+      // Every message that reaches this device is acknowledged, so the sender sees
+      // two grey ticks. The server only accepts it from the message's recipient.
+      const ackDelivered = (msg: IMessage) => {
+        if (msg.receiverId === userIdNow) socket.emit("message:delivered", { messageId: msg._id });
+      };
+      socket.on("message:receive", ackDelivered);
+      if (onMessage) socket.on("message:receive", onMessage);
+      if (onTypingStart) socket.on("typing:start", onTypingStart);
+      if (onTypingStop) socket.on("typing:stop", onTypingStop);
+      if (onDelivered) socket.on("message:delivered", onDelivered);
+      if (onRead) socket.on("conversation:read", onRead);
+      if (onPresence) socket.on("presence:update", onPresence);
+      if (onNotification) socket.on("notification:new", onNotification);
+
+      // Track the connection so the page can say "Reconnecting…", and catch up
+      // after a reconnect (anything missed while away comes from the server over REST).
+      let wasDisconnected = false;
+      // Not set synchronously in the effect: the socket may already be connected.
+      queueMicrotask(() => setConnection(socket.connected ? "connected" : "connecting"));
+      const handleConnect = () => {
+        setConnection("connected");
+        if (conversationId) socket.emit("join:conversation", conversationId);
+        if (wasDisconnected) {
+          wasDisconnected = false;
+          onReconnectRef.current?.();
+        }
+      };
+      const handleDisconnect = () => {
+        wasDisconnected = true;
+        setConnection("reconnecting");
+      };
+      socket.on("connect", handleConnect);
+      socket.on("disconnect", handleDisconnect);
+      socket.on("connect_error", handleDisconnect);
+
+      return () => {
+        socket.off("connect", handleConnect);
+        socket.off("disconnect", handleDisconnect);
+        socket.off("connect_error", handleDisconnect);
+        if (onNotification) socket.off("notification:new", onNotification);
+        if (conversationId) socket.emit("leave:conversation", conversationId);
+        socket.off("message:receive", ackDelivered);
+        if (onMessage) socket.off("message:receive", onMessage);
+        if (onTypingStart) socket.off("typing:start", onTypingStart);
+        if (onTypingStop) socket.off("typing:stop", onTypingStop);
+        if (onDelivered) socket.off("message:delivered", onDelivered);
+        if (onRead) socket.off("conversation:read", onRead);
+        if (onPresence) socket.off("presence:update", onPresence);
+      };
+    }
   }, [
     session,
     conversationId,

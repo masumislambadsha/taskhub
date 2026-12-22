@@ -31,7 +31,7 @@ import { RootState } from "@/store";
 import { setSidebarOpen } from "@/store/uiSlice";
 import Logo from "@/components/ui/Logo";
 import { signOut } from "next-auth/react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { isAdminRole } from "@/lib/roles";
 import { IconType } from "react-icons";
 
@@ -120,7 +120,7 @@ export default function Sidebar({ role }: SidebarProps) {
       
       <AnimatePresence>
         {sidebarOpen && (
-          <motion.div
+          <m.div
             key="sidebar-mobile"
             className="lg:hidden fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] z-40 bg-primary flex flex-col"
             initial={{ y: "-100%", opacity: 0 }}
@@ -147,7 +147,7 @@ export default function Sidebar({ role }: SidebarProps) {
                 }
                 const Icon = item.icon;
                 return (
-                  <motion.div
+                  <m.div
                     key={item.href}
                     initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -170,12 +170,12 @@ export default function Sidebar({ role }: SidebarProps) {
                       <Icon className="text-xl" />
                       {t(item.label)}
                     </Link>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </nav>
 
-            <motion.div
+            <m.div
               className="px-4 py-4 border-t border-white/10 shrink-0 flex flex-col gap-1"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -201,8 +201,8 @@ export default function Sidebar({ role }: SidebarProps) {
                 <MdLogout className="text-xl" />
                 Sign Out
               </button>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>
@@ -260,7 +260,7 @@ function SidebarContent({
           if (!animated) return linkEl;
 
           return (
-            <motion.div
+            <m.div
               key={item.href}
               initial={{ opacity: 0, x: -18 }}
               animate={{ opacity: 1, x: 0 }}
@@ -272,7 +272,7 @@ function SidebarContent({
               }}
             >
               {linkEl}
-            </motion.div>
+            </m.div>
           );
         })}
       </nav>

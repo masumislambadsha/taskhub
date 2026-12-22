@@ -1,3 +1,6 @@
+import ScopedMessages from "@/components/ScopedMessages";
+import { getMessages } from "next-intl/server";
+import { scopeMessages } from "@/i18n/scopes";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/layout/DashboardShell";
@@ -16,7 +19,9 @@ export default async function AdminLayout({
   // An admin must have set up and proved the second factor before any admin page.
   await requireAdminPageMfa(session);
   const demo = isDemoAdmin(session.user.role);
+  const messages = scopeMessages(await getMessages(), "admin");
   return (
+    <ScopedMessages messages={messages}>
     <DashboardShell role={demo ? "demo_admin" : "admin"}>
       <StepUpPrompt />
       {demo && (
@@ -29,5 +34,6 @@ export default async function AdminLayout({
       )}
       {children}
     </DashboardShell>
+    </ScopedMessages>
   );
 }
