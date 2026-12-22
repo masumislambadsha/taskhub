@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import Category from "@/models/Category";
+import MfaCredential from "@/models/MfaCredential";
 import Payment from "@/models/Payment";
 import Task from "@/models/Task";
 import User from "@/models/User";
@@ -103,6 +104,22 @@ describe("a demo admin can read", () => {
     expect(byName.demo).toBe("demo@example.test");
     expect(JSON.stringify(body)).not.toContain("secret-hash");
     expect(JSON.stringify(body)).not.toContain("mohammad@gmail.com");
+  });
+
+  it("GET users: only admin rows carry mfaSetUp, true only for an admin with a second factor on file", async () => {
+    const { admin, demo, worker } = await setup();
+    const other = await makeUser("admin", "second@example.test");
+    await MfaCredential.create({ userId: String(other._id), lastUsedStep: 0 });
+    // A credential row for a non-admin never makes a flag appear on that row.
+    await MfaCredential.create({ userId: String(worker._id), lastUsedStep: 0 });
+    as(demo);
+    const body = await (await usersGet(req("/api/v1/admin/users"))).json();
+    const byEmail = Object.fromEntries(body.users.map((u: { name: string; mfaSetUp?: boolean }) => [u.name, u.mfaSetUp]));
+    expect(byEmail.second).toBe(true);
+    expect(byEmail.owner).toBe(false);
+    expect(byEmail.mohammad).toBeUndefined();
+    expect(byEmail.demo).toBeUndefined();
+    expect(String(admin._id)).toBeTruthy();
   });
 
   it("an admin sees the real emails", async () => {
