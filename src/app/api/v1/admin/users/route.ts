@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
+import MfaCredential from "@/models/MfaCredential";
 import { maskEmailFields } from "@/lib/privacy";
 
 async function handleGET(req: NextRequest) {
@@ -32,8 +33,15 @@ async function handleGET(req: NextRequest) {
     User.countDocuments(query),
   ]);
 
+  // Which admins have a second factor on file (set up or half set up), so the page can offer "Reset two-factor" only for them.
+  const adminIds = users.filter((u) => u.role === "admin").map((u) => String(u._id));
+  const withMfa = new Set(
+    adminIds.length ? (await MfaCredential.find({ userId: { $in: adminIds } }, { userId: 1 }).lean()).map((c) => c.userId) : [],
+  );
+  const rows = users.map((u) => (u.role === "admin" ? { ...u, mfaSetUp: withMfa.has(String(u._id)) } : u));
+
   return NextResponse.json({
-    users: maskEmailFields(users, ["email"], guard.viewer),
+    users: maskEmailFields(rows, ["email"], guard.viewer),
     total,
     page,
     pages: Math.ceil(total / limit),

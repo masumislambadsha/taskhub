@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2018 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2024 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -64,11 +64,11 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [common](#common) — 4 strings
 - [adminStats](#adminstats) — 71 strings
 - [adminFraud](#adminfraud) — 40 strings
+- [adminUsers](#adminusers) — 42 strings
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
 - [adminWithdrawals](#adminwithdrawals) — 34 strings
 - [adminSupport](#adminsupport) — 46 strings
-- [adminUsers](#adminusers) — 36 strings
 - [adminTasks](#admintasks) — 37 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
@@ -2090,6 +2090,55 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.policyCategory.platform_tos` | Breaks another platform's terms | অন্য প্ল্যাটফর্মের শর্ত ভঙ্গ |
 | `adminFraud.policyCategory.other` | Other policy concern | অন্য নীতিগত উদ্বেগ |
 
+## adminUsers
+
+42 strings, 982 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminUsers.title` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
+| `adminUsers.subtitle` | View and manage all platform users | প্ল্যাটফর্মের সব ব্যবহারকারীকে দেখুন ও পরিচালনা করুন |
+| `adminUsers.allRoles` | All Roles | সব ভূমিকা |
+| `adminUsers.allStatus` | All Status | সব অবস্থা |
+| `adminUsers.clear` | Clear | মুছুন |
+| `adminUsers.cols.user` | User | ব্যবহারকারী |
+| `adminUsers.cols.role` | Role | ভূমিকা |
+| `adminUsers.cols.coins` | Coins | কয়েন |
+| `adminUsers.cols.status` | Status | অবস্থা |
+| `adminUsers.cols.joined` | Joined | যোগদান |
+| `adminUsers.cols.actions` | Actions | কার্যক্রম |
+| `adminUsers.empty` | No users found | কোনো ব্যবহারকারী পাওয়া যায়নি |
+| `adminUsers.joinedOn` | Joined {date} | যোগ দিয়েছেন {date} |
+| `adminUsers.suspend` | Suspend | স্থগিত করুন |
+| `adminUsers.activate` | Activate | সক্রিয় করুন |
+| `adminUsers.delete` | Delete | মুছে ফেলুন |
+| `adminUsers.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
+| `adminUsers.ownRole` | You cannot change your own role | আপনি নিজের ভূমিকা বদলাতে পারবেন না |
+| `adminUsers.ownStatus` | You cannot change your own status | আপনি নিজের অবস্থা বদলাতে পারবেন না |
+| `adminUsers.ownDelete` | You cannot delete your own account | আপনি নিজের অ্যাকাউন্ট মুছে ফেলতে পারবেন না |
+| `adminUsers.prev` | Previous page | আগের পৃষ্ঠা |
+| `adminUsers.next` | Next page | পরের পৃষ্ঠা |
+| `adminUsers.toast.updated` | User updated | ব্যবহারকারী হালনাগাদ হয়েছে |
+| `adminUsers.toast.deleted` | User deleted | ব্যবহারকারীকে মুছে ফেলা হয়েছে |
+| `adminUsers.toast.mfaReset` | Two-factor reset. They must set it up again at their next sign-in. | টু-ফ্যাক্টর রিসেট হয়েছে। পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে। |
+| `adminUsers.swal.roleTitle` | Change Role? | ভূমিকা বদলাবেন? |
+| `adminUsers.swal.roleText` | Change {name}'s role to "{role}"? | {name}-এর ভূমিকা বদলে "{role}" করবেন? |
+| `adminUsers.swal.roleConfirm` | Yes, change it | হ্যাঁ, বদলান |
+| `adminUsers.swal.suspendTitle` | Suspend User? | ব্যবহারকারীকে স্থগিত করবেন? |
+| `adminUsers.swal.suspendText` | {name} will lose access to the platform. | {name} আর প্ল্যাটফর্মে ঢুকতে পারবেন না। |
+| `adminUsers.swal.suspendConfirm` | Yes, suspend | হ্যাঁ, স্থগিত করুন |
+| `adminUsers.swal.activateTitle` | Activate User? | ব্যবহারকারীকে সক্রিয় করবেন? |
+| `adminUsers.swal.activateText` | {name} will regain access to the platform. | {name} আবার প্ল্যাটফর্মে ঢুকতে পারবেন। |
+| `adminUsers.swal.activateConfirm` | Yes, activate | হ্যাঁ, সক্রিয় করুন |
+| `adminUsers.swal.deleteTitle` | Delete User? | ব্যবহারকারীকে মুছে ফেলবেন? |
+| `adminUsers.swal.deleteText` | This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone. | {name}-কে স্থায়ীভাবে মুছে ফেলা হবে এবং তাঁর হাতে থাকা কয়েন বাজেয়াপ্ত হবে। এটি আর ফেরানো যাবে না। |
+| `adminUsers.swal.deleteConfirm` | Yes, delete | হ্যাঁ, মুছে ফেলুন |
+| `adminUsers.swal.mfaTitle` | Reset two-factor? | টু-ফ্যাক্টর রিসেট করবেন? |
+| `adminUsers.swal.mfaText` | {name} will be signed out of every verified session and must set up two-factor again at their next sign-in. Use this when they lost their phone. | {name} প্রতিটি যাচাই-করা সেশন থেকে সাইন আউট হবেন এবং পরের সাইন-ইনে আবার টু-ফ্যাক্টর সেট আপ করতে হবে। ফোন হারিয়ে গেলে এটি ব্যবহার করুন। |
+| `adminUsers.swal.mfaConfirm` | Yes, reset | হ্যাঁ, রিসেট করুন |
+| `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
+| `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
+
 ## adminDisputes
 
 47 strings, 863 characters of English.
@@ -2270,49 +2319,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSupport.colBot` | Bot | বট |
 | `adminSupport.userFollowUps` | Messages from the user | ব্যবহারকারীর বার্তা |
 | `adminSupport.userReplied` | User replied | ব্যবহারকারী উত্তর দিয়েছেন |
-
-## adminUsers
-
-36 strings, 650 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminUsers.title` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
-| `adminUsers.subtitle` | View and manage all platform users | প্ল্যাটফর্মের সব ব্যবহারকারীকে দেখুন ও পরিচালনা করুন |
-| `adminUsers.allRoles` | All Roles | সব ভূমিকা |
-| `adminUsers.allStatus` | All Status | সব অবস্থা |
-| `adminUsers.clear` | Clear | মুছুন |
-| `adminUsers.cols.user` | User | ব্যবহারকারী |
-| `adminUsers.cols.role` | Role | ভূমিকা |
-| `adminUsers.cols.coins` | Coins | কয়েন |
-| `adminUsers.cols.status` | Status | অবস্থা |
-| `adminUsers.cols.joined` | Joined | যোগদান |
-| `adminUsers.cols.actions` | Actions | কার্যক্রম |
-| `adminUsers.empty` | No users found | কোনো ব্যবহারকারী পাওয়া যায়নি |
-| `adminUsers.joinedOn` | Joined {date} | যোগ দিয়েছেন {date} |
-| `adminUsers.suspend` | Suspend | স্থগিত করুন |
-| `adminUsers.activate` | Activate | সক্রিয় করুন |
-| `adminUsers.delete` | Delete | মুছে ফেলুন |
-| `adminUsers.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
-| `adminUsers.ownRole` | You cannot change your own role | আপনি নিজের ভূমিকা বদলাতে পারবেন না |
-| `adminUsers.ownStatus` | You cannot change your own status | আপনি নিজের অবস্থা বদলাতে পারবেন না |
-| `adminUsers.ownDelete` | You cannot delete your own account | আপনি নিজের অ্যাকাউন্ট মুছে ফেলতে পারবেন না |
-| `adminUsers.prev` | Previous page | আগের পৃষ্ঠা |
-| `adminUsers.next` | Next page | পরের পৃষ্ঠা |
-| `adminUsers.toast.updated` | User updated | ব্যবহারকারী হালনাগাদ হয়েছে |
-| `adminUsers.toast.deleted` | User deleted | ব্যবহারকারীকে মুছে ফেলা হয়েছে |
-| `adminUsers.swal.roleTitle` | Change Role? | ভূমিকা বদলাবেন? |
-| `adminUsers.swal.roleText` | Change {name}'s role to "{role}"? | {name}-এর ভূমিকা বদলে "{role}" করবেন? |
-| `adminUsers.swal.roleConfirm` | Yes, change it | হ্যাঁ, বদলান |
-| `adminUsers.swal.suspendTitle` | Suspend User? | ব্যবহারকারীকে স্থগিত করবেন? |
-| `adminUsers.swal.suspendText` | {name} will lose access to the platform. | {name} আর প্ল্যাটফর্মে ঢুকতে পারবেন না। |
-| `adminUsers.swal.suspendConfirm` | Yes, suspend | হ্যাঁ, স্থগিত করুন |
-| `adminUsers.swal.activateTitle` | Activate User? | ব্যবহারকারীকে সক্রিয় করবেন? |
-| `adminUsers.swal.activateText` | {name} will regain access to the platform. | {name} আবার প্ল্যাটফর্মে ঢুকতে পারবেন। |
-| `adminUsers.swal.activateConfirm` | Yes, activate | হ্যাঁ, সক্রিয় করুন |
-| `adminUsers.swal.deleteTitle` | Delete User? | ব্যবহারকারীকে মুছে ফেলবেন? |
-| `adminUsers.swal.deleteText` | This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone. | {name}-কে স্থায়ীভাবে মুছে ফেলা হবে এবং তাঁর হাতে থাকা কয়েন বাজেয়াপ্ত হবে। এটি আর ফেরানো যাবে না। |
-| `adminUsers.swal.deleteConfirm` | Yes, delete | হ্যাঁ, মুছে ফেলুন |
 
 ## adminTasks
 

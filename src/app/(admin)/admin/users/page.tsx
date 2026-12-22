@@ -139,6 +139,28 @@ export default function AdminUsersPage() {
     }
   }
 
+  const resetMfaMutation = useMutation({
+    mutationFn: (id: string) => axios.post(`/api/v1/admin/users/${id}/mfa-reset`),
+    onSuccess: () => {
+      toast.success(t("toast.mfaReset"));
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
+    onError: (err) => toast.error(errorText(err)),
+  });
+
+  async function handleResetMfa(u: IUser) {
+    const result = await Swal.fire({
+      title: t("swal.mfaTitle"),
+      text: t("swal.mfaText", { name: u.name }),
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: t("swal.mfaConfirm"),
+      cancelButtonText: tc("cancel"),
+      ...dangerTheme,
+    });
+    if (result.isConfirmed) resetMfaMutation.mutate(u._id);
+  }
+
   async function handleDelete(u: IUser) {
     const result = await Swal.fire({
       title: t("swal.deleteTitle"),
@@ -270,6 +292,7 @@ export default function AdminUsersPage() {
             {users.map((u) => (
               <div
                 key={u._id}
+                data-testid="user-row"
                 className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 sm:px-6 py-4 hover:bg-background/60 transition-colors"
               >
                 
@@ -317,7 +340,7 @@ export default function AdminUsersPage() {
                   <Badge status={u.status} />
 
                   
-                  <div className="flex items-center gap-2 w-full sm:w-44 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-44 shrink-0">
                     <button
                       onClick={() => handleToggleStatus(u)}
                       disabled={readOnly || u._id === userId}
@@ -336,6 +359,17 @@ export default function AdminUsersPage() {
                     >
                       {u.status === "active" ? t("suspend") : t("activate")}
                     </button>
+                    {u.role === "admin" && u.mfaSetUp && u._id !== userId && (
+                      <button
+                        onClick={() => handleResetMfa(u)}
+                        disabled={readOnly || resetMfaMutation.isPending}
+                        title={readOnly ? readOnlyTitle : t("resetMfaHint")}
+                        data-testid="reset-mfa"
+                        className="disabled:opacity-50 disabled:cursor-not-allowed basis-full order-last text-xs py-1.5 rounded-lg font-medium bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors"
+                      >
+                        {t("resetMfa")}
+                      </button>
+                    )}
                     <button
                       onClick={() => handleDelete(u)}
                       disabled={readOnly || u._id === userId}

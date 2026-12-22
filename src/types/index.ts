@@ -20,6 +20,8 @@ export interface IUser {
   photoUrl?: string;
   role: UserRole;
   coins: number;
+  /** Admins only, from the Manage Users list: a second factor is on file. */
+  mfaSetUp?: boolean;
   status: UserStatus;
   createdAt: string;
   updatedAt: string;

@@ -2210,7 +2210,8 @@
     "next": "Next page",
     "toast": {
       "updated": "User updated",
-      "deleted": "User deleted"
+      "deleted": "User deleted",
+      "mfaReset": "Two-factor reset. They must set it up again at their next sign-in."
     },
     "swal": {
       "roleTitle": "Change Role?",
@@ -2224,8 +2225,13 @@
       "activateConfirm": "Yes, activate",
       "deleteTitle": "Delete User?",
       "deleteText": "This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone.",
-      "deleteConfirm": "Yes, delete"
-    }
+      "deleteConfirm": "Yes, delete",
+      "mfaTitle": "Reset two-factor?",
+      "mfaText": "{name} will be signed out of every verified session and must set up two-factor again at their next sign-in. Use this when they lost their phone.",
+      "mfaConfirm": "Yes, reset"
+    },
+    "resetMfa": "Reset two-factor",
+    "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in"
   },
   "adminStats": {
     "overview": "Performance Overview",
