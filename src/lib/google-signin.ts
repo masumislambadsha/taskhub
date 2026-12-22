@@ -65,3 +65,11 @@ export async function ensureGoogleUser(user: { email?: string | null; name?: str
   // Google proved the address, so a password sign-up that was waiting for its link is verified now (and gets its bonus).
   if (!existing.emailVerifiedAt && existing.emailVerificationRequired) await markEmailProven(String(existing._id));
 }
+
+/**
+ * Google only vouches for an address when the profile says `email_verified: true` (a Workspace account on a domain
+ * whose ownership changed can carry `false`). Anything else, including a missing claim, is refused.
+ */
+export function googleEmailVerified(profile: { email_verified?: unknown } | null | undefined): boolean {
+  return profile?.email_verified === true;
+}

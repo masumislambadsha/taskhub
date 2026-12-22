@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { redeliver } from "@/lib/webhooks";
 import { apiError } from "@/lib/api-errors";
+import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 
 /** Sends a delivery again, with a fresh set of attempts. */
 async function handlePOST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -12,6 +13,8 @@ async function handlePOST(_req: Request, { params }: { params: Promise<{ id: str
   if (!session || session.user.role !== "buyer") return apiError("UNAUTHORIZED", 401);
   const { id } = await params;
   if (!mongoose.isValidObjectId(id)) return apiError("NOT_FOUND", 404);
+  const limit = await consume("webhook_redeliver", session.user.id);
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   await connectDB();
   if (!(await redeliver(session.user.id, id))) return apiError("NOT_FOUND", 404);
   return NextResponse.json({ ok: true });
