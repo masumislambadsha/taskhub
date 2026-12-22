@@ -7,13 +7,22 @@ function getResend(): Resend {
   return (resendClient ??= new Resend(process.env.RESEND_API_KEY));
 }
 
+/**
+ * The sender of every email. Set EMAIL_FROM to an address on a domain verified in Resend, for example
+ * `TaskHub <noreply@taskhub.example.com>`. The default is Resend's shared test sender, which only delivers to the
+ * owner of the Resend account, so real users get nothing until EMAIL_FROM is set.
+ */
+export function emailFrom(): string {
+  return process.env.EMAIL_FROM?.trim() || "TaskHub <onboarding@resend.dev>";
+}
+
 export async function sendPasswordResetEmail(
   email: string,
   resetUrl: string,
 ): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
   const { error } = await getResend().emails.send({
-    from: "TaskHub <onboarding@resend.dev>",
+    from: emailFrom(),
     to: email,
     subject: t("reset.subject"),
     html: `
@@ -85,7 +94,7 @@ function simpleCard(t: (k: string) => string, ns: "verify" | "alreadyRegistered"
 export async function sendEmailVerificationEmail(email: string, verifyUrl: string): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
   const { error } = await getResend().emails.send({
-    from: "TaskHub <onboarding@resend.dev>",
+    from: emailFrom(),
     to: email,
     subject: t("verify.subject"),
     html: simpleCard(t, "verify", verifyUrl),
@@ -100,7 +109,7 @@ export async function sendEmailVerificationEmail(email: string, verifyUrl: strin
 export async function sendAlreadyRegisteredEmail(email: string, signInUrl: string): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
   const { error } = await getResend().emails.send({
-    from: "TaskHub <onboarding@resend.dev>",
+    from: emailFrom(),
     to: email,
     subject: t("alreadyRegistered.subject"),
     html: simpleCard(t, "alreadyRegistered", signInUrl),
@@ -116,7 +125,7 @@ export async function sendWithdrawalConfirmationEmail(
 ): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
   const { error } = await getResend().emails.send({
-    from: "TaskHub <onboarding@resend.dev>",
+    from: emailFrom(),
     to: email,
     subject: t("withdrawal.subject"),
     html: `
@@ -143,7 +152,7 @@ export async function sendRawEmail(
   idempotencyKey?: string,
 ): Promise<void> {
   const { error } = await getResend().emails.send(
-    { from: "TaskHub <onboarding@resend.dev>", ...mail },
+    { from: emailFrom(), ...mail },
     idempotencyKey ? { idempotencyKey } : undefined,
   );
   if (error) throw new Error(error.message);
