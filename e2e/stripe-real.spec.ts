@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import type { Frame, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { db, register, signedIn, userDoc } from "./helpers";
 
 /**
@@ -7,8 +8,11 @@ import { db, register, signedIn, userDoc } from "./helpers";
  * is skipped, so CI and local runs never need a key. What it adds over topup.spec.ts, which uses the fake API: the
  * real Checkout Session create and retrieve calls, the real hosted page and the real return to the app.
  *
- * Not yet run against Stripe by the author (no key was available when it was written): the field selectors below are
- * Stripe's hosted Checkout ids as far as known and may need a first fix when the workflow runs.
+ * First run against Stripe (23 Dec 2026) found that the hosted page no longer has plain `#cardNumber`-style fields: the
+ * card, contact and billing inputs live in a Stripe Elements iframe and are found by their accessible names ("Card
+ * number", "Expiration (MM/YY)", "Security code", "Name on card", "ZIP code"), and the page offers Link ("Save my
+ * information for faster checkout"), which would ask for a phone number, so the test turns it off. Stripe changes this
+ * page without notice; if the nightly run fails here, look at the uploaded report first.
  */
 test.skip(process.env.E2E_REAL_STRIPE !== "1", "needs E2E_REAL_STRIPE=1 and a Stripe test key");
 test.setTimeout(180_000);
@@ -30,17 +34,21 @@ test("a buyer pays on Stripe's hosted test checkout and the coins arrive exactly
   expect((await early.json()).status).toBe("pending");
   expect((await userDoc(buyer.email))?.coins).toBe(50);
 
-  // The hosted page: the Stripe test card, any future date, any CVC.
+  // The hosted page: the Stripe test card, any future date, any CVC. The inputs are inside an Elements iframe.
   const page = b.page;
-  const email = page.locator("#email");
+  const card = await stripeCardFrame(page);
+  const email = card.getByRole("textbox", { name: "Email" });
   if (await email.count()) await email.fill(buyer.email);
-  await page.locator("#cardNumber").fill("4242424242424242");
-  await page.locator("#cardExpiry").fill("12 / 34");
-  await page.locator("#cardCvc").fill("123");
-  const name = page.locator("#billingName");
+  await card.getByRole("textbox", { name: "Card number" }).fill("4242424242424242");
+  await card.getByRole("textbox", { name: /Expiration/ }).fill("12 / 34");
+  await card.getByRole("textbox", { name: "Security code" }).fill("123");
+  const name = card.getByRole("textbox", { name: "Name on card" });
   if (await name.count()) await name.fill("E2E Buyer");
-  const zip = page.locator("#billingPostalCode");
+  const zip = card.getByRole("textbox", { name: /ZIP|Postal/i });
   if (await zip.count()) await zip.fill("10001");
+  // Link ("save my information") would ask for a phone number; this test does not want an account at Link.
+  const save = card.getByRole("checkbox", { name: /Save my information/i });
+  if ((await save.count()) && (await save.isChecked())) await save.uncheck();
   await page.locator('[data-testid="hosted-payment-submit-button"]').click();
 
   // Stripe sends the browser back; the page confirms with Stripe and shows the result.
@@ -56,3 +64,24 @@ test("a buyer pays on Stripe's hosted test checkout and the coins arrive exactly
 
   await b.context.close();
 });
+
+/** The Stripe Elements frame that holds the card form: the one in which the "Card number" input exists. */
+async function stripeCardFrame(page: Page): Promise<Frame> {
+  let found: Frame | undefined;
+  await expect
+    .poll(
+      async () => {
+        for (const frame of page.frames()) {
+          if (frame === page.mainFrame()) continue;
+          if ((await frame.getByRole("textbox", { name: "Card number" }).count()) > 0) {
+            found = frame;
+            return true;
+          }
+        }
+        return false;
+      },
+      { timeout: 60_000, message: "Stripe's card form (an iframe with a 'Card number' input) did not appear" },
+    )
+    .toBe(true);
+  return found!;
+}
