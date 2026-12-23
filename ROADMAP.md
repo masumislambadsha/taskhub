@@ -1364,7 +1364,6 @@ Written 22 December 2026 after a sweep of this file and a grep of the repo for T
 | Load tests, chaos tests, rolling restart and restore at real size, `nginx -t`, both web instances serving, a recorded `realtime1` stop, TLS, domain, uptime monitor, old-URL redirect (2.1, 2.2, 2.5, 2.6, 4.4) | A real VPS (this sandbox cannot run containers; all numbers so far come from one shared 4-CPU VM) |
 | Trace viewed in a real backend (2.7) | A running monitoring stack plus the traces below being built |
 | Deployed demo, demo database for the nightly reset, narrated video, Lighthouse on a deployed site, the 10-minute run-through, Grafana-under-load screenshot (4.5) | A deployment, a recording person and a demo database secret (`DEMO_MONGODB_URI`) |
-| Nightly Stripe test (written in this run, never run against Stripe) | The repository secret `STRIPE_TEST_SECRET_KEY` (a test-mode key); a first run will probably need a selector fix |
 | Image scans of the realtime image locally, Trivy runs | CI only (the sandbox has no Docker) |
 | Expo app fetching the signed socket token; Expo push (known gaps, 5.2) | The separate repo `taskhub-mobile-app` |
 | Web push arriving with the tab closed, PWA install on a real phone, iOS (5.2) | A phone, VAPID keys and a deployed HTTPS origin |
