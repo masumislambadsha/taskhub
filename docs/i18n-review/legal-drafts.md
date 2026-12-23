@@ -1,12 +1,12 @@
-# DRAFT — Bangla Terms of Service and Privacy Policy
+# Bangla Terms of Service and Privacy Policy
 
-> **DRAFT. Needs legal review AND native-speaker review before it is treated as final.** The pages are live behind the locale switch (Bangla shows a yellow DRAFT banner at the top). The English text is the source of truth; this is a plain translation, not legal advice. Please also decide whether the banner sentence "the English version governs in law" is what you want to say.
+> **Approved by the project owner (a native Bangla speaker) on 23 December 2026. Not reviewed by a lawyer.** The pages are live behind the locale switch with no draft banner. The English text is the source of truth; this is a plain translation, not legal advice.
 
 Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-content.ts` (the `bn` objects).
 
 ## Terms of Service
 
-| Part | English | Bangla (DRAFT) |
+| Part | English | Bangla |
 | --- | --- | --- |
 | Title | Terms of Service | সেবার শর্তাবলি |
 | Intro | These terms govern your use of TaskHub. Please read them carefully — they explain your rights, responsibilities, and how our coin economy works. | এই শর্তাবলি টাস্কহাবে আপনার ব্যবহার নিয়ন্ত্রণ করে। অনুগ্রহ করে মনোযোগ দিয়ে পড়ুন — এখানে আপনার অধিকার, দায়িত্ব এবং আমাদের কয়েন ব্যবস্থা কীভাবে কাজ করে তা ব্যাখ্যা করা হয়েছে। |
@@ -28,7 +28,7 @@ Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-conten
 
 ## Privacy Policy
 
-| Part | English | Bangla (DRAFT) |
+| Part | English | Bangla |
 | --- | --- | --- |
 | Title | Privacy Policy | গোপনীয়তা নীতি |
 | Intro | Your privacy matters to us. This policy explains exactly what data we collect, why we collect it, and how you can control it. | আপনার গোপনীয়তা আমাদের কাছে গুরুত্বপূর্ণ। আমরা কী তথ্য সংগ্রহ করি, কেন করি এবং আপনি তা কীভাবে নিয়ন্ত্রণ করতে পারেন — এই নীতিতে তা স্পষ্টভাবে বলা হয়েছে। |

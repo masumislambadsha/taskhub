@@ -512,7 +512,7 @@ test("the admin support and AI spend pages follow the chosen language", async ({
   await context.close();
 });
 
-test("the Terms and Privacy pages show a Bangla DRAFT with a banner, and stay English by default", async ({ page, context }) => {
+test("the Terms and Privacy pages are available in Bangla without a draft banner, and stay English by default", async ({ page, context }) => {
   await page.goto("/terms");
   await expect(page.getByRole("heading", { name: /Terms of\s+Service/ })).toBeVisible();
   await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
@@ -520,8 +520,8 @@ test("the Terms and Privacy pages show a Bangla DRAFT with a banner, and stay En
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/terms");
   await expect(page.getByRole("heading", { name: /সেবার\s+শর্তাবলি/ })).toBeVisible();
-  await expect(page.getByText("খসড়া অনুবাদ")).toBeVisible();
+  await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: /গোপনীয়তা\s+নীতি/ })).toBeVisible();
-  await expect(page.getByText("খসড়া অনুবাদ")).toBeVisible();
+  await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
 });
