@@ -49,7 +49,8 @@ test("a buyer pays on Stripe's hosted test checkout and the coins arrive exactly
   // Link ("save my information") would ask for a phone number; this test does not want an account at Link.
   const save = card.getByRole("checkbox", { name: /Save my information/i });
   if ((await save.count()) && (await save.isChecked())) await save.uncheck();
-  await page.locator('[data-testid="hosted-payment-submit-button"]').click();
+  // The Pay button is inside the same frame (accessible name exactly "Pay"; the Link button is "Pay securely with Link").
+  await card.getByRole("button", { name: "Pay", exact: true }).click();
 
   // Stripe sends the browser back; the page confirms with Stripe and shows the result.
   await page.waitForURL(/\/buyer\/coins\?success=1/, { timeout: 120_000 });
