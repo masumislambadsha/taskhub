@@ -1,5 +1,6 @@
 // Content of the Privacy Policy page, per language.
-// The Bangla version is a DRAFT: it needs legal review and a native-speaker review before it is final.
+// The Bangla version was reviewed and approved by the project owner, a native Bangla speaker, on 23 December 2026.
+// It has had no lawyer's review; the English text is the source of truth. `draft: true` would show a draft banner again.
 import type { Locale } from "@/i18n/config";
 
 export type PrivacySection = {
@@ -229,7 +230,7 @@ const en: PrivacyContent = {
 };
 
 const bn: PrivacyContent = {
-  draft: true,
+  draft: false,
   legal: "আইনি",
   titleTop: "গোপনীয়তা",
   titleBottom: "নীতি",

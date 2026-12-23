@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2054 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2077 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -13,7 +13,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
 - [auth](#auth) — 83 strings, 1 ⚠
-- [notifications](#notifications) — 24 strings
+- [notifications](#notifications) — 25 strings
 - [newTask](#newtask) — 66 strings
 - [contact](#contact) — 36 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
@@ -29,6 +29,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [workerWithdrawals](#workerwithdrawals) — 25 strings
 - [push](#push) — 12 strings
 - [taskSuccess](#tasksuccess) — 20 strings
+- [workerTasks](#workertasks) — 23 strings
 - [workerProfile](#workerprofile) — 34 strings
 - [settings](#settings) — 22 strings
 - [rejection](#rejection) — 17 strings
@@ -41,11 +42,11 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [trustCard](#trustcard) — 16 strings
 - [bulkTasks](#bulktasks) — 13 strings
 - [workerEarnings](#workerearnings) — 15 strings
+- [coinActivity](#coinactivity) — 23 strings
 - [sidebar](#sidebar) — 30 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
 - [buyerTasks](#buyertasks) — 23 strings
-- [coinActivity](#coinactivity) — 22 strings
 - [withdrawalConfirm](#withdrawalconfirm) — 7 strings
 - [buyerProfile](#buyerprofile) — 24 strings
 - [taskForm](#taskform) — 14 strings
@@ -54,7 +55,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [emailBanner](#emailbanner) — 4 strings
 - [validation](#validation) — 7 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
-- [workerTasks](#workertasks) — 14 strings
 - [status](#status) — 19 strings
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
@@ -62,9 +62,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [recommended](#recommended) — 4 strings
 - [bell](#bell) — 3 strings
 - [common](#common) — 4 strings
+- [adminSettings](#adminsettings) — 36 strings
 - [adminStats](#adminstats) — 71 strings
 - [adminFraud](#adminfraud) — 40 strings
-- [adminSettings](#adminsettings) — 24 strings
 - [adminUsers](#adminusers) — 42 strings
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
@@ -652,7 +652,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## notifications
 
-24 strings, 1892 characters of English.
+25 strings, 1977 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -674,6 +674,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notifications.disputeDecided_buyer_lost` | An admin decided the dispute in the worker's favour. Note: {note} | অ্যাডমিন বিরোধটি কর্মীর পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
 | `notifications.taskClosed` | Your task "{task}" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance. | "{task}" টাস্কের সময়সীমা শেষ হওয়ায় এটি বন্ধ করা হয়েছে। অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
 | `notifications.workerApproved` | Your worker application was approved. You can start earning now. | আপনার কর্মী আবেদন অনুমোদিত হয়েছে। এখন আপনি আয় শুরু করতে পারেন। |
+| `notifications.weeklyPrize` | You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins. | গত সপ্তাহের লিডারবোর্ডে ({week}) আপনি {rank} নম্বরে ছিলেন এবং {coins} কয়েন পুরস্কার জিতেছেন। |
 | `notifications.workerRejected` | Your worker application was not approved: {reason}. You can fix it and apply again. | আপনার কর্মী আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন। |
 | `notifications.withdrawalRejected` | Your withdrawal request was rejected and the coins were returned. Reason: {reason} | আপনার উত্তোলনের অনুরোধ বাতিল হয়েছে এবং কয়েন ফেরত দেওয়া হয়েছে। কারণ: {reason} |
 | `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
@@ -1254,6 +1255,36 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `taskSuccess.mode` | Task Mode: Live | টাস্কের অবস্থা: চালু |
 | `taskSuccess.notified` | Workers Notified | কর্মীদের জানানো হয়েছে |
 
+## workerTasks
+
+23 strings, 480 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerTasks.title` | Browse Tasks | টাস্ক দেখুন |
+| `workerTasks.subtitle` | Find tasks that match your skills | আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন |
+| `workerTasks.search` | Search tasks… | টাস্ক খুঁজুন… |
+| `workerTasks.allCategories` | All Categories | সব ক্যাটেগরি |
+| `workerTasks.minPayout` | Min payout | সর্বনিম্ন পাওনা |
+| `workerTasks.sort.-createdAt` | Newest | নতুন |
+| `workerTasks.sort.-payableAmount` | Highest Payout | সর্বোচ্চ পাওনা |
+| `workerTasks.sort.completionDate` | Deadline Soon | শেষ তারিখ কাছে |
+| `workerTasks.none` | No tasks found | কোনো টাস্ক পাওয়া যায়নি |
+| `workerTasks.by` | by {name} | {name}-এর |
+| `workerTasks.coins` | coins | কয়েন |
+| `workerTasks.slotsLeft` | slots left | জায়গা বাকি |
+| `workerTasks.deadline` | Deadline: {date} | শেষ তারিখ: {date} |
+| `workerTasks.viewDetails` | View Details | বিস্তারিত দেখুন |
+| `workerTasks.smart.label` | Smart search | স্মার্ট সার্চ |
+| `workerTasks.smart.placeholder` | Describe what you want to do, for example: write short product descriptions | আপনি কী কাজ করতে চান লিখুন, যেমন: পণ্যের ছোট বর্ণনা লেখা |
+| `workerTasks.smart.go` | Search | খুঁজুন |
+| `workerTasks.smart.searching` | Searching… | খোঁজা হচ্ছে… |
+| `workerTasks.smart.tooShort` | Write at least 2 characters. | কমপক্ষে ২টি অক্ষর লিখুন। |
+| `workerTasks.smart.modeSemantic` | Matched by meaning and by words. | অর্থ ও শব্দ দিয়ে মেলানো হয়েছে। |
+| `workerTasks.smart.modeKeywords` | Matched by words in the title and category. Matching by meaning is not switched on for this site yet. | টাইটেল ও ক্যাটাগরির শব্দ দিয়ে মেলানো হয়েছে। অর্থ দিয়ে মেলানো এখনও এই সাইটে চালু নেই। |
+| `workerTasks.smart.none` | No open tasks match "{q}". | "{q}"-এর সঙ্গে মেলে এমন কোনো খোলা টাস্ক নেই। |
+| `workerTasks.smart.coins` | {n} coins | {n} কয়েন |
+
 ## workerProfile
 
 34 strings, 469 characters of English.
@@ -1567,6 +1598,36 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerEarnings.taskRef` | Task #{id} | টাস্ক #{id} |
 | `workerEarnings.withdrawalVia` | Withdrawal via {system} | {system} মাধ্যমে উত্তোলন |
 
+## coinActivity
+
+23 strings, 331 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `coinActivity.title` | Recent coin activity | সাম্প্রতিক কয়েন লেনদেন |
+| `coinActivity.loading` | Loading… | লোড হচ্ছে… |
+| `coinActivity.error` | Could not load your coin activity. | আপনার কয়েন লেনদেন লোড করা যায়নি। |
+| `coinActivity.none` | No coin activity yet. | এখনও কোনো কয়েন লেনদেন নেই। |
+| `coinActivity.coins` | coins | কয়েন |
+| `coinActivity.refWithdrawal` | WDR #{id} | উত্তোলন #{id} |
+| `coinActivity.refPayment` | PAY #{id} | পেমেন্ট #{id} |
+| `coinActivity.refTask` | Task #{id} | টাস্ক #{id} |
+| `coinActivity.types.topup` | Coins purchased | কয়েন কেনা |
+| `coinActivity.types.signup_bonus` | Welcome bonus | স্বাগত বোনাস |
+| `coinActivity.types.referral_reward` | Referral reward | রেফারেল পুরস্কার |
+| `coinActivity.types.weekly_prize` | Weekly leaderboard prize | সাপ্তাহিক লিডারবোর্ড পুরস্কার |
+| `coinActivity.types.task_fund` | Task funded | টাস্কে কয়েন রাখা |
+| `coinActivity.types.task_adjust` | Task budget changed | টাস্কের বাজেট বদলেছে |
+| `coinActivity.types.task_reprice` | Task budget changed | টাস্কের বাজেট বদলেছে |
+| `coinActivity.types.task_refund` | Task refund | টাস্কের টাকা ফেরত |
+| `coinActivity.types.submission_payout` | Task payout | টাস্কের পাওনা |
+| `coinActivity.types.submission_reject_refund` | Task refund | টাস্কের টাকা ফেরত |
+| `coinActivity.types.withdrawal` | Withdrawal | উত্তোলন |
+| `coinActivity.types.admin_adjustment` | Balance adjustment | ব্যালেন্স সমন্বয় |
+| `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
+| `coinActivity.types.reversal` | Correction | সংশোধন |
+| `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
+
 ## sidebar
 
 30 strings, 324 characters of English.
@@ -1661,35 +1722,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerTasks.coins` | coins | কয়েন |
 | `buyerTasks.edit` | Edit | সম্পাদনা |
 | `buyerTasks.delete` | Delete | মুছুন |
-
-## coinActivity
-
-22 strings, 307 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `coinActivity.title` | Recent coin activity | সাম্প্রতিক কয়েন লেনদেন |
-| `coinActivity.loading` | Loading… | লোড হচ্ছে… |
-| `coinActivity.error` | Could not load your coin activity. | আপনার কয়েন লেনদেন লোড করা যায়নি। |
-| `coinActivity.none` | No coin activity yet. | এখনও কোনো কয়েন লেনদেন নেই। |
-| `coinActivity.coins` | coins | কয়েন |
-| `coinActivity.refWithdrawal` | WDR #{id} | উত্তোলন #{id} |
-| `coinActivity.refPayment` | PAY #{id} | পেমেন্ট #{id} |
-| `coinActivity.refTask` | Task #{id} | টাস্ক #{id} |
-| `coinActivity.types.topup` | Coins purchased | কয়েন কেনা |
-| `coinActivity.types.signup_bonus` | Welcome bonus | স্বাগত বোনাস |
-| `coinActivity.types.referral_reward` | Referral reward | রেফারেল পুরস্কার |
-| `coinActivity.types.task_fund` | Task funded | টাস্কে কয়েন রাখা |
-| `coinActivity.types.task_adjust` | Task budget changed | টাস্কের বাজেট বদলেছে |
-| `coinActivity.types.task_reprice` | Task budget changed | টাস্কের বাজেট বদলেছে |
-| `coinActivity.types.task_refund` | Task refund | টাস্কের টাকা ফেরত |
-| `coinActivity.types.submission_payout` | Task payout | টাস্কের পাওনা |
-| `coinActivity.types.submission_reject_refund` | Task refund | টাস্কের টাকা ফেরত |
-| `coinActivity.types.withdrawal` | Withdrawal | উত্তোলন |
-| `coinActivity.types.admin_adjustment` | Balance adjustment | ব্যালেন্স সমন্বয় |
-| `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
-| `coinActivity.types.reversal` | Correction | সংশোধন |
-| `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
 
 ## withdrawalConfirm
 
@@ -1846,27 +1878,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerSubmissions.approvedAuto` | Approved automatically | স্বয়ংক্রিয়ভাবে অনুমোদিত |
 | `workerSubmissions.coins` | coins | কয়েন |
 
-## workerTasks
-
-14 strings, 181 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerTasks.title` | Browse Tasks | টাস্ক দেখুন |
-| `workerTasks.subtitle` | Find tasks that match your skills | আপনার দক্ষতার সাথে মানানসই টাস্ক খুঁজুন |
-| `workerTasks.search` | Search tasks… | টাস্ক খুঁজুন… |
-| `workerTasks.allCategories` | All Categories | সব ক্যাটেগরি |
-| `workerTasks.minPayout` | Min payout | সর্বনিম্ন পাওনা |
-| `workerTasks.sort.-createdAt` | Newest | নতুন |
-| `workerTasks.sort.-payableAmount` | Highest Payout | সর্বোচ্চ পাওনা |
-| `workerTasks.sort.completionDate` | Deadline Soon | শেষ তারিখ কাছে |
-| `workerTasks.none` | No tasks found | কোনো টাস্ক পাওয়া যায়নি |
-| `workerTasks.by` | by {name} | {name}-এর |
-| `workerTasks.coins` | coins | কয়েন |
-| `workerTasks.slotsLeft` | slots left | জায়গা বাকি |
-| `workerTasks.deadline` | Deadline: {date} | শেষ তারিখ: {date} |
-| `workerTasks.viewDetails` | View Details | বিস্তারিত দেখুন |
-
 ## status
 
 19 strings, 139 characters of English.
@@ -1971,6 +1982,49 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `common.loading` | Loading… | লোড হচ্ছে… |
 | `common.save` | Save | সংরক্ষণ |
 | `common.cancel` | Cancel | বাতিল |
+
+## adminSettings
+
+36 strings, 1776 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminSettings.title` | Limits and levels | সীমা ও লেভেল |
+| `adminSettings.subtitle` | The daily earning caps, withdrawal limits and trust-level thresholds. A change takes effect within about 10 seconds on every server. Every save is written to the audit log. | দৈনিক আয়ের সীমা, উত্তোলনের সীমা এবং ট্রাস্ট লেভেলের স্কোর। পরিবর্তন প্রতিটি সার্ভারে প্রায় ১০ সেকেন্ডের মধ্যে কার্যকর হয়। প্রতিটি সেভ অডিট লগে লেখা হয়। |
+| `adminSettings.loading` | Loading… | লোড হচ্ছে… |
+| `adminSettings.sourceSaved` | Saved settings in force, last changed {when}. | সংরক্ষিত সেটিং চালু আছে, সর্বশেষ বদল: {when}। |
+| `adminSettings.sourceDefault` | Nothing saved: the built-in defaults are in force. | কিছু সংরক্ষিত নেই: ডিফল্ট মান চালু আছে। |
+| `adminSettings.level` | Level {n} | লেভেল {n} |
+| `adminSettings.caps.title` | Daily earning caps | দৈনিক আয়ের সীমা |
+| `adminSettings.caps.help` | The most coins a worker of each trust level may earn, or have waiting for review, in one Dhaka day. A higher level cannot have a lower cap. | ঢাকার একটি দিনে প্রতিটি ট্রাস্ট লেভেলের ওয়ার্কার সর্বোচ্চ কত কয়েন আয় করতে পারেন (বা রিভিউয়ের অপেক্ষায় রাখতে পারেন)। উচ্চ লেভেলের সীমা নিচের লেভেলের চেয়ে কম হতে পারবে না। |
+| `adminSettings.withdrawal.title` | Withdrawal limits | উত্তোলনের সীমা |
+| `adminSettings.withdrawal.help` | The base limits per worker in coins, before the multiplier of their level. The weekly limit cannot be lower than the daily one. | লেভেলের গুণক প্রয়োগের আগে প্রতি ওয়ার্কারের মূল সীমা (কয়েনে)। সাপ্তাহিক সীমা দৈনিক সীমার চেয়ে কম হতে পারবে না। |
+| `adminSettings.withdrawal.daily` | Daily limit (coins) | দৈনিক সীমা (কয়েন) |
+| `adminSettings.withdrawal.weekly` | Weekly limit (coins) | সাপ্তাহিক সীমা (কয়েন) |
+| `adminSettings.multipliers.title` | Multiplier by level | লেভেল অনুযায়ী গুণক |
+| `adminSettings.levels.title` | Trust level thresholds | ট্রাস্ট লেভেলের স্কোর |
+| `adminSettings.levels.help` | The trust score at which each level starts (level 0 starts at 0). A worker's level changes the next time their score is computed, within a day. | যে ট্রাস্ট স্কোরে প্রতিটি লেভেল শুরু হয় (লেভেল ০ শুরু হয় ০ থেকে)। ওয়ার্কারের লেভেল পরের বার স্কোর হিসাব করার সময়, এক দিনের মধ্যে বদলায়। |
+| `adminSettings.levels.starts` | Level {n} starts at score | লেভেল {n} শুরু হয় স্কোর |
+| `adminSettings.prizes.title` | Weekly leaderboard prizes | সাপ্তাহিক লিডারবোর্ড পুরস্কার |
+| `adminSettings.prizes.help` | Pays coins from the promotions account to the top workers of the week that just ended (Monday to Sunday, Dhaka time). The job runs on Monday just after midnight; a week is paid once. A worker must be approved, active, have a confirmed email and be on the leaderboard (level 1 or above, no fraud flag). | সদ্য শেষ হওয়া সপ্তাহের (সোমবার থেকে রবিবার, ঢাকার সময়) সেরা ওয়ার্কারদের প্রোমোশন অ্যাকাউন্ট থেকে কয়েন দেওয়া হয়। কাজটি সোমবার মধ্যরাতের ঠিক পরে চলে এবং একটি সপ্তাহের পুরস্কার একবারই দেওয়া হয়। ওয়ার্কারকে অনুমোদিত, সক্রিয়, নিশ্চিত ইমেইলসহ এবং লিডারবোর্ডে থাকতে হবে (লেভেল ১ বা তার ওপরে, কোনো ফ্রড ফ্ল্যাগ নেই)। |
+| `adminSettings.prizes.enabled` | Pay weekly prizes | সাপ্তাহিক পুরস্কার দিন |
+| `adminSettings.prizes.list` | Prizes by place, in coins (comma separated, highest first, up to 10) | স্থান অনুযায়ী পুরস্কার, কয়েনে (কমা দিয়ে, বেশি থেকে কম, সর্বোচ্চ ১০টি) |
+| `adminSettings.prizes.listHint` | The number of values is how many workers are paid. Example: 50, 30, 20 | মানের সংখ্যাই বলে কতজন ওয়ার্কার পুরস্কার পাবেন। উদাহরণ: 50, 30, 20 |
+| `adminSettings.prizes.minCoins` | Least coins earned in the week to win a prize | পুরস্কারের জন্য সপ্তাহে ন্যূনতম আয় (কয়েন) |
+| `adminSettings.prizes.save` | Save prize settings | পুরস্কারের সেটিং সংরক্ষণ করুন |
+| `adminSettings.prizes.reset` | Reset prizes to defaults | পুরস্কার ডিফল্টে ফিরুন |
+| `adminSettings.prizes.saved` | Prize settings saved | পুরস্কারের সেটিং সংরক্ষিত হয়েছে |
+| `adminSettings.prizes.resetDone` | Prize settings reset to the defaults | পুরস্কারের সেটিং ডিফল্টে ফিরেছে |
+| `adminSettings.prizes.off` | Prizes are off. | পুরস্কার বন্ধ আছে। |
+| `adminSettings.prizes.on` | Prizes are on. | পুরস্কার চালু আছে। |
+| `adminSettings.reason.label` | Reason for the change | পরিবর্তনের কারণ |
+| `adminSettings.reason.help` | At least 5 characters. It is written to the audit log. | কমপক্ষে ৫টি অক্ষর। এটি অডিট লগে লেখা হয়। |
+| `adminSettings.save` | Save changes | পরিবর্তন সংরক্ষণ করুন |
+| `adminSettings.reset` | Reset to defaults | ডিফল্টে ফিরুন |
+| `adminSettings.saved` | Settings saved | সেটিং সংরক্ষিত হয়েছে |
+| `adminSettings.resetDone` | Settings reset to the defaults | সেটিং ডিফল্টে ফিরেছে |
+| `adminSettings.stepUpNote` | Saving asks for your two-factor code if you have not entered one in the last 15 minutes. | গত ১৫ মিনিটে টু-ফ্যাক্টর কোড না দিয়ে থাকলে সংরক্ষণের সময় কোড চাওয়া হবে। |
+| `adminSettings.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ |
 
 ## adminStats
 
@@ -2096,37 +2150,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.policyCategory.harassment` | Harassment | হয়রানি |
 | `adminFraud.policyCategory.platform_tos` | Breaks another platform's terms | অন্য প্ল্যাটফর্মের শর্ত ভঙ্গ |
 | `adminFraud.policyCategory.other` | Other policy concern | অন্য নীতিগত উদ্বেগ |
-
-## adminSettings
-
-24 strings, 1122 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminSettings.title` | Limits and levels | সীমা ও লেভেল |
-| `adminSettings.subtitle` | The daily earning caps, withdrawal limits and trust-level thresholds. A change takes effect within about 10 seconds on every server. Every save is written to the audit log. | দৈনিক আয়ের সীমা, উত্তোলনের সীমা এবং ট্রাস্ট লেভেলের স্কোর। পরিবর্তন প্রতিটি সার্ভারে প্রায় ১০ সেকেন্ডের মধ্যে কার্যকর হয়। প্রতিটি সেভ অডিট লগে লেখা হয়। |
-| `adminSettings.loading` | Loading… | লোড হচ্ছে… |
-| `adminSettings.sourceSaved` | Saved settings in force, last changed {when}. | সংরক্ষিত সেটিং চালু আছে, সর্বশেষ বদল: {when}। |
-| `adminSettings.sourceDefault` | Nothing saved: the built-in defaults are in force. | কিছু সংরক্ষিত নেই: ডিফল্ট মান চালু আছে। |
-| `adminSettings.level` | Level {n} | লেভেল {n} |
-| `adminSettings.caps.title` | Daily earning caps | দৈনিক আয়ের সীমা |
-| `adminSettings.caps.help` | The most coins a worker of each trust level may earn, or have waiting for review, in one Dhaka day. A higher level cannot have a lower cap. | ঢাকার একটি দিনে প্রতিটি ট্রাস্ট লেভেলের ওয়ার্কার সর্বোচ্চ কত কয়েন আয় করতে পারেন (বা রিভিউয়ের অপেক্ষায় রাখতে পারেন)। উচ্চ লেভেলের সীমা নিচের লেভেলের চেয়ে কম হতে পারবে না। |
-| `adminSettings.withdrawal.title` | Withdrawal limits | উত্তোলনের সীমা |
-| `adminSettings.withdrawal.help` | The base limits per worker in coins, before the multiplier of their level. The weekly limit cannot be lower than the daily one. | লেভেলের গুণক প্রয়োগের আগে প্রতি ওয়ার্কারের মূল সীমা (কয়েনে)। সাপ্তাহিক সীমা দৈনিক সীমার চেয়ে কম হতে পারবে না। |
-| `adminSettings.withdrawal.daily` | Daily limit (coins) | দৈনিক সীমা (কয়েন) |
-| `adminSettings.withdrawal.weekly` | Weekly limit (coins) | সাপ্তাহিক সীমা (কয়েন) |
-| `adminSettings.multipliers.title` | Multiplier by level | লেভেল অনুযায়ী গুণক |
-| `adminSettings.levels.title` | Trust level thresholds | ট্রাস্ট লেভেলের স্কোর |
-| `adminSettings.levels.help` | The trust score at which each level starts (level 0 starts at 0). A worker's level changes the next time their score is computed, within a day. | যে ট্রাস্ট স্কোরে প্রতিটি লেভেল শুরু হয় (লেভেল ০ শুরু হয় ০ থেকে)। ওয়ার্কারের লেভেল পরের বার স্কোর হিসাব করার সময়, এক দিনের মধ্যে বদলায়। |
-| `adminSettings.levels.starts` | Level {n} starts at score | লেভেল {n} শুরু হয় স্কোর |
-| `adminSettings.reason.label` | Reason for the change | পরিবর্তনের কারণ |
-| `adminSettings.reason.help` | At least 5 characters. It is written to the audit log. | কমপক্ষে ৫টি অক্ষর। এটি অডিট লগে লেখা হয়। |
-| `adminSettings.save` | Save changes | পরিবর্তন সংরক্ষণ করুন |
-| `adminSettings.reset` | Reset to defaults | ডিফল্টে ফিরুন |
-| `adminSettings.saved` | Settings saved | সেটিং সংরক্ষিত হয়েছে |
-| `adminSettings.resetDone` | Settings reset to the defaults | সেটিং ডিফল্টে ফিরেছে |
-| `adminSettings.stepUpNote` | Saving asks for your two-factor code if you have not entered one in the last 15 minutes. | গত ১৫ মিনিটে টু-ফ্যাক্টর কোড না দিয়ে থাকলে সংরক্ষণের সময় কোড চাওয়া হবে। |
-| `adminSettings.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ |
 
 ## adminUsers
 
