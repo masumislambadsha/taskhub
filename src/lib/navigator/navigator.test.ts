@@ -5,7 +5,7 @@ import { NextRequest } from "next/server";
 import AiUsage from "@/models/AiUsage";
 import { startTestDb } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
-import { ACTION_TYPES, FIELDS, FILTERS, MODALS, ROUTES, SECTIONS, canUseRoute, closestRoutes, navRoleOf, validateAction, validatePlan, type NavAction, type NavRole } from "./registry";
+import { ACTION_TYPES, FIELDS, FILTERS, MODALS, ROUTES, SECTIONS, canUseRoute, closestRoutes, navRoleOf, openPages, validateAction, validatePlan, type NavAction, type NavRole } from "./registry";
 import { describeAction, runPlan, type Executors } from "./run-plan";
 import { buildTools, planNavigation, SYSTEM_PROMPT } from "./plan";
 
@@ -96,6 +96,27 @@ describe("registry", () => {
   });
 });
 
+describe("opening the pages a plan needs", () => {
+  const scroll = (route: string, sectionId: string): NavAction => ({ type: "scroll_to_section", route, sectionId });
+  const go = (route: string): NavAction => ({ type: "navigate", route });
+
+  it("adds a page only where the plan is not on it yet", () => {
+    const top = scroll("/leaderboard", "top-ten");
+    const rankings = scroll("/leaderboard", "rankings");
+    expect(openPages([top, rankings], "/")).toEqual([go("/leaderboard"), top, rankings]);
+    expect(openPages([go("/leaderboard"), top], "/")).toEqual([go("/leaderboard"), top]);
+    expect(openPages([go("/faq"), top], "/leaderboard")).toEqual([go("/faq"), go("/leaderboard"), top]);
+    expect(openPages([{ type: "open_modal", modalId: "navigator-help" }], "/")).toEqual([{ type: "open_modal", modalId: "navigator-help" }]);
+  });
+
+  it("stays within the step limit and does not end on a page opened for a step that no longer fits", () => {
+    const a = scroll("/leaderboard", "top-ten");
+    const b = scroll("/worker/withdrawals", "withdrawal-history");
+    const plan = openPages([go("/faq"), a, b, a, b], "/");
+    expect(plan).toEqual([go("/faq"), go("/leaderboard"), a, go("/worker/withdrawals"), b]);
+  });
+});
+
 describe("phrases reach the right page without a model (the fallback)", () => {
   const phrases: Array<[string, NavRole, string]> = [
     ["show my pending withdrawals", "worker", "/worker/withdrawals"],
@@ -151,6 +172,20 @@ describe("planning with a model", () => {
     expect(out.status).toBe("plan");
     if (out.status === "plan") expect(out.actions.map((a) => a.type)).toEqual(["navigate", "scroll_to_section"]);
     expect(await AiUsage.countDocuments({ feature: "navigator" })).toBe(1);
+  });
+
+  it("opens the page itself when the model gives only the step on it, and not when the user is already there", async () => {
+    const filter = { route: "/worker/tasks", name: "category", value: "App Testing" };
+    const ask = (currentRoute: string) =>
+      planNavigation({ userId: "u1", role: "worker", text: "only show app testing tasks", currentRoute }, { client: modelSays([{ type: "tool_use", name: "set_filter", input: filter }]) });
+    expect(await ask("/worker/dashboard")).toMatchObject({ status: "plan", actions: [{ type: "navigate", route: "/worker/tasks" }, { type: "set_filter", ...filter }] });
+    expect(await ask("/worker/tasks")).toMatchObject({ status: "plan", actions: [{ type: "set_filter", ...filter }] });
+  });
+
+  it("does not open a page for a step the role may not take", async () => {
+    const client = modelSays([{ type: "tool_use", name: "set_filter", input: { route: "/worker/tasks", name: "search", value: "x" } }]);
+    const out = await planNavigation({ userId: "u1", role: "buyer", text: "zzzz", currentRoute: "/" }, { client });
+    expect(out.status).toBe("suggest");
   });
 
   it("drops an action outside the registry or the role, even when the model chose it (an injected instruction)", async () => {
