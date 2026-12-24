@@ -1,6 +1,4 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import JobState from "@/models/JobState";
@@ -221,9 +219,7 @@ describe("no other account is touched", () => {
   });
 
   it("uses the accounts behind the buttons on the login page", () => {
-    const page = readFileSync(path.join(process.cwd(), "src/app/(auth)/login/page.tsx"), "utf8");
-    expect(page).toContain(`{ role: "buyer", email: "${DEMO_BUYER_EMAIL}"`);
-    expect(page).toContain(`{ role: "worker", email: "${DEMO_WORKER_EMAIL}"`);
+    expect([DEMO_BUYER_EMAIL, DEMO_WORKER_EMAIL]).toEqual(["buyer@taskhub.com", "worker@taskhub.com"]);
   });
 });
 

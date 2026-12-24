@@ -82,7 +82,7 @@ async function makeUser(role: "worker" | "buyer" | "admin" | "demo_admin", email
 async function setup() {
   const admin = await makeUser("admin", "owner@example.test");
   const demo = await makeUser("demo_admin", "demo@example.test");
-  const worker = await makeUser("worker", "mohammad@gmail.com", { coins: 100 });
+  const worker = await makeUser("worker", "somebody@example.com", { coins: 100 });
   const buyer = await makeUser("buyer", "buyer.person@example.test");
   return { admin, demo, worker, buyer };
 }
@@ -97,13 +97,13 @@ describe("a demo admin can read", () => {
     const body = await res.json();
     expect(body.total).toBe(4);
     const byName = Object.fromEntries(body.users.map((u: { name: string; email: string }) => [u.name, u.email]));
-    expect(byName.mohammad).toBe("m•••@gmail.com");
+    expect(byName.somebody).toBe("s•••@example.com");
     expect(byName.owner).toBe("o•••@example.test");
     expect(byName["buyer.person"]).toBe("b•••@example.test");
     // The demo admin's own profile is not masked.
     expect(byName.demo).toBe("demo@example.test");
     expect(JSON.stringify(body)).not.toContain("secret-hash");
-    expect(JSON.stringify(body)).not.toContain("mohammad@gmail.com");
+    expect(JSON.stringify(body)).not.toContain("somebody@example.com");
   });
 
   it("GET users: only admin rows carry mfaSetUp, true only for an admin with a second factor on file", async () => {
@@ -117,7 +117,7 @@ describe("a demo admin can read", () => {
     const byEmail = Object.fromEntries(body.users.map((u: { name: string; mfaSetUp?: boolean }) => [u.name, u.mfaSetUp]));
     expect(byEmail.second).toBe(true);
     expect(byEmail.owner).toBe(false);
-    expect(byEmail.mohammad).toBeUndefined();
+    expect(byEmail.somebody).toBeUndefined();
     expect(byEmail.demo).toBeUndefined();
     expect(String(admin._id)).toBeTruthy();
   });
@@ -126,7 +126,7 @@ describe("a demo admin can read", () => {
     const { admin } = await setup();
     as(admin);
     const body = await (await usersGet(req("/api/v1/admin/users"))).json();
-    expect(body.users.map((u: { email: string }) => u.email)).toContain("mohammad@gmail.com");
+    expect(body.users.map((u: { email: string }) => u.email)).toContain("somebody@example.com");
   });
 
   it("GET stats, tasks, payments, withdrawals and submissions: masked", async () => {
@@ -138,7 +138,7 @@ describe("a demo admin can read", () => {
     await Withdrawal.create({
       workerId: worker._id,
       workerName: "W",
-      workerEmail: "mohammad@gmail.com",
+      workerEmail: "somebody@example.com",
       coinRequested: 200,
       amount: 10,
       paymentSystem: "bkash",
@@ -147,8 +147,8 @@ describe("a demo admin can read", () => {
     as(demo);
 
     const stats = await (await statsGet()).json();
-    expect(JSON.stringify(stats.recentUsers)).not.toContain("mohammad@gmail.com");
-    expect(stats.recentUsers.map((u: { email: string }) => u.email)).toContain("m•••@gmail.com");
+    expect(JSON.stringify(stats.recentUsers)).not.toContain("somebody@example.com");
+    expect(stats.recentUsers.map((u: { email: string }) => u.email)).toContain("s•••@example.com");
 
     const tasks = await (await tasksGet(req("/api/v1/admin/tasks"))).json();
     expect(tasks.tasks[0].buyerEmail).toBe("b•••@example.test");
@@ -158,7 +158,7 @@ describe("a demo admin can read", () => {
     expect(pay.payments[0].userEmail).toBe("b•••@example.test");
 
     const wd = await (await withdrawalsGet(req("/api/v1/withdrawals"))).json();
-    expect(wd.withdrawals[0].workerEmail).toBe("m•••@gmail.com");
+    expect(wd.withdrawals[0].workerEmail).toBe("s•••@example.com");
 
     const res = await submissionsGet(req("/api/v1/submissions"));
     expect(res.status).toBe(200);
@@ -216,7 +216,7 @@ describe("a demo admin cannot change anything", () => {
     const w = await Withdrawal.create({
       workerId: worker._id,
       workerName: "W",
-      workerEmail: "mohammad@gmail.com",
+      workerEmail: "somebody@example.com",
       coinRequested: 200,
       amount: 10,
       paymentSystem: "bkash",

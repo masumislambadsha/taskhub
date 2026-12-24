@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { emailTranslator, localeOfEmail, payoutMethodIn } from "@/lib/notification-text";
 
 // Created on first use so `next build` doesn't need RESEND_API_KEY.
@@ -24,12 +25,22 @@ export function supportEmailFrom(): string {
   return process.env.SUPPORT_EMAIL_FROM?.trim() || emailFrom();
 }
 
+/**
+ * Every email goes through here. The shared demo accounts get none: their addresses are on domains that are not ours,
+ * and a reset link sent there would hand the account to whoever reads that mailbox.
+ */
+async function send(mail: { from: string; to: string; subject: string; html: string }, options?: { idempotencyKey: string }): Promise<void> {
+  if (isSharedDemoEmail(mail.to)) return;
+  const { error } = await getResend().emails.send(mail, options);
+  if (error) throw new Error(error.message);
+}
+
 export async function sendPasswordResetEmail(
   email: string,
   resetUrl: string,
 ): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
-  const { error } = await getResend().emails.send({
+  await send({
     from: emailFrom(),
     to: email,
     subject: t("reset.subject"),
@@ -80,11 +91,6 @@ export async function sendPasswordResetEmail(
       </html>
     `,
   });
-
-  if (error) {
-    console.error("[Resend] Failed to send password reset email:", error);
-    throw new Error(error.message);
-  }
 }
 
 function simpleCard(t: (k: string) => string, ns: "verify" | "alreadyRegistered", url: string): string {
@@ -101,13 +107,12 @@ function simpleCard(t: (k: string) => string, ns: "verify" | "alreadyRegistered"
 /** The link a new account opens to prove the address is theirs. It works once, for 24 hours. */
 export async function sendEmailVerificationEmail(email: string, verifyUrl: string): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
-  const { error } = await getResend().emails.send({
+  await send({
     from: emailFrom(),
     to: email,
     subject: t("verify.subject"),
     html: simpleCard(t, "verify", verifyUrl),
   });
-  if (error) throw new Error(error.message);
 }
 
 /**
@@ -116,13 +121,12 @@ export async function sendEmailVerificationEmail(email: string, verifyUrl: strin
  */
 export async function sendAlreadyRegisteredEmail(email: string, signInUrl: string): Promise<void> {
   const t = emailTranslator(await localeOfEmail(email));
-  const { error } = await getResend().emails.send({
+  await send({
     from: emailFrom(),
     to: email,
     subject: t("alreadyRegistered.subject"),
     html: simpleCard(t, "alreadyRegistered", signInUrl),
   });
-  if (error) throw new Error(error.message);
 }
 
 /** The link a worker opens to confirm a withdrawal request. It works for 30 minutes. */
@@ -133,7 +137,7 @@ export async function sendWithdrawalConfirmationEmail(
 ): Promise<void> {
   const locale = await localeOfEmail(email);
   const t = emailTranslator(locale);
-  const { error } = await getResend().emails.send({
+  await send({
     from: emailFrom(),
     to: email,
     subject: t("withdrawal.subject"),
@@ -149,7 +153,6 @@ export async function sendWithdrawalConfirmationEmail(
         </p>
       </div>`,
   });
-  if (error) throw new Error(error.message);
 }
 
 /**
@@ -161,9 +164,8 @@ export async function sendRawEmail(
   { sender, ...mail }: { to: string; subject: string; html: string; sender?: "support" },
   idempotencyKey?: string,
 ): Promise<void> {
-  const { error } = await getResend().emails.send(
+  await send(
     { from: sender === "support" ? supportEmailFrom() : emailFrom(), ...mail },
     idempotencyKey ? { idempotencyKey } : undefined,
   );
-  if (error) throw new Error(error.message);
 }

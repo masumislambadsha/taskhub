@@ -22,6 +22,7 @@ import { coinsToUsdWithdraw } from "@/lib/coins";
 import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
 import { isMobileWallet, PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useLocale, useTranslations } from "next-intl";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
@@ -34,7 +35,9 @@ export default function WorkerWithdrawalsPage() {
   const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
   const idem = useIdempotencyKeys();
+  const te = useTranslations("errors");
   const { data: session, update } = useSession();
+  const sharedDemo = isSharedDemoEmail(session?.user?.email);
   const qc = useQueryClient();
 
   const coins = session?.user?.coins ?? 0;
@@ -138,7 +141,9 @@ export default function WorkerWithdrawalsPage() {
         <div id="request-withdrawal" className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
           <h2 className="font-bold text-primary mb-5">{t("requestTitle")}</h2>
           
-          <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {sharedDemo && <p className="mb-5 rounded-lg bg-amber-50 text-amber-800 px-4 py-3 text-sm">{te("DEMO_NO_PERSONAL_DETAILS")}</p>}
+          <form method="post" onSubmit={handleSubmit(onSubmit)}>
+            <fieldset disabled={sharedDemo} className="min-w-0 space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="withdraw-coins" className="block text-sm font-medium text-primary mb-1.5">
@@ -215,6 +220,7 @@ export default function WorkerWithdrawalsPage() {
             >
               {mutation.isPending ? t("submitting") : t("requestTitle")}
             </button>
+            </fieldset>
           </form>
         </div>
       ) : (

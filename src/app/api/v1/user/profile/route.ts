@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { refuseDemoAdmin } from "@/lib/roles";
+import { refuseSharedDemo } from "@/lib/shared-demo";
 import User from "@/models/User";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
@@ -40,7 +41,8 @@ async function handlePATCH(req: NextRequest) {
   if (!session)
     return apiError("UNAUTHORIZED", 401);
 
-  const refused = refuseDemoAdmin(session);
+  // The name and photo of a demo account are public (task lists, leaderboard), and the next visitor gets them too.
+  const refused = refuseDemoAdmin(session) ?? refuseSharedDemo(session.user.email);
   if (refused) return refused;
 
   const raw = await req.json().catch(() => null);

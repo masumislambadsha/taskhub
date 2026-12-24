@@ -128,43 +128,43 @@ describe("GET /tasks and /tasks/[id]", () => {
 describe("GET /withdrawals", () => {
   it("refuses a buyer with 403 and an anonymous caller with 401", async () => {
     const { buyer, worker } = await world();
-    await withdrawal(worker, "worker.one@example.test", "01929686694");
+    await withdrawal(worker, "worker.one@example.test", "01712345678");
     as(buyer);
     const res = await withdrawalsGet(req("/api/v1/withdrawals"));
     expect(res.status).toBe(403);
-    expect(JSON.stringify(await res.json())).not.toContain("01929686694");
+    expect(JSON.stringify(await res.json())).not.toContain("01712345678");
     as(null);
     expect((await withdrawalsGet(req("/api/v1/withdrawals"))).status).toBe(401);
   });
 
   it("gives a worker only their own", async () => {
     const { worker, worker2 } = await world();
-    await withdrawal(worker, "worker.one@example.test", "01929686694");
+    await withdrawal(worker, "worker.one@example.test", "01712345678");
     await withdrawal(worker2, "worker.two@example.test", "01811111111");
     as(worker);
     const body = await (await withdrawalsGet(req("/api/v1/withdrawals"))).json();
     expect(body.total).toBe(1);
     expect(body.withdrawals[0].workerEmail).toBe("worker.one@example.test");
-    expect(body.withdrawals[0].accountNumber).toBe("01929686694");
+    expect(body.withdrawals[0].accountNumber).toBe("01712345678");
   });
 
   it("masks the email and account for a demo admin, and shows an admin the real values", async () => {
     const { demo, admin, worker, worker2 } = await world();
-    await withdrawal(worker, "worker.one@example.test", "01929686694");
+    await withdrawal(worker, "worker.one@example.test", "01712345678");
     await withdrawal(worker2, "worker.two@example.test", "01811111111");
     as(demo);
     const masked = await (await withdrawalsGet(req("/api/v1/withdrawals"))).json();
     expect(masked.total).toBe(2);
     expect(masked.withdrawals.map((w: { accountNumber: string }) => w.accountNumber).sort()).toEqual([
+      "017•••••678",
       "018•••••111",
-      "019•••••694",
     ]);
     for (const w of masked.withdrawals) expect(w.workerEmail).toMatch(/^w•••@example\.test$/);
     as(admin);
     const real = await (await withdrawalsGet(req("/api/v1/withdrawals"))).json();
     expect(real.withdrawals.map((w: { accountNumber: string }) => w.accountNumber).sort()).toEqual([
+      "01712345678",
       "01811111111",
-      "01929686694",
     ]);
     expect(real.withdrawals[0].workerEmail).toContain("worker.");
   });

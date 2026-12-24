@@ -4,7 +4,9 @@ import { useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useApiError } from "@/lib/use-api-error";
 
@@ -38,7 +40,9 @@ function Section({ title, done, saved, children }: { title: string; done: boolea
 export default function VerificationPage() {
   const t = useTranslations("verification");
   const tm = useTranslations("payoutMethods");
+  const te = useTranslations("errors");
   const errorText = useApiError();
+  const sharedDemo = isSharedDemoEmail(useSession().data?.user?.email);
   const qc = useQueryClient();
   const { data } = useQuery<AppState>({
     queryKey: ["worker-application"],
@@ -98,8 +102,9 @@ export default function VerificationPage() {
         </p>
       )}
 
+      {editable && sharedDemo && <p className="rounded-lg bg-amber-50 text-amber-800 px-4 py-3 text-sm">{te("DEMO_NO_PERSONAL_DETAILS")}</p>}
       {editable && (
-        <>
+        <fieldset disabled={sharedDemo} className="min-w-0 space-y-6">
           <Section saved={t("savedLabel")} title={t("s1")} done={Boolean(data.steps.profile)}>
             <input className={inputCls} placeholder={t("fullName")} defaultValue={data.steps.profile?.fullName} onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} />
             <input className={inputCls} placeholder={t("country")} defaultValue={data.steps.profile?.country ?? "Bangladesh"} onChange={(e) => setProfile({ ...profile, country: e.target.value })} />
@@ -149,7 +154,7 @@ export default function VerificationPage() {
           <button className="w-full px-4 py-3 rounded-lg bg-secondary text-white font-semibold disabled:opacity-40" disabled={submit.isPending || data.attemptsLeft === 0} onClick={() => submit.mutate()}>
             {t("send")}
           </button>
-        </>
+        </fieldset>
       )}
     </div>
   );

@@ -46,13 +46,14 @@ import WebhookEndpoint from "@/models/WebhookEndpoint";
 import Withdrawal from "@/models/Withdrawal";
 import WorkerApplication from "@/models/WorkerApplication";
 import { BUYER_INITIAL_COINS, WORKER_INITIAL_COINS } from "@/lib/constants";
+import { DEMO_EMAIL_DOMAIN } from "@/lib/demo-accounts";
 import { creditPayment } from "@/lib/payments/credit";
 import { parseAccount } from "@/lib/ledger/accounts";
 import { createUserWithBonus } from "@/lib/ledger/flows/users";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { approveSubmission, rejectSubmission, submitWork } from "@/lib/ledger/flows/submissions";
 
-export const DEMO_EMAIL_DOMAIN = "demo.taskhub.local";
+export { DEMO_EMAIL_DOMAIN };
 const DEMO_EMAIL_PATTERN = /@demo\.taskhub\.local$/i;
 export const DEMO_DB_MARKER = "demo";
 export const MIN_DEMO_PASSWORD_LENGTH = 8;

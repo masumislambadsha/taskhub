@@ -2,7 +2,8 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { clientIp, consume, resetLimit } from "@/lib/ratelimit";
-import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
+import { noteDevice } from "@/lib/fraud/signals";
 
 /** A blocked sign-in. `auth.ts` turns it into the Auth.js error whose code carries the wait. */
 export class LoginRateLimited extends Error {
@@ -41,10 +42,10 @@ export async function authorizeCredentials(
 
   const email = credentials.email.toLowerCase();
   const ip = request?.headers ? clientIp(request.headers) : "unknown";
-  const [byAccount, byIp] = await Promise.all([consume("login_account", email), consume("login_ip", ip)]);
-  if (!byAccount.ok || !byIp.ok) {
-    throw new LoginRateLimited(Math.max(byAccount.retryAfterSeconds, byIp.retryAfterSeconds));
-  }
+  // The password of a demo account is printed on the login page. A lock on that account protects nothing and would let
+  // one visitor shut out all the others, so only the limit per IP counts there.
+  const limits = await Promise.all([consume("login_ip", ip), ...(isSharedDemoEmail(email) ? [] : [consume("login_account", email)])]);
+  if (limits.some((l) => !l.ok)) throw new LoginRateLimited(Math.max(...limits.map((l) => l.retryAfterSeconds)));
 
   await connectDB();
   const user = await User.findOne({ email: credentials.email });
@@ -55,8 +56,7 @@ export async function authorizeCredentials(
 
   await resetLimit("login_account", email);
   if (request?.headers) {
-    await recordSighting(user._id.toString(), request.headers, "login");
-    await evaluateLinks(user._id.toString());
+    await noteDevice({ id: user._id.toString(), email: user.email }, request.headers, "login");
   }
   return {
     id: user._id.toString(),

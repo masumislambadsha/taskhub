@@ -1,6 +1,7 @@
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { canManage, isDemoAdmin } from "@/lib/roles";
 
-/** "mohammad@gmail.com" becomes "m•••@gmail.com". */
+/** "somebody@example.com" becomes "s•••@example.com". */
 export function maskEmail(email: string | null | undefined): string {
   if (!email) return "";
   const at = email.lastIndexOf("@");
@@ -11,7 +12,7 @@ export function maskEmail(email: string | null | undefined): string {
 }
 
 /**
- * "01929686694" becomes "019•••••694": the first 3 and last 3 characters stay.
+ * "01712345678" becomes "017•••••678": the first 3 and last 3 characters stay.
  * A value of 6 characters or fewer would be shown whole, so it is bulleted entirely.
  */
 export function maskAccount(value: string | null | undefined): string {
@@ -20,7 +21,7 @@ export function maskAccount(value: string | null | undefined): string {
   return `${value.slice(0, 3)}${"•".repeat(value.length - 6)}${value.slice(-3)}`;
 }
 
-type Viewer = { id?: string; role?: string | null } | null | undefined;
+type Viewer = { id?: string; role?: string | null; email?: string | null } | null | undefined;
 
 /** A demo admin sees masked emails for everyone but themselves. */
 export function shouldMaskEmails(viewer: Viewer): boolean {
@@ -47,13 +48,16 @@ export function maskEmailFields<T extends object>(
   });
 }
 
-/** Same as `maskEmailFields`, for payout account numbers. */
+/**
+ * Same as `maskEmailFields`, for payout account numbers. Whoever is signed in to a shared demo account gets them masked
+ * too: a number in its history belongs to an earlier visitor.
+ */
 export function maskAccountFields<T extends object>(
   rows: T[],
   fields: string[],
   viewer: Viewer,
 ): T[] {
-  if (!shouldMaskEmails(viewer)) return rows;
+  if (!shouldMaskEmails(viewer) && !isSharedDemoEmail(viewer?.email)) return rows;
   return rows.map((row) => {
     const copy = { ...row } as Record<string, unknown>;
     for (const f of fields) {

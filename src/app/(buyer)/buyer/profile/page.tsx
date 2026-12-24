@@ -17,14 +17,17 @@ import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 
 export default function BuyerProfilePage() {
   const t = useTranslations("buyerProfile");
+  const te = useTranslations("errors");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const { data: session } = useSession();
+  const sharedDemo = isSharedDemoEmail(session?.user?.email);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -135,7 +138,8 @@ export default function BuyerProfilePage() {
               <p className="text-sm text-primary/70 mt-2 max-w-md">{about}</p>
             )}
           </div>
-          {!editing && (
+          {sharedDemo && <p className="text-xs text-primary/70 max-w-xs">{te("DEMO_ACCOUNT_SHARED")}</p>}
+          {!editing && !sharedDemo && (
             <button
               onClick={() => setEditing(true)}
               className="flex items-center gap-2 text-sm font-semibold text-secondary hover:underline shrink-0"

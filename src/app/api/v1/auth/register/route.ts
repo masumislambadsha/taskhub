@@ -12,7 +12,7 @@ import { issueVerificationEmail } from "@/lib/email-verification";
 import { sendAlreadyRegisteredEmail } from "@/lib/email";
 import { logger } from "@/lib/logger";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
-import { deviceIdFrom, evaluateLinks, normalizeEmail, recordSighting } from "@/lib/fraud/signals";
+import { deviceIdFrom, normalizeEmail, noteDevice } from "@/lib/fraud/signals";
 import { attachReferral } from "@/lib/referrals";
 
 export async function POST(req: NextRequest) {
@@ -80,8 +80,7 @@ export async function POST(req: NextRequest) {
     throw err;
   }
   await attachReferral(userId, role, ref);
-  await recordSighting(userId, req.headers, "register");
-  await evaluateLinks(userId);
+  await noteDevice({ id: userId, email }, req.headers, "register");
   try {
     await issueVerificationEmail({ _id: userId, email });
   } catch (err) {

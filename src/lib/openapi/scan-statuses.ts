@@ -43,6 +43,8 @@ export const HELPER_STATUSES: Readonly<Record<string, readonly number[]>> = {
   apiRoute: [401, 403, 429, 503],
   /** src/lib/roles.ts: 403 `DEMO_READ_ONLY` for the read-only demo admin. */
   refuseDemoAdmin: [403],
+  /** src/lib/shared-demo.ts: 403 `DEMO_ACCOUNT_SHARED` or `DEMO_NO_PERSONAL_DETAILS` for the demo accounts everybody shares. */
+  refuseSharedDemo: [403],
 };
 
 export interface MethodScan {
