@@ -40,7 +40,7 @@ export const POST = withRequestLogging("/api/v1/payments/create-session", async 
       })) as IPaymentDoc;
 
       const stripeSession = await getStripe().checkout.sessions.create({
-        payment_method_types: ["card"],
+        allowed_payment_method_types: ["card"],
         line_items: [
           {
             price_data: {

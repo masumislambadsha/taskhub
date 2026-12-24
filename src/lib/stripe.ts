@@ -23,7 +23,7 @@ export function stripeClientOptions(env: NodeJS.ProcessEnv = process.env): Parti
 let stripeClient: Stripe | undefined;
 export function getStripe(): Stripe {
   return (stripeClient ??= new Stripe(process.env.STRIPE_SECRET_KEY!, {
-    apiVersion: "2026-02-25.clover",
+    apiVersion: "2026-12-16.endive",
     ...stripeClientOptions(),
   }));
 }
