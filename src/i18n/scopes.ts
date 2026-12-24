@@ -7,12 +7,16 @@
  */
 export const MESSAGE_SCOPES = {
   admin: {
-    folders: ["src/app/(admin)/", "src/app/(admin-mfa)/", "src/components/admin/"],
+    folders: ["src/app/(admin)/", "src/components/admin/"],
     namespaces: [
       "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit",
       "adminSubmissions", "adminActivity", "adminProfile", "adminCategories", "adminUsers", "adminStats",
-      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend",
+      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend", "adminLayout",
     ],
+  },
+  adminMfa: {
+    folders: ["src/app/(admin-mfa)/"],
+    namespaces: ["adminSecurity"],
   },
   public: {
     folders: ["src/app/(public)/"],

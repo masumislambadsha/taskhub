@@ -13,3 +13,9 @@ const CATEGORIES: Record<string, string> = {
 export function categoryKey(name: string): string | undefined {
   return CATEGORIES[name];
 }
+
+/** The translated name of a category; one we do not know is shown as the buyer wrote it. `t` reads the `taskForm` messages. */
+export function categoryName(t: (key: string) => string, name: string): string {
+  const key = categoryKey(name);
+  return key ? t(`categories.${key}`) : name;
+}

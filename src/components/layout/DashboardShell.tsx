@@ -10,11 +10,13 @@ import { useSession, signOut } from "next-auth/react";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import HamburgerIcon from "@/components/ui/HamburgerIcon";
 import DarkThemeToggle from "@/components/DarkThemeToggle";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
-import { roleLabel } from "@/lib/roles";
+import { useRoleLabel } from "@/lib/use-role-label";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import Badge from "@/components/ui/Badge";
 
 interface DashboardShellProps {
@@ -27,6 +29,9 @@ export default function DashboardShell({
   role,
 }: DashboardShellProps) {
   const tc = useTranslations("common");
+  const tn = useTranslations("nav");
+  const locale = useLocale() as Locale;
+  const roleLabel = useRoleLabel();
   const dispatch = useDispatch();
   const sidebarOpen = useSelector((s: RootState) => s.ui.sidebarOpen);
   const { data: session } = useSession();
@@ -62,7 +67,7 @@ export default function DashboardShell({
             <div className="flex items-center gap-2   py-1.5 rounded-lg">
               <MdToll className="text-amber-500 text-lg" />
               <span className="text-sm font-bold text-primary">
-                {session?.user?.coins ?? 0}
+                {formatNumber(session?.user?.coins ?? 0, locale)}
               </span>
             </div>
             <LanguageSwitcher />
@@ -130,7 +135,7 @@ export default function DashboardShell({
                         className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-primary hover:bg-primary/5"
                       >
                         <MdAccountCircle className="text-lg" />
-                        My Profile
+                        {tn("myProfile")}
                       </Link>
                       {settingsHref && (
                         <Link
@@ -139,7 +144,7 @@ export default function DashboardShell({
                           className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-primary hover:bg-primary/5"
                         >
                           <MdSettings className="text-lg" />
-                          Settings
+                          {tn("settings")}
                         </Link>
                       )}
                       <button
@@ -150,7 +155,7 @@ export default function DashboardShell({
                         className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
                       >
                         <MdLogout className="text-lg" />
-                        Sign out
+                        {tn("signOut")}
                       </button>
                     </m.div>
                   </>

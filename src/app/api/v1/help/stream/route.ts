@@ -19,7 +19,7 @@ export const POST = withRequestLogging("/api/v1/help/stream", async function POS
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid question" }, { status: 400 });
+  if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: parsed.error.issues[0]?.message ?? "Invalid question" });
   await connectDB();
   const prep = await prepareHelp(session.user.id, parsed.data.question);
   if (prep.status === "early") {

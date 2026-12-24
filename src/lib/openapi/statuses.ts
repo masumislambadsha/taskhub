@@ -30,8 +30,6 @@ export const REVIEWED_DYNAMIC: Record<string, { statuses: number[]; source: stri
   "POST /api/v1/submissions/{id}/accept-rejection": { statuses: [404, 409], source: "`buyer_missing ? 409 : 404`" },
   "POST /api/v1/webhooks": { statuses: [400, 409], source: "`too_many ? 409 : 400`" },
   "POST /api/v1/withdrawals": { statuses: [400, 401, 422], source: "the `map` in the route: 400 below_minimum, insufficient_coins, 422 daily_limit, weekly_limit, 401 worker_missing" },
-  "POST /api/v1/withdrawals/{id}/confirm": { statuses: [400, 404, 410], source: "the `map` in the route: 404 not_found, 400 invalid_token, 410 expired" },
-  "POST /api/v1/worker/application/document": { statuses: [400, 409, 413], source: "the table in the route: 409 not_editable, 413 too_large, 400 bad_type" },
 };
 
 /**

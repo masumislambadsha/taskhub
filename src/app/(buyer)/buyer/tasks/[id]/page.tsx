@@ -11,6 +11,7 @@ import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import Image from "next/image";
 import NamedIcon from "@/components/ui/NamedIcon";
+import { categoryName } from "@/lib/task-categories";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -21,6 +22,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
   const session = await auth();
   const t = await getTranslations("buyerTask");
   const te = await getTranslations("editTask");
+  const tf = await getTranslations("taskForm");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   await connectDB();
@@ -124,7 +126,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-6 space-y-4">
             <h2 className="font-bold text-primary">{t("details")}</h2>
             {[
-              { label: t("category"), value: task.category ?? t("general") },
+              { label: t("category"), value: task.category ? categoryName(tf, task.category) : t("general") },
               {
                 label: t("payoutPer"),
                 value: t("coinsValue", { n: n(task.payableAmount) }),

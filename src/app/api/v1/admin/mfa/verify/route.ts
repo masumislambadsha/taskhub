@@ -39,7 +39,7 @@ async function handlePOST(req: NextRequest) {
       return locked;
     }
     if (res.reason === "not_enrolled") {
-      return NextResponse.json({ error: "Set up two-factor first", code: "MFA_SETUP_REQUIRED" }, { status: 403 });
+      return apiError("MFA_SETUP_REQUIRED", 403, { error: "Set up two-factor first" });
     }
     return apiError("MFA_CODE_WRONG", 401);
   }

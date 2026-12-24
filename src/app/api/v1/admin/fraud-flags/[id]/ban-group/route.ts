@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import { auditContextFrom } from "@/lib/audit";
 import { banGroupAndFreeze } from "@/lib/fraud/ban-group";
+import { apiError } from "@/lib/api-errors";
 
 /**
  * Ban the group of linked accounts behind an account-level fraud flag and freeze their
@@ -19,13 +20,12 @@ async function handlePOST(req: NextRequest, { params }: { params: Promise<{ id: 
   const res = await banGroupAndFreeze({ flagId: id, actorId: guard.userId, audit: auditContextFrom(req, guard) });
   if (!res.ok) {
     const map = {
-      not_found: [404, "Not found"],
-      not_account_flag: [400, "Only a shared-device or self-dealing flag links accounts"],
-      group_too_large: [409, "This group is too large to ban in one step. Review it by hand."],
-      includes_actor: [409, "You are in this group, so you cannot ban it"],
-    } as const;
-    const [status, error] = map[res.reason];
-    return NextResponse.json({ error }, { status });
+      not_found: apiError("NOT_FOUND", 404),
+      not_account_flag: apiError("FLAG_NOT_A_GROUP", 400),
+      group_too_large: apiError("GROUP_TOO_LARGE", 409),
+      includes_actor: apiError("GROUP_INCLUDES_YOU", 409),
+    };
+    return map[res.reason];
   }
   const { ok, ...summary } = res;
   void ok;

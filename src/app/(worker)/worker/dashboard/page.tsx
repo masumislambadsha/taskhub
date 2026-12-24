@@ -152,7 +152,7 @@ export default async function WorkerDashboard() {
           label={t("availableCoins")}
           value={coins}
           icon="toll"
-          sub={`≈ ${usd} USD`}
+          sub={`≈ ${usd}`}
           accent
         />
       </div>
@@ -165,14 +165,11 @@ export default async function WorkerDashboard() {
             <div>
               <h2 className="font-bold text-primary">{t("earningsWeek")}</h2>
               <p className="text-xs text-primary/70 mt-0.5">
-                Coins earned per day (approved)
+                {t("perDay")}
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
-              +{chartData.reduce((s, d) => s + d.coins, 0)}
-              <span className="text-sm font-normal text-primary/70 ml-1">
-                coins
-              </span>
+              +{t.rich("coinsTotal", { n: chartData.reduce((s, d) => s + d.coins, 0), small: (text) => <span className="text-sm font-normal text-primary/70">{text}</span> })}
             </span>
           </div>
           <div className="flex items-end gap-2 h-32">
@@ -182,7 +179,7 @@ export default async function WorkerDashboard() {
                 className="flex-1 flex flex-col items-center gap-1"
               >
                 <span className="text-[10px] text-secondary font-bold">
-                  {d.coins > 0 ? d.coins : ""}
+                  {d.coins > 0 ? formatNumber(d.coins, locale) : ""}
                 </span>
                 <div
                   className="w-full rounded-t-md bg-secondary/10 relative overflow-hidden"
@@ -208,7 +205,7 @@ export default async function WorkerDashboard() {
           <div>
             <div className="flex justify-between text-sm mb-1.5">
               <span className="text-primary/70">{t("approvalRate")}</span>
-              <span className="font-bold text-primary">{approvalRate}%</span>
+              <span className="font-bold text-primary">{formatNumber(approvalRate, locale)}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
               <div
@@ -221,7 +218,7 @@ export default async function WorkerDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-amber-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-amber-700">
-                {totalEarnings}
+                {formatNumber(totalEarnings, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("lifetimeCoins")}
@@ -229,7 +226,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-blue-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-blue-700">
-                {pendingEarnings}
+                {formatNumber(pendingEarnings, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-blue-700 font-bold mt-0.5">
                 {t("pendingCoins")}
@@ -237,7 +234,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-red-700">
-                {rejected}
+                {formatNumber(rejected, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
@@ -245,7 +242,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-secondary/5 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-secondary">
-                ${coinsToUsdWithdraw(totalEarnings)}
+                {formatUsd(coinsToUsdWithdraw(totalEarnings), locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-secondary font-bold mt-0.5">
                 {t("totalUsd")}
@@ -319,7 +316,7 @@ export default async function WorkerDashboard() {
                 {t("coinsCount", { n: formatNumber(coins, locale) })}
               </p>
               <p className="text-white/90 text-xs mt-0.5">
-                ≈ {usd} USD
+                ≈ {usd}
               </p>
               <Link
                 href="/worker/withdrawals"
@@ -370,7 +367,7 @@ export default async function WorkerDashboard() {
                 href: "/worker/earnings",
                 icon: MdPayments,
                 label: t("earningsPortal"),
-                desc: t("totalEarned", { usd: String(coinsToUsdWithdraw(totalEarnings)) }),
+                desc: t("totalEarned", { usd: formatUsd(coinsToUsdWithdraw(totalEarnings), locale) }),
               },
               {
                 href: "/worker/profile",

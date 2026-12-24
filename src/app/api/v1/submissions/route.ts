@@ -113,10 +113,7 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
     const body = await req.json();
     const parsed = submissionSchema.safeParse(body);
     if (!parsed.success)
-      return NextResponse.json(
-        { error: parsed.error.flatten() },
-        { status: 400 },
-      );
+      return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
 
     // The duplicate-screenshot check and the AI proof check can only read images on the upload host. A screenshot
     // anywhere else would skip both, so it is not accepted (uploads from the app always land on that host).

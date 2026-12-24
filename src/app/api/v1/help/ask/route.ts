@@ -14,7 +14,7 @@ export const POST = withRequestLogging("/api/v1/help/ask", async function POST(r
   const session = await auth();
   if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid question" }, { status: 400 });
+  if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: parsed.error.issues[0]?.message ?? "Invalid question" });
   await connectDB();
   const out = await answerQuestion(session.user.id, parsed.data.question);
   switch (out.status) {

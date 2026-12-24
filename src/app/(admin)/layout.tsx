@@ -1,5 +1,5 @@
 import ScopedMessages from "@/components/ScopedMessages";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { scopeMessages } from "@/i18n/scopes";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -20,6 +20,7 @@ export default async function AdminLayout({
   await requireAdminPageMfa(session);
   const demo = isDemoAdmin(session.user.role);
   const messages = scopeMessages(await getMessages(), "admin");
+  const t = await getTranslations("adminLayout");
   return (
     <ScopedMessages messages={messages}>
     <DashboardShell role={demo ? "demo_admin" : "admin"}>
@@ -29,7 +30,7 @@ export default async function AdminLayout({
           role="status"
           className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900"
         >
-          Read-only demo: you can look around, but changes are disabled.
+          {t("readOnly")}
         </div>
       )}
       {children}

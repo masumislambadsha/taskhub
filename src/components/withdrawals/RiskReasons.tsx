@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { IWithdrawal } from "@/types";
 import { formatNumber } from "@/lib/format";
+import { riskNumbers } from "@/lib/risk-numbers";
 import type { Locale } from "@/i18n/config";
 
 const COLOR = {
@@ -11,7 +12,6 @@ const COLOR = {
   high: "text-red-700 font-semibold",
 } as const;
 
-// The flag messages are written by the server and shown as sent.
 /** The reasons an admin should look twice at a withdrawal, with its score. */
 export default function RiskReasons({ withdrawal }: { withdrawal: IWithdrawal }) {
   const t = useTranslations("adminWithdrawals");
@@ -23,7 +23,7 @@ export default function RiskReasons({ withdrawal }: { withdrawal: IWithdrawal })
       <p className="text-[11px] font-semibold text-primary/70">{t("riskScore", { score: formatNumber(withdrawal.riskScore ?? 0, locale) })}</p>
       {flags.map((f) => (
         <p key={f.code} className={`text-[11px] leading-snug ${COLOR[f.level]}`}>
-          {f.message}
+          {t.has(`risk.${f.code}`) ? t(`risk.${f.code}`, Object.fromEntries(Object.entries(riskNumbers(f.message)).map(([k, v]) => [k, formatNumber(v, locale)]))) : f.message}
         </p>
       ))}
     </div>

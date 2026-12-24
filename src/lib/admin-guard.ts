@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import { requireAdmin as requireAdminRole, type AdminGuard } from "@/lib/roles";
 import { getMfaState, mfaRequiredFor } from "@/lib/mfa";
 import { connectDB } from "@/lib/db";
+import { apiError } from "@/lib/api-errors";
 
 type SessionLike =
   | { user?: { id?: string; role?: string | null; sid?: string } | null }
@@ -10,12 +11,6 @@ type SessionLike =
   | undefined;
 
 export type MfaProblem = "MFA_SETUP_REQUIRED" | "MFA_REQUIRED" | "STEP_UP_REQUIRED";
-
-const MESSAGES: Record<MfaProblem, string> = {
-  MFA_SETUP_REQUIRED: "Set up two-factor authentication to use the admin area",
-  MFA_REQUIRED: "Enter your two-factor code to continue",
-  STEP_UP_REQUIRED: "Enter your two-factor code to confirm this action",
-};
 
 /**
  * What stops this session from acting as an admin, or null when nothing does.
@@ -38,7 +33,7 @@ export async function mfaProblem(
 }
 
 export function mfaResponse(problem: MfaProblem): NextResponse {
-  return NextResponse.json({ error: MESSAGES[problem], code: problem }, { status: 403 });
+  return apiError(problem, 403);
 }
 
 /**

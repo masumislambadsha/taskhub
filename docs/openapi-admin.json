@@ -2359,6 +2359,10 @@
                     "enrolled": {
                       "type": "boolean"
                     },
+                    "setupStarted": {
+                      "type": "boolean",
+                      "description": "A key was handed out and no code from it was entered yet."
+                    },
                     "verified": {
                       "type": "boolean"
                     },
@@ -2368,6 +2372,7 @@
                   },
                   "required": [
                     "enrolled",
+                    "setupStarted",
                     "verified",
                     "stepUpFresh"
                   ],
@@ -4098,7 +4103,8 @@
           "400": {
             "description": "The request was not valid (see `code` and `error`).",
             "x-error-codes": [
-              "DISPUTE_DECISION_INVALID"
+              "DISPUTE_DECISION_INVALID",
+              "NOTE_TOO_SHORT"
             ],
             "content": {
               "application/json": {
@@ -4139,6 +4145,9 @@
           },
           "404": {
             "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "ALREADY_DECIDED"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -4149,6 +4158,10 @@
           },
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "BUYER_MISSING",
+              "WORKER_MISSING"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -4231,6 +4244,9 @@
           },
           "400": {
             "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "FLAG_NOT_A_GROUP"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -4270,6 +4286,9 @@
           },
           "404": {
             "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -4280,6 +4299,10 @@
           },
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "GROUP_TOO_LARGE",
+              "GROUP_INCLUDES_YOU"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -4425,7 +4448,7 @@
           "Two-factor"
         ],
         "summary": "Confirm enrollment with a code from the authenticator app",
-        "description": "Full admin (the demo admin is refused). Used to set up and prove two-factor, so it cannot need a step-up code itself. The recovery codes are returned once. A wrong code is a 400 with `error` text (no `code`); `Start the setup first` and `Two-factor is already set up` are 409s. Rate limited per user (429 with `Retry-After`).",
+        "description": "Full admin (the demo admin is refused). Used to set up and prove two-factor, so it cannot need a step-up code itself. The recovery codes are returned once. A wrong code is a 400. Rate limited per user (429 with `Retry-After`).",
         "operationId": "adminPostMfaEnable",
         "requestBody": {
           "required": true,
@@ -4478,7 +4501,8 @@
           "400": {
             "description": "The request was not valid (see `code` and `error`).",
             "x-error-codes": [
-              "VALIDATION_FAILED"
+              "VALIDATION_FAILED",
+              "MFA_CODE_WRONG"
             ],
             "content": {
               "application/json": {
@@ -4517,6 +4541,10 @@
           },
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "MFA_ALREADY_SET_UP",
+              "MFA_SETUP_NOT_STARTED"
+            ],
             "content": {
               "application/json": {
                 "schema": {

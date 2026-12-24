@@ -38,6 +38,9 @@ test("the registration and password-reset pages follow the chosen language", asy
   await expect(page.getByRole("heading", { name: "পাসওয়ার্ড ভুলে গেছেন?" })).toBeVisible();
   await page.goto("/reset-password");
   await expect(page.getByRole("heading", { name: "লিংকটি সঠিক নয়" })).toBeVisible();
+  // The page the mobile app opens for its Google sign-in.
+  await page.goto("/auth/mobile-google");
+  await expect(page.getByRole("heading", { name: "অ্যাপে যেতে সাইন ইন করুন" })).toBeVisible();
 });
 
 test("the buyer and worker dashboards show Bangla and Bangla digits", async ({ browser }) => {

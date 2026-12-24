@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatWeek } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CardPlaceholder from "@/components/shared/CardPlaceholder";
 import { badgesFor, weeklyFor } from "@/lib/dashboard-cards";
@@ -36,7 +36,7 @@ export default async function BadgesCard({ userId }: { userId: string }) {
       {weekly && (
         <div>
           <h2 className="font-headline text-lg font-bold text-primary">
-            {t("top")} <span className="text-sm font-normal text-primary/70">{weekly.weekKey}</span>
+            {t("top")} <span className="text-sm font-normal text-primary/70">{formatWeek(weekly.weekKey, locale)}</span>
           </h2>
           {weekly.top.length === 0 ? (
             <p className="text-sm text-primary/70 mt-1">{t("noOne")}</p>

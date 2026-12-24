@@ -22,7 +22,7 @@ test("a buyer can post a task through the form without ticking any device box", 
   await page.getByRole("menuitemradio", { name: "Social Media" }).click();
   await expect(page.getByRole("button", { name: "Social Media" })).toBeVisible();
   const due = new Date(Date.now() + 7 * 86400000);
-  const dueLabel = due.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const dueLabel = due.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
   await page.locator("[class*=date-input-group__suffix] button").first().click();
   await page.getByRole("gridcell", { name: dueLabel }).click();
   await expect(page.getByRole("spinbutton", { name: /year/i }).first()).toHaveText(String(due.getFullYear()));
@@ -68,5 +68,38 @@ test("a buyer sets and removes the minimum time on an existing task from the edi
   await page.locator(".swal2-confirm").click();
   await page.waitForURL(/\/buyer\/tasks$/, { timeout: 30_000 });
   expect(await minutes()).toBe(0);
+  await context.close();
+});
+
+/** The buyer's own templates: kept from a filled form, used again later, and deleted when they are not needed. */
+test("a buyer saves a task as a template, starts from it and deletes it", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const { context, page } = await signedIn(browser, buyer);
+  const picker = page.getByLabel("Start from a template");
+  const title = page.getByPlaceholder("e.g. Watch my YouTube video and comment");
+
+  // One of the site's own templates fills the form, with a category of the list.
+  await page.goto("/buyer/tasks/new");
+  await picker.selectOption({ label: "Short survey" });
+  await expect(title).toHaveValue("Answer a 10-question survey about your shopping habits");
+  await expect(page.getByRole("button", { name: "Category: Research" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete this template" })).toHaveCount(0);
+
+  await title.fill("Our weekly survey, five minutes");
+  await page.getByRole("button", { name: "Save this as a template" }).click();
+  await page.locator(".swal2-input").fill("Weekly survey");
+  await page.locator(".swal2-confirm").click();
+  await expect(page.getByText("Template saved")).toBeVisible();
+
+  await page.reload();
+  await picker.selectOption({ label: "Weekly survey" });
+  await expect(title).toHaveValue("Our weekly survey, five minutes");
+  await page.getByRole("button", { name: "Delete this template" }).click();
+  await page.locator(".swal2-confirm").click();
+  await expect(page.getByText("Template deleted")).toBeVisible();
+  await expect(title, "the form keeps its text").toHaveValue("Our weekly survey, five minutes");
+  await expect(picker.locator("option", { hasText: "Weekly survey" })).toHaveCount(0);
+  const { own } = await (await page.request.get("/api/v1/task-templates")).json();
+  expect(own).toEqual([]);
   await context.close();
 });

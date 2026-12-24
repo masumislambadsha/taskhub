@@ -155,10 +155,7 @@ export default async function BuyerDashboard() {
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
-              {chartData.reduce((s, d) => s + d.count, 0)}
-              <span className="text-sm font-normal text-primary/70 ml-1">
-                tasks
-              </span>
+              {t.rich("tasksTotal", { n: chartData.reduce((s, d) => s + d.count, 0), small: (text) => <span className="text-sm font-normal text-primary/70">{text}</span> })}
             </span>
           </div>
           <div className="flex items-end gap-2 h-32">
@@ -168,7 +165,7 @@ export default async function BuyerDashboard() {
                 className="flex-1 flex flex-col items-center gap-1"
               >
                 <span className="text-[10px] text-secondary font-bold">
-                  {d.count > 0 ? d.count : ""}
+                  {d.count > 0 ? formatNumber(d.count, locale) : ""}
                 </span>
                 <div
                   className="w-full rounded-t-md bg-secondary/10 relative overflow-hidden"
@@ -194,7 +191,7 @@ export default async function BuyerDashboard() {
           <div>
             <div className="flex justify-between text-sm mb-1.5">
               <span className="text-primary/70">{t("approvalRate")}</span>
-              <span className="font-bold text-primary">{approvalRate}%</span>
+              <span className="font-bold text-primary">{formatNumber(approvalRate, locale)}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
               <div
@@ -207,7 +204,7 @@ export default async function BuyerDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-green-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-green-700">
-                {openTasks}
+                {formatNumber(openTasks, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-green-700 font-bold mt-0.5">
                 {t("openTasks")}
@@ -215,7 +212,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-primary/5 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-primary">
-                {closedTasks}
+                {formatNumber(closedTasks, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-primary/70 font-bold mt-0.5">
                 {t("closedTasks")}
@@ -223,7 +220,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-amber-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-amber-700">
-                {approvedCount}
+                {formatNumber(approvedCount, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("approved")}
@@ -231,7 +228,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-red-700">
-                {rejectedCount}
+                {formatNumber(rejectedCount, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
@@ -287,7 +284,7 @@ export default async function BuyerDashboard() {
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="flex items-center gap-1 text-sm font-bold text-secondary">
                       <MdToll className="text-sm text-amber-500" />
-                      {s.payableAmount}
+                      {formatNumber(s.payableAmount, locale)}
                     </span>
                     <Badge status={s.status} />
                     <Link

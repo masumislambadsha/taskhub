@@ -2,7 +2,7 @@
 
 import "@/app/heroui-components.css";
 
-import { MdArrowBack, MdCalendarToday, MdExpandMore } from "react-icons/md";
+import { MdArrowBack, MdExpandMore } from "react-icons/md";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -26,11 +26,8 @@ import {
   DropdownSection,
   DropdownItem,
   Button,
-  DatePicker,
-  DateField,
-  Calendar,
 } from "@heroui/react";
-import { parseDate } from "@internationalized/date";
+import DateInput from "@/components/ui/DateInput";
 
 const confirmTheme = {
   confirmButtonColor: "#4a9782",
@@ -181,7 +178,7 @@ export default function EditTaskPage() {
                   {category ? tx.category(category) : t("selectCategory")}
                   <MdExpandMore className="text-lg opacity-40" />
                 </Button>
-                <DropdownPopover className="min-w-[240px] bg-transparent backdrop-blur-sm border border-primary/10 shadow-xl rounded-xl">
+                <DropdownPopover className="min-w-[240px] bg-white border border-primary/10 shadow-xl rounded-xl">
                   <DropdownMenu
                     selectedKeys={new Set([category])}
                     selectionMode="single"
@@ -211,82 +208,12 @@ export default function EditTaskPage() {
               <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("deadline")}
               </span>
-              <DatePicker
-                aria-label={t("deadline")}
-                className="w-full"
-                value={watch("completionDate") ? parseDate(watch("completionDate")) : null}
-                minValue={parseDate(new Date().toISOString().split("T")[0])}
-                onChange={(date) => {
-                  if (date) {
-                    setValue("completionDate", date.toString(), {
-                      shouldValidate: true,
-                    });
-                  }
-                }}
-              >
-                <DateField.Group className="h-11 border border-primary/20 bg-background rounded-lg px-3 justify-between flex items-center gap-2 focus-within:ring-2 focus-within:ring-secondary transition-all">
-                  <DateField.Input className="flex-1 text-sm text-primary">
-                    {(segment) => (
-                      <DateField.Segment
-                        segment={segment}
-                        className="focus:bg-secondary/20 focus:text-secondary rounded px-0.5 outline-none"
-                      />
-                    )}
-                  </DateField.Input>
-                  <DateField.Suffix>
-                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/70 transition-colors">
-                      <MdCalendarToday className="text-lg" />
-                    </DatePicker.Trigger>
-                  </DateField.Suffix>
-                </DateField.Group>
-                <DatePicker.Popover className="bg-transparent backdrop-blur-sm border border-primary/10 shadow-2xl rounded-2xl p-6 min-w-[290px] md:min-w-[320px]">
-                  <Calendar aria-label={t("deadline")} className="w-full">
-                    <Calendar.Header className="flex items-center justify-between gap-2 mb-2">
-                      <Calendar.YearPickerTrigger className="flex-1 flex justify-start text-base font-extrabold text-primary px-3 py-2 rounded-xl hover:bg-primary/5 transition-colors group">
-                        <Calendar.YearPickerTriggerHeading />
-                        <MdExpandMore className="ml-1 text-primary/30 group-hover:text-primary transition-colors" />
-                      </Calendar.YearPickerTrigger>
-                      <div className="flex gap-1.5 shrink-0">
-                        <Calendar.NavButton
-                          slot="previous"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
-                        />
-                        <Calendar.NavButton
-                          slot="next"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
-                        />
-                      </div>
-                    </Calendar.Header>
-                    <Calendar.Grid className="w-full border-separate border-spacing-y-1">
-                      <Calendar.GridHeader>
-                        {(day) => (
-                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/70 uppercase tracking-widest pb-4">
-                            {day}
-                          </Calendar.HeaderCell>
-                        )}
-                      </Calendar.GridHeader>
-                      <Calendar.GridBody>
-                        {(date) => (
-                          <Calendar.Cell
-                            date={date}
-                            className="w-9 h-9 text-sm rounded-xl font-bold transition-all data-[selected=true]:bg-primary data-[selected=true]:text-white data-[outside-month=true]:opacity-20 hover:bg-secondary/10 hover:text-secondary cursor-pointer flex items-center justify-center data-[disabled=true]:opacity-10 data-[disabled=true]:cursor-not-allowed data-[today=true]:border data-[today=true]:border-secondary/30"
-                          />
-                        )}
-                      </Calendar.GridBody>
-                    </Calendar.Grid>
-                    <Calendar.YearPickerGrid className="w-full">
-                      <Calendar.YearPickerGridBody>
-                        {({ year }) => (
-                          <Calendar.YearPickerCell
-                            year={year}
-                            className="p-2 text-sm font-semibold rounded-lg hover:bg-primary/5 text-primary data-[selected=true]:bg-primary data-[selected=true]:text-white transition-colors"
-                          />
-                        )}
-                      </Calendar.YearPickerGridBody>
-                    </Calendar.YearPickerGrid>
-                  </Calendar>
-                </DatePicker.Popover>
-              </DatePicker>
+              <DateInput
+                label={t("deadline")}
+                value={watch("completionDate")}
+                min={new Date().toISOString().split("T")[0]}
+                onChange={(date) => setValue("completionDate", date, { shouldValidate: true })}
+              />
               {errors.completionDate && (
                 <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.completionDate.message)}

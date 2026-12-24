@@ -18,6 +18,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate, formatNumber } from "@/lib/format";
 import { categoryKey } from "@/lib/task-categories";
 import type { Locale } from "@/i18n/config";
+import { gatewayName } from "@/lib/gateway-names";
 
 /** Short month name in the page language (Bangla names for `bn`). */
 function monthShort(monthIndex: number, locale: Locale) {
@@ -671,8 +672,8 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <MdPayments className="text-base text-primary/70" />
-                        <span className="text-sm font-semibold text-primary capitalize">
-                          {g._id}
+                        <span className="text-sm font-semibold text-primary">
+                          {gatewayName(String(g._id))}
                         </span>
                       </div>
                       <div className="text-right">
@@ -727,7 +728,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${i === 0 ? "bg-amber-100 text-amber-700" : i === 1 ? "bg-slate-100 text-slate-600" : i === 2 ? "bg-orange-100 text-orange-600" : "bg-primary/5 text-primary/70"}`}
                 >
-                  {i + 1}
+                  {n(i + 1)}
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-primary text-sm truncate">
@@ -783,8 +784,8 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                     <p className="text-sm font-semibold text-primary truncate">
                       {p.userEmail}
                     </p>
-                    <p className="text-[11px] text-primary/70 capitalize">
-                      {p.gateway} · {t("recent.coins", { count: p.coinsPurchased })}
+                    <p className="text-[11px] text-primary/70">
+                      {gatewayName(p.gateway)} · {t("recent.coins", { count: p.coinsPurchased })}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

@@ -57,7 +57,7 @@ describe("message scopes", () => {
   });
 
   it("route groups of a scope add its messages", () => {
-    const layouts: Record<string, string> = { admin: "src/app/(admin)/layout.tsx", public: "src/app/(public)/layout.tsx", buyer: "src/app/(buyer)/layout.tsx" };
+    const layouts: Record<string, string> = { admin: "src/app/(admin)/layout.tsx", adminMfa: "src/app/(admin-mfa)/layout.tsx", public: "src/app/(public)/layout.tsx", buyer: "src/app/(buyer)/layout.tsx" };
     for (const [scope, f] of Object.entries(layouts)) expect(fs.readFileSync(f, "utf8"), f).toContain(`scopeMessages(await getMessages(), "${scope}")`);
     expect(Object.keys(layouts).sort()).toEqual(Object.keys(MESSAGE_SCOPES).sort());
   });

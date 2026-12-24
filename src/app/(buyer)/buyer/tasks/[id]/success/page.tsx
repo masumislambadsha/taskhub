@@ -9,9 +9,11 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import { useTaskText } from "@/lib/use-task-text";
 
 export default function TaskSuccessPage() {
   const t = useTranslations("taskSuccess");
+  const taskText = useTaskText();
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const { id } = useParams<{ id: string }>();
@@ -66,7 +68,7 @@ export default function TaskSuccessPage() {
                   {t("category")}
                 </p>
                 <p className="text-primary font-semibold text-sm">
-                  {task?.category || t("general")}
+                  {task?.category ? taskText.category(task.category) : t("general")}
                 </p>
               </div>
             </div>

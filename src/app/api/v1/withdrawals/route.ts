@@ -102,10 +102,7 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
     const body = await req.json();
     const parsed = withdrawalSchema.safeParse(body);
     if (!parsed.success)
-      return NextResponse.json(
-        { error: parsed.error.flatten() },
-        { status: 400 },
-      );
+      return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
 
     await connectDB();
     const result = await requestWithdrawal({

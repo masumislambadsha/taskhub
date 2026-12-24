@@ -5,6 +5,7 @@ import mongoose, { Types } from "mongoose";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { latinDigits } from "@/lib/digits";
 import { recordAudit, type AuditContext } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { queueNotification } from "@/lib/outbox";
@@ -53,7 +54,7 @@ export const profileSchema = z.object({
 });
 export const payoutSchema = z.object({
   paymentSystem: z.enum(PAYOUT_METHODS),
-  accountNumber: z.string().trim().min(6).max(40),
+  accountNumber: z.string().trim().min(6).max(40).overwrite(latinDigits),
 });
 export const skillsSchema = z.object({ skillsNote: z.string().trim().min(10).max(1000) });
 

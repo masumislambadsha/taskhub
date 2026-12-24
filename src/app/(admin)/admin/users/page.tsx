@@ -195,7 +195,7 @@ export default function AdminUsersPage() {
         >
             {role ? roleName(role) : t("allRoles")}
           </Button>
-          <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[150px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([role || ""])}
               selectionMode="single"
@@ -228,7 +228,7 @@ export default function AdminUsersPage() {
         >
             {status ? roleName(status) : t("allStatus")}
           </Button>
-          <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[150px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([status || ""])}
               selectionMode="single"
@@ -452,7 +452,7 @@ function RoleDropdown({
         >
           {roleLabel(user.role)}
         </Button>
-        <DropdownPopover className="min-w-[120px] bg-transparent backdrop-blur-sm">
+        <DropdownPopover className="min-w-[120px] bg-white">
           <DropdownMenu
             selectedKeys={new Set([user.role])}
             selectionMode="single"
