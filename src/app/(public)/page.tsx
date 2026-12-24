@@ -1,21 +1,24 @@
 import ScrollArea from "@/components/ui/ScrollArea";
 import {
+  MdAccountBalance,
   MdAnalytics,
   MdApi,
   MdArrowForward,
   MdAssignmentTurnedIn,
   MdBolt,
+  MdCode,
   MdContactSupport,
   MdExpandMore,
   MdFactCheck,
   MdInfo,
+  MdLock,
+  MdPaid,
   MdPayments,
   MdPostAdd,
   MdRateReview,
   MdSchedule,
   MdSearch,
   MdSpeed,
-  MdStar,
   MdToll,
   MdTrendingFlat,
   MdTrendingUp,
@@ -24,16 +27,22 @@ import {
 } from "react-icons/md";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import MarqueeBrands from "@/components/ui/MarqueeBrands";
+import MarqueeStack from "@/components/ui/MarqueeStack";
 import StatsSection from "@/components/ui/StatsSection";
 import CountUp from "@/components/ui/CountUp";
 import CoinPackageCards from "@/components/ui/CoinPackageCards";
+import { autoApproveAfterMs } from "@/lib/auto-approve";
+import { MAX_BULK_ROWS } from "@/lib/bulk-tasks";
+import { PAYMENT_GATEWAYS } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import { topWorkers } from "@/lib/gamification/top-workers";
+import { paymentsAreTest } from "@/lib/payments/test-mode";
+import { PROJECT_FACTS, SOURCE_URL } from "@/lib/project-facts";
 import type { Locale } from "@/i18n/config";
 import HomeAnimations from "@/components/HomeAnimations";
 import { IconType } from "react-icons";
 import { DashboardPreview, EarningsPreview } from "./HomePreviews";
+import { OpenTasksPanel } from "./OpenTasksPanel";
 
 /** The best workers for the strip on this page. A row of one or two would look like a mistake, so it waits for three. */
 async function bestWorkers() {
@@ -117,6 +126,12 @@ const HOW_BUYERS: { icon: IconType; title: string; desc: string }[] = [
   },
 ];
 
+const COIN_RULES: { icon: IconType; key: string }[] = [
+  { icon: MdLock, key: "held" },
+  { icon: MdPaid, key: "paid" },
+  { icon: MdAccountBalance, key: "ledger" },
+];
+
 const FAQ_ITEMS = [
   {
     q: "faq.0.q",
@@ -159,6 +174,7 @@ export default async function HomePage() {
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const workers = await bestWorkers();
+  const reviewHours = Math.round(autoApproveAfterMs() / 3_600_000);
 
   return (
     <>
@@ -216,10 +232,10 @@ export default async function HomePage() {
       <section className="md:py-12 py-5 max-w-7xl px-4 md:px-8 mx-auto  border-y border-primary/5 overflow-hidden">
         <div className=" mb-6">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary/70">
-            {t("trustedBy")}
+            {t("builtWith")}
           </span>
         </div>
-        <MarqueeBrands />
+        <MarqueeStack />
       </section>
 
 
@@ -260,7 +276,7 @@ export default async function HomePage() {
                     {t(s.title)}
                   </h3>
                   <p className="text-sm text-primary/70 leading-relaxed font-light">
-                    {t(s.desc)}
+                    {t(s.desc, { n: n(MAX_BULK_ROWS) })}
                   </p>
                 </div>
               </div>
@@ -290,7 +306,7 @@ export default async function HomePage() {
                     {t(s.title)}
                   </h3>
                   <p className="text-sm text-white/70 leading-relaxed font-light">
-                    {t(s.desc)}
+                    {t(s.desc, { n: n(MAX_BULK_ROWS) })}
                   </p>
                 </div>
               </div>
@@ -327,7 +343,7 @@ export default async function HomePage() {
                       {t(f.title)}
                     </h3>
                     <p className="text-primary/70 font-light text-sm sm:text-base">
-                      {t(f.desc)}
+                      {t(f.desc, { n: n(MAX_BULK_ROWS) })}
                     </p>
                   </div>
                 </div>
@@ -376,7 +392,7 @@ export default async function HomePage() {
                         {t(f.title)}
                       </h3>
                       <p className="text-primary/70 font-light text-sm sm:text-base">
-                        {t(f.desc)}
+                        {t(f.desc, { n: n(MAX_BULK_ROWS) })}
                       </p>
                     </div>
                   </div>
@@ -384,45 +400,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div data-gsap="feature-visual" className="lg:w-1/2 w-full min-w-0">
-              <div className="bg-primary rounded-2xl p-5 sm:p-10 shadow-2xl overflow-hidden relative">
-                <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent" />
-                <div className="relative space-y-4 sm:space-y-6">
-                  <div className="flex justify-between items-center text-white/70 text-xs font-bold uppercase tracking-widest gap-2">
-                    <span>{t("realtime")}</span>
-                    <span className="flex items-center gap-1 shrink-0">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      {t("demo.live")}
-                    </span>
-                  </div>
-                  <div className="h-36 sm:h-48 bg-white/5 rounded-xl border border-white/10 p-4 sm:p-6 flex items-end gap-2">
-                    {[20, 40, 80, 60, 90, 50].map((h, i) => (
-                      <div
-                        key={i}
-                        className={`w-full rounded-t ${i === 2 || i === 4 ? "bg-secondary" : "bg-secondary/40"}`}
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
-                      <div className="text-[10px] uppercase text-white/70 mb-1">
-                        {t("activeWorkers")}
-                      </div>
-                      <div className="text-lg sm:text-xl font-bold text-white">
-                        <CountUp value={8294} />
-                      </div>
-                    </div>
-                    <div className="bg-white/5 p-3 sm:p-4 rounded-lg border border-white/10">
-                      <div className="text-[10px] uppercase text-white/70 mb-1">
-                        {t("costPerTask")}
-                      </div>
-                      <div className="text-lg sm:text-xl font-bold text-white">
-                        $<CountUp value={0.02} decimals={2} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <OpenTasksPanel />
             </div>
           </div>
         </div>
@@ -543,75 +521,19 @@ export default async function HomePage() {
       )}
 
 
-      <section className="max-w-7xl mx-auto px-4 md:px-8 py-15 md:py-32 overflow-hidden border-t border-primary/5">
-        <div className="grid md:grid-cols-2 gap-24 items-center">
-          <div data-gsap="testimonial-quote" className="relative">
-            <div className="absolute -top-12 -left-12 text-[120px] font-black text-primary/5 leading-none select-none">
-              &ldquo;
+      <section className="max-w-7xl mx-auto px-4 md:px-8 py-15 md:py-32 border-t border-primary/5">
+        <div data-gsap="coin-rules-heading" className="max-w-2xl mb-10 md:mb-14">
+          <h2 className="font-headline text-3xl sm:text-4xl font-bold text-primary mb-4">{t("coins.title")}</h2>
+          <p className="text-lg font-light text-primary/70">{t("coins.sub")}</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          {COIN_RULES.map(({ icon: Icon, key }) => (
+            <div key={key} data-gsap="coin-rule" className="bg-white rounded-2xl shadow-lg p-6 md:p-8 border border-primary/5">
+              <Icon className="text-3xl text-secondary mb-4" />
+              <h3 className="text-xl font-bold text-primary mb-2">{t(`coins.${key}.title`)}</h3>
+              <p className="font-light leading-relaxed text-primary/70">{t(`coins.${key}.desc`, { hours: n(reviewHours) })}</p>
             </div>
-            <div className="relative z-10 space-y-8">
-              <h2 className="font-headline text-4xl font-bold text-primary">
-                {t("voices")}
-              </h2>
-              <p lang="en" className="text-3xl font-light text-primary/80 italic leading-snug">
-                &ldquo;TaskHub transformed our data annotation process. We
-                scaled from 100 to 10,000 labels a day without sacrificing
-                quality. The worker pool is exceptionally professional.&rdquo;
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-slate-200 flex items-center justify-center font-bold text-primary text-lg">
-                  M
-                </div>
-                <div lang="en">
-                  <div className="font-bold text-primary">Marcus Thorne</div>
-                  <div className="text-xs font-bold uppercase tracking-widest text-secondary">
-                    Head of AI at Datastream
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="grid gap-8">
-            <div
-              lang="en"
-              data-gsap="testimonial-card"
-              className="bg-white group hover:bg-primary rounded-2xl shadow-lg p-5 md:p-10 border border-primary/5 transition-all duration-400"
-            >
-              <div className="flex gap-1 text-amber-400 mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <MdStar key={i} className="text-amber-400" />
-                ))}
-              </div>
-              <p className="text-lg font-light leading-relaxed text-primary/70 group-hover:text-white mb-6 italic">
-                &ldquo;Consistent payouts and a clean interface. Best micro-task
-                platform I&apos;ve used. I can earn while traveling without any
-                stress.&rdquo;
-              </p>
-              <div className="text-sm font-bold group-hover:text-white text-primary">
-                Elena Petrova ·{" "}
-                <span className="group-hover:text-white/70 text-primary/70">
-                  Verified Task Master
-                </span>
-              </div>
-            </div>
-            <div
-              lang="en"
-              data-gsap="testimonial-card"
-              className="bg-white group hover:bg-primary group rounded-2xl shadow-xl p-10 text-primary transition-all duration-400"
-            >
-              <MdBolt className="text-secondary text-xl" />
-              <p className="text-lg font-light leading-relaxed text-primary/70 group-hover:text-white mb-6 italic">
-                &ldquo;Lightning fast turnaround on our marketing outreach
-                tasks. What used to take a week now takes four hours.&rdquo;
-              </p>
-              <div className="text-sm font-bold group-hover:text-white text-primary">
-                David Chen ·{" "}
-                <span className="group-hover:text-white/70 text-primary/70">
-                  Startup Founder
-                </span>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -624,17 +546,15 @@ export default async function HomePage() {
           >
             {t("impactTitle")}
           </h2>
-          <p lang="en" className="text-xl text-primary/70 font-light leading-relaxed">
-            TaskHub isn&apos;t just a platform; it&apos;s a movement providing
-            fair-wage opportunities to individuals in 140+ countries. By
-            choosing TaskHub, you&apos;re supporting a more equitable digital
-            economy.
+          <p className="text-lg md:text-xl text-primary/70 font-light leading-relaxed">
+            {t("impactText")}
+            {paymentsAreTest() && <> {t("testMode")}</>}
           </p>
           <div className="flex flex-wrap justify-center gap-6">
             {[
-              { end: 140, suffix: "+", label: "stats.countries", icon: "🌍" },
-              { end: 12, suffix: "ms", label: "stats.latency", icon: "⚡" },
-              { end: 0, suffix: "%", label: "stats.fees", icon: "💸" },
+              { end: PROJECT_FACTS.tests, suffix: "+", label: "stats.tests", icon: "🧪" },
+              { end: PROJECT_FACTS.apiRoutes, suffix: "+", label: "stats.routes", icon: "🔌" },
+              { end: PAYMENT_GATEWAYS.length, label: "stats.gateways", icon: "💳" },
             ].map((s) => (
               <div
                 key={t(s.label)}
@@ -651,6 +571,15 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+          <a
+            href={SOURCE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 border-2 border-secondary text-primary px-7 py-3.5 rounded-lg font-bold hover:bg-secondary/10 transition-colors"
+          >
+            <MdCode className="text-xl" />
+            {t("seeCode")}
+          </a>
         </div>
       </section>
 
@@ -683,8 +612,8 @@ export default async function HomePage() {
               <div className="grid grid-cols-2 gap-4">
                 {[
                   { icon: MdBolt, label: "perks.instant" },
-                  { icon: MdVerifiedUser, label: "perks.trusted" },
-                  { icon: MdPayments, label: "perks.fast" },
+                  { icon: MdVerifiedUser, label: "perks.held" },
+                  { icon: MdPayments, label: "perks.methods" },
                   { icon: MdContactSupport, label: "perks.support" },
                 ].map((f) => (
                   <div
@@ -713,7 +642,7 @@ export default async function HomePage() {
                 <summary className="flex justify-between items-center cursor-pointer list-none px-4 md:px-7 py-6 gap-4">
                   <div className="flex items-center gap-4">
                     <span className="shrink-0 w-7 h-7 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-bold font-headline group-open:bg-primary group-open:text-white transition-colors duration-200">
-                      {String(i + 1).padStart(2, "0")}
+                      {formatNumber(i + 1, locale, { minimumIntegerDigits: 2 })}
                     </span>
                     <span className="font-bold text-primary">{t(item.q)}</span>
                   </div>

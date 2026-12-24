@@ -1,5 +1,6 @@
 import type { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
+import { oncePer } from "@/lib/once-per";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
@@ -62,23 +63,11 @@ export async function computeTopWorkers(): Promise<TopWorker[]> {
   }));
 }
 
-const CACHE_MS = 60_000;
-let cached: { at: number; value: Promise<TopWorker[]> } | null = null;
+const cached = oncePer(60_000, computeTopWorkers);
 
-/** The first `limit` of them, recomputed at most once a minute per process: these pages are public and must not load the database. */
-export async function topWorkers(limit: number, now = Date.now()): Promise<TopWorker[]> {
-  if (!cached || now - cached.at >= CACHE_MS) {
-    const value = computeTopWorkers();
-    cached = { at: now, value };
-    // A failed query is not kept, so the next visitor tries again.
-    value.catch(() => {
-      if (cached?.value === value) cached = null;
-    });
-  }
-  return (await cached.value).slice(0, limit);
+/** The first `limit` of them, at most a minute old. */
+export async function topWorkers(limit: number, now?: number): Promise<TopWorker[]> {
+  return (await cached.get(now)).slice(0, limit);
 }
 
-/** For tests. */
-export function resetTopWorkersCache() {
-  cached = null;
-}
+export const resetTopWorkersCache = cached.reset;

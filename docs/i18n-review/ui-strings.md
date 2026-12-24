@@ -2,12 +2,12 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2125 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2141 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [landing](#landing) — 107 strings
+- [landing](#landing) — 121 strings
 - [errors](#errors) — 99 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
@@ -50,9 +50,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [withdrawalConfirm](#withdrawalconfirm) — 7 strings
 - [buyerProfile](#buyerprofile) — 24 strings
 - [taskForm](#taskform) — 14 strings
+- [footer](#footer) — 16 strings
 - [buyerTask](#buyertask) — 20 strings
 - [withdrawalActions](#withdrawalactions) — 11 strings
-- [footer](#footer) — 14 strings
 - [validation](#validation) — 8 strings
 - [emailBanner](#emailbanner) — 4 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
@@ -159,7 +159,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## landing
 
-107 strings, 4785 characters of English.
+121 strings, 5718 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -169,12 +169,12 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.workerFeatures.1.desc` | Choose tasks that fit your schedule. No minimum hours, no long-term commitments, just pure execution. | আপনার সময়ের সাথে মানানসই টাস্ক বেছে নিন। ন্যূনতম ঘণ্টা নেই, দীর্ঘমেয়াদি বাধ্যবাধকতাও নেই। |
 | `landing.workerFeatures.2.title` | Skill Progression | দক্ষতায় অগ্রগতি |
 | `landing.workerFeatures.2.desc` | Good work raises your level. A higher level means a higher daily limit and tasks that are only for experienced workers. | ভালো কাজ করলে আপনার স্তর বাড়ে। স্তর বাড়লে দৈনিক সীমা বাড়ে, আর শুধু অভিজ্ঞ কর্মীদের জন্য রাখা টাস্কও খুলে যায়। |
-| `landing.buyerFeatures.0.title` | Unmatched Speed | অসাধারণ গতি |
-| `landing.buyerFeatures.0.desc` | Tasks are picked up in seconds. Reach 10,000 completions per day with our distributed workforce. | কয়েক সেকেন্ডেই টাস্ক কর্মীদের হাতে পৌঁছে যায়। আমাদের বিস্তৃত কর্মীবাহিনী দিয়ে দিনে হাজার হাজার কাজ সম্পন্ন করা সম্ভব। |
+| `landing.buyerFeatures.0.title` | Quick to Post | ঝটপট পোস্ট |
+| `landing.buyerFeatures.0.desc` | Fill in one form and pay for the task with coins. Workers see it in the list within a minute. | একটি ফর্ম পূরণ করে কয়েন দিয়ে টাস্কের খরচ মেটান। এক মিনিটের মধ্যেই কর্মীরা সেটি তালিকায় দেখতে পান। |
 | `landing.buyerFeatures.1.title` | Quality Assurance | মান নিশ্চিতকরণ |
 | `landing.buyerFeatures.1.desc` | You approve or reject every submission yourself. The review page warns you when a proof looks the same as an earlier one. | প্রতিটি সাবমিশন আপনি নিজে অনুমোদন বা বাতিল করেন। কোনো প্রমাণ আগের কোনোটির মতো দেখালে রিভিউ পেজ আপনাকে সতর্ক করে। |
-| `landing.buyerFeatures.2.title` | Full API Access | পূর্ণ এপিআই অ্যাক্সেস |
-| `landing.buyerFeatures.2.desc` | Automate task creation and result ingestion. Integrate TaskHub directly into your existing data pipelines. | টাস্ক তৈরি ও ফলাফল গ্রহণ স্বয়ংক্রিয় করুন। টাস্কহাবকে সরাসরি আপনার ডেটা পাইপলাইনে যুক্ত করুন। |
+| `landing.buyerFeatures.2.title` | API Access | এপিআই অ্যাক্সেস |
+| `landing.buyerFeatures.2.desc` | Create tasks and read the results with an API key. A signed webhook tells your server when work arrives. | এপিআই কি দিয়ে টাস্ক তৈরি করুন ও ফলাফল পড়ুন। কাজ জমা পড়লে স্বাক্ষরযুক্ত ওয়েবহুক আপনার সার্ভারকে জানিয়ে দেয়। |
 | `landing.howWorkers.0.title` | Browse Curated Tasks | বাছাই করা টাস্ক দেখুন |
 | `landing.howWorkers.0.desc` | Search the open tasks, filter them by category and reward, and see the ones that fit the work you have done before. | খোলা টাস্ক খুঁজুন, ক্যাটাগরি ও পারিশ্রমিক দিয়ে বাছাই করুন, আর আগের কাজের সাথে মানানসই টাস্কগুলো আলাদা করে দেখুন। |
 | `landing.howWorkers.1.title` | Execute & Submit | কাজ করুন ও জমা দিন |
@@ -185,8 +185,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.howBuyers.0.desc` | Write what you need and which proof to send, then set the reward, the number of workers and the deadline. | কী কাজ চান আর কী প্রমাণ লাগবে লিখুন, তারপর পারিশ্রমিক, কর্মীর সংখ্যা ও সময়সীমা ঠিক করুন। |
 | `landing.howBuyers.1.title` | Review Submissions | সাবমিশন রিভিউ করুন |
 | `landing.howBuyers.1.desc` | Approve or reject worker submissions with one click. Full control over quality. | এক ক্লিকে কর্মীদের সাবমিশন অনুমোদন বা বাতিল করুন। মানের ওপর পূর্ণ নিয়ন্ত্রণ আপনার। |
-| `landing.howBuyers.2.title` | Scale Operations | কাজের পরিধি বাড়ান |
-| `landing.howBuyers.2.desc` | Reach thousands of completions per day with our distributed workforce. | আমাদের বিস্তৃত কর্মীবাহিনী দিয়ে প্রতিদিন হাজার হাজার কাজ সম্পন্ন করান। |
+| `landing.howBuyers.2.title` | Post Many at Once | একসাথে অনেক টাস্ক দিন |
+| `landing.howBuyers.2.desc` | Upload a CSV file with up to {n} tasks, or create them from your own program with the API. | সর্বোচ্চ {n}টি টাস্কের একটি CSV ফাইল আপলোড করুন, অথবা এপিআই দিয়ে নিজের প্রোগ্রাম থেকেই টাস্ক তৈরি করুন। |
 | `landing.faq.0.q` | How do I withdraw my earnings? | আমি আমার আয় কীভাবে উত্তোলন করব? |
 | `landing.faq.0.a` | Once you have 200 coins you can ask for a withdrawal. We email you a link to confirm it, an admin checks the request on business days, and then sends the money by bKash, Nagad or bank transfer. | ২০০ কয়েন হলেই উত্তোলনের অনুরোধ করতে পারবেন। নিশ্চিত করার জন্য আমরা একটি লিংক ইমেইল করি, কার্যদিবসে একজন অ্যাডমিন অনুরোধটি দেখেন, তারপর বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে টাকা পাঠান। |
 | `landing.faq.1.q` | What kind of tasks are available? | কী ধরনের টাস্ক পাওয়া যায়? |
@@ -205,10 +205,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.faq.7.a` | Yes. Payments go through Stripe, bKash or SSLCommerz, and we never see or store your card details. Data between your browser and TaskHub is sent over HTTPS. | হ্যাঁ। পেমেন্ট হয় Stripe, বিকাশ বা SSLCommerz-এর মাধ্যমে, তাই আপনার কার্ডের তথ্য আমরা দেখি না, সংরক্ষণও করি না। আপনার ব্রাউজার ও TaskHub-এর মধ্যে তথ্য HTTPS-এর মাধ্যমে পাঠানো হয়। |
 | `landing.hero1` | Earn from micro tasks or | মাইক্রো টাস্ক করে আয় করুন, অথবা |
 | `landing.hero2` | get work done faster | দ্রুত কাজ করিয়ে নিন |
-| `landing.heroSub` | The premium marketplace for precise execution. Join thousands of workers and buyers in a curated ecosystem built for efficiency. | নিখুঁতভাবে কাজ সম্পন্ন করার প্রিমিয়াম মার্কেটপ্লেস। দক্ষতার জন্য তৈরি বাছাই করা পরিবেশে হাজারো কর্মী ও ক্রেতার সঙ্গে যোগ দিন। |
+| `landing.heroSub` | Buyers post small online tasks and set the reward. Workers send proof that the work is done, and get paid when it is approved. | ক্রেতারা ছোট ছোট অনলাইন কাজ পোস্ট করে পারিশ্রমিক ঠিক করেন। কর্মীরা কাজ শেষ করে প্রমাণ পাঠান, আর কাজ অনুমোদিত হলেই পারিশ্রমিক পান। |
 | `landing.startEarning` | Start earning | আয় শুরু করুন |
 | `landing.postTask` | Post a task | টাস্ক পোস্ট করুন |
-| `landing.trustedBy` | Trusted by: | যাদের আস্থা পেয়েছি: |
 | `landing.sec1Title` | Precision Engineering for Every Workflow | প্রতিটি কাজের ধারার জন্য নিখুঁত প্রকৌশল |
 | `landing.sec1Sub` | Whether you're looking to complete micro-tasks or scale your operations, TaskHub provides the infrastructure. | মাইক্রো-টাস্ক করতে চান বা কাজের পরিধি বাড়াতে চান, টাস্কহাব দেয় প্রয়োজনীয় অবকাঠামো। |
 | `landing.forWorkers` | For Workers | কর্মীদের জন্য |
@@ -217,11 +216,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.empowerTitle` | Work on your terms, get paid for your precision | নিজের শর্তে কাজ করুন, নিখুঁত কাজের পারিশ্রমিক নিন |
 | `landing.earnWeek` | Earnings this week | এই সপ্তাহের আয় |
 | `landing.withdrawFunds` | Withdraw Funds | টাকা উত্তোলন করুন |
-| `landing.bizScale` | For Business Scale | ব্যবসার পরিধি বাড়াতে |
-| `landing.bizTitle` | Deploy micro-tasks at global scale with zero friction | কোনো ঝামেলা ছাড়াই বিশ্বমানের পরিসরে মাইক্রো-টাস্ক চালু করুন |
-| `landing.realtime` | Real-time Operations | রিয়েল-টাইম কার্যক্রম |
-| `landing.activeWorkers` | Active Workers | সক্রিয় কর্মী |
-| `landing.costPerTask` | Cost Per Task | প্রতি টাস্কের খরচ |
+| `landing.bizScale` | For Bigger Jobs | বড় কাজের জন্য |
+| `landing.bizTitle` | Get hundreds of small tasks done | শত শত ছোট কাজ একসাথে করিয়ে নিন |
 | `landing.coinEconomy` | Coin Economy | কয়েন অর্থনীতি |
 | `landing.pricing` | Simple, transparent pricing | সহজ ও স্বচ্ছ মূল্য |
 | `landing.buyersRule` | <b>Buyers</b> purchase 10 coins for $1 USD. | <b>ক্রেতারা</b> ১ ডলারে ১০ কয়েন কেনেন। |
@@ -231,21 +227,21 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.eliteSub` | The workers who have earned the most from approved tasks. | অনুমোদিত টাস্ক থেকে যাঁরা সবচেয়ে বেশি আয় করেছেন। |
 | `landing.viewLeaderboard` | View leaderboard | লিডারবোর্ড দেখুন |
 | `landing.coinsEarned` | Coins Earned | অর্জিত কয়েন |
-| `landing.impactTitle` | Global Impact, Local Empowerment | বৈশ্বিক প্রভাব, স্থানীয় ক্ষমতায়ন |
+| `landing.impactTitle` | A portfolio project, built like a real product | একটি পোর্টফোলিও প্রকল্প, আসল পণ্যের মতো করে বানানো |
 | `landing.gotQuestions` | Got Questions? | কোনো প্রশ্ন আছে? |
 | `landing.faqTitle` | Everything you need to know. | যা যা জানা দরকার। |
 | `landing.faqSub` | Can't find the answer you're looking for? Reach out to our support team. | যে উত্তর খুঁজছেন তা পাননি? আমাদের সাপোর্ট টিমের সঙ্গে যোগাযোগ করুন। |
 | `landing.supportHub` | Visit Support Hub | সাপোর্ট হাবে যান |
 | `landing.ctaTitle` | Ready to redefine how you work? | কাজ করার ধরন বদলাতে প্রস্তুত? |
-| `landing.ctaSub` | Join the most efficient micro-tasking network today. Signing up takes less than 2 minutes. | আজই সবচেয়ে কার্যকর মাইক্রো-টাস্কিং নেটওয়ার্কে যোগ দিন। নিবন্ধনে ২ মিনিটের কম সময় লাগে। |
+| `landing.ctaSub` | Look around with a demo account, or sign up for free. | ডেমো অ্যাকাউন্ট দিয়ে ঘুরে দেখুন, অথবা বিনা খরচে সাইন আপ করুন। |
 | `landing.getStarted` | Get Started Now | এখনই শুরু করুন |
 | `landing.learnMore` | Learn more about TaskHub | TaskHub সম্পর্কে আরও জানুন |
-| `landing.stats.countries` | Countries | দেশ |
-| `landing.stats.latency` | Task Latency | টাস্ক লেটেন্সি |
-| `landing.stats.fees` | Payment Fees | পেমেন্ট ফি |
+| `landing.stats.tests` | Automated tests | স্বয়ংক্রিয় পরীক্ষা |
+| `landing.stats.routes` | API routes | এপিআই রুট |
+| `landing.stats.gateways` | Payment gateways | পেমেন্ট গেটওয়ে |
 | `landing.perks.instant` | Instant answers | দ্রুত উত্তর |
-| `landing.perks.trusted` | Trusted platform | বিশ্বস্ত প্ল্যাটফর্ম |
-| `landing.perks.fast` | Fast payouts | দ্রুত পেমেন্ট |
+| `landing.perks.held` | Rewards set aside first | পারিশ্রমিক আগেই আলাদা রাখা |
+| `landing.perks.methods` | bKash, Nagad or bank transfer | বিকাশ, নগদ বা ব্যাংক ট্রান্সফার |
 | `landing.perks.support` | Support on business days | কার্যদিবসে সাপোর্ট |
 | `landing.demo.greeting` | Good morning, | সুপ্রভাত, |
 | `landing.demo.name` | Alex Johnson | অ্যালেক্স জনসন |
@@ -263,13 +259,31 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.demo.jobs.label` | Image labeling, batch 48 | ছবিতে লেবেল দেওয়া, ব্যাচ ৪৮ |
 | `landing.demo.jobs.sentiment` | Sentiment analysis, 20 items | মতামত বিশ্লেষণ, ২০টি |
 | `landing.demo.jobs.audio` | Audio transcription | অডিও শুনে লেখা |
-| `landing.demo.live` | Live | লাইভ |
-| `landing.numbers.workers` | Workers registered | নিবন্ধিত কর্মী |
-| `landing.numbers.tasks` | Tasks completed | সম্পন্ন টাস্ক |
-| `landing.numbers.paid` | USD paid out | ডলার পরিশোধ |
-| `landing.numbers.success` | Success rate | সাফল্যের হার |
-| `landing.voices` | Community Voice | ব্যবহারকারীদের কথা |
+| `landing.numbers.hours` |  hours |  ঘণ্টা |
+| `landing.numbers.days` |  days |  দিন |
+| `landing.numbers.setAside` | of the reward is set aside before the work starts | পারিশ্রমিক কাজ শুরুর আগেই আলাদা রাখা হয় |
+| `landing.numbers.review` | is the longest wait for a review | এর বেশি রিভিউয়ের অপেক্ষা করতে হয় না |
+| `landing.numbers.dispute` | to dispute a rejection | সময় থাকে বাতিলের বিরুদ্ধে আপত্তি জানাতে |
+| `landing.numbers.languages` | languages: English and Bangla | ভাষা: বাংলা ও ইংরেজি |
 | `landing.verifiedWorker` | Verified by an admin | অ্যাডমিন যাচাই করেছেন |
+| `landing.builtWith` | Built with: | যা দিয়ে তৈরি: |
+| `landing.impactText` | TaskHub shows how a complete marketplace works: payments, held rewards, disputes, chat, fraud checks and two languages. You can look around with the demo accounts on the login page. | একটি পূর্ণ মার্কেটপ্লেস কীভাবে কাজ করে, TaskHub তা-ই দেখায়: পেমেন্ট, আলাদা রাখা পারিশ্রমিক, বিরোধ নিষ্পত্তি, চ্যাট, জালিয়াতি যাচাই আর দুটি ভাষা। লগ ইন পেজের ডেমো অ্যাকাউন্ট দিয়ে সবকিছু ঘুরে দেখতে পারেন। |
+| `landing.testMode` | Payments run in test mode, so no real money moves. | পেমেন্ট চলছে টেস্ট মোডে, তাই এখানে আসল টাকার কোনো লেনদেন হয় না। |
+| `landing.seeCode` | See the code on GitHub | গিটহাবে কোড দেখুন |
+| `landing.coins.title` | What happens to the coins | কয়েনগুলোর কী হয় |
+| `landing.coins.sub` | Three rules that the system keeps by itself. | তিনটি নিয়ম, যা সিস্টেম নিজেই মেনে চলে। |
+| `landing.coins.held.title` | Set aside first | আগে আলাদা রাখা হয় |
+| `landing.coins.held.desc` | When a buyer posts a task, the coins for every place are taken from the buyer's balance and held. The reward is there before anyone starts. | ক্রেতা টাস্ক পোস্ট করলেই প্রতিটি জায়গার কয়েন তাঁর ব্যালেন্স থেকে কেটে আলাদা রাখা হয়। তাই কেউ কাজ শুরু করার আগেই পারিশ্রমিক তৈরি থাকে। |
+| `landing.coins.paid.title` | Paid on approval | অনুমোদন হলেই পরিশোধ |
+| `landing.coins.paid.desc` | The worker gets the coins the moment the work is approved. If nobody reviews it within {hours} hours, it is approved automatically. | কাজ অনুমোদিত হওয়ার সঙ্গে সঙ্গেই কর্মী কয়েন পান। {hours} ঘণ্টার মধ্যে কেউ রিভিউ না করলে কাজটি নিজে থেকেই অনুমোদিত হয়। |
+| `landing.coins.ledger.title` | Every coin written down | প্রতিটি কয়েনের হিসাব |
+| `landing.coins.ledger.desc` | Each movement is an entry in a double-entry ledger, as in a bank. About once a day, a check compares every balance with it. | ব্যাংকের মতো প্রতিটি লেনদেন ডাবল-এন্ট্রি খতিয়ানে লেখা হয়। দিনে প্রায় একবার সব ব্যালেন্স এর সঙ্গে মিলিয়ে দেখা হয়। |
+| `landing.openPanel.title` | Open tasks right now | এই মুহূর্তে খোলা টাস্ক |
+| `landing.openPanel.rewards` | Rewards of the newest tasks, in coins | নতুন টাস্কগুলোর পারিশ্রমিক, কয়েনে |
+| `landing.openPanel.rewardsList` | Rewards of the newest tasks in coins: {list} | নতুন টাস্কগুলোর পারিশ্রমিক, কয়েনে: {list} |
+| `landing.openPanel.none` | No task is open at the moment. | এই মুহূর্তে কোনো টাস্ক খোলা নেই। |
+| `landing.openPanel.open` | Open tasks | খোলা টাস্ক |
+| `landing.openPanel.places` | Places left | বাকি জায়গা |
 
 ## errors
 
@@ -785,7 +799,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## contact
 
-37 strings, 1017 characters of English.
+37 strings, 1026 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -813,9 +827,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `contact.cards.response.label` | Response time | উত্তরের সময় |
 | `contact.cards.response.value` | Within 24 hours | ২৪ ঘণ্টার মধ্যে |
 | `contact.cards.response.hint` | On business days, usually much faster | কার্যদিবসে, সাধারণত আরও দ্রুত |
-| `contact.cards.office.label` | Office | অফিস |
-| `contact.cards.office.value` | Dhaka, Bangladesh | ঢাকা, বাংলাদেশ |
-| `contact.cards.office.hint` | Fully remote team worldwide | বিশ্বজুড়ে সম্পূর্ণ রিমোট টিম |
+| `contact.cards.project.label` | About TaskHub | TaskHub সম্পর্কে |
+| `contact.cards.project.value` | A portfolio project | একটি পোর্টফোলিও প্রকল্প |
+| `contact.cards.project.hint` | There is no office to visit | আমাদের কোনো অফিস নেই |
 | `contact.formTitle` | Send us a message | আমাদের বার্তা পাঠান |
 | `contact.formBody` | We typically respond within 24 hours on business days. | আমরা সাধারণত কার্যদিবসে ২৪ ঘণ্টার মধ্যে উত্তর দিই। |
 | `contact.selfTitle` | Prefer self-service? | নিজে সমাধান করতে চান? |
@@ -1816,6 +1830,29 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `taskForm.categories.data` | Data Entry | ডেটা এন্ট্রি |
 | `taskForm.categories.other` | Other | অন্যান্য |
 
+## footer
+
+16 strings, 295 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `footer.tagline` | A marketplace for small online tasks, made as a portfolio project. | ছোট ছোট অনলাইন কাজের মার্কেটপ্লেস, পোর্টফোলিও প্রকল্প হিসেবে তৈরি। |
+| `footer.platform` | Platform | প্ল্যাটফর্ম |
+| `footer.company` | Company | প্রতিষ্ঠান |
+| `footer.contact` | Contact | যোগাযোগ |
+| `footer.links.how` | How it works | কীভাবে কাজ করে |
+| `footer.links.tasks` | Browse Tasks | টাস্ক খুঁজুন |
+| `footer.links.post` | Post a Task | টাস্ক পোস্ট করুন |
+| `footer.links.about` | About | আমাদের সম্পর্কে |
+| `footer.links.faq` | FAQ | সাধারণ প্রশ্ন |
+| `footer.links.privacy` | Privacy Policy | গোপনীয়তা নীতি |
+| `footer.links.terms` | Terms of Service | সেবার শর্তাবলি |
+| `footer.links.form` | Write to us | আমাদের লিখুন |
+| `footer.links.support` | Support center | সাপোর্ট সেন্টার |
+| `footer.rights` | © {year} TaskHub. All rights reserved. | © {year} TaskHub। সর্বস্বত্ব সংরক্ষিত। |
+| `footer.testMode` | Payments run in test mode, so no real money moves. | পেমেন্ট চলছে টেস্ট মোডে, তাই এখানে আসল টাকার কোনো লেনদেন হয় না। |
+| `footer.source` | Source code on GitHub | গিটহাবে সোর্স কোড |
+
 ## buyerTask
 
 20 strings, 292 characters of English.
@@ -1860,27 +1897,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `withdrawalActions.resend` | Resend email | ইমেইল আবার পাঠান |
 | `withdrawalActions.cancelHint` | Cancel and get your coins back | বাতিল করে কয়েন ফেরত নিন |
 | `withdrawalActions.cancel` | Cancel | বাতিল |
-
-## footer
-
-14 strings, 254 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `footer.tagline` | Connecting global talent with digital precision. Redefining how the world gets micro-tasks done. | দক্ষ মানুষ আর ছোট কাজকে এক জায়গায় আনে TaskHub। মাইক্রো-টাস্ক করা ও করানো এখন আরও সহজ। |
-| `footer.platform` | Platform | প্ল্যাটফর্ম |
-| `footer.company` | Company | প্রতিষ্ঠান |
-| `footer.contact` | Contact | যোগাযোগ |
-| `footer.links.how` | How it works | কীভাবে কাজ করে |
-| `footer.links.tasks` | Browse Tasks | টাস্ক খুঁজুন |
-| `footer.links.post` | Post a Task | টাস্ক পোস্ট করুন |
-| `footer.links.about` | About | আমাদের সম্পর্কে |
-| `footer.links.faq` | FAQ | সাধারণ প্রশ্ন |
-| `footer.links.privacy` | Privacy Policy | গোপনীয়তা নীতি |
-| `footer.links.terms` | Terms of Service | সেবার শর্তাবলি |
-| `footer.links.form` | Write to us | আমাদের লিখুন |
-| `footer.links.support` | Support center | সাপোর্ট সেন্টার |
-| `footer.rights` | © {year} TaskHub. All rights reserved. | © {year} TaskHub। সর্বস্বত্ব সংরক্ষিত। |
 
 ## validation
 

@@ -426,7 +426,7 @@ taskhub/
 │   │   │   ├── CountUp.tsx                     # Animated number counter
 │   │   │   ├── StatsSection.tsx                # Homepage platform stats
 │   │   │   ├── CoinPackageCards.tsx            # Homepage coin pricing cards
-│   │   │   └── MarqueeBrands.tsx               # Trusted by marquee
+│   │   │   └── MarqueeStack.tsx                # "Built with" marquee
 │   │   ├── admin/
 │   │   │   ├── StatsDateFilter.tsx             # Date range preset selector
 │   │   │   ├── RevenueLineChart.tsx            # Recharts line chart
@@ -870,7 +870,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 
 | Route           | Description                                                                             |
 | --------------- | --------------------------------------------------------------------------------------- |
-| `/`             | Homepage — hero, how it works, stats, coin economy, top workers, testimonials, FAQ, CTA |
+| `/`             | Homepage — hero, how it works, rules, open tasks, coin economy, top workers, about the project, FAQ, CTA |
 | `/tasks`        | Public task listing teaser                                                              |
 | `/leaderboard`  | Top 20 workers by approved coins — podium for top 3, full rankings table                |
 | `/how-it-works` | Step-by-step guide for Workers and Buyers, coin economy explainer, payment methods      |
