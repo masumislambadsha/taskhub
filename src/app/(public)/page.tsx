@@ -633,7 +633,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap justify-center gap-6">
             {[
               { end: 140, suffix: "+", label: "stats.countries", icon: "🌍" },
-              { end: 12, suffix: "ms", label: "stats.latency", icon: "⚡" },
+              { end: 12, suffix: t("stats.ms"), label: "stats.latency", icon: "⚡" },
               { end: 0, suffix: "%", label: "stats.fees", icon: "💸" },
             ].map((s) => (
               <div
@@ -713,7 +713,7 @@ export default async function HomePage() {
                 <summary className="flex justify-between items-center cursor-pointer list-none px-4 md:px-7 py-6 gap-4">
                   <div className="flex items-center gap-4">
                     <span className="shrink-0 w-7 h-7 rounded-full bg-secondary/10 text-secondary flex items-center justify-center text-xs font-bold font-headline group-open:bg-primary group-open:text-white transition-colors duration-200">
-                      {String(i + 1).padStart(2, "0")}
+                      {formatNumber(i + 1, locale, { minimumIntegerDigits: 2 })}
                     </span>
                     <span className="font-bold text-primary">{t(item.q)}</span>
                   </div>

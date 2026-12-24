@@ -15,8 +15,7 @@ import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
 import { ITask } from "@/types";
-import { formatDistanceToNow } from "date-fns";
-import { bn as dateFnsBn } from "date-fns/locale";
+import { timeLeft } from "@/lib/time-ago";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
@@ -184,7 +183,7 @@ export default function TaskDetailPage() {
           <div className="bg-background rounded-lg p-3 text-center">
             <div className="text-xs text-primary/70 mb-1">{t("timeLeft")}</div>
             <div className="font-bold text-primary text-xs">
-              {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
+              {timeLeft(deadline, locale) ?? t("ended")}
             </div>
           </div>
         </div>

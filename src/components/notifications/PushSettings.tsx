@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import axios from "axios";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
@@ -8,14 +8,18 @@ import { currentlySubscribed, disablePush, enablePush, needsHomeScreenInstall, p
 
 const KINDS = ["chat", "approvals", "payouts", "promotions"] as const;
 
+const noChanges = () => () => {};
+
 /** Push notification switch (asked for only on a click) plus one switch per kind of notification. */
 export default function PushSettings() {
   const t = useTranslations("push");
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [prefs, setPrefs] = useState<Record<string, boolean> | null>(null);
-  const [iosHint] = useState(() => needsHomeScreenInstall());
-  const [supported] = useState(() => pushSupported());
+  // The server cannot know what this browser can do, so its page says nothing about it yet.
+  const inBrowser = useSyncExternalStore(noChanges, () => true, () => false);
+  const iosHint = inBrowser && needsHomeScreenInstall();
+  const supported = inBrowser && pushSupported();
 
   useEffect(() => {
     currentlySubscribed().then(setOn);
@@ -59,7 +63,7 @@ export default function PushSettings() {
           {t.rich("iosHint", { b: (c) => <strong>{c}</strong> })}
         </p>
       )}
-      {!supported && !iosHint && <p className="text-xs text-primary/70">{t("unsupported")}</p>}
+      {inBrowser && !supported && !iosHint && <p className="text-xs text-primary/70">{t("unsupported")}</p>}
       <button
         type="button"
         onClick={toggle}

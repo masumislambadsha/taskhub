@@ -2,18 +2,18 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2230 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2234 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
 - [errors](#errors) — 117 strings
-- [landing](#landing) — 107 strings
+- [landing](#landing) — 108 strings
 - [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
-- [auth](#auth) — 87 strings, 1 ⚠
+- [auth](#auth) — 88 strings, 1 ⚠
 - [notifications](#notifications) — 25 strings
 - [contact](#contact) — 37 strings
 - [dashboard](#dashboard) — 60 strings
@@ -21,12 +21,12 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerSubmissions](#buyersubmissions) — 34 strings
 - [calls](#calls) — 34 strings
 - [help](#help) — 29 strings
-- [publicTask](#publictask) — 35 strings
+- [publicTask](#publictask) — 36 strings
 - [verification](#verification) — 24 strings
 - [navigator](#navigator) — 17 strings
 - [publicTasks](#publictasks) — 27 strings
 - [badgesCard](#badgescard) — 18 strings
-- [workerTask](#workertask) — 33 strings
+- [workerTask](#workertask) — 34 strings
 - [workerWithdrawals](#workerwithdrawals) — 25 strings
 - [push](#push) — 12 strings
 - [taskSuccess](#tasksuccess) — 20 strings
@@ -289,7 +289,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## landing
 
-107 strings, 4785 characters of English.
+108 strings, 4787 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -373,6 +373,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.stats.countries` | Countries | দেশ |
 | `landing.stats.latency` | Task Latency | টাস্ক লেটেন্সি |
 | `landing.stats.fees` | Payment Fees | পেমেন্ট ফি |
+| `landing.stats.ms` | ms |  মি.সে. |
 | `landing.perks.instant` | Instant answers | দ্রুত উত্তর |
 | `landing.perks.trusted` | Trusted platform | বিশ্বস্ত প্ল্যাটফর্ম |
 | `landing.perks.fast` | Fast payouts | দ্রুত পেমেন্ট |
@@ -707,7 +708,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## auth
 
-87 strings, 2081 characters of English, 1 ⚠ untranslated.
+88 strings, 2083 characters of English, 1 ⚠ untranslated.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -733,6 +734,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `auth.login.rateLimited` | Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}. | অনেকবার চেষ্টা হয়েছে। {minutes, plural, one {# মিনিট} other {# মিনিট}} পরে আবার চেষ্টা করুন। |
 | `auth.login.invalid` | Invalid credentials or account suspended | ভুল তথ্য অথবা অ্যাকাউন্ট স্থগিত |
 | `auth.login.generic` | Something went wrong | কিছু একটা ভুল হয়েছে |
+| `auth.login.or` | or | অথবা |
 | `auth.register.welcome` | Welcome to TaskHub! | টাস্কহাবে স্বাগতম! |
 | `auth.register.failed` | Registration failed | নিবন্ধন করা যায়নি |
 | `auth.register.checkEmail` | We sent you an email. Open the link in it to confirm your address, then sign in. | আমরা আপনাকে একটি ইমেইল পাঠিয়েছি। ঠিকানা নিশ্চিত করতে তার লিংকটি খুলুন, তারপর সাইন ইন করুন। |
@@ -1093,7 +1095,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## publicTask
 
-35 strings, 751 characters of English.
+36 strings, 756 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1104,6 +1106,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `publicTask.slotsLeft` | Slots Left | বাকি জায়গা |
 | `publicTask.deadline` | Deadline | শেষ তারিখ |
 | `publicTask.timeLeft` | Time Left | বাকি সময় |
+| `publicTask.ended` | Ended | শেষ হয়ে গেছে |
 | `publicTask.description` | Description / Overview | বিবরণ / সারসংক্ষেপ |
 | `publicTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
 | `publicTask.question` | Have a question about this task? | এই টাস্ক নিয়ে কোনো প্রশ্ন আছে? |
@@ -1249,7 +1252,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## workerTask
 
-33 strings, 587 characters of English.
+34 strings, 592 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1263,6 +1266,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerTask.slotsLeft` | Slots Left | জায়গা বাকি |
 | `workerTask.deadline` | Deadline | শেষ তারিখ |
 | `workerTask.timeLeft` | Time Left | বাকি সময় |
+| `workerTask.ended` | Ended | শেষ হয়ে গেছে |
 | `workerTask.description` | Description | বিবরণ |
 | `workerTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
 | `workerTask.postedBy` | Posted by {name} | পোস্ট করেছেন {name} |

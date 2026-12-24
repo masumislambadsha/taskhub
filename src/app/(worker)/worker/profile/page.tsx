@@ -25,6 +25,7 @@ export default async function WorkerProfilePage() {
   const session = await auth();
   const t = await getTranslations("workerProfile");
   const tl = await getTranslations("trustCard");
+  const badges = await getTranslations("badgesCard");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   await connectDB();
@@ -132,7 +133,7 @@ export default async function WorkerProfilePage() {
       </section>
 
       
-      <Suspense fallback={<BadgesCardFallback />}>
+      <Suspense fallback={<BadgesCardFallback label={badges("label")} />}>
         <BadgesCard userId={session!.user.id} />
       </Suspense>
 

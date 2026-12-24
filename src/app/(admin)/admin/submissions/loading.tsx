@@ -1,11 +1,9 @@
-import { getTranslations } from "next-intl/server";
 import {
   SkeletonTableWithCards,
   Bone,
   SkeletonStatCard,
 } from "@/components/ui/Skeleton";
-export default async function Loading() {
-  const t = await getTranslations("adminSubmissions");
+export default function Loading() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -25,7 +23,6 @@ export default async function Loading() {
         <SkeletonTableWithCards
           rows={8}
           cols={6}
-          headers={[t("colWorker"), t("colTask"), t("colBuyer"), t("colPayout"), t("colStatus"), t("colDate")]}
           cardCount={6}
           mdBreakpoint
         />

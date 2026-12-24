@@ -6,9 +6,8 @@ import CopyButton from "@/components/CopyButton";
 import { referralsFor } from "@/lib/dashboard-cards";
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
-export async function ReferralCardFallback() {
-  const t = await getTranslations("referral");
-  return <CardPlaceholder label={t("label")} className="min-h-[276px] sm:min-h-[212px]" />;
+export function ReferralCardFallback({ label }: { label: string }) {
+  return <CardPlaceholder label={label} className="min-h-[276px] sm:min-h-[212px]" />;
 }
 
 /** The user's invitation link and what it has earned. Rendered on the server; only the copy button is client code. */

@@ -28,7 +28,13 @@ import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 
 export default async function WorkerDashboard() {
   const session = await auth();
-  const t = await getTranslations("dashboard.worker");
+  const [t, trust, recommended, badges, referral] = await Promise.all([
+    getTranslations("dashboard.worker"),
+    getTranslations("trustCard"),
+    getTranslations("recommended"),
+    getTranslations("badgesCard"),
+    getTranslations("referral"),
+  ]);
   const locale = (await getLocale()) as Locale;
   await connectDB();
 
@@ -131,16 +137,16 @@ export default async function WorkerDashboard() {
       </div>
 
       {/* Each card is read on the server and streamed in; the fallback has the loaded card's height (#131). */}
-      <Suspense fallback={<TrustCardFallback />}>
+      <Suspense fallback={<TrustCardFallback label={trust("label")} />}>
         <TrustCard userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<RecommendedTasksFallback />}>
+      <Suspense fallback={<RecommendedTasksFallback label={recommended("label")} />}>
         <RecommendedTasks userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<BadgesCardFallback />}>
+      <Suspense fallback={<BadgesCardFallback label={badges("label")} />}>
         <BadgesCard userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<ReferralCardFallback />}>
+      <Suspense fallback={<ReferralCardFallback label={referral("label")} />}>
         <ReferralCard userId={session!.user.id} />
       </Suspense>
 

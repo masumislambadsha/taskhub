@@ -6,9 +6,8 @@ import RecommendedTasksList from "@/components/worker/RecommendedTasksList";
 import { recommendedFor } from "@/lib/dashboard-cards";
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
-export async function RecommendedTasksFallback() {
-  const t = await getTranslations("recommended");
-  return <CardPlaceholder label={t("label")} className="min-h-[118px]" />;
+export function RecommendedTasksFallback({ label }: { label: string }) {
+  return <CardPlaceholder label={label} className="min-h-[118px]" />;
 }
 
 /** "Recommended for you" (or the newest tasks for a worker with no history). Rendered on the server; impressions and clicks are logged by the list. */

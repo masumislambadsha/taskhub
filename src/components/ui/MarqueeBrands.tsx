@@ -27,6 +27,7 @@ export default function MarqueeBrands() {
       {items.map((name, i) => (
         <span
           key={i}
+          lang="en"
           className="font-black text-xl tracking-tighter text-primary mx-10"
         >
           {name}

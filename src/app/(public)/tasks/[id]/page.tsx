@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
 import { auth } from "@/lib/auth";
-import { formatDistanceToNow } from "date-fns";
-import { bn as dateFnsBn } from "date-fns/locale";
+import { timeLeft } from "@/lib/time-ago";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate, formatNumber } from "@/lib/format";
 import { categoryName } from "@/lib/task-categories";
@@ -144,7 +143,7 @@ export default async function PublicTaskDetailPage({
               <div className="bg-background rounded-lg p-3 text-center">
                 <div className="text-xs text-primary/70 mb-1">{t("timeLeft")}</div>
                 <div className="font-bold text-primary text-xs">
-                  {formatDistanceToNow(deadline, locale === "bn" ? { locale: dateFnsBn } : undefined)}
+                  {timeLeft(deadline, locale) ?? t("ended")}
                 </div>
               </div>
             </div>
