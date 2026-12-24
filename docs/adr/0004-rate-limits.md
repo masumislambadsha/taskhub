@@ -1,4 +1,4 @@
-# ADR 0004: Rate limits live in Redis, and each one decides what happens when Redis is down
+# ADR 0004: Rate limits live in Redis (in the database without it), and each one decides what happens when the counters are out of reach
 
 Status: accepted
 
@@ -34,9 +34,23 @@ itself is unavailable.
     abuse it prevents for a few minutes.
   - The answer is flagged `degraded` and logged either way, and a Redis call
     never takes more than a second.
-- **If Redis is not configured at all** (local development, a deployment
-  without it), limits are counted in the process. That is the pre-Redis
-  behaviour and is not "down".
+- **If Redis is not configured at all**, that is not "down":
+  - A single server (local development) counts in its own memory.
+  - On Vercel, where the hosted demo runs without Redis, the database counts
+    (added later). Vercel runs several copies of the app and stops them after
+    minutes, so a counter in memory began at zero again and again, and "3 a
+    day" or "20 AI requests a day" was not a limit. `rate_limits` holds one
+    small document per limit and key, counted by one atomic update with the
+    clock of the database, with the same fixed window and the same failure
+    modes. Its ID contains a hash, never an email or IP address, and a TTL
+    index deletes it when the window is over. The price is one write per counted
+    request. A copy remembers for a minute that a key is refused, so a flood of
+    refused requests is not a flood of writes.
+  - Three limits stay in memory there: chat, CSP reports and view events. They
+    keep down noise that comes many times a minute, and a write for each would
+    cost more than it saves.
+  - `RATE_LIMIT_STORE` (`database` or `memory`) overrides the choice. The browser
+    tests run with `database`.
 - **Client IP:** behind our Nginx only `X-Real-IP` is trusted, because Nginx
   overwrites it. A client can send any `X-Forwarded-For`, so that header is read
   only on Vercel, whose edge writes it. With neither, requests share the bucket
@@ -46,15 +60,18 @@ itself is unavailable.
 - **Login** counts every attempt for the account and the IP, including
   attempts on emails that do not exist, so the limit reveals nothing about who
   is registered. A correct password clears the account's count.
+- **Many visitors share a demo account at once**, so for the AI features, the
+  navigator and support tickets each address has an allowance of its own there
+  (`allowanceOf`). The daily AI budget still covers all of them together.
 - **Idempotent replays do not count.** Withdrawal and submission limits are
   taken inside the idempotent handler, so a double click answered from the
   stored response does not use up the day's allowance.
 
 ## Consequences
 
-- A Redis outage makes sign-in, sign-up, two-factor and withdrawals unavailable
-  (with a clear 429 and a short `Retry-After`) while chat and submissions keep
-  working. That is deliberate.
+- An outage of Redis (or of the database, where it counts) makes sign-in,
+  sign-up, two-factor and withdrawals unavailable (with a clear 429 and a short
+  `Retry-After`) while chat and submissions keep working. That is deliberate.
 - The chat limit is enforced by the realtime server, not these routes.
 - Moving to a sliding window or per-plan limits later means changing only
   `ratelimit.ts` and the config.

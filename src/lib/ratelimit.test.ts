@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import Redis from "ioredis";
 import AuditLog from "@/models/AuditLog";
+import RateLimit from "@/models/RateLimit";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 import Withdrawal from "@/models/Withdrawal";
@@ -13,7 +14,8 @@ import { LIMITS } from "@/lib/rate-limit-config";
 import { logger } from "@/lib/logger";
 
 const authMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
+const connectMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/db", () => ({ connectDB: connectMock }));
 vi.mock("@/lib/auth", () => ({ auth: authMock }));
 vi.mock("@/lib/email", () => ({ sendWithdrawalConfirmationEmail: vi.fn(async () => undefined) }));
 vi.mock("@/lib/queue/auto-approve-queue", () => ({
@@ -33,6 +35,7 @@ import {
   resetLimit,
   resetMemoryLimits,
 } from "@/lib/ratelimit";
+import { countInDatabase } from "@/lib/rate-limit-database";
 import { LoginRateLimited, authorizeCredentials } from "@/lib/credentials-login";
 import { POST as registerPost } from "@/app/api/v1/auth/register/route";
 import { POST as submissionsPost } from "@/app/api/v1/submissions/route";
@@ -41,7 +44,6 @@ import { POST as withdrawalsPost } from "@/app/api/v1/withdrawals/route";
 // A real Redis, as in production. Set TEST_REDIS_URL (CI does); without it the shared-state tests are skipped.
 const BASE = process.env.TEST_REDIS_URL;
 const URL = BASE ? `${BASE}/3` : undefined;
-const withRedis = describe.skipIf(!URL);
 
 let db: Awaited<ReturnType<typeof startTestDb>>;
 let admin: Redis | undefined;
@@ -55,20 +57,31 @@ afterAll(async () => {
   admin?.disconnect();
 });
 beforeEach(async () => {
+  connectMock.mockReset().mockResolvedValue(mongoose);
   await db.reset();
   await Withdrawal.deleteMany({});
+  await RateLimit.deleteMany({});
   resetMemoryLimits();
   if (admin) await admin.flushdb();
 });
 afterEach(async () => {
   await closeRateLimiter();
   delete process.env.REDIS_URL;
+  delete process.env.RATE_LIMIT_STORE;
   delete process.env.VERCEL;
 });
 
 const useRedis = (url = URL) => {
   process.env.REDIS_URL = url;
 };
+const useDatabase = () => {
+  process.env.RATE_LIMIT_STORE = "database";
+};
+/** The same rules hold wherever several servers keep the counters: in Redis, or in the database (Vercel without Redis). */
+const SHARED: Array<[string, () => void, boolean]> = [
+  ["Redis", useRedis, !URL],
+  ["the database", useDatabase, false],
+];
 
 describe("limits table", () => {
   it("has the limits the roadmap names", () => {
@@ -99,12 +112,26 @@ describe("without Redis configured", () => {
     expect(blocked.ok).toBe(false);
     expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
     expect((await consume("login_account", "other@example.test")).ok).toBe(true);
+    expect(await RateLimit.countDocuments()).toBe(0);
+  });
+
+  it("counts in the database on Vercel, whose servers come and go, unless RATE_LIMIT_STORE says otherwise", async () => {
+    process.env.VERCEL = "1";
+    await consume("login_account", "a@example.test");
+    expect(await RateLimit.countDocuments()).toBe(1);
+    process.env.RATE_LIMIT_STORE = "memory";
+    await consume("login_account", "b@example.test");
+    expect(await RateLimit.countDocuments()).toBe(1);
   });
 });
 
-withRedis("shared through Redis", () => {
+describe.each(SHARED)("shared through %s", (_, useStore, skip) => {
+  beforeEach(({ skip: skipTest }) => {
+    if (skip) skipTest();
+    useStore();
+  });
+
   it("allows up to the limit, then blocks with the time left, and counts keys separately", async () => {
-    useRedis();
     for (let i = 0; i < 5; i++) {
       const r = await consume("login_account", "a@example.test");
       expect(r).toMatchObject({ ok: true, remaining: 4 - i });
@@ -117,18 +144,8 @@ withRedis("shared through Redis", () => {
     expect((await consume("login_ip", "a@example.test")).ok).toBe(true); // another limit, another counter
   });
 
-  it("opens a new window when the old one runs out", async () => {
-    useRedis();
-    for (let i = 0; i < 20; i++) await consume("chat", "u1");
-    expect((await consume("chat", "u1")).ok).toBe(false);
-    await admin!.expire("rl:chat:u1", 1);
-    await new Promise((r) => setTimeout(r, 1200));
-    expect((await consume("chat", "u1")).ok).toBe(true);
-  });
-
   it("the 6th login attempt is refused even when the attempts alternate between two instances", async () => {
-    useRedis();
-    // Two separate copies of the module, each with its own Redis connection: web1 and web2.
+    // Two separate copies of the module, each with its own memory and Redis connection: web1 and web2.
     const web1 = await import("@/lib/ratelimit");
     vi.resetModules();
     const web2 = await import("@/lib/ratelimit");
@@ -145,13 +162,11 @@ withRedis("shared through Redis", () => {
   });
 
   it("is atomic: 40 simultaneous attempts let exactly 5 through", async () => {
-    useRedis();
     const results = await Promise.all(Array.from({ length: 40 }, () => consume("login_account", "race@example.test")));
     expect(results.filter((r) => r.ok)).toHaveLength(5);
   });
 
   it("a key can be cleared", async () => {
-    useRedis();
     for (let i = 0; i < 6; i++) await consume("login_account", "c@example.test");
     expect((await consume("login_account", "c@example.test")).ok).toBe(false);
     await resetLimit("login_account", "c@example.test");
@@ -159,7 +174,6 @@ withRedis("shared through Redis", () => {
   });
 
   it("limits AI per user and per feature, 20 a day", async () => {
-    useRedis();
     for (let i = 0; i < 20; i++) expect((await consumeAi("proof-check", "u1")).ok).toBe(true);
     expect((await consumeAi("proof-check", "u1")).ok).toBe(false);
     expect((await consumeAi("task-writer", "u1")).ok).toBe(true);
@@ -167,11 +181,64 @@ withRedis("shared through Redis", () => {
   });
 
   it("limits the public API per key by plan", async () => {
-    useRedis();
     for (let i = 0; i < 60; i++) expect((await consumeApiKey("key1", "free")).ok).toBe(true);
     expect((await consumeApiKey("key1", "free")).ok).toBe(false);
     for (let i = 0; i < 61; i++) expect((await consumeApiKey("key2", "pro")).ok).toBe(true);
     expect((await consumeApiKey("key3", "free")).ok).toBe(true);
+  });
+});
+
+describe.skipIf(!URL)("in Redis", () => {
+  it("opens a new window when the old one runs out", async () => {
+    useRedis();
+    for (let i = 0; i < 20; i++) await consume("chat", "u1");
+    expect((await consume("chat", "u1")).ok).toBe(false);
+    await admin!.expire("rl:chat:u1", 1);
+    await new Promise((r) => setTimeout(r, 1200));
+    expect((await consume("chat", "u1")).ok).toBe(true);
+  });
+});
+
+describe("in the database", () => {
+  const attempt = () => countInDatabase("test", "k", 1, 2, 1); // 2 attempts a second
+
+  it("opens a new window when the old one runs out, also before MongoDB has deleted the old counter", async () => {
+    expect([(await attempt()).count, (await attempt()).count, (await attempt()).count]).toEqual([1, 2, 3]);
+    expect((await attempt()).secondsLeft).toBe(1);
+    await new Promise((r) => setTimeout(r, 1100));
+    expect(await RateLimit.countDocuments()).toBe(1);
+    expect((await attempt()).count).toBe(1);
+  });
+
+  it("MongoDB deletes a counter by itself when its window is over", async () => {
+    await RateLimit.init();
+    const indexes = await RateLimit.collection.indexes();
+    expect(indexes.find((i) => i.key.resetAt === 1)?.expireAfterSeconds).toBe(0);
+  });
+
+  it("a flood of refused requests is not a flood of writes", async () => {
+    useDatabase();
+    for (let i = 0; i < 50; i++) await consume("login_account", "flood@example.test");
+    expect((await RateLimit.findOne().lean())?.count).toBe(6);
+    expect((await consume("login_account", "flood@example.test")).retryAfterSeconds).toBeGreaterThan(890);
+  });
+
+  it("keeps no email address, and leaves noise such as violation reports in memory", async () => {
+    useDatabase();
+    await consume("password_reset", "private@example.test");
+    for (const noise of ["chat", "csp_report", "task_events"] as const) expect((await consume(noise, "u1")).ok).toBe(true);
+    const stored = await RateLimit.find().lean();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]._id).toMatch(/^password_reset:[0-9a-f]{64}$/);
+  });
+
+  it("when it cannot be reached, sign-in and withdrawals are refused and submitting work goes on", async () => {
+    useDatabase();
+    connectMock.mockRejectedValue(new Error("no server"));
+    expect(await consume("login_account", "a@example.test")).toMatchObject({ ok: false, degraded: true });
+    expect((await consume("withdraw", "u1")).ok).toBe(false);
+    expect(await consume("submit", "u1")).toMatchObject({ ok: true, degraded: true });
+    await expect(resetLimit("login_account", "a@example.test")).resolves.toBeUndefined();
   });
 });
 

@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import Redis from "ioredis";
 import { NextResponse } from "next/server";
-import { API_PLAN_LIMITS, LIMITS, type LimitName } from "@/lib/rate-limit-config";
+import { API_PLAN_LIMITS, LIMITS, MEMORY_IS_ENOUGH, type LimitName } from "@/lib/rate-limit-config";
+import { countInDatabase, forgetInDatabase, forgetRefusedKeys } from "@/lib/rate-limit-database";
 import { forgetMemoryKey, rateLimit as memoryLimit, resetRateLimits as resetMemory } from "@/lib/rate-limit-memory";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { logger } from "@/lib/logger";
 import { traceRedis } from "@/lib/otel/redis";
 
@@ -10,7 +12,7 @@ export interface LimitResult {
   ok: boolean;
   retryAfterSeconds: number;
   remaining: number;
-  /** True when the answer came from the fail-open or fail-closed rule because Redis was unreachable. */
+  /** True when the answer came from the fail-open or fail-closed rule because the counters were unreachable. */
   degraded?: boolean;
 }
 
@@ -59,14 +61,31 @@ export async function closeRateLimiter(): Promise<void> {
   c?.disconnect();
 }
 
-/** Forgets every in-memory counter. For tests. */
+/** Forgets everything this process remembers. For tests. */
 export function resetMemoryLimits(): void {
   resetMemory();
+  forgetRefusedKeys();
+}
+
+/**
+ * Where the attempts are counted when there is no Redis. A single server (local development) counts in its memory.
+ * Vercel runs several copies of the app, stops them after minutes and starts new ones, so a counter in memory would
+ * begin at zero again and again: there the database counts. RATE_LIMIT_STORE overrides the choice.
+ */
+function countsInDatabase(name: string): boolean {
+  if (MEMORY_IS_ENOUGH.has(name)) return false;
+  const chosen = process.env.RATE_LIMIT_STORE;
+  return chosen ? chosen === "database" : Boolean(process.env.VERCEL);
 }
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex").slice(0, 16);
 
 type Spec = { points: number; windowSec: number; failMode?: "open" | "closed" };
+
+async function countInRedis(r: Redis, name: string, key: string, cost: number, windowSec: number) {
+  const [count, secondsLeft] = (await r.eval(SCRIPT, 1, `rl:${name}:${key}`, cost, windowSec)) as [number, number];
+  return { count, secondsLeft };
+}
 
 async function consumeSpec(
   prefix: string,
@@ -76,21 +95,19 @@ async function consumeSpec(
 ): Promise<LimitResult> {
   const failMode = spec.failMode ?? "closed";
   const r = redis();
-  if (!r) {
-    // Redis is not configured (local development, or a deployment without it):
-    // count in this process. Each instance counts alone, which is the old behaviour.
+  if (!r && !countsInDatabase(prefix)) {
     const res = memoryLimit(`${prefix}:${key}`, spec.points, spec.windowSec * 1000);
     return { ok: res.ok, retryAfterSeconds: res.retryAfterSeconds, remaining: res.ok ? 1 : 0 };
   }
   try {
-    const [count, ttl] = (await r.eval(SCRIPT, 1, `rl:${prefix}:${key}`, cost, spec.windowSec)) as [number, number];
+    const { count, secondsLeft } = r ? await countInRedis(r, prefix, key, cost, spec.windowSec) : await countInDatabase(prefix, key, cost, spec.points, spec.windowSec);
     return {
       ok: count <= spec.points,
-      retryAfterSeconds: count <= spec.points ? 0 : Math.max(1, ttl),
+      retryAfterSeconds: count <= spec.points ? 0 : Math.max(1, secondsLeft),
       remaining: Math.max(0, spec.points - count),
     };
   } catch (err) {
-    // Redis is configured but did not answer.
+    // Redis (or the database) did not answer.
     logger.warn({ limit: prefix, failMode, err: err instanceof Error ? err.message : String(err) }, "rate limiter unavailable");
     return failMode === "open"
       ? { ok: true, retryAfterSeconds: 0, remaining: 0, degraded: true }
@@ -108,9 +125,9 @@ export async function consume(name: LimitName, key: string, cost = 1): Promise<L
   return res;
 }
 
-/** The AI limit is per user and feature (`ai:<feature>:<userId>`). */
-export function consumeAi(feature: string, userId: string): Promise<LimitResult> {
-  return consume("ai", `${feature}:${userId}`);
+/** The AI limit is per user (`allowanceOf`) and feature. */
+export function consumeAi(feature: string, allowance: string): Promise<LimitResult> {
+  return consume("ai", `${feature}:${allowance}`);
 }
 
 /** The public API limit is per key, set by plan. */
@@ -123,12 +140,13 @@ export async function consumeApiKey(keyId: string, plan: keyof typeof API_PLAN_L
 /** Clears one key, for example an account's failed-login count after a successful login. */
 export async function resetLimit(name: LimitName, key: string): Promise<void> {
   const r = redis();
-  if (!r) {
+  if (!r && !countsInDatabase(name)) {
     forgetMemoryKey(`${name}:${key}`);
     return;
   }
   try {
-    await r.del(`rl:${name}:${key}`);
+    if (r) await r.del(`rl:${name}:${key}`);
+    else await forgetInDatabase(name, key);
   } catch {
     // The window will run out by itself.
   }
@@ -149,6 +167,14 @@ export function clientIp(headers: Headers): string {
     if (first) return first;
   }
   return "unknown";
+}
+
+/**
+ * Whose allowance a signed-in request uses. Many visitors share a demo account at the same time, so there each address
+ * has an allowance of its own: one visitor's 20 questions to the help assistant are not everybody's 20.
+ */
+export function allowanceOf(user: { id: string; email?: string | null }, headers: Headers): string {
+  return isSharedDemoEmail(user.email) ? `${user.id}:${clientIp(headers)}` : user.id;
 }
 
 /** The 429 answer, with `Retry-After` and text the UI can show as is. */

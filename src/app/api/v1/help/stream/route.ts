@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { prepareHelp, QUESTION_MAX_CHARS, streamHelpAnswer } from "@/lib/help/answer";
 import { SSE_HEADERS, sseBody } from "@/lib/help/sse";
-import { rateLimitedResponse } from "@/lib/ratelimit";
+import { allowanceOf, rateLimitedResponse } from "@/lib/ratelimit";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { apiError } from "@/lib/api-errors";
 
@@ -21,7 +21,7 @@ export const POST = withRequestLogging("/api/v1/help/stream", async function POS
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: parsed.error.issues[0]?.message ?? "Invalid question" });
   await connectDB();
-  const prep = await prepareHelp(session.user.id, parsed.data.question);
+  const prep = await prepareHelp(session.user.id, parsed.data.question, { allowance: allowanceOf(session.user, req.headers) });
   if (prep.status === "early") {
     const out = prep.outcome;
     switch (out.status) {

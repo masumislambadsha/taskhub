@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { answerQuestion, QUESTION_MAX_CHARS } from "@/lib/help/answer";
-import { rateLimitedResponse } from "@/lib/ratelimit";
+import { allowanceOf, rateLimitedResponse } from "@/lib/ratelimit";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { apiError } from "@/lib/api-errors";
 
@@ -16,7 +16,7 @@ export const POST = withRequestLogging("/api/v1/help/ask", async function POST(r
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError("VALIDATION_FAILED", 400, { error: parsed.error.issues[0]?.message ?? "Invalid question" });
   await connectDB();
-  const out = await answerQuestion(session.user.id, parsed.data.question);
+  const out = await answerQuestion(session.user.id, parsed.data.question, { allowance: allowanceOf(session.user, req.headers) });
   switch (out.status) {
     case "answer":
       return NextResponse.json({ text: out.text, citations: out.citations, declined: out.declined });

@@ -195,6 +195,7 @@ set_var COMPOSE_FILE        compose.yml:compose.tls.yml
 | `CORS_ALLOWED_ORIGINS` | Extra browser origins allowed to call the cookie routes (comma separated). | Only if another site or app calls your API. This site's own origin is always allowed. |
 | `PROOF_IMAGE_HOSTS` | Extra hosts a proof screenshot may come from (comma separated). | Default is imgbb only. |
 | `AUTO_APPROVE_AFTER_MS`, `DISPUTE_WINDOW_MS`, `TASK_LIST_CACHE_SECONDS` | Timing: auto-approval (default 72 h), rejection window (default 3 days), task-list cache (default 15 s). | Leave empty for the defaults. |
+| `RATE_LIMIT_STORE` | Where rate limits are counted when there is no Redis: `database` or `memory` ([ADR 0004](adr/0004-rate-limits.md)). | Leave empty: with `REDIS_URL` set, Redis counts. On Vercel the database counts by itself. |
 | `CRON_SECRET`, `INLINE_JOBS` | Background jobs of a deployment without Redis, such as the hosted demo ([background-jobs.md](background-jobs.md)). | Leave empty: this stack has a worker, and with `REDIS_URL` set they do nothing. |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` (default `info`). | |
 | `QUEUE_BOARD_USER`, `QUEUE_BOARD_PASSWORD`, `QUEUE_BOARD_PORT` | Read-only queue board in the worker. Off while the password is empty. | `compose.yml`'s Nginx does not proxy it and the port is not published; leave the password empty here. |
