@@ -2,6 +2,7 @@ import { createTranslator } from "next-intl";
 import en from "../../messages/en.json";
 import bn from "../../messages/bn.json";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
+import { formatWeek } from "@/lib/format";
 import { payoutMethodName } from "@/lib/payout-methods";
 import User from "@/models/User";
 
@@ -22,7 +23,7 @@ export function notificationText(locale: Locale, key: string | undefined, params
   try {
     const t = createTranslator({ locale, messages: MESSAGES[locale], namespace: "notifications", timeZone: "Asia/Dhaka", onError: (e) => { throw e; } });
     // Typed keys are not needed here: an unknown key throws below and the fallback is used.
-    return (t as unknown as (k: string, p?: Record<string, string | number>) => string)(key, params);
+    return (t as unknown as (k: string, p?: Record<string, string | number>) => string)(key, params?.week ? { ...params, week: formatWeek(String(params.week), locale) } : params);
   } catch {
     return fallback;
   }

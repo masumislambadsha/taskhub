@@ -5,6 +5,9 @@ import PayoutAccount from "@/models/PayoutAccount";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 import { createPreLedgerTask, startTestDb } from "@/lib/payments/test-utils";
+import { riskNumbers } from "@/lib/risk-numbers";
+import bn from "../../messages/bn.json";
+import en from "../../messages/en.json";
 import {
   EARNINGS_SPIKE_MIN_COINS,
   LEVEL_POINTS,
@@ -27,7 +30,15 @@ beforeEach(async () => {
 });
 
 const DAY = 24 * 3600_000;
-const codes = (r: { flags: { code: string }[] }) => r.flags.map((f) => f.code).sort();
+const codes = (r: { flags: { code: string; message: string }[] }) => {
+  for (const f of r.flags) {
+    // The admin page says the same thing in the reader's language: the English message there must be this sentence.
+    const text = (messages: { adminWithdrawals: { risk: Record<string, string> } }) => messages.adminWithdrawals.risk[f.code].replace(/\{(\w)\}/g, (_, k) => String(riskNumbers(f.message)[k]));
+    expect(text(en).match(/\d+/g), f.message).toEqual(f.message.match(/\d+/g));
+    expect(text(bn), f.message).not.toMatch(/undefined/);
+  }
+  return r.flags.map((f) => f.code).sort();
+};
 
 /** A worker whose account is `ageDays` old. */
 async function worker(ageDays = 30) {

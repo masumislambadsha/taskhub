@@ -50,6 +50,7 @@ export default function BuyerDisputesPage() {
       input: "textarea",
       inputPlaceholder: t("placeholder"),
       showCancelButton: true,
+      confirmButtonText: t("add"),
       cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
       inputValidator: (v) => (v.trim().length < 30 ? t("minChars") : undefined),

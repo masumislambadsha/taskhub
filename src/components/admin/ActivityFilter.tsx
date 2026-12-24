@@ -53,7 +53,7 @@ export default function ActivityFilter() {
           <MdExpandMore className="text-lg opacity-40 ml-2" />
         </Button>
       </div>
-      <DropdownPopover className="min-w-[180px] bg-transparent backdrop-blur-sm">
+      <DropdownPopover className="min-w-[180px] bg-white">
         <DropdownMenu
           aria-label={t("aria")}
           onSelectionChange={handleAction}

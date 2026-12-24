@@ -33,13 +33,12 @@ export const POST = withRequestLogging(
     });
     if (!res.ok) {
       const map = {
-        not_found: ["Not found or already decided", 404],
-        note_too_short: ["Write a note of at least 10 characters", 400],
-        buyer_missing: ["The buyer's account no longer exists", 409],
-        worker_missing: ["The worker's account no longer exists", 409],
-      } as const;
-      const [error, status] = map[res.reason];
-      return NextResponse.json({ error }, { status });
+        not_found: apiError("ALREADY_DECIDED", 404, { error: "Not found or already decided" }),
+        note_too_short: apiError("NOTE_TOO_SHORT", 400),
+        buyer_missing: apiError("BUYER_MISSING", 409),
+        worker_missing: apiError("WORKER_MISSING", 409),
+      };
+      return map[res.reason];
     }
 
     // Both notices were queued with the decision; send them now.

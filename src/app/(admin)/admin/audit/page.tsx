@@ -133,18 +133,19 @@ export default function AdminAuditPage() {
                       hourCycle: "h23",
                     })}
                   </td>
-                  <td className="px-4 py-3" title={e.ip}>
+                  {/* Identifiers and stored values are not in the page's language. */}
+                  <td lang="en" className="px-4 py-3" title={e.ip}>
                     <span className="font-mono text-xs">{e.actorId}</span>
                     <div className="text-xs text-primary/70">{e.actorRole}</div>
                   </td>
-                  <td className="px-4 py-3 font-medium">{e.action}</td>
-                  <td className="px-4 py-3">
+                  <td lang="en" className="px-4 py-3 font-medium">{e.action}</td>
+                  <td lang="en" className="px-4 py-3">
                     <div>{e.targetType}</div>
                     <div className="font-mono text-xs text-primary/70">{e.targetId}</div>
                   </td>
                   <td className="px-4 py-3 text-xs text-primary/70">
-                    {e.before && <div>{t("before", { value: JSON.stringify(e.before) })}</div>}
-                    {e.after && <div>{t("after", { value: JSON.stringify(e.after) })}</div>}
+                    {e.before && <div>{t.rich("before", { v: () => <code lang="en">{JSON.stringify(e.before)}</code> })}</div>}
+                    {e.after && <div>{t.rich("after", { v: () => <code lang="en">{JSON.stringify(e.after)}</code> })}</div>}
                     {e.reason && <div>{t("reason", { value: e.reason })}</div>}
                   </td>
                 </tr>

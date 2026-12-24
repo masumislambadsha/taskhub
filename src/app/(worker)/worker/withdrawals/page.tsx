@@ -20,6 +20,7 @@ import Badge from "@/components/ui/Badge";
 import WithdrawalActions from "@/components/withdrawals/WithdrawalActions";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
+import { latinDigits } from "@/lib/digits";
 import { isMobileWallet, PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useLocale, useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
@@ -124,7 +125,7 @@ export default function WorkerWithdrawalsPage() {
             <span className="text-white/70 text-sm">{t("coins")}</span>
           </div>
           <p className="text-white/90 text-sm mt-1">
-            ≈ {formatUsd(coinsToUsdWithdraw(coins), locale)} USD
+            ≈ {formatUsd(coinsToUsdWithdraw(coins), locale)}
           </p>
         </div>
         {!canWithdraw && (
@@ -200,7 +201,7 @@ export default function WorkerWithdrawalsPage() {
                   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary tracking-widest"
                   placeholder={mobile ? "01XX XXXX XXX" : "XXXX XXXX XXXX XXXX"}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, "").slice(0, 20);
+                    const raw = latinDigits(e.target.value).replace(/\D/g, "").slice(0, 20);
                     e.target.value = raw.match(/.{1,4}/g)?.join(" ") ?? raw;
                     void account.onChange(e);
                   }}

@@ -150,7 +150,7 @@ export default function AdminTasksPage() {
         >
             {status ? ts(status) : tr("allStatus")}
           </Button>
-          <DropdownPopover className="min-w-[160px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[160px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([status || ""])}
               selectionMode="single"

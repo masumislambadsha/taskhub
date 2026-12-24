@@ -2,23 +2,23 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2138 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2230 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
+- [errors](#errors) — 117 strings
 - [landing](#landing) — 107 strings
-- [errors](#errors) — 99 strings
+- [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
-- [auth](#auth) — 83 strings, 1 ⚠
+- [auth](#auth) — 87 strings, 1 ⚠
 - [notifications](#notifications) — 25 strings
-- [newTask](#newtask) — 67 strings
 - [contact](#contact) — 37 strings
+- [dashboard](#dashboard) — 60 strings
 - [trustCard](#trustcard) — 24 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
-- [dashboard](#dashboard) — 57 strings
 - [calls](#calls) — 34 strings
 - [help](#help) — 29 strings
 - [publicTask](#publictask) — 35 strings
@@ -41,9 +41,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerCoins](#buyercoins) — 17 strings
 - [bulkTasks](#bulktasks) — 14 strings
 - [workerProfile](#workerprofile) — 23 strings
+- [sidebar](#sidebar) — 32 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [coinActivity](#coinactivity) — 23 strings
-- [sidebar](#sidebar) — 30 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
 - [buyerTasks](#buyertasks) — 23 strings
@@ -58,23 +58,24 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [workerSubmissions](#workersubmissions) — 12 strings
 - [offline](#offline) — 2 strings
 - [notFound](#notfound) — 5 strings
+- [common](#common) — 13 strings
 - [errorPage](#errorpage) — 5 strings
 - [status](#status) — 19 strings
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
 - [nav](#nav) — 13 strings
 - [bell](#bell) — 4 strings
-- [common](#common) — 6 strings
 - [recommended](#recommended) — 4 strings
 - [paymentReturn](#paymentreturn) — 1 strings
 - [payoutMethods](#payoutmethods) — 5 strings
 - [adminSettings](#adminsettings) — 36 strings
 - [adminStats](#adminstats) — 71 strings
+- [adminSecurity](#adminsecurity) — 29 strings
 - [adminFraud](#adminfraud) — 40 strings
+- [adminWithdrawals](#adminwithdrawals) — 39 strings
 - [adminUsers](#adminusers) — 42 strings
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
-- [adminWithdrawals](#adminwithdrawals) — 34 strings
 - [adminSupport](#adminsupport) — 46 strings
 - [adminTasks](#admintasks) — 37 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
@@ -86,6 +87,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminProfile](#adminprofile) — 20 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
 - [adminDashboard](#admindashboard) — 11 strings
+- [adminLayout](#adminlayout) — 4 strings
 - [adminPayments](#adminpayments) — 13 strings
 
 ## faqPage
@@ -160,6 +162,130 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `faqPage.items.payments.dispute.a` | Contact our support team through the Support Hub with your transaction reference number and a description of the issue. We look into every payment dispute and aim to resolve it fairly. | লেনদেনের রেফারেন্স নম্বর ও সমস্যার বিবরণসহ সাপোর্ট হাবের মাধ্যমে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন। আমরা প্রতিটি পেমেন্ট বিরোধ খতিয়ে দেখি এবং ন্যায্যভাবে মেটানোর চেষ্টা করি। |
 | `faqPage.items.payments.refund.q` | Can I get a refund on purchased coins? | কেনা কয়েনের কি রিফান্ড পাওয়া যায়? |
 | `faqPage.items.payments.refund.a` | All coin purchases are final and non-refundable as stated in our Terms of Service. If you believe a charge was made in error, contact support immediately with your payment receipt. | সেবার শর্তাবলিতে বলা আছে, কয়েন কেনা চূড়ান্ত এবং ফেরতযোগ্য নয়। ভুলে চার্জ হয়েছে মনে হলে পেমেন্টের রসিদসহ এখনই সাপোর্টে যোগাযোগ করুন। |
+
+## errors
+
+117 strings, 5544 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `errors.INSUFFICIENT_COINS` | You don't have enough coins for this. | এর জন্য আপনার যথেষ্ট কয়েন নেই। |
+| `errors.UNAUTHORIZED` | Please sign in to continue. | চালিয়ে যেতে সাইন ইন করুন। |
+| `errors.FORBIDDEN` | You don't have permission to do that. | এটি করার অনুমতি আপনার নেই। |
+| `errors.NOT_FOUND` | We couldn't find that. | এটি খুঁজে পাওয়া যায়নি। |
+| `errors.RATE_LIMITED` | Too many requests. Please wait a moment and try again. | অনেক বেশি অনুরোধ। একটু অপেক্ষা করে আবার চেষ্টা করুন। |
+| `errors.VALIDATION_FAILED` | Some of the details are not valid. | কিছু তথ্য সঠিক নয়। |
+| `errors.DAILY_LIMIT_REACHED` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
+| `errors.UNKNOWN` | Something went wrong. Please try again. | কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন। |
+| `errors.DEVICE_NOT_ALLOWED` | This task can't be done on this kind of device. | এই ধরনের ডিভাইসে এই টাস্ক করা যাবে না। |
+| `errors.LEVEL_TOO_LOW` | Your level is too low for this task. | এই টাস্কের জন্য আপনার লেভেল যথেষ্ট নয়। |
+| `errors.BATCH_INVALID` | Some rows have errors. Nothing was posted. | কিছু সারিতে ভুল আছে। কিছুই পোস্ট হয়নি। |
+| `errors.INVALID_JSON` | That request could not be read. Please try again. | অনুরোধটি পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.INVALID_TOKEN` | Your sign-in is no longer valid. Please sign in again. | আপনার সাইন-ইন আর বৈধ নেই। অনুগ্রহ করে আবার সাইন ইন করুন। |
+| `errors.EMAIL_NOT_VERIFIED` | Confirm your email address first. We sent you a link; you can ask for another one at the top of the page. | আগে আপনার ইমেইল ঠিকানা নিশ্চিত করুন। আমরা একটি লিংক পাঠিয়েছি; পাতার উপরে গিয়ে আরেকটি চেয়ে নিতে পারেন। |
+| `errors.VERIFICATION_TOKEN_INVALID` | This verification link is invalid, was already used, or has expired. Sign in and ask for a new one. | এই যাচাই লিংকটি অবৈধ, আগেই ব্যবহার করা হয়েছে, অথবা মেয়াদোত্তীর্ণ। সাইন ইন করে নতুন একটি চেয়ে নিন। |
+| `errors.ALREADY_VERIFIED` | Your email address is already confirmed. | আপনার ইমেইল ঠিকানা আগেই নিশ্চিত করা হয়েছে। |
+| `errors.ACCOUNT_SUSPENDED` | This account has been suspended. | এই অ্যাকাউন্টটি স্থগিত করা হয়েছে। |
+| `errors.INVALID_CREDENTIALS` | The email or password is not right. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। |
+| `errors.EMAIL_REQUIRED` | Please enter your email address. | অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন। |
+| `errors.RESET_TOKEN_INVALID` | This reset link is invalid or has expired. Ask for a new one. | এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ। নতুন একটি চেয়ে নিন। |
+| `errors.CURRENT_PASSWORD_INCORRECT` | Your current password is incorrect. | আপনার বর্তমান পাসওয়ার্ড সঠিক নয়। |
+| `errors.NO_PASSWORD_SET` | This account has no password set, so it cannot be changed here. | এই অ্যাকাউন্টে কোনো পাসওয়ার্ড সেট করা নেই, তাই এখানে পরিবর্তন করা যাবে না। |
+| `errors.NAME_REQUIRED` | Please enter a name. | অনুগ্রহ করে একটি নাম লিখুন। |
+| `errors.TRUST_WORKERS_ONLY` | Only workers have a trust level. | শুধু কর্মীদের ট্রাস্ট লেভেল থাকে। |
+| `errors.ESCROW_OUT_OF_BALANCE` | This task's escrow does not add up. Please contact support. | এই টাস্কের এসক্রো হিসাব মিলছে না। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
+| `errors.REWARD_LOCKED` | A worker has already opened this task, so you can no longer lower its reward. | একজন কর্মী ইতিমধ্যে এই টাস্কটি খুলেছেন, তাই আপনি আর এর পুরস্কার কমাতে পারবেন না। |
+| `errors.TASK_NOT_DELETABLE` | This task cannot be deleted, or it no longer exists. | এই টাস্কটি মুছে ফেলা যাবে না, অথবা এটি আর নেই। |
+| `errors.SEARCH_TOO_SHORT` | Type at least 2 characters to search. | খুঁজতে অন্তত ২টি অক্ষর লিখুন। |
+| `errors.AI_UNAVAILABLE` | The AI assistant is not available right now. Please try again later. | এআই সহকারী এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে চেষ্টা করুন। |
+| `errors.AI_FAILED` | The AI could not answer this time. Please try again. | এআই এবার উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.DAILY_CAP` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
+| `errors.TOO_FAST` | Spend a little more time on this task first. You can submit in {seconds, number} seconds. | আগে এই টাস্কে আরও একটু সময় দিন। আপনি {seconds, number} সেকেন্ড পরে জমা দিতে পারবেন। |
+| `errors.TASK_NOT_AVAILABLE` | This task is not available. | এই টাস্কটি এখন পাওয়া যাচ্ছে না। |
+| `errors.SUBMISSION_PENDING` | You already have a submission waiting for review on this task. | এই টাস্কে আপনার একটি সাবমিশন ইতিমধ্যে রিভিউয়ের অপেক্ষায় আছে। |
+| `errors.TASK_FULL` | All the slots on this task are taken. | এই টাস্কের সব স্লট পূর্ণ হয়ে গেছে। |
+| `errors.INVALID_ACTION` | That action is not valid. | এই কাজটি বৈধ নয়। |
+| `errors.WORKER_MISSING` | The worker's account no longer exists. | কর্মীর অ্যাকাউন্টটি আর নেই। |
+| `errors.BUYER_MISSING` | The buyer's account no longer exists. | ক্রেতার অ্যাকাউন্টটি আর নেই। |
+| `errors.APPEAL_WINDOW_CLOSED` | The time to appeal this rejection has ended. | এই বাতিলের বিরুদ্ধে আপিলের সময় শেষ হয়ে গেছে। |
+| `errors.ALREADY_APPEALED` | This rejection has already been appealed. | এই বাতিলের বিরুদ্ধে ইতিমধ্যে আপিল করা হয়েছে। |
+| `errors.APPEAL_TOO_SHORT` | Explain why the rejection is unfair (at least 30 characters). | বাতিলটি কেন অন্যায্য তা বুঝিয়ে লিখুন (অন্তত ৩০টি অক্ষর)। |
+| `errors.TOO_MANY_APPEALS` | You can have at most 3 appeals open at once. | একসাথে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়। |
+| `errors.INVALID_EVIDENCE` | Evidence can be up to 5 image links. | প্রমাণ হিসেবে সর্বোচ্চ ৫টি ছবির লিংক দেওয়া যাবে। |
+| `errors.REPLY_WINDOW_CLOSED` | The 48 hours to reply have ended. | উত্তর দেওয়ার ৪৮ ঘণ্টা শেষ হয়ে গেছে। |
+| `errors.ALREADY_REPLIED` | You have already replied. | আপনি ইতিমধ্যে উত্তর দিয়েছেন। |
+| `errors.REPLY_TOO_SHORT` | Write at least 30 characters. | অন্তত ৩০টি অক্ষর লিখুন। |
+| `errors.BELOW_MINIMUM` | This is below the minimum withdrawal. | এটি সর্বনিম্ন উত্তোলনের চেয়ে কম। |
+| `errors.WEEKLY_LIMIT_REACHED` | This is over your weekly withdrawal limit. | এটি আপনার সাপ্তাহিক উত্তোলনের সীমা ছাড়িয়ে যায়। |
+| `errors.EMAIL_SEND_FAILED` | We could not send the email. Please try again. | ইমেইল পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.TRANSACTION_ID_REQUIRED` | Enter the bKash, Nagad or bank transaction ID. | বিকাশ, নগদ বা ব্যাংকের লেনদেন আইডি লিখুন। |
+| `errors.CANNOT_CANCEL` | This request can no longer be cancelled. | এই অনুরোধটি আর বাতিল করা যাবে না। |
+| `errors.WORKER_INSUFFICIENT_COINS` | The worker no longer has enough coins for this. | কর্মীর কাছে এর জন্য আর যথেষ্ট কয়েন নেই। |
+| `errors.REASON_REQUIRED` | A reason of at least 5 characters is required. | অন্তত ৫টি অক্ষরের একটি কারণ দিতে হবে। |
+| `errors.ALREADY_DECIDED` | A decision has already been made. | এ বিষয়ে ইতিমধ্যে সিদ্ধান্ত নেওয়া হয়েছে। |
+| `errors.APPLICATION_INCOMPLETE` | Your application is missing some details. | আপনার আবেদনে কিছু তথ্য বাকি আছে। |
+| `errors.TOO_MANY_ATTEMPTS` | You have used all 3 attempts. Please contact support. | আপনি ৩টি সুযোগই ব্যবহার করে ফেলেছেন। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
+| `errors.APPLICATION_NOT_SUBMITTABLE` | Your application cannot be submitted right now. | আপনার আবেদন এখন জমা দেওয়া যাবে না। |
+| `errors.APPLICATION_NOT_EDITABLE` | Your application cannot be edited right now. | আপনার আবেদন এখন সম্পাদনা করা যাবে না। |
+| `errors.FILE_REQUIRED` | Please attach a file. | অনুগ্রহ করে একটি ফাইল যুক্ত করুন। |
+| `errors.IMAGE_TOO_LARGE` | The image must be under 5 MB. | ছবিটি ৫ এমবির কম হতে হবে। |
+| `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
+| `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
+| `errors.DEMO_ACCOUNT_SHARED` | This is a shared demo account, so its name, photo and password cannot be changed. | এটি সবার ব্যবহারের ডেমো অ্যাকাউন্ট, তাই এর নাম, ছবি ও পাসওয়ার্ড বদলানো যায় না। |
+| `errors.DEMO_NO_PERSONAL_DETAILS` | Every visitor shares this demo account, so it takes no personal details such as a phone number or an ID. Sign up for free to try this. | এই ডেমো অ্যাকাউন্ট সবাই ব্যবহার করেন, তাই এখানে ফোন নম্বর বা পরিচয়পত্রের মতো ব্যক্তিগত তথ্য নেওয়া হয় না। নিজে চেষ্টা করতে বিনা খরচে সাইন আপ করুন। |
+| `errors.INVALID_PACKAGE` | That coin package does not exist. | এই কয়েন প্যাকেজটি নেই। |
+| `errors.INVALID_GATEWAY` | That payment method is not available. | এই পেমেন্ট পদ্ধতিটি পাওয়া যাচ্ছে না। |
+| `errors.PAYMENT_NOT_VERIFIED` | We could not verify the payment yet. Please try again shortly. | পেমেন্টটি এখনও যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন। |
+| `errors.MESSAGE_REQUIRED` | Write a short message for support. | সাপোর্টের জন্য একটি ছোট বার্তা লিখুন। |
+| `errors.REJECTION_FINAL` | This rejection is already final. | এই বাতিলটি ইতিমধ্যে চূড়ান্ত। |
+| `errors.SERVICE_UNAVAILABLE` | The service is temporarily unavailable. You are still signed in. Please try again in a moment. | সেবাটি সাময়িকভাবে পাওয়া যাচ্ছে না। আপনি এখনও সাইন ইন আছেন। একটু পরে আবার চেষ্টা করুন। |
+| `errors.WORKER_NOT_APPROVED` | {status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}} | {status, select, pending {আপনার আবেদন রিভিউ করা হচ্ছে। অনুমোদিত হলে আপনি আয় শুরু করতে পারবেন।} rejected {আপনার আবেদন অনুমোদিত হয়নি। যাচাইকরণ পাতা খুলে ঠিক করে আবার আবেদন করুন।} other {আয় শুরু করতে আপনার যাচাইকরণ শেষ করুন।}} |
+| `errors.INVALID_DECISION` | Choose approve or reject. | অনুমোদন বা প্রত্যাখ্যান বেছে নিন। |
+| `errors.REPLAY_FAILED` | Could not replay this payment event. Try again. | এই পেমেন্ট ইভেন্ট আবার চালানো যায়নি। আবার চেষ্টা করুন। |
+| `errors.INVALID_ROLE` | Choose a valid role. | একটি সঠিক ভূমিকা বেছে নিন। |
+| `errors.INVALID_STATUS` | Choose a valid status. | একটি সঠিক স্ট্যাটাস বেছে নিন। |
+| `errors.NOTHING_TO_UPDATE` | There is nothing to change. | পরিবর্তন করার মতো কিছু নেই। |
+| `errors.CANNOT_CHANGE_SELF` | You can't change your own role or status. | আপনি নিজের ভূমিকা বা স্ট্যাটাস বদলাতে পারবেন না। |
+| `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
+| `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
+| `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
+| `errors.DISPUTE_DECISION_INVALID` | Choose a winner (worker or buyer) and write a note. | বিজয়ী (ওয়ার্কার বা ক্রেতা) বেছে নিন এবং একটি নোট লিখুন। |
+| `errors.LINK_EXPIRED` | This link has expired. Open the application again. | এই লিংকের মেয়াদ শেষ হয়ে গেছে। আবেদনটি আবার খুলুন। |
+| `errors.CATEGORY_EXISTS` | That category already exists. | এই ক্যাটাগরি আগে থেকেই আছে। |
+| `errors.INVALID_FLAG_STATUS` | Choose dismiss or confirm. | বাতিল বা নিশ্চিত করা বেছে নিন। |
+| `errors.SUPPORT_REPLY_INVALID` | Write a reply of 2 to 2000 characters. | ২ থেকে ২০০০ অক্ষরের উত্তর লিখুন। |
+| `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
+| `errors.TICKET_CLOSED_FOR_USER` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
+| `errors.TICKET_FOLLOW_UP_LIMIT` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
+| `errors.SETTINGS_INVALID` | Some settings are not valid. Check the highlighted fields. | কিছু সেটিং সঠিক নয়। চিহ্নিত ঘরগুলো দেখুন। |
+| `errors.SETTINGS_CONFLICT` | Someone else changed these settings. Reload and try again. | অন্য কেউ এই সেটিং বদলেছেন। পেজ রিলোড করে আবার চেষ্টা করুন। |
+| `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
+| `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
+| `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
+| `errors.INVALID_LIMIT` | The limit must be a whole number above zero. | সীমা অবশ্যই শূন্যের চেয়ে বড় একটি পূর্ণসংখ্যা হতে হবে। |
+| `errors.TOKEN_FAILED` | Could not start the live connection. Try again. | লাইভ সংযোগ শুরু করা যায়নি। আবার চেষ্টা করুন। |
+| `errors.INVALID_SIGNATURE` | The signature is not valid. | স্বাক্ষর সঠিক নয়। |
+| `errors.PAYMENT_NOT_FOUND` | Payment not found, or it is already confirmed. | পেমেন্ট পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে। |
+| `errors.WITHDRAWAL_FROZEN` | This withdrawal is frozen because the account was banned together with a linked group. | অ্যাকাউন্টটি সংযুক্ত গ্রুপসহ নিষিদ্ধ হওয়ায় এই উত্তোলন আটকে আছে। |
+| `errors.NOTE_TOO_SHORT` | Write a note of at least 10 characters | অন্তত ১০ অক্ষরের একটি নোট লিখুন |
+| `errors.FLAG_NOT_A_GROUP` | Only a shared-device or self-dealing flag links accounts | শুধু একই ডিভাইস বা নিজের সঙ্গে লেনদেনের সতর্কতাতেই একাধিক অ্যাকাউন্ট যুক্ত থাকে |
+| `errors.GROUP_TOO_LARGE` | This group is too large to ban in one step. Review it by hand. | এই দলে অ্যাকাউন্ট অনেক বেশি, তাই একবারে নিষিদ্ধ করা যাবে না। একটি একটি করে দেখুন। |
+| `errors.GROUP_INCLUDES_YOU` | You are in this group, so you cannot ban it | আপনি নিজেই এই দলে আছেন, তাই এটি নিষিদ্ধ করতে পারবেন না |
+| `errors.MFA_SETUP_NOT_STARTED` | Start the setup first | আগে সেট আপ শুরু করুন |
+| `errors.MFA_SETUP_REQUIRED` | Set up two-factor authentication to use the admin area | অ্যাডমিন এলাকা ব্যবহার করতে টু-ফ্যাক্টর চালু করুন |
+| `errors.MFA_REQUIRED` | Enter your two-factor code to continue | এগিয়ে যেতে আপনার টু-ফ্যাক্টর কোড লিখুন |
+| `errors.STEP_UP_REQUIRED` | Enter your two-factor code to confirm this action | কাজটি নিশ্চিত করতে আপনার টু-ফ্যাক্টর কোড লিখুন |
+| `errors.MFA_NOT_CONFIGURED` | Two-factor is not configured on the server (MFA_ENCRYPTION_KEY is missing or invalid) | সার্ভারে টু-ফ্যাক্টর চালু করা নেই (MFA_ENCRYPTION_KEY নেই, অথবা ভুল) |
+| `errors.MFA_NOT_NEEDED` | Two-factor is not required for this account | এই অ্যাকাউন্টে টু-ফ্যাক্টর লাগে না |
+| `errors.WITHDRAWAL_ALREADY_CONFIRMED` | Not found, or already confirmed | অনুরোধটি পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে |
+| `errors.CONFIRM_LINK_INVALID` | This confirmation link is not valid | নিশ্চিত করার এই লিংকটি সঠিক নয় |
+| `errors.CONFIRM_LINK_EXPIRED` | This link has expired. Ask for a new one. | এই লিংকের মেয়াদ শেষ। নতুন একটি লিংক নিন। |
+| `errors.FILE_TOO_LARGE` | The file is larger than 5 MB. | ফাইলটি ৫ এমবির চেয়ে বড়। |
+| `errors.DOCUMENT_TYPE_NOT_ALLOWED` | Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document). | JPG, PNG বা WebP ছবি দিন (পরিচয়পত্রের জন্য PDF-ও চলবে)। |
+| `errors.PAYMENT_START_FAILED` | The payment could not be started. Try again, or choose another way to pay. | পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন, অথবা অন্য উপায়ে পেমেন্ট করুন। |
+| `errors.IDEA_TOO_SHORT` | Describe the idea in a few words | কয়েকটি শব্দে আপনার ভাবনাটি লিখুন |
+| `errors.TOO_MANY_TEMPLATES` | You cannot keep more templates. Delete one first. | আর টেমপ্লেট রাখা যাবে না। আগে একটি মুছে দিন। |
 
 ## landing
 
@@ -275,111 +401,99 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.voices` | Community Voice | ব্যবহারকারীদের কথা |
 | `landing.verifiedWorker` | Verified by an admin | অ্যাডমিন যাচাই করেছেন |
 
-## errors
+## newTask
 
-99 strings, 4691 characters of English.
+87 strings, 3039 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
-| `errors.INSUFFICIENT_COINS` | You don't have enough coins for this. | এর জন্য আপনার যথেষ্ট কয়েন নেই। |
-| `errors.UNAUTHORIZED` | Please sign in to continue. | চালিয়ে যেতে সাইন ইন করুন। |
-| `errors.FORBIDDEN` | You don't have permission to do that. | এটি করার অনুমতি আপনার নেই। |
-| `errors.NOT_FOUND` | We couldn't find that. | এটি খুঁজে পাওয়া যায়নি। |
-| `errors.RATE_LIMITED` | Too many requests. Please wait a moment and try again. | অনেক বেশি অনুরোধ। একটু অপেক্ষা করে আবার চেষ্টা করুন। |
-| `errors.VALIDATION_FAILED` | Some of the details are not valid. | কিছু তথ্য সঠিক নয়। |
-| `errors.DAILY_LIMIT_REACHED` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
-| `errors.UNKNOWN` | Something went wrong. Please try again. | কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন। |
-| `errors.DEVICE_NOT_ALLOWED` | This task can't be done on this kind of device. | এই ধরনের ডিভাইসে এই টাস্ক করা যাবে না। |
-| `errors.LEVEL_TOO_LOW` | Your level is too low for this task. | এই টাস্কের জন্য আপনার লেভেল যথেষ্ট নয়। |
-| `errors.BATCH_INVALID` | Some rows have errors. Nothing was posted. | কিছু সারিতে ভুল আছে। কিছুই পোস্ট হয়নি। |
-| `errors.INVALID_JSON` | That request could not be read. Please try again. | অনুরোধটি পড়া যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.INVALID_TOKEN` | Your sign-in is no longer valid. Please sign in again. | আপনার সাইন-ইন আর বৈধ নেই। অনুগ্রহ করে আবার সাইন ইন করুন। |
-| `errors.EMAIL_NOT_VERIFIED` | Confirm your email address first. We sent you a link; you can ask for another one at the top of the page. | আগে আপনার ইমেইল ঠিকানা নিশ্চিত করুন। আমরা একটি লিংক পাঠিয়েছি; পাতার উপরে গিয়ে আরেকটি চেয়ে নিতে পারেন। |
-| `errors.VERIFICATION_TOKEN_INVALID` | This verification link is invalid, was already used, or has expired. Sign in and ask for a new one. | এই যাচাই লিংকটি অবৈধ, আগেই ব্যবহার করা হয়েছে, অথবা মেয়াদোত্তীর্ণ। সাইন ইন করে নতুন একটি চেয়ে নিন। |
-| `errors.ALREADY_VERIFIED` | Your email address is already confirmed. | আপনার ইমেইল ঠিকানা আগেই নিশ্চিত করা হয়েছে। |
-| `errors.ACCOUNT_SUSPENDED` | This account has been suspended. | এই অ্যাকাউন্টটি স্থগিত করা হয়েছে। |
-| `errors.INVALID_CREDENTIALS` | The email or password is not right. | ইমেইল বা পাসওয়ার্ড সঠিক নয়। |
-| `errors.EMAIL_REQUIRED` | Please enter your email address. | অনুগ্রহ করে আপনার ইমেইল ঠিকানা লিখুন। |
-| `errors.RESET_TOKEN_INVALID` | This reset link is invalid or has expired. Ask for a new one. | এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ। নতুন একটি চেয়ে নিন। |
-| `errors.CURRENT_PASSWORD_INCORRECT` | Your current password is incorrect. | আপনার বর্তমান পাসওয়ার্ড সঠিক নয়। |
-| `errors.NO_PASSWORD_SET` | This account has no password set, so it cannot be changed here. | এই অ্যাকাউন্টে কোনো পাসওয়ার্ড সেট করা নেই, তাই এখানে পরিবর্তন করা যাবে না। |
-| `errors.NAME_REQUIRED` | Please enter a name. | অনুগ্রহ করে একটি নাম লিখুন। |
-| `errors.TRUST_WORKERS_ONLY` | Only workers have a trust level. | শুধু কর্মীদের ট্রাস্ট লেভেল থাকে। |
-| `errors.ESCROW_OUT_OF_BALANCE` | This task's escrow does not add up. Please contact support. | এই টাস্কের এসক্রো হিসাব মিলছে না। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
-| `errors.REWARD_LOCKED` | A worker has already opened this task, so you can no longer lower its reward. | একজন কর্মী ইতিমধ্যে এই টাস্কটি খুলেছেন, তাই আপনি আর এর পুরস্কার কমাতে পারবেন না। |
-| `errors.TASK_NOT_DELETABLE` | This task cannot be deleted, or it no longer exists. | এই টাস্কটি মুছে ফেলা যাবে না, অথবা এটি আর নেই। |
-| `errors.SEARCH_TOO_SHORT` | Type at least 2 characters to search. | খুঁজতে অন্তত ২টি অক্ষর লিখুন। |
-| `errors.AI_UNAVAILABLE` | The AI assistant is not available right now. Please try again later. | এআই সহকারী এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে চেষ্টা করুন। |
-| `errors.AI_FAILED` | The AI could not answer this time. Please try again. | এআই এবার উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.DAILY_CAP` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা শেষ। ঢাকার সময় মধ্যরাতে এটি নতুন হবে। |
-| `errors.TOO_FAST` | Spend a little more time on this task first. You can submit in {seconds, number} seconds. | আগে এই টাস্কে আরও একটু সময় দিন। আপনি {seconds, number} সেকেন্ড পরে জমা দিতে পারবেন। |
-| `errors.TASK_NOT_AVAILABLE` | This task is not available. | এই টাস্কটি এখন পাওয়া যাচ্ছে না। |
-| `errors.SUBMISSION_PENDING` | You already have a submission waiting for review on this task. | এই টাস্কে আপনার একটি সাবমিশন ইতিমধ্যে রিভিউয়ের অপেক্ষায় আছে। |
-| `errors.TASK_FULL` | All the slots on this task are taken. | এই টাস্কের সব স্লট পূর্ণ হয়ে গেছে। |
-| `errors.INVALID_ACTION` | That action is not valid. | এই কাজটি বৈধ নয়। |
-| `errors.WORKER_MISSING` | The worker's account no longer exists. | কর্মীর অ্যাকাউন্টটি আর নেই। |
-| `errors.BUYER_MISSING` | The buyer's account no longer exists. | ক্রেতার অ্যাকাউন্টটি আর নেই। |
-| `errors.APPEAL_WINDOW_CLOSED` | The time to appeal this rejection has ended. | এই বাতিলের বিরুদ্ধে আপিলের সময় শেষ হয়ে গেছে। |
-| `errors.ALREADY_APPEALED` | This rejection has already been appealed. | এই বাতিলের বিরুদ্ধে ইতিমধ্যে আপিল করা হয়েছে। |
-| `errors.APPEAL_TOO_SHORT` | Explain why the rejection is unfair (at least 30 characters). | বাতিলটি কেন অন্যায্য তা বুঝিয়ে লিখুন (অন্তত ৩০টি অক্ষর)। |
-| `errors.TOO_MANY_APPEALS` | You can have at most 3 appeals open at once. | একসাথে সর্বোচ্চ ৩টি আপিল খোলা রাখা যায়। |
-| `errors.INVALID_EVIDENCE` | Evidence can be up to 5 image links. | প্রমাণ হিসেবে সর্বোচ্চ ৫টি ছবির লিংক দেওয়া যাবে। |
-| `errors.REPLY_WINDOW_CLOSED` | The 48 hours to reply have ended. | উত্তর দেওয়ার ৪৮ ঘণ্টা শেষ হয়ে গেছে। |
-| `errors.ALREADY_REPLIED` | You have already replied. | আপনি ইতিমধ্যে উত্তর দিয়েছেন। |
-| `errors.REPLY_TOO_SHORT` | Write at least 30 characters. | অন্তত ৩০টি অক্ষর লিখুন। |
-| `errors.BELOW_MINIMUM` | This is below the minimum withdrawal. | এটি সর্বনিম্ন উত্তোলনের চেয়ে কম। |
-| `errors.WEEKLY_LIMIT_REACHED` | This is over your weekly withdrawal limit. | এটি আপনার সাপ্তাহিক উত্তোলনের সীমা ছাড়িয়ে যায়। |
-| `errors.EMAIL_SEND_FAILED` | We could not send the email. Please try again. | ইমেইল পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.TRANSACTION_ID_REQUIRED` | Enter the bKash, Nagad or bank transaction ID. | বিকাশ, নগদ বা ব্যাংকের লেনদেন আইডি লিখুন। |
-| `errors.CANNOT_CANCEL` | This request can no longer be cancelled. | এই অনুরোধটি আর বাতিল করা যাবে না। |
-| `errors.WORKER_INSUFFICIENT_COINS` | The worker no longer has enough coins for this. | কর্মীর কাছে এর জন্য আর যথেষ্ট কয়েন নেই। |
-| `errors.REASON_REQUIRED` | A reason of at least 5 characters is required. | অন্তত ৫টি অক্ষরের একটি কারণ দিতে হবে। |
-| `errors.ALREADY_DECIDED` | A decision has already been made. | এ বিষয়ে ইতিমধ্যে সিদ্ধান্ত নেওয়া হয়েছে। |
-| `errors.APPLICATION_INCOMPLETE` | Your application is missing some details. | আপনার আবেদনে কিছু তথ্য বাকি আছে। |
-| `errors.TOO_MANY_ATTEMPTS` | You have used all 3 attempts. Please contact support. | আপনি ৩টি সুযোগই ব্যবহার করে ফেলেছেন। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
-| `errors.APPLICATION_NOT_SUBMITTABLE` | Your application cannot be submitted right now. | আপনার আবেদন এখন জমা দেওয়া যাবে না। |
-| `errors.APPLICATION_NOT_EDITABLE` | Your application cannot be edited right now. | আপনার আবেদন এখন সম্পাদনা করা যাবে না। |
-| `errors.FILE_REQUIRED` | Please attach a file. | অনুগ্রহ করে একটি ফাইল যুক্ত করুন। |
-| `errors.IMAGE_TOO_LARGE` | The image must be under 5 MB. | ছবিটি ৫ এমবির কম হতে হবে। |
-| `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
-| `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
-| `errors.DEMO_ACCOUNT_SHARED` | This is a shared demo account, so its name, photo and password cannot be changed. | এটি সবার ব্যবহারের ডেমো অ্যাকাউন্ট, তাই এর নাম, ছবি ও পাসওয়ার্ড বদলানো যায় না। |
-| `errors.DEMO_NO_PERSONAL_DETAILS` | Every visitor shares this demo account, so it takes no personal details such as a phone number or an ID. Sign up for free to try this. | এই ডেমো অ্যাকাউন্ট সবাই ব্যবহার করেন, তাই এখানে ফোন নম্বর বা পরিচয়পত্রের মতো ব্যক্তিগত তথ্য নেওয়া হয় না। নিজে চেষ্টা করতে বিনা খরচে সাইন আপ করুন। |
-| `errors.INVALID_PACKAGE` | That coin package does not exist. | এই কয়েন প্যাকেজটি নেই। |
-| `errors.INVALID_GATEWAY` | That payment method is not available. | এই পেমেন্ট পদ্ধতিটি পাওয়া যাচ্ছে না। |
-| `errors.PAYMENT_NOT_VERIFIED` | We could not verify the payment yet. Please try again shortly. | পেমেন্টটি এখনও যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন। |
-| `errors.MESSAGE_REQUIRED` | Write a short message for support. | সাপোর্টের জন্য একটি ছোট বার্তা লিখুন। |
-| `errors.REJECTION_FINAL` | This rejection is already final. | এই বাতিলটি ইতিমধ্যে চূড়ান্ত। |
-| `errors.SERVICE_UNAVAILABLE` | The service is temporarily unavailable. You are still signed in. Please try again in a moment. | সেবাটি সাময়িকভাবে পাওয়া যাচ্ছে না। আপনি এখনও সাইন ইন আছেন। একটু পরে আবার চেষ্টা করুন। |
-| `errors.WORKER_NOT_APPROVED` | {status, select, pending {Your application is being reviewed. You can start earning once it is approved.} rejected {Your application was not approved. Open Verification to fix it and apply again.} other {Finish your verification to start earning.}} | {status, select, pending {আপনার আবেদন রিভিউ করা হচ্ছে। অনুমোদিত হলে আপনি আয় শুরু করতে পারবেন।} rejected {আপনার আবেদন অনুমোদিত হয়নি। যাচাইকরণ পাতা খুলে ঠিক করে আবার আবেদন করুন।} other {আয় শুরু করতে আপনার যাচাইকরণ শেষ করুন।}} |
-| `errors.INVALID_DECISION` | Choose approve or reject. | অনুমোদন বা প্রত্যাখ্যান বেছে নিন। |
-| `errors.REPLAY_FAILED` | Could not replay this payment event. Try again. | এই পেমেন্ট ইভেন্ট আবার চালানো যায়নি। আবার চেষ্টা করুন। |
-| `errors.INVALID_ROLE` | Choose a valid role. | একটি সঠিক ভূমিকা বেছে নিন। |
-| `errors.INVALID_STATUS` | Choose a valid status. | একটি সঠিক স্ট্যাটাস বেছে নিন। |
-| `errors.NOTHING_TO_UPDATE` | There is nothing to change. | পরিবর্তন করার মতো কিছু নেই। |
-| `errors.CANNOT_CHANGE_SELF` | You can't change your own role or status. | আপনি নিজের ভূমিকা বা স্ট্যাটাস বদলাতে পারবেন না। |
-| `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
-| `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
-| `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
-| `errors.DISPUTE_DECISION_INVALID` | Choose a winner (worker or buyer) and write a note. | বিজয়ী (ওয়ার্কার বা ক্রেতা) বেছে নিন এবং একটি নোট লিখুন। |
-| `errors.LINK_EXPIRED` | This link has expired. Open the application again. | এই লিংকের মেয়াদ শেষ হয়ে গেছে। আবেদনটি আবার খুলুন। |
-| `errors.CATEGORY_EXISTS` | That category already exists. | এই ক্যাটাগরি আগে থেকেই আছে। |
-| `errors.INVALID_FLAG_STATUS` | Choose dismiss or confirm. | বাতিল বা নিশ্চিত করা বেছে নিন। |
-| `errors.SUPPORT_REPLY_INVALID` | Write a reply of 2 to 2000 characters. | ২ থেকে ২০০০ অক্ষরের উত্তর লিখুন। |
-| `errors.TICKET_CLOSED` | This ticket is closed. Reopen it before replying. | এই টিকিট বন্ধ। উত্তর দেওয়ার আগে আবার খুলুন। |
-| `errors.TICKET_CLOSED_FOR_USER` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
-| `errors.TICKET_FOLLOW_UP_LIMIT` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
-| `errors.SETTINGS_INVALID` | Some settings are not valid. Check the highlighted fields. | কিছু সেটিং সঠিক নয়। চিহ্নিত ঘরগুলো দেখুন। |
-| `errors.SETTINGS_CONFLICT` | Someone else changed these settings. Reload and try again. | অন্য কেউ এই সেটিং বদলেছেন। পেজ রিলোড করে আবার চেষ্টা করুন। |
-| `errors.MFA_ALREADY_SET_UP` | Two-factor is already set up. | টু-ফ্যাক্টর আগেই চালু করা আছে। |
-| `errors.MFA_LOCKED` | Too many wrong codes. Try again later. | অনেকবার ভুল কোড দেওয়া হয়েছে। পরে আবার চেষ্টা করুন। |
-| `errors.MFA_CODE_WRONG` | That code is not right. | কোডটি সঠিক নয়। |
-| `errors.INVALID_LIMIT` | The limit must be a whole number above zero. | সীমা অবশ্যই শূন্যের চেয়ে বড় একটি পূর্ণসংখ্যা হতে হবে। |
-| `errors.TOKEN_FAILED` | Could not start the live connection. Try again. | লাইভ সংযোগ শুরু করা যায়নি। আবার চেষ্টা করুন। |
-| `errors.INVALID_SIGNATURE` | The signature is not valid. | স্বাক্ষর সঠিক নয়। |
-| `errors.PAYMENT_NOT_FOUND` | Payment not found, or it is already confirmed. | পেমেন্ট পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে। |
-| `errors.WITHDRAWAL_FROZEN` | This withdrawal is frozen because the account was banned together with a linked group. | অ্যাকাউন্টটি সংযুক্ত গ্রুপসহ নিষিদ্ধ হওয়ায় এই উত্তোলন আটকে আছে। |
+| `newTask.uploading` | Uploading image… | ছবি আপলোড হচ্ছে… |
+| `newTask.uploaded` | Image uploaded | ছবি আপলোড হয়েছে |
+| `newTask.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
+| `newTask.notEnough` | Not enough coins. Please purchase more. | যথেষ্ট কয়েন নেই। অনুগ্রহ করে আরও কয়েন কিনুন। |
+| `newTask.postTitle` | Post this task? | এই টাস্ক পোস্ট করবেন? |
+| `newTask.postText` | This will deduct {coins} coins from your balance. | এতে আপনার ব্যালেন্স থেকে {coins} কয়েন কেটে নেওয়া হবে। |
+| `newTask.postYes` | Yes, post it | হ্যাঁ, পোস্ট করুন |
+| `newTask.cancel` | Cancel | বাতিল |
+| `newTask.created` | Task created successfully! | টাস্ক সফলভাবে তৈরি হয়েছে! |
+| `newTask.aiPolicy` | This idea cannot be posted: {issue} | এই ধারণাটি পোস্ট করা যাবে না: {issue} |
+| `newTask.aiReady` | Draft ready. Suggested reward: {coins} coins. {reason} About {minutes} minutes of work. Please check everything before posting. | খসড়া তৈরি। প্রস্তাবিত পুরস্কার: {coins} কয়েন। {reason} কাজটিতে প্রায় {minutes} মিনিট লাগবে। পোস্ট করার আগে সবকিছু দেখে নিন। |
+| `newTask.aiFailed` | Could not write a draft | খসড়া লেখা যায়নি |
+| `newTask.tplTitle` | Save as a template | টেমপ্লেট হিসেবে সংরক্ষণ করুন |
+| `newTask.tplName` | Name | নাম |
+| `newTask.tplSaved` | Template saved | টেমপ্লেট সংরক্ষিত হয়েছে |
+| `newTask.tplFill` | Fill in the title, details and submission instructions first. | আগে শিরোনাম, বিবরণ ও জমা দেওয়ার নির্দেশনা পূরণ করুন। |
+| `newTask.title` | Post New Task | নতুন টাস্ক পোস্ট করুন |
+| `newTask.balance` | Balance: | ব্যালেন্স: |
+| `newTask.coinsValue` | {n} coins | {n} কয়েন |
+| `newTask.aiLabel` | Write with AI | এআই দিয়ে লিখুন |
+| `newTask.aiTitle` | Write with AI (optional) | এআই দিয়ে লিখুন (ঐচ্ছিক) |
+| `newTask.aiPlaceholder` | Describe the job in a sentence or two, for example: I want 50 people to subscribe to my YouTube channel and send a screenshot. | কাজটি এক-দুই বাক্যে লিখুন, যেমন: আমার ইউটিউব চ্যানেলে ৫০ জন সাবস্ক্রাইব করুক এবং একটি স্ক্রিনশট পাঠাক। |
+| `newTask.aiHelp` | {used}/500. The AI only fills in the form. You review and edit everything before you post. | {used}/৫০০। এআই শুধু ফর্মটি পূরণ করে। পোস্ট করার আগে আপনি সবকিছু দেখে বদলে নেবেন। |
+| `newTask.aiWriting` | Writing… | লেখা হচ্ছে… |
+| `newTask.aiButton` | Write with AI | এআই দিয়ে লিখুন |
+| `newTask.tplStart` | Start from a template | টেমপ্লেট থেকে শুরু করুন |
+| `newTask.tplChoose` | Choose… | বেছে নিন… |
+| `newTask.tplPlatform` | TaskHub templates | TaskHub-এর টেমপ্লেট |
+| `newTask.tplOwn` | Your templates | আপনার টেমপ্লেট |
+| `newTask.tplSave` | Save this as a template | এটি টেমপ্লেট হিসেবে সংরক্ষণ করুন |
+| `newTask.bulk` | Post many from a CSV | CSV থেকে একসাথে অনেক পোস্ট করুন |
+| `newTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
+| `newTask.titlePlaceholder` | e.g. Watch my YouTube video and comment | যেমন: আমার ইউটিউব ভিডিও দেখুন ও মন্তব্য করুন |
+| `newTask.description` | Description | বিবরণ |
+| `newTask.detailsPlaceholder` | Describe the task in detail… | টাস্কটি বিস্তারিত লিখুন… |
+| `newTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
+| `newTask.instructionsPlaceholder` | What should workers submit as proof? | কর্মীরা প্রমাণ হিসেবে কী জমা দেবেন? |
+| `newTask.category` | Category | ক্যাটেগরি |
+| `newTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
+| `newTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
+| `newTask.level` | Lowest worker level allowed | সর্বনিম্ন কর্মী স্তর |
+| `newTask.level0` | Anyone (New and above) | যে কেউ (নতুন ও তার উপরে) |
+| `newTask.level1` | Regular and above | নিয়মিত ও তার উপরে |
+| `newTask.level2` | Skilled and above | দক্ষ ও তার উপরে |
+| `newTask.level3` | Trusted only | শুধু বিশ্বস্ত |
+| `newTask.levelHelp` | Higher levels mean a longer record of approved work. Fewer workers can take the task. | উঁচু স্তরের অর্থ অনুমোদিত কাজের দীর্ঘ রেকর্ড। কম কর্মী টাস্কটি নিতে পারবেন। |
+| `newTask.devices` | Devices allowed | অনুমোদিত ডিভাইস |
+| `newTask.mobile` | Phone or tablet | ফোন বা ট্যাবলেট |
+| `newTask.desktop` | Computer | কম্পিউটার |
+| `newTask.devicesHelp` | Leave both unticked to allow any device. Workers on other devices will not see the task. | যেকোনো ডিভাইস অনুমোদন করতে দুটিই খালি রাখুন। অন্য ডিভাইসের কর্মীরা টাস্কটি দেখবেন না। |
+| `newTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
+| `newTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
+| `newTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
+| `newTask.payout` | Payout per Worker (coins) | প্রতি কর্মীর পাওনা (কয়েন) |
+| `newTask.image` | Task Image | টাস্কের ছবি |
+| `newTask.optional` | (optional) | (ঐচ্ছিক) |
+| `newTask.previewAlt` | Task preview | টাস্কের প্রিভিউ |
+| `newTask.change` | Change | বদলান |
+| `newTask.remove` | Remove | সরান |
+| `newTask.uploadingShort` | Uploading… | আপলোড হচ্ছে… |
+| `newTask.clickUpload` | Click to upload image | ছবি আপলোড করতে ক্লিক করুন |
+| `newTask.totalCost` | Total Cost | মোট খরচ |
+| `newTask.insufficient` | Insufficient coins. | কয়েন যথেষ্ট নয়। |
+| `newTask.purchase` | Purchase more | আরও কিনুন |
+| `newTask.creating` | Creating… | তৈরি হচ্ছে… |
+| `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
+| `newTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
+| `newTask.templates.app-testing.name` | App testing feedback | অ্যাপ পরীক্ষা ও মতামত |
+| `newTask.templates.app-testing.title` | Try our app and report what is confusing | আমাদের অ্যাপটি ব্যবহার করে জানান কোথায় বুঝতে অসুবিধা হয় |
+| `newTask.templates.app-testing.details` | Install the app, create an account and finish the main flow once. Tell us where you got stuck, what was unclear and one thing you would change. Use your own honest opinion; do not create more than one account. | অ্যাপটি ইনস্টল করুন, একটি অ্যাকাউন্ট খুলুন এবং মূল কাজটি একবার শেষ করুন। কোথায় আটকে গেছেন, কী পরিষ্কার ছিল না এবং আপনি কোন একটি জিনিস বদলাতেন, তা জানান। নিজের সৎ মতামত দিন; একটির বেশি অ্যাকাউন্ট খুলবেন না। |
+| `newTask.templates.app-testing.submissionInfo` | Send 3 to 5 sentences of feedback and one screenshot of the screen where you got stuck. | ৩ থেকে ৫টি বাক্যে মতামত লিখুন এবং যে স্ক্রিনে আটকে গিয়েছিলেন তার একটি স্ক্রিনশট দিন। |
+| `newTask.templates.survey.name` | Short survey | ছোট জরিপ |
+| `newTask.templates.survey.title` | Answer a 10-question survey about your shopping habits | আপনার কেনাকাটার অভ্যাস নিয়ে ১০টি প্রশ্নের উত্তর দিন |
+| `newTask.templates.survey.details` | Open the survey link and answer every question honestly. It takes about 5 minutes. There are no right or wrong answers. | জরিপের লিংকটি খুলুন এবং প্রতিটি প্রশ্নের সৎ উত্তর দিন। এতে প্রায় ৫ মিনিট লাগে। এখানে ঠিক বা ভুল উত্তর বলে কিছু নেই। |
+| `newTask.templates.survey.submissionInfo` | Paste the completion code shown on the last page of the survey. | জরিপের শেষ পেজে যে কোডটি দেখাবে, সেটি এখানে দিন। |
+| `newTask.templates.data-labelling.name` | Data labelling | ছবি বাছাই |
+| `newTask.templates.data-labelling.title` | Label 30 photos as 'with person' or 'without person' | ৩০টি ছবি বাছাই করুন: মানুষ আছে, নাকি নেই |
+| `newTask.templates.data-labelling.details` | Open the sheet we share and write 'with' or 'without' next to each photo link. If you are unsure, write 'unsure' instead of guessing. | আমাদের দেওয়া শিটটি খুলুন এবং প্রতিটি ছবির লিংকের পাশে 'আছে' বা 'নেই' লিখুন। নিশ্চিত না হলে অনুমান না করে 'নিশ্চিত নই' লিখুন। |
+| `newTask.templates.data-labelling.submissionInfo` | Share the link to your finished sheet (set to 'anyone with the link can view'). | শেষ করা শিটের লিংক দিন। শেয়ার করার সেটিং এমন রাখুন, যাতে লিংক থাকলে যে কেউ শিটটি দেখতে পারেন। |
+| `newTask.templates.usability-test.name` | Website usability test | ওয়েবসাইট ব্যবহারের পরীক্ষা |
+| `newTask.templates.usability-test.title` | Find a product on our website and tell us how it went | আমাদের ওয়েবসাইটে একটি পণ্য খুঁজে জানান কেমন লাগল |
+| `newTask.templates.usability-test.details` | Visit the website and try to find the item we describe, as you would in real life. Note how long it took and anything that slowed you down. | ওয়েবসাইটে গিয়ে আমাদের বর্ণনা করা পণ্যটি খুঁজুন, যেভাবে আপনি সাধারণত খোঁজেন। কত সময় লাগল এবং কোথায় দেরি হলো, তা খেয়াল রাখুন। |
+| `newTask.templates.usability-test.submissionInfo` | Write how long it took (in minutes), the steps you took, and one screenshot of the product page you ended on. | কত মিনিট লেগেছে, কী কী করেছেন এবং শেষে যে পণ্যের পেজে পৌঁছেছেন তার একটি স্ক্রিনশট দিন। |
+| `newTask.tplDelete` | Delete this template | এই টেমপ্লেটটি মুছুন |
+| `newTask.tplDeleteTitle` | Delete the template “{name}”? | “{name}” টেমপ্লেটটি মুছবেন? |
+| `newTask.tplDeleteBody` | What you have typed in the form stays. | ফর্মে যা লিখেছেন, তা থেকে যাবে। |
+| `newTask.tplDeleted` | Template deleted | টেমপ্লেট মুছে ফেলা হয়েছে |
 
 ## support
 
@@ -593,7 +707,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## auth
 
-83 strings, 1992 characters of English, 1 ⚠ untranslated.
+87 strings, 2081 characters of English, 1 ⚠ untranslated.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -680,6 +794,10 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `auth.verify.invalidTitle` | This link did not work | এই লিংকটি কাজ করেনি |
 | `auth.verify.invalidBody` | The link is invalid, was already used, or has expired. Sign in and ask for a new one from the banner at the top of the page. | লিংকটি অবৈধ, আগেই ব্যবহার করা হয়েছে, অথবা মেয়াদোত্তীর্ণ। সাইন ইন করে পাতার উপরের ব্যানার থেকে নতুন একটি চেয়ে নিন। |
 | `auth.verify.signIn` | Go to sign in | সাইন ইনে যান |
+| `auth.mobile.subtitle` | Sign in to continue to the app | অ্যাপে যেতে সাইন ইন করুন |
+| `auth.mobile.redirecting` | Going back to the TaskHub app… | TaskHub অ্যাপে ফিরে যাচ্ছে… |
+| `auth.mobile.failed` | Sign-in did not work | সাইন ইন করা যায়নি |
+| `auth.mobile.again` | Try again | আবার চেষ্টা করুন |
 
 ## notifications
 
@@ -712,80 +830,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
 | `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
 | `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
-
-## newTask
-
-67 strings, 1731 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `newTask.uploading` | Uploading image… | ছবি আপলোড হচ্ছে… |
-| `newTask.uploaded` | Image uploaded | ছবি আপলোড হয়েছে |
-| `newTask.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `newTask.notEnough` | Not enough coins. Please purchase more. | যথেষ্ট কয়েন নেই। অনুগ্রহ করে আরও কয়েন কিনুন। |
-| `newTask.postTitle` | Post this task? | এই টাস্ক পোস্ট করবেন? |
-| `newTask.postText` | This will deduct {coins} coins from your balance. | এতে আপনার ব্যালেন্স থেকে {coins} কয়েন কেটে নেওয়া হবে। |
-| `newTask.postYes` | Yes, post it | হ্যাঁ, পোস্ট করুন |
-| `newTask.cancel` | Cancel | বাতিল |
-| `newTask.created` | Task created successfully! | টাস্ক সফলভাবে তৈরি হয়েছে! |
-| `newTask.aiPolicy` | This idea cannot be posted: {issue} | এই ধারণাটি পোস্ট করা যাবে না: {issue} |
-| `newTask.aiReady` | Draft ready. Suggested reward: {coins} coins. {reason} About {minutes} minutes of work. Please check everything before posting. | খসড়া তৈরি। প্রস্তাবিত পুরস্কার: {coins} কয়েন। {reason} কাজটিতে প্রায় {minutes} মিনিট লাগবে। পোস্ট করার আগে সবকিছু দেখে নিন। |
-| `newTask.aiFailed` | Could not write a draft | খসড়া লেখা যায়নি |
-| `newTask.tplTitle` | Save as a template | টেমপ্লেট হিসেবে সংরক্ষণ করুন |
-| `newTask.tplName` | Name | নাম |
-| `newTask.tplSaved` | Template saved | টেমপ্লেট সংরক্ষিত হয়েছে |
-| `newTask.tplFill` | Fill in the title, details and submission instructions first. | আগে শিরোনাম, বিবরণ ও জমা দেওয়ার নির্দেশনা পূরণ করুন। |
-| `newTask.title` | Post New Task | নতুন টাস্ক পোস্ট করুন |
-| `newTask.balance` | Balance: | ব্যালেন্স: |
-| `newTask.coinsValue` | {n} coins | {n} কয়েন |
-| `newTask.aiLabel` | Write with AI | এআই দিয়ে লিখুন |
-| `newTask.aiTitle` | Write with AI (optional) | এআই দিয়ে লিখুন (ঐচ্ছিক) |
-| `newTask.aiPlaceholder` | Describe the job in a sentence or two, for example: I want 50 people to subscribe to my YouTube channel and send a screenshot. | কাজটি এক-দুই বাক্যে লিখুন, যেমন: আমার ইউটিউব চ্যানেলে ৫০ জন সাবস্ক্রাইব করুক এবং একটি স্ক্রিনশট পাঠাক। |
-| `newTask.aiHelp` | {used}/500. The AI only fills in the form. You review and edit everything before you post. | {used}/৫০০। এআই শুধু ফর্মটি পূরণ করে। পোস্ট করার আগে আপনি সবকিছু দেখে বদলে নেবেন। |
-| `newTask.aiWriting` | Writing… | লেখা হচ্ছে… |
-| `newTask.aiButton` | Write with AI | এআই দিয়ে লিখুন |
-| `newTask.tplStart` | Start from a template | টেমপ্লেট থেকে শুরু করুন |
-| `newTask.tplChoose` | Choose… | বেছে নিন… |
-| `newTask.tplPlatform` | TaskHub templates | TaskHub-এর টেমপ্লেট |
-| `newTask.tplOwn` | Your templates | আপনার টেমপ্লেট |
-| `newTask.tplSave` | Save this as a template | এটি টেমপ্লেট হিসেবে সংরক্ষণ করুন |
-| `newTask.bulk` | Post many from a CSV | CSV থেকে একসাথে অনেক পোস্ট করুন |
-| `newTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
-| `newTask.titlePlaceholder` | e.g. Watch my YouTube video and comment | যেমন: আমার ইউটিউব ভিডিও দেখুন ও মন্তব্য করুন |
-| `newTask.description` | Description | বিবরণ |
-| `newTask.detailsPlaceholder` | Describe the task in detail… | টাস্কটি বিস্তারিত লিখুন… |
-| `newTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
-| `newTask.instructionsPlaceholder` | What should workers submit as proof? | কর্মীরা প্রমাণ হিসেবে কী জমা দেবেন? |
-| `newTask.category` | Category | ক্যাটেগরি |
-| `newTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
-| `newTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
-| `newTask.level` | Lowest worker level allowed | সর্বনিম্ন কর্মী স্তর |
-| `newTask.level0` | Anyone (New and above) | যে কেউ (নতুন ও তার উপরে) |
-| `newTask.level1` | Regular and above | নিয়মিত ও তার উপরে |
-| `newTask.level2` | Skilled and above | দক্ষ ও তার উপরে |
-| `newTask.level3` | Trusted only | শুধু বিশ্বস্ত |
-| `newTask.levelHelp` | Higher levels mean a longer record of approved work. Fewer workers can take the task. | উঁচু স্তরের অর্থ অনুমোদিত কাজের দীর্ঘ রেকর্ড। কম কর্মী টাস্কটি নিতে পারবেন। |
-| `newTask.devices` | Devices allowed | অনুমোদিত ডিভাইস |
-| `newTask.mobile` | Phone or tablet | ফোন বা ট্যাবলেট |
-| `newTask.desktop` | Computer | কম্পিউটার |
-| `newTask.devicesHelp` | Leave both unticked to allow any device. Workers on other devices will not see the task. | যেকোনো ডিভাইস অনুমোদন করতে দুটিই খালি রাখুন। অন্য ডিভাইসের কর্মীরা টাস্কটি দেখবেন না। |
-| `newTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
-| `newTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
-| `newTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
-| `newTask.payout` | Payout per Worker (coins) | প্রতি কর্মীর পাওনা (কয়েন) |
-| `newTask.image` | Task Image | টাস্কের ছবি |
-| `newTask.optional` | (optional) | (ঐচ্ছিক) |
-| `newTask.previewAlt` | Task preview | টাস্কের প্রিভিউ |
-| `newTask.change` | Change | বদলান |
-| `newTask.remove` | Remove | সরান |
-| `newTask.uploadingShort` | Uploading… | আপলোড হচ্ছে… |
-| `newTask.clickUpload` | Click to upload image | ছবি আপলোড করতে ক্লিক করুন |
-| `newTask.totalCost` | Total Cost | মোট খরচ |
-| `newTask.insufficient` | Insufficient coins. | কয়েন যথেষ্ট নয়। |
-| `newTask.purchase` | Purchase more | আরও কিনুন |
-| `newTask.creating` | Creating… | তৈরি হচ্ছে… |
-| `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
-| `newTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
 
 ## contact
 
@@ -830,6 +874,73 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `contact.validation.email` | Invalid email address | ইমেইল ঠিকানা সঠিক নয় |
 | `contact.validation.subject` | Subject must be at least 3 characters | বিষয় কমপক্ষে ৩ অক্ষরের হতে হবে |
 | `contact.validation.message` | Message must be at least 10 characters | বার্তা কমপক্ষে ১০ অক্ষরের হতে হবে |
+
+## dashboard
+
+60 strings, 1015 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `dashboard.buyer.welcome` | Welcome back, {name} | আবার স্বাগতম, {name} |
+| `dashboard.buyer.createTask` | Create Task | টাস্ক তৈরি করুন |
+| `dashboard.buyer.totalTasks` | Total Tasks | মোট টাস্ক |
+| `dashboard.buyer.pendingReviews` | Pending Reviews | অপেক্ষমাণ রিভিউ |
+| `dashboard.buyer.coinsBalance` | Coins Balance | কয়েন ব্যালেন্স |
+| `dashboard.buyer.coinsSpent` | Coins Spent | খরচ হওয়া কয়েন |
+| `dashboard.buyer.taskActivity` | Task Activity | টাস্কের কার্যক্রম |
+| `dashboard.buyer.last7` | Tasks created in the last 7 days | গত ৭ দিনে তৈরি টাস্ক |
+| `dashboard.buyer.overview` | Overview | সারসংক্ষেপ |
+| `dashboard.buyer.approvalRate` | Approval Rate | অনুমোদনের হার |
+| `dashboard.buyer.openTasks` | Open Tasks | চালু টাস্ক |
+| `dashboard.buyer.closedTasks` | Closed Tasks | বন্ধ টাস্ক |
+| `dashboard.buyer.approved` | Approved | অনুমোদিত |
+| `dashboard.buyer.rejected` | Rejected | বাতিল |
+| `dashboard.buyer.needsReview` | Needs review | রিভিউ দরকার |
+| `dashboard.buyer.viewAll` | View all | সব দেখুন |
+| `dashboard.buyer.noPending` | No pending submissions | কোনো অপেক্ষমাণ সাবমিশন নেই |
+| `dashboard.buyer.getStarted` | Create a task to get started | শুরু করতে একটি টাস্ক তৈরি করুন |
+| `dashboard.buyer.review` | Review | রিভিউ |
+| `dashboard.buyer.createNew` | Create New Task | নতুন টাস্ক তৈরি |
+| `dashboard.buyer.coinsAvailable` | {n} coins available | {n}টি কয়েন আছে |
+| `dashboard.buyer.myTasks` | My Tasks | আমার টাস্ক |
+| `dashboard.buyer.openClosed` | {open} open · {closed} closed | {open}টি চালু · {closed}টি বন্ধ |
+| `dashboard.buyer.reviewSubmissions` | Review Submissions | সাবমিশন রিভিউ |
+| `dashboard.buyer.pendingCount` | {n} pending | {n}টি অপেক্ষমাণ |
+| `dashboard.buyer.purchaseCoins` | Purchase Coins | কয়েন কিনুন |
+| `dashboard.buyer.topUp` | Top up your balance | আপনার ব্যালেন্স রিচার্জ করুন |
+| `dashboard.buyer.byWorker` | by {name} | {name}-এর |
+| `dashboard.buyer.tasksTotal` | {n, plural, one {#<small> task</small>} other {#<small> tasks</small>}} | {n, plural, one {#<small>টি টাস্ক</small>} other {#<small>টি টাস্ক</small>}} |
+| `dashboard.worker.welcome` | Welcome back, {name} | আবার স্বাগতম, {name} |
+| `dashboard.worker.browseTasks` | Browse Tasks | টাস্ক দেখুন |
+| `dashboard.worker.totalSubmissions` | Total Submissions | মোট সাবমিশন |
+| `dashboard.worker.approved` | Approved | অনুমোদিত |
+| `dashboard.worker.pendingReview` | Pending Review | রিভিউয়ের অপেক্ষায় |
+| `dashboard.worker.availableCoins` | Available Coins | ব্যবহারযোগ্য কয়েন |
+| `dashboard.worker.earningsWeek` | Earnings This Week | এই সপ্তাহের আয় |
+| `dashboard.worker.performance` | Performance | পারফরম্যান্স |
+| `dashboard.worker.approvalRate` | Approval Rate | অনুমোদনের হার |
+| `dashboard.worker.lifetimeCoins` | Lifetime Coins | মোট অর্জিত কয়েন |
+| `dashboard.worker.pendingCoins` | Pending Coins | অপেক্ষমাণ কয়েন |
+| `dashboard.worker.rejected` | Rejected | বাতিল |
+| `dashboard.worker.totalUsd` | Total USD | মোট ডলার |
+| `dashboard.worker.recentSubmissions` | Recent Submissions | সাম্প্রতিক সাবমিশন |
+| `dashboard.worker.viewAll` | View all | সব দেখুন |
+| `dashboard.worker.noSubmissions` | No submissions yet | এখনও কোনো সাবমিশন নেই |
+| `dashboard.worker.getStarted` | Browse tasks to get started | শুরু করতে টাস্ক দেখুন |
+| `dashboard.worker.readyWithdraw` | Ready to Withdraw | উত্তোলনের জন্য প্রস্তুত |
+| `dashboard.worker.coinsCount` | {n} coins | {n}টি কয়েন |
+| `dashboard.worker.withdrawNow` | Withdraw Now | এখন উত্তোলন করুন |
+| `dashboard.worker.progress` | Progress to Withdrawal | উত্তোলনের পথে অগ্রগতি |
+| `dashboard.worker.moreNeeded` | {n} more coins needed | আরও {n}টি কয়েন দরকার |
+| `dashboard.worker.findWork` | Find work to complete | করার মতো কাজ খুঁজুন |
+| `dashboard.worker.mySubmissions` | My Submissions | আমার সাবমিশন |
+| `dashboard.worker.pendingCount` | {n} pending review | {n}টি রিভিউয়ের অপেক্ষায় |
+| `dashboard.worker.earningsPortal` | Earnings Portal | আয়ের পোর্টাল |
+| `dashboard.worker.totalEarned` | {usd} total earned | মোট আয় {usd} |
+| `dashboard.worker.myProfile` | My Profile | আমার প্রোফাইল |
+| `dashboard.worker.badgesStats` | View badges & stats | ব্যাজ ও পরিসংখ্যান দেখুন |
+| `dashboard.worker.perDay` | Coins earned per day (approved) | প্রতিদিন অর্জিত কয়েন (অনুমোদিত) |
+| `dashboard.worker.coinsTotal` | {n, plural, one {#<small> coin</small>} other {#<small> coins</small>}} | {n, plural, one {#<small>টি কয়েন</small>} other {#<small>টি কয়েন</small>}} |
 
 ## trustCard
 
@@ -902,70 +1013,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerSubmissions.cancel` | Cancel | বাতিল |
 | `buyerSubmissions.aiUsername` | Username differs | ইউজারনেম মেলেনি |
 | `buyerSubmissions.aiUsernameHint` | The screenshot seems to show "{visible}", but the worker wrote "{stated}". The AI can misread names, so look at the screenshot yourself. You still decide. | স্ক্রিনশটে "{visible}" দেখা যাচ্ছে বলে মনে হচ্ছে, কিন্তু ওয়ার্কার লিখেছেন "{stated}"। এআই নাম ভুল পড়তে পারে, তাই স্ক্রিনশটটি নিজে দেখুন। সিদ্ধান্ত আপনারই। |
-
-## dashboard
-
-57 strings, 843 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `dashboard.buyer.welcome` | Welcome back, {name} | আবার স্বাগতম, {name} |
-| `dashboard.buyer.createTask` | Create Task | টাস্ক তৈরি করুন |
-| `dashboard.buyer.totalTasks` | Total Tasks | মোট টাস্ক |
-| `dashboard.buyer.pendingReviews` | Pending Reviews | অপেক্ষমাণ রিভিউ |
-| `dashboard.buyer.coinsBalance` | Coins Balance | কয়েন ব্যালেন্স |
-| `dashboard.buyer.coinsSpent` | Coins Spent | খরচ হওয়া কয়েন |
-| `dashboard.buyer.taskActivity` | Task Activity | টাস্কের কার্যক্রম |
-| `dashboard.buyer.last7` | Tasks created in the last 7 days | গত ৭ দিনে তৈরি টাস্ক |
-| `dashboard.buyer.overview` | Overview | সারসংক্ষেপ |
-| `dashboard.buyer.approvalRate` | Approval Rate | অনুমোদনের হার |
-| `dashboard.buyer.openTasks` | Open Tasks | চালু টাস্ক |
-| `dashboard.buyer.closedTasks` | Closed Tasks | বন্ধ টাস্ক |
-| `dashboard.buyer.approved` | Approved | অনুমোদিত |
-| `dashboard.buyer.rejected` | Rejected | বাতিল |
-| `dashboard.buyer.needsReview` | Needs review | রিভিউ দরকার |
-| `dashboard.buyer.viewAll` | View all | সব দেখুন |
-| `dashboard.buyer.noPending` | No pending submissions | কোনো অপেক্ষমাণ সাবমিশন নেই |
-| `dashboard.buyer.getStarted` | Create a task to get started | শুরু করতে একটি টাস্ক তৈরি করুন |
-| `dashboard.buyer.review` | Review | রিভিউ |
-| `dashboard.buyer.createNew` | Create New Task | নতুন টাস্ক তৈরি |
-| `dashboard.buyer.coinsAvailable` | {n} coins available | {n}টি কয়েন আছে |
-| `dashboard.buyer.myTasks` | My Tasks | আমার টাস্ক |
-| `dashboard.buyer.openClosed` | {open} open · {closed} closed | {open}টি চালু · {closed}টি বন্ধ |
-| `dashboard.buyer.reviewSubmissions` | Review Submissions | সাবমিশন রিভিউ |
-| `dashboard.buyer.pendingCount` | {n} pending | {n}টি অপেক্ষমাণ |
-| `dashboard.buyer.purchaseCoins` | Purchase Coins | কয়েন কিনুন |
-| `dashboard.buyer.topUp` | Top up your balance | আপনার ব্যালেন্স রিচার্জ করুন |
-| `dashboard.buyer.byWorker` | by {name} | {name}-এর |
-| `dashboard.worker.welcome` | Welcome back, {name} | আবার স্বাগতম, {name} |
-| `dashboard.worker.browseTasks` | Browse Tasks | টাস্ক দেখুন |
-| `dashboard.worker.totalSubmissions` | Total Submissions | মোট সাবমিশন |
-| `dashboard.worker.approved` | Approved | অনুমোদিত |
-| `dashboard.worker.pendingReview` | Pending Review | রিভিউয়ের অপেক্ষায় |
-| `dashboard.worker.availableCoins` | Available Coins | ব্যবহারযোগ্য কয়েন |
-| `dashboard.worker.earningsWeek` | Earnings This Week | এই সপ্তাহের আয় |
-| `dashboard.worker.performance` | Performance | পারফরম্যান্স |
-| `dashboard.worker.approvalRate` | Approval Rate | অনুমোদনের হার |
-| `dashboard.worker.lifetimeCoins` | Lifetime Coins | মোট অর্জিত কয়েন |
-| `dashboard.worker.pendingCoins` | Pending Coins | অপেক্ষমাণ কয়েন |
-| `dashboard.worker.rejected` | Rejected | বাতিল |
-| `dashboard.worker.totalUsd` | Total USD | মোট ডলার |
-| `dashboard.worker.recentSubmissions` | Recent Submissions | সাম্প্রতিক সাবমিশন |
-| `dashboard.worker.viewAll` | View all | সব দেখুন |
-| `dashboard.worker.noSubmissions` | No submissions yet | এখনও কোনো সাবমিশন নেই |
-| `dashboard.worker.getStarted` | Browse tasks to get started | শুরু করতে টাস্ক দেখুন |
-| `dashboard.worker.readyWithdraw` | Ready to Withdraw | উত্তোলনের জন্য প্রস্তুত |
-| `dashboard.worker.coinsCount` | {n} coins | {n}টি কয়েন |
-| `dashboard.worker.withdrawNow` | Withdraw Now | এখন উত্তোলন করুন |
-| `dashboard.worker.progress` | Progress to Withdrawal | উত্তোলনের পথে অগ্রগতি |
-| `dashboard.worker.moreNeeded` | {n} more coins needed | আরও {n}টি কয়েন দরকার |
-| `dashboard.worker.findWork` | Find work to complete | করার মতো কাজ খুঁজুন |
-| `dashboard.worker.mySubmissions` | My Submissions | আমার সাবমিশন |
-| `dashboard.worker.pendingCount` | {n} pending review | {n}টি রিভিউয়ের অপেক্ষায় |
-| `dashboard.worker.earningsPortal` | Earnings Portal | আয়ের পোর্টাল |
-| `dashboard.worker.totalEarned` | ${usd} total earned | মোট আয় ${usd} |
-| `dashboard.worker.myProfile` | My Profile | আমার প্রোফাইল |
-| `dashboard.worker.badgesStats` | View badges & stats | ব্যাজ ও পরিসংখ্যান দেখুন |
 
 ## calls
 
@@ -1100,7 +1147,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `verification.intro` | We check new workers before they earn. Your documents are stored privately and only an admin reviewing your application can open them. | নতুন কর্মীদের আয় শুরুর আগে আমরা যাচাই করি। আপনার নথিপত্র ব্যক্তিগতভাবে সংরক্ষিত থাকে এবং কেবল আবেদন রিভিউ করা অ্যাডমিনই সেগুলো খুলতে পারেন। |
 | `verification.approved` | You are verified. You can earn. | আপনি যাচাইকৃত। আপনি আয় করতে পারবেন। |
 | `verification.pending` | Your application is being reviewed. You will get a notification when it is decided. | আপনার আবেদন রিভিউ করা হচ্ছে। সিদ্ধান্ত হলে আপনি নোটিফিকেশন পাবেন। |
-| `verification.rejected` | Your application was not approved: {reason}. Fix it and apply again ({count, plural, one {# attempt} other {# attempts}} left). | আপনার আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন (আর {count}টি সুযোগ বাকি)। |
+| `verification.rejected` | Your application was not approved: {reason}. Fix it and apply again ({count, plural, one {# attempt} other {# attempts}} left). | আপনার আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন (আর {count, number}টি সুযোগ বাকি)। |
 | `verification.noReason` | no reason given | কোনো কারণ দেওয়া হয়নি |
 | `verification.savedLabel` | saved | সংরক্ষিত |
 | `verification.s1` | 1. About you | ১. আপনার সম্পর্কে |
@@ -1607,6 +1654,45 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
 | `workerProfile.cancel` | Cancel | বাতিল |
 
+## sidebar
+
+32 strings, 336 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `sidebar.activityLog` | Activity Log | কার্যকলাপের লগ |
+| `sidebar.analytics` | Analytics | বিশ্লেষণ |
+| `sidebar.auditLog` | Audit Log | অডিট লগ |
+| `sidebar.browseTasks` | Browse Tasks | টাস্ক খুঁজুন |
+| `sidebar.buyCoins` | Buy Coins | কয়েন কিনুন |
+| `sidebar.categories` | Categories | ক্যাটাগরি |
+| `sidebar.dashboard` | Dashboard | ড্যাশবোর্ড |
+| `sidebar.disputes` | Disputes | বিরোধ |
+| `sidebar.earnings` | Earnings | আয় |
+| `sidebar.fraudFlags` | Fraud flags | জালিয়াতির পতাকা |
+| `sidebar.manageTasks` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
+| `sidebar.manageUsers` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
+| `sidebar.messages` | Messages | বার্তা |
+| `sidebar.myProfile` | My Profile | আমার প্রোফাইল |
+| `sidebar.mySubmissions` | My Submissions | আমার জমা |
+| `sidebar.myTasks` | My Tasks | আমার টাস্ক |
+| `sidebar.outbox` | Outbox | আউটবক্স |
+| `sidebar.paymentEvents` | Payment Events | পেমেন্টের ঘটনা |
+| `sidebar.paymentHistory` | Payment History | পেমেন্টের ইতিহাস |
+| `sidebar.payments` | Payments | পেমেন্ট |
+| `sidebar.postTask` | Post Task | টাস্ক পোস্ট করুন |
+| `sidebar.reviewSubmissions` | Review Submissions | জমা পর্যালোচনা |
+| `sidebar.settings` | Settings | সেটিংস |
+| `sidebar.submissions` | Submissions | জমা |
+| `sidebar.verification` | Verification | যাচাইকরণ |
+| `sidebar.withdrawals` | Withdrawals | উত্তোলন |
+| `sidebar.workerApplications` | Worker applications | ওয়ার্কার আবেদন |
+| `sidebar.support` | Support | সাপোর্ট |
+| `sidebar.aiSpend` | AI Spend | এআই খরচ |
+| `sidebar.economySettings` | Limits and levels | সীমা ও লেভেল |
+| `sidebar.home` | Home | হোম |
+| `sidebar.signOut` | Sign out | সাইন আউট |
+
 ## workerEarnings
 
 15 strings, 335 characters of English.
@@ -1658,43 +1744,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
 | `coinActivity.types.reversal` | Correction | সংশোধন |
 | `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
-
-## sidebar
-
-30 strings, 324 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `sidebar.activityLog` | Activity Log | কার্যকলাপের লগ |
-| `sidebar.analytics` | Analytics | বিশ্লেষণ |
-| `sidebar.auditLog` | Audit Log | অডিট লগ |
-| `sidebar.browseTasks` | Browse Tasks | টাস্ক খুঁজুন |
-| `sidebar.buyCoins` | Buy Coins | কয়েন কিনুন |
-| `sidebar.categories` | Categories | ক্যাটাগরি |
-| `sidebar.dashboard` | Dashboard | ড্যাশবোর্ড |
-| `sidebar.disputes` | Disputes | বিরোধ |
-| `sidebar.earnings` | Earnings | আয় |
-| `sidebar.fraudFlags` | Fraud flags | জালিয়াতির পতাকা |
-| `sidebar.manageTasks` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
-| `sidebar.manageUsers` | Manage Users | ব্যবহারকারী ব্যবস্থাপনা |
-| `sidebar.messages` | Messages | বার্তা |
-| `sidebar.myProfile` | My Profile | আমার প্রোফাইল |
-| `sidebar.mySubmissions` | My Submissions | আমার জমা |
-| `sidebar.myTasks` | My Tasks | আমার টাস্ক |
-| `sidebar.outbox` | Outbox | আউটবক্স |
-| `sidebar.paymentEvents` | Payment Events | পেমেন্টের ঘটনা |
-| `sidebar.paymentHistory` | Payment History | পেমেন্টের ইতিহাস |
-| `sidebar.payments` | Payments | পেমেন্ট |
-| `sidebar.postTask` | Post Task | টাস্ক পোস্ট করুন |
-| `sidebar.reviewSubmissions` | Review Submissions | জমা পর্যালোচনা |
-| `sidebar.settings` | Settings | সেটিংস |
-| `sidebar.submissions` | Submissions | জমা |
-| `sidebar.verification` | Verification | যাচাইকরণ |
-| `sidebar.withdrawals` | Withdrawals | উত্তোলন |
-| `sidebar.workerApplications` | Worker applications | ওয়ার্কার আবেদন |
-| `sidebar.support` | Support | সাপোর্ট |
-| `sidebar.aiSpend` | AI Spend | এআই খরচ |
-| `sidebar.economySettings` | Limits and levels | সীমা ও লেভেল |
 
 ## referral
 
@@ -1952,6 +2001,26 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notFound.tasks` | See the open tasks | খোলা টাস্ক দেখুন |
 | `notFound.support` | Write to support | সহায়তা চেয়ে লিখুন |
 
+## common
+
+13 strings, 152 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `common.language` | Language | ভাষা |
+| `common.loading` | Loading… | লোড হচ্ছে… |
+| `common.save` | Save | সংরক্ষণ |
+| `common.cancel` | Cancel | বাতিল |
+| `common.toggleTheme` | Switch between light and dark | লাইট বা ডার্ক মোড বদলান |
+| `common.accountMenu` | Account menu | অ্যাকাউন্ট মেনু |
+| `common.readOnlyDemo` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: কিছু বদলানো যায় না |
+| `common.openCalendar` | Open the calendar | ক্যালেন্ডার খুলুন |
+| `common.previousMonth` | Previous month | আগের মাস |
+| `common.nextMonth` | Next month | পরের মাস |
+| `common.datePart.day` | dd | দিন |
+| `common.datePart.month` | mm | মাস |
+| `common.datePart.year` | yyyy | বছর |
+
 ## errorPage
 
 5 strings, 142 characters of English.
@@ -2048,19 +2117,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `bell.none` | No notifications | কোনো নোটিফিকেশন নেই |
 | `bell.titleUnread` | Notifications, {n} unread | নোটিফিকেশন, {n}টি পড়া হয়নি |
 
-## common
-
-6 strings, 67 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `common.language` | Language | ভাষা |
-| `common.loading` | Loading… | লোড হচ্ছে… |
-| `common.save` | Save | সংরক্ষণ |
-| `common.cancel` | Cancel | বাতিল |
-| `common.toggleTheme` | Switch between light and dark | লাইট বা ডার্ক মোড বদলান |
-| `common.accountMenu` | Account menu | অ্যাকাউন্ট মেনু |
-
 ## recommended
 
 4 strings, 59 characters of English.
@@ -2118,7 +2174,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSettings.prizes.help` | Pays coins from the promotions account to the top workers of the week that just ended (Monday to Sunday, Dhaka time). The job runs on Monday just after midnight; a week is paid once. A worker must be approved, active, have a confirmed email and be on the leaderboard (level 1 or above, no fraud flag). | সদ্য শেষ হওয়া সপ্তাহের (সোমবার থেকে রবিবার, ঢাকার সময়) সেরা ওয়ার্কারদের প্রোমোশন অ্যাকাউন্ট থেকে কয়েন দেওয়া হয়। কাজটি সোমবার মধ্যরাতের ঠিক পরে চলে এবং একটি সপ্তাহের পুরস্কার একবারই দেওয়া হয়। ওয়ার্কারকে অনুমোদিত, সক্রিয়, নিশ্চিত ইমেইলসহ এবং লিডারবোর্ডে থাকতে হবে (লেভেল ১ বা তার ওপরে, কোনো ফ্রড ফ্ল্যাগ নেই)। |
 | `adminSettings.prizes.enabled` | Pay weekly prizes | সাপ্তাহিক পুরস্কার দিন |
 | `adminSettings.prizes.list` | Prizes by place, in coins (comma separated, highest first, up to 10) | স্থান অনুযায়ী পুরস্কার, কয়েনে (কমা দিয়ে, বেশি থেকে কম, সর্বোচ্চ ১০টি) |
-| `adminSettings.prizes.listHint` | The number of values is how many workers are paid. Example: 50, 30, 20 | মানের সংখ্যাই বলে কতজন ওয়ার্কার পুরস্কার পাবেন। উদাহরণ: 50, 30, 20 |
+| `adminSettings.prizes.listHint` | The number of values is how many workers are paid. Example: 50, 30, 20 | মানের সংখ্যাই বলে কতজন ওয়ার্কার পুরস্কার পাবেন। উদাহরণ: ৫০, ৩০, ২০ |
 | `adminSettings.prizes.minCoins` | Least coins earned in the week to win a prize | পুরস্কারের জন্য সপ্তাহে ন্যূনতম আয় (কয়েন) |
 | `adminSettings.prizes.save` | Save prize settings | পুরস্কারের সেটিং সংরক্ষণ করুন |
 | `adminSettings.prizes.reset` | Reset prizes to defaults | পুরস্কার ডিফল্টে ফিরুন |
@@ -2213,6 +2269,42 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminStats.filter.endDate` | End date | শেষের তারিখ |
 | `adminStats.taskUnit` | Tasks | টাস্ক |
 
+## adminSecurity
+
+29 strings, 1153 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminSecurity.title` | Two-factor sign-in | টু-ফ্যাক্টর সাইন-ইন |
+| `adminSecurity.demoBody` | The read-only demo admin does not use two-factor. | শুধু দেখার ডেমো অ্যাডমিনের টু-ফ্যাক্টর লাগে না। |
+| `adminSecurity.continue` | Continue | এগিয়ে যান |
+| `adminSecurity.setupTitle` | Set up two-factor | টু-ফ্যাক্টর চালু করুন |
+| `adminSecurity.setupBody` | Admins must use an authenticator app (Google Authenticator, Authy, 1Password…) before using the admin area. | অ্যাডমিন এলাকা ব্যবহারের আগে অ্যাডমিনদের একটি অথেনটিকেটর অ্যাপ (Google Authenticator, Authy, 1Password…) যুক্ত করতে হয়। |
+| `adminSecurity.start` | Start setup | সেট আপ শুরু করুন |
+| `adminSecurity.openApp` | Open in my authenticator app | আমার অথেনটিকেটর অ্যাপে খুলুন |
+| `adminSecurity.openAppHint` | This adds TaskHub to the app on this phone. Then come back here and enter the code. If nothing opens, install an authenticator app first. | এতে এই ফোনের অ্যাপে TaskHub যুক্ত হবে। তারপর এখানে ফিরে এসে কোডটি লিখুন। কিছু না খুললে আগে একটি অথেনটিকেটর অ্যাপ ইনস্টল করুন। |
+| `adminSecurity.scan` | Scan this code with the app on your phone: | ফোনের অ্যাপ দিয়ে এই কোডটি স্ক্যান করুন: |
+| `adminSecurity.scanOther` | Or scan this code with another phone: | অথবা অন্য ফোন দিয়ে এই কোডটি স্ক্যান করুন: |
+| `adminSecurity.qrAlt` | QR code for your authenticator app | অথেনটিকেটর অ্যাপের জন্য কিউআর কোড |
+| `adminSecurity.manual` | Cannot scan it? Enter this key by hand: | স্ক্যান করা যাচ্ছে না? অ্যাপে এই গোপন কী-টি লিখুন: |
+| `adminSecurity.copyKey` | Copy the key | গোপন কী কপি করুন |
+| `adminSecurity.copied` | Copied | কপি হয়েছে |
+| `adminSecurity.codeLabel` | 6-digit code from the app | অ্যাপে দেখানো ৬ সংখ্যার কোড |
+| `adminSecurity.confirm` | Confirm and turn on | নিশ্চিত করে চালু করুন |
+| `adminSecurity.recoveryTitle` | Save your recovery codes | রিকভারি কোডগুলো রেখে দিন |
+| `adminSecurity.recoveryBody` | Each code works once if you lose your phone. They are shown only now: write them down or keep them in a password manager. | ফোন হারিয়ে গেলে প্রতিটি কোড একবার করে কাজ করবে। এগুলো শুধু এখনই দেখানো হচ্ছে: লিখে রাখুন অথবা পাসওয়ার্ড ম্যানেজারে রাখুন। |
+| `adminSecurity.copyCodes` | Copy all codes | সব কোড কপি করুন |
+| `adminSecurity.download` | Save as a file | ফাইল হিসেবে রাখুন |
+| `adminSecurity.fileHeader` | TaskHub recovery codes. Each code works once. | TaskHub রিকভারি কোড। প্রতিটি কোড একবার কাজ করে। |
+| `adminSecurity.saved` | I saved them, continue | রেখে দিয়েছি, এগিয়ে যান |
+| `adminSecurity.verifyTitle` | Enter your code | আপনার কোড লিখুন |
+| `adminSecurity.verifyBody` | Open your authenticator app and enter the 6-digit code, or use a recovery code. | অথেনটিকেটর অ্যাপ খুলে ৬ সংখ্যার কোডটি লিখুন, অথবা একটি রিকভারি কোড ব্যবহার করুন। |
+| `adminSecurity.verifyLabel` | 6-digit code or recovery code | ৬ সংখ্যার কোড বা রিকভারি কোড |
+| `adminSecurity.verify` | Verify | যাচাই করুন |
+| `adminSecurity.startedBody` | You have already started. If TaskHub is in your authenticator app, enter its code here. | আপনি আগেই শুরু করেছেন। অথেনটিকেটর অ্যাপে TaskHub যুক্ত হয়ে থাকলে সেখানে দেখানো কোডটি এখানে লিখুন। |
+| `adminSecurity.startAgain` | Start again with a new key | নতুন কী দিয়ে আবার শুরু করুন |
+| `adminSecurity.startAgainHint` | The TaskHub entry that is in your app now will then stop working. Delete it there. | তখন অ্যাপে এখন যে TaskHub আছে সেটি আর কাজ করবে না। অ্যাপ থেকে সেটি মুছে দিন। |
+
 ## adminFraud
 
 40 strings, 1146 characters of English.
@@ -2241,7 +2333,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.earlier` | earlier submission | আগের জমা |
 | `adminFraud.later` | later submission | পরের জমা |
 | `adminFraud.ownEarlier` | their own earlier proof | তাঁর নিজেরই আগের প্রমাণ |
-| `adminFraud.accounts` | {count, plural, one {# account} other {# accounts}} on one device | একই ডিভাইসে {count}টি অ্যাকাউন্ট |
+| `adminFraud.accounts` | {count, plural, one {# account} other {# accounts}} on one device | একই ডিভাইসে {count, number}টি অ্যাকাউন্ট |
 | `adminFraud.selfDealing` | worked for a buyer on the same device | একই ডিভাইসের ক্রেতার কাজ করেছেন |
 | `adminFraud.identical` | identical file | হুবহু একই ফাইল |
 | `adminFraud.bitsDiffer` | {distance} of {bits} bits differ | {bits} বিটের মধ্যে {distance}টি আলাদা |
@@ -2251,7 +2343,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.confirm` | Confirm | নিশ্চিত করুন |
 | `adminFraud.banGroup` | Ban group and freeze withdrawals | গ্রুপ নিষিদ্ধ করুন ও উত্তোলন স্থগিত করুন |
 | `adminFraud.banGroupConfirm` | Suspend every account linked to {name} through these flags and freeze their open withdrawals? No money moves: the coins stay reserved until a withdrawal is rejected. Admin accounts are skipped. This is recorded in the audit log. | এই ফ্ল্যাগগুলোর মাধ্যমে {name}-এর সঙ্গে যুক্ত প্রতিটি অ্যাকাউন্ট স্থগিত করবেন এবং তাদের চলমান উত্তোলন আটকে দেবেন? কোনো টাকা সরবে না: উত্তোলন বাতিল না করা পর্যন্ত কয়েন সংরক্ষিত থাকবে। অ্যাডমিন অ্যাকাউন্ট বাদ যাবে। এটি অডিট লগে লেখা হবে। |
-| `adminFraud.banned` | {suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen | {suspended}টি অ্যাকাউন্ট স্থগিত, {frozen}টি উত্তোলন স্থগিত |
+| `adminFraud.banned` | {suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen | {suspended, number}টি অ্যাকাউন্ট স্থগিত, {frozen, number}টি উত্তোলন স্থগিত |
 | `adminFraud.usernamesDiffer` | The two screenshots show different usernames, so this may be an honest look-alike (severity lowered) | দুটি স্ক্রিনশটে আলাদা ইউজারনেম দেখা যাচ্ছে, তাই এটি সৎ কাজের মিলও হতে পারে (গুরুত্ব কমানো হয়েছে) |
 | `adminFraud.policyCategory.fake_reviews` | Fake reviews or ratings | ভুয়া রিভিউ বা রেটিং |
 | `adminFraud.policyCategory.account_farming` | Creating or farming accounts | অ্যাকাউন্ট খোলা বা ফার্মিং |
@@ -2259,6 +2351,52 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminFraud.policyCategory.harassment` | Harassment | হয়রানি |
 | `adminFraud.policyCategory.platform_tos` | Breaks another platform's terms | অন্য প্ল্যাটফর্মের শর্ত ভঙ্গ |
 | `adminFraud.policyCategory.other` | Other policy concern | অন্য নীতিগত উদ্বেগ |
+
+## adminWithdrawals
+
+39 strings, 1057 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminWithdrawals.title` | Manage Withdrawals | উত্তোলন ব্যবস্থাপনা |
+| `adminWithdrawals.subtitle` | Review withdrawal requests, approve or reject pending ones, and mark approved ones as paid once you have sent the money. | উত্তোলনের অনুরোধ দেখুন, অপেক্ষমাণগুলো অনুমোদন বা প্রত্যাখ্যান করুন, আর টাকা পাঠানোর পর অনুমোদিতগুলো পরিশোধিত হিসেবে চিহ্নিত করুন। |
+| `adminWithdrawals.emptyTitle` | No withdrawal requests | কোনো উত্তোলনের অনুরোধ নেই |
+| `adminWithdrawals.emptyBody` | Pending requests will appear here. | অপেক্ষমাণ অনুরোধ এখানে দেখা যাবে। |
+| `adminWithdrawals.col.worker` | Worker | কর্মী |
+| `adminWithdrawals.col.coins` | Coins | কয়েন |
+| `adminWithdrawals.col.amount` | Amount | পরিমাণ |
+| `adminWithdrawals.col.method` | Method | মাধ্যম |
+| `adminWithdrawals.col.account` | Account | অ্যাকাউন্ট |
+| `adminWithdrawals.col.status` | Status | অবস্থা |
+| `adminWithdrawals.col.date` | Date | তারিখ |
+| `adminWithdrawals.col.actions` | Actions | কাজ |
+| `adminWithdrawals.approve` | Approve | অনুমোদন |
+| `adminWithdrawals.reject` | Reject | প্রত্যাখ্যান |
+| `adminWithdrawals.markPaid` | Mark paid | পরিশোধিত করুন |
+| `adminWithdrawals.ref` | Ref {id} | রেফারেন্স {id} |
+| `adminWithdrawals.approved` | Withdrawal approved! | উত্তোলন অনুমোদিত হয়েছে! |
+| `adminWithdrawals.rejected` | Withdrawal rejected | উত্তোলন প্রত্যাখ্যান করা হয়েছে |
+| `adminWithdrawals.paid` | Marked as paid | পরিশোধিত হিসেবে চিহ্নিত হয়েছে |
+| `adminWithdrawals.rejectTitle` | Reject withdrawal | উত্তোলন প্রত্যাখ্যান |
+| `adminWithdrawals.rejectLabel` | Reason for rejection (required) | প্রত্যাখ্যানের কারণ (আবশ্যক) |
+| `adminWithdrawals.rejectPlaceholder` | Tell the worker why their withdrawal was rejected… | কর্মীকে জানান কেন তাঁর উত্তোলন প্রত্যাখ্যান করা হলো… |
+| `adminWithdrawals.rejectShort` | Write a reason of at least {min} characters | অন্তত {min}টি অক্ষরের একটি কারণ লিখুন |
+| `adminWithdrawals.cancel` | Cancel | বাতিল |
+| `adminWithdrawals.payTitle` | Mark as paid | পরিশোধিত হিসেবে চিহ্নিত করুন |
+| `adminWithdrawals.payText` | Pay {system} {account} the amount of {amount}, then enter the transaction ID. | {system} {account} নম্বরে {amount} পাঠান, তারপর লেনদেনের আইডি লিখুন। |
+| `adminWithdrawals.payPlaceholder` | bKash, Nagad or bank transaction ID | বিকাশ, নগদ বা ব্যাংকের লেনদেনের আইডি |
+| `adminWithdrawals.payValidation` | Enter the transaction ID | লেনদেনের আইডি লিখুন |
+| `adminWithdrawals.payConfirm` | Mark paid | পরিশোধিত করুন |
+| `adminWithdrawals.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
+| `adminWithdrawals.riskScore` | Risk score {score} | ঝুঁকির স্কোর {score} |
+| `adminWithdrawals.noRiskFlags` | No risk flags | কোনো ঝুঁকির চিহ্ন নেই |
+| `adminWithdrawals.previous` | Previous page | আগের পৃষ্ঠা |
+| `adminWithdrawals.next` | Next page | পরের পৃষ্ঠা |
+| `adminWithdrawals.risk.new_account` | The account is less than {a} days old. | অ্যাকাউন্টটির বয়স {a} দিনের কম। |
+| `adminWithdrawals.risk.number_changed` | The payout number was first used in the last {a} hours, and the worker used a different one before. | পেমেন্ট নম্বরটি গত {a} ঘণ্টার মধ্যে প্রথম ব্যবহার হয়েছে; আগে এই কর্মী অন্য নম্বর ব্যবহার করতেন। |
+| `adminWithdrawals.risk.number_shared` | The same payout number is used by other accounts too ({a}). | একই পেমেন্ট নম্বর অন্য অ্যাকাউন্টেও ব্যবহার হচ্ছে ({a}টি)। |
+| `adminWithdrawals.risk.earnings_spike` | Earned {a} coins in the last {b} hours, more than {c} times the daily average of {d} over the past month. | গত {b} ঘণ্টায় {a} কয়েন আয় করেছেন, যা গত এক মাসের দৈনিক গড় {d}-এর {c} গুণেরও বেশি। |
+| `adminWithdrawals.risk.lost_disputes` | Lost {a} disputes in the last {b} days. | গত {b} দিনে {a}টি বিরোধে হেরেছেন। |
 
 ## adminUsers
 
@@ -2395,47 +2533,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAiSpend.feature.help-bot` | Help bot | হেল্প বট |
 | `adminAiSpend.feature.navigator` | Navigator | নেভিগেটর |
 | `adminAiSpend.feature.task-policy` | Task policy check | টাস্ক নীতি যাচাই |
-
-## adminWithdrawals
-
-34 strings, 717 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminWithdrawals.title` | Manage Withdrawals | উত্তোলন ব্যবস্থাপনা |
-| `adminWithdrawals.subtitle` | Review withdrawal requests, approve or reject pending ones, and mark approved ones as paid once you have sent the money. | উত্তোলনের অনুরোধ দেখুন, অপেক্ষমাণগুলো অনুমোদন বা প্রত্যাখ্যান করুন, আর টাকা পাঠানোর পর অনুমোদিতগুলো পরিশোধিত হিসেবে চিহ্নিত করুন। |
-| `adminWithdrawals.emptyTitle` | No withdrawal requests | কোনো উত্তোলনের অনুরোধ নেই |
-| `adminWithdrawals.emptyBody` | Pending requests will appear here. | অপেক্ষমাণ অনুরোধ এখানে দেখা যাবে। |
-| `adminWithdrawals.col.worker` | Worker | কর্মী |
-| `adminWithdrawals.col.coins` | Coins | কয়েন |
-| `adminWithdrawals.col.amount` | Amount | পরিমাণ |
-| `adminWithdrawals.col.method` | Method | মাধ্যম |
-| `adminWithdrawals.col.account` | Account | অ্যাকাউন্ট |
-| `adminWithdrawals.col.status` | Status | অবস্থা |
-| `adminWithdrawals.col.date` | Date | তারিখ |
-| `adminWithdrawals.col.actions` | Actions | কাজ |
-| `adminWithdrawals.approve` | Approve | অনুমোদন |
-| `adminWithdrawals.reject` | Reject | প্রত্যাখ্যান |
-| `adminWithdrawals.markPaid` | Mark paid | পরিশোধিত করুন |
-| `adminWithdrawals.ref` | Ref {id} | রেফারেন্স {id} |
-| `adminWithdrawals.approved` | Withdrawal approved! | উত্তোলন অনুমোদিত হয়েছে! |
-| `adminWithdrawals.rejected` | Withdrawal rejected | উত্তোলন প্রত্যাখ্যান করা হয়েছে |
-| `adminWithdrawals.paid` | Marked as paid | পরিশোধিত হিসেবে চিহ্নিত হয়েছে |
-| `adminWithdrawals.rejectTitle` | Reject withdrawal | উত্তোলন প্রত্যাখ্যান |
-| `adminWithdrawals.rejectLabel` | Reason for rejection (required) | প্রত্যাখ্যানের কারণ (আবশ্যক) |
-| `adminWithdrawals.rejectPlaceholder` | Tell the worker why their withdrawal was rejected… | কর্মীকে জানান কেন তাঁর উত্তোলন প্রত্যাখ্যান করা হলো… |
-| `adminWithdrawals.rejectShort` | Write a reason of at least {min} characters | অন্তত {min}টি অক্ষরের একটি কারণ লিখুন |
-| `adminWithdrawals.cancel` | Cancel | বাতিল |
-| `adminWithdrawals.payTitle` | Mark as paid | পরিশোধিত হিসেবে চিহ্নিত করুন |
-| `adminWithdrawals.payText` | Pay {system} {account} the amount of {amount}, then enter the transaction ID. | {system} {account} নম্বরে {amount} পাঠান, তারপর লেনদেনের আইডি লিখুন। |
-| `adminWithdrawals.payPlaceholder` | bKash, Nagad or bank transaction ID | বিকাশ, নগদ বা ব্যাংকের লেনদেনের আইডি |
-| `adminWithdrawals.payValidation` | Enter the transaction ID | লেনদেনের আইডি লিখুন |
-| `adminWithdrawals.payConfirm` | Mark paid | পরিশোধিত করুন |
-| `adminWithdrawals.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
-| `adminWithdrawals.riskScore` | Risk score {score} | ঝুঁকির স্কোর {score} |
-| `adminWithdrawals.noRiskFlags` | No risk flags | কোনো ঝুঁকির চিহ্ন নেই |
-| `adminWithdrawals.previous` | Previous page | আগের পৃষ্ঠা |
-| `adminWithdrawals.next` | Next page | পরের পৃষ্ঠা |
 
 ## adminSupport
 
@@ -2676,8 +2773,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAudit.colAction` | Action | কাজ |
 | `adminAudit.colTarget` | Target | লক্ষ্য |
 | `adminAudit.colChange` | Change | পরিবর্তন |
-| `adminAudit.before` | before: {value} | আগে: {value} |
-| `adminAudit.after` | after: {value} | পরে: {value} |
+| `adminAudit.before` | before: <v></v> | আগে: <v></v> |
+| `adminAudit.after` | after: <v></v> | পরে: <v></v> |
 | `adminAudit.reason` | reason: {value} | কারণ: {value} |
 | `adminAudit.previous` | Previous page | আগের পৃষ্ঠা |
 | `adminAudit.next` | Next page | পরের পৃষ্ঠা |
@@ -2772,6 +2869,17 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminDashboard.pending` | Pending Withdrawals | অপেক্ষমাণ উত্তোলন |
 | `adminDashboard.none` | No pending withdrawals | কোনো অপেক্ষমাণ উত্তোলন নেই |
 | `adminDashboard.withdrawal` | {coins} coins · ${amount} | {coins} কয়েন · ${amount} |
+
+## adminLayout
+
+4 strings, 156 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminLayout.readOnly` | Read-only demo: you can look around, but changes are disabled. | শুধু দেখার ডেমো: আপনি ঘুরে দেখতে পারেন, তবে কিছু বদলানো যায় না। |
+| `adminLayout.stepUpTitle` | Confirm it's you | নিশ্চিত করুন যে এটি আপনি |
+| `adminLayout.stepUpText` | Enter the 6-digit code from your authenticator app, or a recovery code. | অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোড অথবা একটি রিকভারি কোড লিখুন। |
+| `adminLayout.stepUpConfirm` | Confirm | নিশ্চিত করুন |
 
 ## adminPayments
 

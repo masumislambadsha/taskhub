@@ -7,7 +7,7 @@ import { formatDistanceToNow } from "date-fns";
 import { bn as dateFnsBn } from "date-fns/locale";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate, formatNumber } from "@/lib/format";
-import { categoryKey } from "@/lib/task-categories";
+import { categoryName } from "@/lib/task-categories";
 import type { Locale } from "@/i18n/config";
 import { MdChat, MdToll } from "react-icons/md";
 import CountUp from "@/components/ui/CountUp";
@@ -44,10 +44,7 @@ export default async function PublicTaskDetailPage({
   ]);
   const locale = localeName as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const categoryName = (name: string) => {
-    const key = categoryKey(name);
-    return key ? tt(`categories.${key}`) : name;
-  };
+  const category = (name: string) => categoryName(tt, name);
   const statusName = (s: string) => (ts.has(s) ? ts(s) : s);
 
   let task: TaskDoc | null = null;
@@ -118,7 +115,7 @@ export default async function PublicTaskDetailPage({
               </h1>
               {task.category && (
                 <span className="text-xs bg-secondary/10 text-secondary px-3 py-1 rounded-full whitespace-nowrap">
-                  {categoryName(task.category)}
+                  {category(task.category)}
                 </span>
               )}
             </div>
@@ -270,7 +267,7 @@ export default async function PublicTaskDetailPage({
               <li className="flex justify-between gap-2">
                 <span className="text-primary/70">{t("category")}</span>
                 <span className="font-semibold text-primary text-right">
-                  {task.category ? categoryName(task.category) : t("general")}
+                  {task.category ? category(task.category) : t("general")}
                 </span>
               </li>
               <li className="flex justify-between gap-2">
@@ -304,7 +301,7 @@ export default async function PublicTaskDetailPage({
                 {t("related")}
               </h2>
               <p className="text-primary/70 text-sm mt-1">
-                {task.category ? t("moreIn", { category: categoryName(task.category) }) : t("moreOpen")}
+                {task.category ? t("moreIn", { category: category(task.category) }) : t("moreOpen")}
               </p>
             </div>
             <Link

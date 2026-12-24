@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CardPlaceholder from "@/components/shared/CardPlaceholder";
-import ReferralCopyButton from "@/components/ReferralCopyButton";
+import CopyButton from "@/components/CopyButton";
 import { referralsFor } from "@/lib/dashboard-cards";
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
@@ -21,7 +21,7 @@ export default async function ReferralCard({ userId }: { userId: string }) {
       <h2 className="font-headline text-lg font-bold text-primary">{t("title", { coins: n(data.rules.rewardCoins) })}</h2>
       <div className="flex gap-2 items-center flex-wrap">
         <code className="text-xs bg-background rounded px-2 py-1 break-all">{data.link}</code>
-        <ReferralCopyButton link={data.link} copy={t("copy")} copied={t("copied")} />
+        <CopyButton text={data.link} copy={t("copy")} copied={t("copied")} />
       </div>
       <p className="text-xs text-primary/70">
         {t("rules", { coins: n(data.rules.rewardCoins), worker: data.rules.workerApprovals !== undefined ? t("workerNeeds", { n: n(data.rules.workerApprovals) }) : data.rules.workerNeeds, buyer: t("buyerNeeds"), days: n(data.rules.holdDays) })}

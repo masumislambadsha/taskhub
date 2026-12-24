@@ -192,14 +192,14 @@ export default function Sidebar({ role }: SidebarProps) {
                 className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-all"
               >
                 <MdHome className="text-xl" />
-                Home
+                {t("home")}
               </Link>
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-red-500/10 hover:text-red-500 transition-all w-full text-red-300"
               >
                 <MdLogout className="text-xl" />
-                Sign Out
+                {t("signOut")}
               </button>
             </m.div>
           </m.div>
@@ -284,14 +284,14 @@ function SidebarContent({
           className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-all"
         >
           <MdHome className="text-xl" />
-          Home
+          {t("home")}
         </Link>
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
           className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium hover:bg-red-500/10 hover:text-red-500 transition-all w-full text-red-300"
         >
           <MdLogout className="text-xl" />
-          Sign Out
+          {t("signOut")}
         </button>
       </div>
     </>

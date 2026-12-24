@@ -23,11 +23,13 @@ import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { getConversationId } from "@/lib/conversation";
 import { useSession } from "next-auth/react";
+import { useTaskText } from "@/lib/use-task-text";
 
 const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
 
 export default function TaskDetailPage() {
   const t = useTranslations("workerTask");
+  const taskText = useTaskText();
   const locale = useLocale() as Locale;
   const errorText = useApiError();
   const idem = useIdempotencyKeys();
@@ -154,7 +156,7 @@ export default function TaskDetailPage() {
           </h1>
           {task.category && (
             <span className="text-xs bg-secondary/10 text-secondary px-3 py-1 rounded-full whitespace-nowrap">
-              {task.category}
+              {taskText.category(task.category)}
             </span>
           )}
         </div>

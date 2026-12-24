@@ -17,7 +17,7 @@ export const POST = withRequestLogging("/api/v1/tasks/draft", async function POS
   }
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid idea" }, { status: 400 });
+    return apiError("IDEA_TOO_SHORT", 400, { error: parsed.error.issues[0]?.message ?? "Invalid idea" });
   }
   await connectDB();
   const out = await writeTaskDraft(session.user.id, parsed.data.idea);

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import type { PrizeSettings } from "@/lib/gamification/prizes";
+import { latinDigits } from "@/lib/digits";
 
 interface State {
   settings: PrizeSettings;
@@ -46,10 +47,10 @@ export default function PrizeSettingsCard() {
     setBusy(true);
     setFields({});
     try {
-      const prizes = list.split(",").map((v) => (v.trim() === "" ? NaN : Number(v.trim())));
+      const prizes = latinDigits(list).split(",").map((v) => (v.trim() === "" ? NaN : Number(v.trim())));
       const res =
         action === "save"
-          ? await axios.put<State>("/api/v1/admin/settings/prizes", { settings: { enabled, prizes, minWeeklyCoins: minCoins.trim() === "" ? NaN : Number(minCoins) }, version: state.version, reason })
+          ? await axios.put<State>("/api/v1/admin/settings/prizes", { settings: { enabled, prizes, minWeeklyCoins: minCoins.trim() === "" ? NaN : Number(latinDigits(minCoins)) }, version: state.version, reason })
           : await axios.delete<State>("/api/v1/admin/settings/prizes", { data: { version: state.version, reason } });
       apply(res.data);
       toast.success(t(action === "save" ? "saved" : "resetDone"));

@@ -93,10 +93,7 @@ export const POST = withRequestLogging("/api/v1/tasks", async function POST(req:
     const body = await req.json();
     const parsed = taskSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.flatten() },
-        { status: 400 },
-      );
+      return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
     }
 
     await connectDB();

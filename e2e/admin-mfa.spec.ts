@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import bn from "../messages/bn.json";
+import { notBangla } from "./bangla";
 import { expect, test, type Page } from "./fixtures";
 import { Authenticator, db, makeAdmin, signedIn } from "./helpers";
 
@@ -75,4 +78,69 @@ test("an admin must set up two-factor, then enter a valid code at every sign-in"
   expect((await third.page.request.get("/api/v1/withdrawals")).status()).toBe(403);
 
   for (const c of [first, second, third]) await c.context.close();
+});
+
+/** Everything on one phone: it cannot scan its own screen, may reload the page while the other app is open, and has a Bangla keyboard. */
+test("an admin sets up two-factor with only a phone, in Bangla", async ({ browser, request }) => {
+  const t = bn.adminSecurity;
+  const banglaDigits = (code: string) => code.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+  const admin = await makeAdmin(request);
+  const { context, page } = await signedIn(browser, admin);
+  const baseURL = new URL(page.url()).origin;
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: baseURL }]);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await openAdmin(page, "/admin/dashboard");
+  await expect(page).toHaveURL(/\/admin\/security/);
+  await expect(page.getByRole("heading", { name: t.setupTitle })).toBeVisible();
+  await page.getByRole("button", { name: t.start }).click();
+
+  // The key goes to the app through a link, or by copying it.
+  const key = (await page.locator("span.font-mono").first().textContent())!.trim();
+  const link = page.getByRole("link", { name: t.openApp });
+  await expect(link).toBeVisible();
+  const uri = new URL((await link.getAttribute("href"))!);
+  expect(uri.protocol).toBe("otpauth:");
+  expect(uri.searchParams.get("secret")).toBe(key);
+  await page.getByRole("button", { name: t.copyKey }).click();
+  await expect(page.getByRole("button", { name: t.copied })).toBeVisible();
+  expect(await copied()).toBe(key);
+  // The key itself and the names of the apps are the only Latin text.
+  expect((await notBangla(page)).filter((s) => !s.includes(key) && !s.includes("Google Authenticator"))).toEqual([]);
+
+  // Back from the other app the page was reloaded: it asks for the code and does not show the key, or make a new one.
+  await page.reload();
+  await expect(page.getByText(t.startedBody)).toBeVisible();
+  await expect(page.getByText(key)).toHaveCount(0);
+  const device = new Authenticator(key, Math.floor(Date.now() / 30_000) - 1);
+  await page.getByLabel(t.codeLabel).fill(banglaDigits(device.wrongCode()));
+  await page.getByRole("button", { name: t.confirm }).click();
+  await expect(page.getByText(bn.errors.MFA_CODE_WRONG)).toBeVisible();
+  await page.getByLabel(t.codeLabel).fill(banglaDigits(await device.next()));
+  await page.getByLabel(t.codeLabel).press("Enter");
+
+  // The recovery codes can be copied, or kept as a file.
+  await expect(page.getByRole("heading", { name: t.recoveryTitle })).toBeVisible();
+  const codes = await page.getByRole("listitem").allTextContents();
+  expect(codes).toHaveLength(10);
+  await page.getByRole("button", { name: t.copyCodes }).click();
+  await expect(page.getByRole("button", { name: t.copied })).toBeVisible();
+  expect(await copied()).toBe(codes.join("\n"));
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: t.download }).click()]);
+  expect(file.suggestedFilename()).toBe("taskhub-recovery-codes.txt");
+  expect(await readFile(await file.path(), "utf8")).toContain(codes.join("\n"));
+  await page.getByRole("button", { name: t.saved }).click();
+  await page.waitForURL(/\/admin\/dashboard/);
+
+  // The next sign-in takes a code in Bangla digits too.
+  const next = await signedIn(browser, admin);
+  await next.context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: baseURL }]);
+  await openAdmin(next.page, "/admin/security");
+  await next.page.getByLabel(t.verifyLabel).fill(banglaDigits(await device.next()));
+  await next.page.getByRole("button", { name: t.verify }).click();
+  await next.page.waitForURL(/\/admin\/dashboard/);
+  await context.close();
+  await next.context.close();
 });

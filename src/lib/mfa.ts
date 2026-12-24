@@ -31,6 +31,8 @@ export function mfaRequiredFor(role: string | null | undefined): boolean {
 
 export interface MfaState {
   enrolled: boolean;
+  /** A key was handed out and no code from it was entered yet, so the setup can go on after a reload. */
+  setupStarted: boolean;
   verified: boolean;
   stepUpFresh: boolean;
 }
@@ -41,11 +43,12 @@ export async function getMfaState(
   now: number = Date.now(),
 ): Promise<MfaState> {
   const [cred, session] = await Promise.all([
-    MfaCredential.findOne({ userId, enabledAt: { $exists: true } }).select("_id").lean(),
+    MfaCredential.findOne({ userId }).select("enabledAt pendingSecret.iv").lean(),
     sid ? MfaSession.findOne({ userId, sid }).lean() : null,
   ]);
   return {
-    enrolled: Boolean(cred),
+    enrolled: Boolean(cred?.enabledAt),
+    setupStarted: Boolean(cred && !cred.enabledAt && cred.pendingSecret),
     verified: Boolean(session),
     stepUpFresh: Boolean(session && session.stepUpAt.getTime() > now - STEP_UP_WINDOW_MS),
   };

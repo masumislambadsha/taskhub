@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { latinDigits } from "@/lib/digits";
 import { mobileNumber } from "@/lib/payout-methods";
 import Dispute from "@/models/Dispute";
 import PayoutAccount from "@/models/PayoutAccount";
@@ -19,7 +20,7 @@ export const LOST_DISPUTES_THRESHOLD = 2;
 export const LEVEL_POINTS = { review: 20, hold: 40, high: 60 } as const;
 
 export function normalizeAccountNumber(raw: string): string {
-  return mobileNumber(raw) ?? raw.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  return mobileNumber(raw) ?? latinDigits(raw).replace(/[^a-z0-9]/gi, "").toLowerCase();
 }
 
 export interface RiskAssessment {

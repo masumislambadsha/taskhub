@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { categoryKey } from "@/lib/task-categories";
+import { categoryName } from "@/lib/task-categories";
 
 // The shared Zod schema carries English sentences; these are the ones the task forms can show.
 const VALIDATION: Record<string, string> = {
@@ -18,9 +18,6 @@ export function useTaskText() {
   const t = useTranslations("taskForm");
   return {
     validation: (message?: string) => (message && VALIDATION[message] ? t(`validation.${VALIDATION[message]}`) : message),
-    category: (name: string) => {
-      const key = categoryKey(name);
-      return key ? t(`categories.${key}`) : name;
-    },
+    category: (name: string) => categoryName(t, name),
   };
 }
