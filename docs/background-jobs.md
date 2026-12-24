@@ -38,7 +38,7 @@ Two more things differ from the Docker stack, and did before this: without Redis
 
 **AI.** The AI checks keep their two conditions, a configured model and money left in `AI_DAILY_BUDGET_USD`. A run sends at most 3 items of each kind, only from the last 48 hours, and one item is tried 3 times at most.
 
-**Where it does not run.** Only in production (`NODE_ENV=production`), and on Vercel only in the production deployment. Vercel builds a preview of every pushed branch, and a preview may have the production database: unmerged code must not close tasks or move coins there.
+**Where it does not run.** Only in production (`NODE_ENV=production`), and on Vercel only in the production deployment. Vercel builds a preview of every pushed branch, and a preview may have the production database: unmerged code must not close tasks or move coins there. Nor does it run while the site is being built, when Next.js renders pages with the production settings already in place.
 
 ## Settings
 
