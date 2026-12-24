@@ -380,7 +380,7 @@
     "workerFeatures": {
       "0": {
         "title": "Secure Payments",
-        "desc": "Our escrow system ensures you get paid for every approved task, with instant withdrawals to multiple providers."
+        "desc": "The buyer's coins are set aside when a task is posted, so every approved task gets paid. Withdraw by bKash, Nagad or bank transfer."
       },
       "1": {
         "title": "Total Flexibility",
@@ -388,7 +388,7 @@
       },
       "2": {
         "title": "Skill Progression",
-        "desc": "Higher ratings unlock higher-paying, exclusive tasks. Build your reputation in the marketplace."
+        "desc": "Good work raises your level. A higher level means a higher daily limit and tasks that are only for experienced workers."
       }
     },
     "buyerFeatures": {
@@ -398,7 +398,7 @@
       },
       "1": {
         "title": "Quality Assurance",
-        "desc": "Built-in consensus algorithms and manual audit tools ensure only the highest quality data enters your system."
+        "desc": "You approve or reject every submission yourself. The review page warns you when a proof looks the same as an earlier one."
       },
       "2": {
         "title": "Full API Access",
@@ -408,7 +408,7 @@
     "howWorkers": {
       "0": {
         "title": "Browse Curated Tasks",
-        "desc": "Access a personalized feed of micro-tasks that match your skill profile and availability."
+        "desc": "Search the open tasks, filter them by category and reward, and see the ones that fit the work you have done before."
       },
       "1": {
         "title": "Execute & Submit",
@@ -422,7 +422,7 @@
     "howBuyers": {
       "0": {
         "title": "Define Your Scope",
-        "desc": "Post tasks with specific requirements, quality thresholds, and target demographics."
+        "desc": "Write what you need and which proof to send, then set the reward, the number of workers and the deadline."
       },
       "1": {
         "title": "Review Submissions",
@@ -452,7 +452,7 @@
       },
       "4": {
         "q": "Is there a limit to how much I can earn?",
-        "a": "No limits. The more tasks you complete with high approval rates, the more you earn. Top workers earn thousands of dollars monthly."
+        "a": "Yes, there is a daily limit, and it grows with your level. New workers start with a small one. Your dashboard shows your level, today's limit and how to reach the next level."
       },
       "5": {
         "q": "How do I get started as a buyer?",
@@ -464,7 +464,7 @@
       },
       "7": {
         "q": "Is my payment information secure?",
-        "a": "Yes. All payments are processed through trusted gateways. We never store your full card details. Transactions are encrypted end-to-end."
+        "a": "Yes. Payments go through Stripe, bKash or SSLCommerz, and we never see or store your card details. Data between your browser and TaskHub is sent over HTTPS."
       }
     },
     "hero1": "Earn from micro tasks or",
@@ -488,11 +488,11 @@
     "costPerTask": "Cost Per Task",
     "coinEconomy": "Coin Economy",
     "pricing": "Simple, transparent pricing",
-    "buyersRule": " purchase 10 coins for $1 USD.",
-    "workersRule": " withdraw $1 USD per 20 coins earned.",
+    "buyersRule": "<b>Buyers</b> purchase 10 coins for $1 USD.",
+    "workersRule": "<b>Workers</b> withdraw $1 USD per 20 coins earned.",
     "spread": "The spread between buy and withdraw rates sustains the platform.",
     "elite": "Elite Contributors",
-    "eliteSub": "Recognizing our highest-performing task masters this month.",
+    "eliteSub": "The workers who have earned the most from approved tasks.",
     "viewLeaderboard": "View leaderboard",
     "coinsEarned": "Coins Earned",
     "impactTitle": "Global Impact, Local Empowerment",
@@ -513,8 +513,55 @@
       "instant": "Instant answers",
       "trusted": "Trusted platform",
       "fast": "Fast payouts",
-      "support": "24/7 support"
-    }
+      "support": "Support on business days"
+    },
+    "demo": {
+      "greeting": "Good morning,",
+      "name": "Alex Johnson",
+      "done": "Tasks done",
+      "week": "↑ {n} this week",
+      "earned": "Earned",
+      "coins": "coins",
+      "task": "Test a sign-up form on your phone",
+      "reward": "+{n} coins",
+      "proof": "Send a screenshot of the last page as proof.",
+      "slots": "{left} of {all} slots left",
+      "start": "Start task",
+      "worker": "Maria S.",
+      "level": "Level: {level}",
+      "jobs": {
+        "label": "Image labeling, batch 48",
+        "sentiment": "Sentiment analysis, 20 items",
+        "audio": "Audio transcription"
+      },
+      "live": "Live"
+    },
+    "numbers": {
+      "workers": "Workers registered",
+      "tasks": "Tasks completed",
+      "paid": "USD paid out",
+      "success": "Success rate"
+    },
+    "voices": "Community Voice",
+    "verifiedWorker": "Verified by an admin"
+  },
+  "footer": {
+    "tagline": "Connecting global talent with digital precision. Redefining how the world gets micro-tasks done.",
+    "platform": "Platform",
+    "company": "Company",
+    "contact": "Contact",
+    "links": {
+      "how": "How it works",
+      "tasks": "Browse Tasks",
+      "post": "Post a Task",
+      "about": "About",
+      "faq": "FAQ",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "form": "Write to us",
+      "support": "Support center"
+    },
+    "rights": "© {year} TaskHub. All rights reserved."
   },
   "notifications": {
     "newSubmission": "New submission on \"{task}\" from {worker}",
@@ -1444,8 +1491,9 @@
     "subtitle": "Whether you have a question about earning, posting tasks, payments, or something completely different — we're here to help.",
     "cards": {
       "email": {
-        "label": "Email us",
-        "hint": "For general questions and partnerships"
+        "label": "Write to us",
+        "hint": "For general questions and partnerships",
+        "value": "Use the form below"
       },
       "support": {
         "label": "Support hub",

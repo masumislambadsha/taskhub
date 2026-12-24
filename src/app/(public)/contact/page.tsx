@@ -19,7 +19,7 @@ import { useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 
 const CONTACT_CARDS = [
-  { icon: MdEmail, key: "email", value: "hello@taskhub.dev" },
+  { icon: MdEmail, key: "email", href: "#write" },
   { icon: MdForum, key: "support", href: "/support" },
   { icon: MdSchedule, key: "response" },
   { icon: MdLocationOn, key: "office" },
@@ -215,7 +215,7 @@ export default function ContactPage() {
                 <p className="text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                   {t(`cards.${card.key}.label`)}
                 </p>
-                <p className="font-bold text-primary">{card.value ?? t(`cards.${card.key}.value`)}</p>
+                <p className="font-bold text-primary">{t(`cards.${card.key}.value`)}</p>
                 <p className="text-xs text-primary/70 mt-1">{t(`cards.${card.key}.hint`)}</p>
               </div>
             );
@@ -230,7 +230,7 @@ export default function ContactPage() {
         </div>
 
         <div className="grid lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3">
+          <div id="write" className="lg:col-span-3 scroll-mt-28">
             <div className="mb-6">
               <h2 className="font-headline text-2xl font-extrabold text-primary tracking-tight">
                 {t("formTitle")}
@@ -246,7 +246,7 @@ export default function ContactPage() {
 
           <div className="lg:col-span-2">
             <div className="bg-primary rounded-2xl p-8 text-white space-y-6">
-              <MdSchedule className="text-secondary text-3xl" />
+              <MdSchedule className="text-mint text-3xl" />
               <div>
                 <p className="font-headline font-bold text-lg mb-1">
                   {t("selfTitle")}

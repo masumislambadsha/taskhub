@@ -1,51 +1,32 @@
-"use client";
-
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import CountUp from "@/components/ui/CountUp";
+import { COIN_PACKAGES } from "@/lib/constants";
 
-const PACKAGES = [
-  { coins: 10, price: 1, label: "Starter" },
-  { coins: 150, price: 10, label: "Basic" },
-  { coins: 500, price: 20, label: "Pro" },
-  { coins: 1000, price: 35, label: "Elite" },
-];
-
-export default function CoinPackageCards() {
-  const { data: session } = useSession();
-  const router = useRouter();
-
-  const handleClick = () => {
-    if (!session) {
-      router.push("/login");
-      return;
-    }
-    if (session.user.role === "buyer") router.push("/buyer/coins");
-    else router.push("/buyer/coins");
-  };
-
+/** The packages of the buyer's "Purchase Coins" page. A visitor who is not signed in lands on the sign-in page. */
+export default async function CoinPackageCards() {
+  const t = await getTranslations("buyerCoins");
   return (
     <div className="grid grid-cols-2 gap-4">
-      {PACKAGES.map((p) => (
-        <button
-          key={p.label}
-          onClick={handleClick}
+      {COIN_PACKAGES.map((p) => (
+        <Link
+          key={p.id}
+          href="/buyer/coins"
+          prefetch={false}
           data-gsap="coin-card"
-          className="group p-5 rounded-xl border border-primary/10 bg-white text-center cursor-pointer transition-all duration-200 hover:bg-primary hover:border-primary hover:shadow-xl"
+          className="group block p-5 rounded-xl border border-primary/10 bg-white text-center transition-all duration-200 hover:bg-primary hover:border-primary hover:shadow-xl"
         >
-          <div className="text-xs font-bold uppercase tracking-wider mb-2 text-primary/70 group-hover:text-secondary transition-colors">
-            {p.label}
+          <div className="text-xs font-bold uppercase tracking-wider mb-2 text-primary/70 group-hover:text-mint transition-colors">
+            {t(`packages.${p.id}`)}
           </div>
           <div className="text-2xl font-bold font-headline text-primary group-hover:text-white transition-colors">
             <CountUp value={p.coins} />
           </div>
-          <div className="text-xs mb-3 text-primary/70 group-hover:text-white/70 transition-colors">
-            coins
-          </div>
-          <div className="text-lg font-bold text-secondary">
+          <div className="text-xs mb-3 text-primary/70 group-hover:text-white/70 transition-colors">{t("coins")}</div>
+          <div className="text-lg font-bold text-secondary group-hover:text-mint transition-colors">
             $<CountUp value={p.price} />
           </div>
-        </button>
+        </Link>
       ))}
     </div>
   );

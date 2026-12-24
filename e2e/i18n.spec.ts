@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { approveWorker, register, signedIn, signedInAs, unique } from "./helpers";
 
@@ -524,4 +525,48 @@ test("the Terms and Privacy pages are available in Bangla without a draft banner
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: /গোপনীয়তা\s+নীতি/ })).toBeVisible();
   await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
+});
+
+/** Text with three or more English words in a row (a list of names has commas), except where the page itself says that a part is English. */
+async function englishSentences(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found = new Set<string>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script, style, noscript, template, svg, [lang=en]")) continue;
+      const text = (node.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (/[A-Za-z]{2,}(?: [A-Za-z'’-]{2,}){2,}/.test(text)) found.add(text.slice(0, 80));
+    }
+    return [...found];
+  });
+}
+
+test("no English sentence is left on the public pages in Bangla", async ({ page, context }) => {
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
+  const left: Record<string, string[]> = {};
+  for (const path of ["/", "/about", "/how-it-works", "/faq", "/contact", "/support", "/leaderboard", "/tasks", "/terms", "/privacy", "/login", "/register", "/forgot-password"]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    left[path] = await englishSentences(page);
+  }
+  expect(Object.fromEntries(Object.entries(left).filter(([, found]) => found.length > 0))).toEqual({});
+});
+
+test("the footer leads to the contact form and follows the chosen language", async ({ page, context }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Write to us" })).toHaveAttribute("href", "/contact");
+  // The old footer had an address without a mailbox and a download that no longer exists.
+  await expect(footer).not.toContainText("@");
+  await expect(footer.locator("a[download]")).toHaveCount(0);
+
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
+  await page.reload();
+  await footer.getByRole("link", { name: "আমাদের লিখুন" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+  // The first card leads to the form on the same page.
+  await page.getByRole("link", { name: /নিচের ফর্মটি ব্যবহার করুন/ }).click();
+  await expect(page).toHaveURL(/\/contact#write$/);
+  await expect(page.locator("#write").getByRole("textbox").first()).toBeInViewport();
 });

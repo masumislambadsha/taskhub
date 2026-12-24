@@ -116,7 +116,7 @@ export default async function HowItWorksPage() {
       <section className="max-w-5xl mx-auto px-4 md:px-8 mt-10 sm:mt-20">
         <div className="flex items-center gap-4 mb-8 sm:mb-10">
           <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary flex items-center justify-center shrink-0">
-            <MdBusinessCenter className="text-3xl text-secondary" />
+            <MdBusinessCenter className="text-3xl text-mint" />
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-widest text-secondary">
@@ -209,14 +209,14 @@ export default async function HowItWorksPage() {
           </div>
           <div className="grid sm:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-10">
             <div className="bg-white/5 rounded-2xl p-5 sm:p-6 text-center">
-              <MdShoppingCart className="text-secondary text-3xl mb-3 block" />
+              <MdShoppingCart className="text-mint text-3xl mb-3 block" />
               <p className="font-headline text-xl sm:text-2xl font-extrabold text-white">
                 {t("buyLine", params)}
               </p>
               <p className="text-white/70 text-xs mt-1">{t("facts.buy.sub")}</p>
             </div>
             <div className="bg-secondary/20 rounded-2xl p-5 sm:p-6 text-center flex flex-col items-center justify-center">
-              <MdSwapHoriz className="text-secondary text-3xl mb-3 block" />
+              <MdSwapHoriz className="text-mint text-3xl mb-3 block" />
               <p className="font-headline text-lg font-extrabold text-white">
                 {t("fee")}
               </p>
@@ -225,7 +225,7 @@ export default async function HowItWorksPage() {
               </p>
             </div>
             <div className="bg-white/5 rounded-2xl p-5 sm:p-6 text-center">
-              <MdSavings className="text-secondary text-3xl mb-3 block" />
+              <MdSavings className="text-mint text-3xl mb-3 block" />
               <p className="font-headline text-xl sm:text-2xl font-extrabold text-white">
                 {t("withdrawLine", params)}
               </p>
@@ -289,7 +289,7 @@ export default async function HowItWorksPage() {
           </div>
           <div className="bg-primary rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <MdBusinessCenter className="text-3xl text-secondary" />
+              <MdBusinessCenter className="text-3xl text-mint" />
               <h3 className="font-headline text-xl font-bold text-white mb-2">
                 {t("needTitle")}
               </h3>
