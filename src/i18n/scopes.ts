@@ -9,7 +9,7 @@ export const MESSAGE_SCOPES = {
   admin: {
     folders: ["src/app/(admin)/", "src/components/admin/"],
     namespaces: [
-      "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit",
+      "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit", "adminLedger",
       "adminSubmissions", "adminActivity", "adminProfile", "adminCategories", "adminUsers", "adminStats",
       "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend", "adminLayout",
     ],

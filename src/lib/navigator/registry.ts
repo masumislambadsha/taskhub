@@ -69,6 +69,7 @@ export const ROUTES: RouteEntry[] = [
   { path: "/admin/disputes", roles: ["admin"], title: "Disputes", keywords: ["disputes", "বিরোধ"] },
   { path: "/admin/fraud", roles: ["admin"], title: "Fraud flags", keywords: ["fraud", "flags", "জালিয়াতি"] },
   { path: "/admin/payments", roles: ["admin"], title: "Payments", keywords: ["payments", "পেমেন্ট"] },
+  { path: "/admin/ledger", roles: ["admin"], title: "Coin ledger", keywords: ["ledger", "coin ledger", "coin movements", "adjust coins", "change balance", "trial balance", "লেজার", "কয়েন লেজার"] },
   { path: "/admin/audit", roles: ["admin"], title: "Audit log", keywords: ["audit", "audit log"] },
   { path: "/admin/stats", roles: ["admin"], title: "Analytics", keywords: ["analytics", "stats", "statistics", "বিশ্লেষণ"] },
   { path: "/admin/categories", roles: ["admin"], title: "Categories", keywords: ["categories", "ক্যাটাগরি"] },

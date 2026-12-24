@@ -261,13 +261,15 @@ const bulkPreview = z.looseObject({ rows: z.array(bulkRow), valid: z.boolean(), 
 const compactTask = z.looseObject({ _id: oid, title: z.string(), category: z.string().optional(), payableAmount: z.number(), requiredWorkers: int, filledWorkers: int, completionDate: date, imageUrl: z.string().optional(), minLevel: z.number().optional(), createdAt: date, score: z.number() });
 const walletItem = z.strictObject({
   id: oid,
-  type: z.string().describe("The ledger entry type, for example task_fund, submission_approve, withdrawal_request."),
+  type: z.string().describe("The ledger entry type, for example task_fund, submission_payout, withdrawal_request."),
   amount: z.number().describe("The change to your balance: positive adds coins, negative removes them."),
   createdAt: date,
   taskId: z.string().optional(),
+  taskTitle: z.string().optional().describe("Missing when the task was deleted."),
   submissionId: z.string().optional(),
   paymentId: z.string().optional(),
   withdrawalId: z.string().optional(),
+  reason: z.string().optional().describe("Only for a correction by an admin (admin_adjustment): why."),
 });
 const health = z.strictObject({ status: z.literal("ok"), version: z.string(), uptimeSeconds: z.number() });
 const check = z.union([z.strictObject({ ok: z.boolean(), ms: z.number() }), z.strictObject({ skipped: z.literal(true) })]);

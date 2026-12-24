@@ -1,33 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import { LEDGER_TX_TYPES, type LedgerTxType } from "@/lib/ledger/types";
 
-/**
- * The journal. One document per posted transaction; its entries always add up
- * to exactly 0. Documents are never edited or deleted: a correction is a new
- * transaction with `reversalOf` set. The model refuses updates and deletes
- * through Mongoose; only `postTransaction` inserts.
- */
-export const LEDGER_TX_TYPES = [
-  "topup",
-  "signup_bonus",
-  "referral_reward",
-  "weekly_prize",
-  "task_fund",
-  "task_adjust",
-  "task_reprice",
-  "task_refund",
-  "submission_payout",
-  "submission_reject_refund",
-  "dispute_won",
-  "withdrawal",
-  "withdrawal_request",
-  "withdrawal_return",
-  "withdrawal_paid",
-  "admin_adjustment",
-  "forfeit",
-  "opening",
-  "reversal",
-] as const;
-export type LedgerTxType = (typeof LEDGER_TX_TYPES)[number];
+export { LEDGER_TX_TYPES, type LedgerTxType };
 
 export interface LedgerEntry {
   accountId: string;
@@ -45,6 +19,12 @@ export interface LedgerMeta {
   note?: string;
 }
 
+/**
+ * The journal. One document per posted transaction; its entries always add up
+ * to exactly 0. Documents are never edited or deleted: a correction is a new
+ * transaction with `reversalOf` set. The model refuses updates and deletes
+ * through Mongoose; only `postTransaction` inserts.
+ */
 export interface ILedgerTransactionDoc extends Document {
   type: LedgerTxType;
   idempotencyKey: string;
@@ -97,6 +77,9 @@ LedgerTransactionSchema.index({
   _id: -1,
 });
 LedgerTransactionSchema.index({ "meta.taskId": 1, type: 1 });
+// The admin ledger page: the whole journal or some kinds of movement, newest first.
+LedgerTransactionSchema.index({ createdAt: -1, _id: -1 });
+LedgerTransactionSchema.index({ type: 1, createdAt: -1, _id: -1 });
 
 // Append-only: refuse every Mongoose path that edits or deletes a journal row.
 const IMMUTABLE_OPS = [

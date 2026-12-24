@@ -2268,6 +2268,73 @@
         "x-audit-actions": []
       }
     },
+    "/api/v1/admin/ledger/overview": {
+      "get": {
+        "tags": [
+          "Ledger"
+        ],
+        "summary": "The balance of every kind of account and the last check of the books",
+        "description": "Admin role. The read-only demo admin may call it. Answer: `{ balance: { rows, total, waiting }, lastCheck }`. `total` is 0 while the books balance; `waiting` counts coins of accounts from before the ledger. `lastCheck` is null until a check ran.",
+        "operationId": "adminGetLedgerOverview",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "admin or demo admin (read-only)",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      }
+    },
     "/api/v1/admin/ledger/reconcile": {
       "get": {
         "tags": [
@@ -2284,6 +2351,221 @@
         "responses": {
           "200": {
             "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "admin or demo admin (read-only)",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      },
+      "post": {
+        "tags": [
+          "Ledger"
+        ],
+        "summary": "Run the same check and store its result",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Changes no balance. The dashboard's warning follows the last stored check. A mismatch is also written to the audit log (`ledger.reconcile_mismatch`), as in the daily check.",
+        "operationId": "adminPostLedgerReconcile",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "mismatches": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "mismatches"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      }
+    },
+    "/api/v1/admin/ledger/transactions": {
+      "get": {
+        "tags": [
+          "Ledger"
+        ],
+        "summary": "The journal, newest first, 25 per page",
+        "description": "Admin role. The read-only demo admin may call it. Answer: `{ items, nextCursor, account, user }`. `user` is filled when `account` is a user's. The demo admin gets the email masked and no remarks of admins.",
+        "operationId": "adminGetLedgerTransactions",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "description": "Only movements of this account: `user:<id>`, `escrow:task:<id>` or a system account such as `system:promotions`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "One or more kinds of movement, separated by commas.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First day in Dhaka (`YYYY-MM-DD`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last day in Dhaka, included.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
@@ -5285,6 +5567,362 @@
         "x-step-up": "never",
         "x-audit-actions": [
           "support.ticket_reply (the length only, not the text)"
+        ]
+      }
+    },
+    "/api/v1/admin/users/lookup": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Find a user by email address",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. A POST so that the address stays out of URLs and logs. It counts as a write, so the demo admin is refused.",
+        "operationId": "adminPostUsersLookup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      }
+    },
+    "/api/v1/admin/users/{id}/coins": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Add coins to a user's balance or take some away",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). A ledger transaction against `system:adjustments`. The user gets a notice with the reason. The same `requestId` again changes nothing and answers with the balance.",
+        "operationId": "adminPostUsersIdCoins",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "delta": {
+                    "type": "integer",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 300,
+                    "description": "The user reads it."
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Made once per correction. Sending the same one again changes nothing."
+                  }
+                },
+                "required": [
+                  "delta",
+                  "reason",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "coins": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The balance after the change."
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "coins"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "CANNOT_ADJUST_SELF",
+              "REASON_REQUIRED",
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `STEP_UP_REQUIRED`: A two-factor code is needed within the last 15 minutes. Call `POST /api/v1/admin/mfa/verify`, then repeat the request. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "STEP_UP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "USER_INSUFFICIENT_COINS",
+              "IDEMPOTENCY_KEY_REUSED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "always",
+        "x-audit-actions": [
+          "coins.adjust"
         ]
       }
     },

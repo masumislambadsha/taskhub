@@ -322,7 +322,7 @@ The production compose file, host Nginx site, VPS bootstrap script, deploy scrip
 
 ## 1.1 Double-entry coin ledger
 
-**Status: done** ([#8](https://github.com/masumislambadsha/taskhub/pull/8), see [ADR 0002](docs/adr/0002-coin-ledger.md)); the nightly reconciliation job and the admin Ledger page wait for the worker in 1.3, until then `npm run ledger:reconcile` and `GET /api/v1/admin/ledger/reconcile` are the check.
+**Status: done** ([#8](https://github.com/masumislambadsha/taskhub/pull/8), see [ADR 0002](docs/adr/0002-coin-ledger.md)). The daily reconciliation runs in the worker (or in the web process where there is no worker) and stores its result. The admin page `/admin/ledger` shows it with the balance of every kind of account, searches the journal by user, kind and day, and corrects a balance with a reason; the admin dashboard warns when the books do not match or no check ran for two days. Users can page through their whole coin history.
 
 **Goal:** every coin has a traceable history, and balances can never drift or go negative, even under many requests at once.
 
@@ -1387,7 +1387,6 @@ An earlier version of this page said that nothing was left here. That was wrong:
 
 | Item | Step |
 |---|---|
-| An admin page for the ledger (search, trial balance, state of the nightly check), a warning on the admin dashboard when the books do not match, a screen for adjusting coins, and more than the last 8 movements for users | 1.1, 1.6 |
 | An admin page for the referral programme (the API exists) | 5.3 |
 | Rejections of a buyer who is often overturned go to an admin | 1.4 |
 | The accounts behind a "linked accounts" flag, shown before the group is suspended, and a warning as a milder answer | 3.2 |
@@ -1401,6 +1400,7 @@ Items that used to be here and are now built, with what each did and did not ach
 - **Rate limits that instances share without Redis (2.3):** built on 24 December 2026. On Vercel, where every request can meet another instance and there is no Redis, the counts are kept in MongoDB (`rate_limits`, removed by a TTL index), with the same rules and tests as Redis. A refused key is remembered for up to a minute by the instance that refused it, so a flood of refused requests is not a flood of writes. Three limits that only protect one process (chat, policy reports, task events) stay in memory. Visitors of a shared demo account each have their own allowance for the AI features, the navigator and support tickets.
 - **Pictures through our own server (3.1, step 1):** built on 24 December 2026. Proofs, task pictures and profile photos are checked by content, opened and written again with `sharp` (no place, date or camera, nothing hidden behind the picture, turned upright), and limited to 4 MB and 50 megapixels. Large photos are made smaller in the browser first, because Vercel refuses a request over 4.5 MB; the ID photo of a worker's application uses the same step. A picture alone is now enough as proof: before, a link was always required too. **Not measured:** how long this takes on a slow phone.
 - **A sender of its own for support replies (4.2):** built, after the sending domain was verified on 23 December 2026. Set `SUPPORT_EMAIL_FROM`; without it they use `EMAIL_FROM` like every other email.
+- **Admin page for the ledger (1.1, 1.6):** built, `/admin/ledger`: the balance of every kind of account, the state of the daily check and a button for a new one, the journal by user, kind and day, and corrections of a balance (step-up two-factor, a reason, a notice to the user, once per request). The admin dashboard warns when the books do not match. Users page through their whole coin history. Not built: a graph of balances over time.
 - **Admin API documentation (4.7):** built; see [docs/admin-api.md](docs/admin-api.md) and `docs/openapi-admin.json` (internal, not served, not on `/api/docs`).
 
 ---

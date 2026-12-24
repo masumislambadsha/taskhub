@@ -44,6 +44,7 @@
     "activityLog": "Activity Log",
     "analytics": "Analytics",
     "auditLog": "Audit Log",
+    "ledger": "Coin Ledger",
     "browseTasks": "Browse Tasks",
     "buyCoins": "Buy Coins",
     "categories": "Categories",
@@ -259,6 +260,8 @@
     "INVALID_STATUS": "Choose a valid status.",
     "NOTHING_TO_UPDATE": "There is nothing to change.",
     "CANNOT_CHANGE_SELF": "You can't change your own role or status.",
+    "CANNOT_ADJUST_SELF": "You can't change your own balance. Ask another admin.",
+    "USER_INSUFFICIENT_COINS": "This user doesn't have that many coins.",
     "CANNOT_DELETE_SELF": "You can't delete your own account.",
     "MFA_RESET_SELF": "Ask another admin to reset your two-factor.",
     "MFA_NOT_SET_UP": "That admin has not set up two-factor.",
@@ -658,7 +661,9 @@
     "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
     "taskPolicyConfirmed": "Your task \"{task}\" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.",
     "supportReply": "An admin replied to your support request: {reply}",
-    "supportFollowUp": "A user added a follow-up to a support ticket: {message}"
+    "supportFollowUp": "A user added a follow-up to a support ticket: {message}",
+    "coinsAdded": "An admin added {coins} coins to your balance. Reason: {reason}",
+    "coinsTaken": "An admin took {coins} coins from your balance. Reason: {reason}"
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
@@ -843,6 +848,8 @@
     "refWithdrawal": "WDR #{id}",
     "refPayment": "PAY #{id}",
     "refTask": "Task #{id}",
+    "showMore": "Show more",
+    "reason": "Reason: {reason}",
     "types": {
       "topup": "Coins purchased",
       "signup_bonus": "Welcome bonus",
@@ -858,6 +865,11 @@
       "admin_adjustment": "Balance adjustment",
       "forfeit": "Balance removed",
       "reversal": "Correction",
+      "dispute_won": "Payout after an appeal",
+      "withdrawal_request": "Withdrawal",
+      "withdrawal_return": "Withdrawal returned",
+      "withdrawal_paid": "Withdrawal paid out",
+      "opening": "Opening balance",
       "other": "Coin movement"
     }
   },
@@ -2154,7 +2166,9 @@
     "viewAll": "View all",
     "pending": "Pending Withdrawals",
     "none": "No pending withdrawals",
-    "withdrawal": "{coins} coins · ${amount}"
+    "withdrawal": "{coins} coins · ${amount}",
+    "booksMismatch": "The coin ledger does not balance: {count, plural, one {# difference} other {# differences}}. Open the ledger to see where.",
+    "booksStale": "The coin ledger was last checked on {date}, so the daily check is not running. Open the ledger to check it now."
   },
   "adminOutbox": {
     "queued": "Queued again",
@@ -2359,6 +2373,81 @@
     "next": "Next page",
     "pageOf": "Page {page} of {pages}"
   },
+  "adminLedger": {
+    "title": "Coin Ledger",
+    "subtitle": "Every coin movement. Coins only move between accounts, so all balances together are always 0.",
+    "loading": "Loading…",
+    "books": {
+      "title": "Do the books balance?",
+      "balanced": "Yes, every balance matches the movements",
+      "mismatch": "No, {count, plural, one {# difference was found} other {# differences were found}}",
+      "never": "Not checked yet",
+      "lastCheck": "Last check: {date}",
+      "lookAt": "Look at these accounts first:",
+      "checkNow": "Check now",
+      "checking": "Checking…",
+      "hint": "A check runs every day. It only compares and never changes a balance.",
+      "balances": "Balance of every account",
+      "colAccount": "Account",
+      "colCoins": "Coins",
+      "total": "Together",
+      "minus": "A minus means that the platform gave out these coins.",
+      "waiting": "{users, plural, one {# older user} other {# older users}} with {coins, number} coins in all join the ledger with their next movement."
+    },
+    "accounts": {
+      "users": "Coins of all users",
+      "escrow": "Held for open tasks",
+      "payouts_pending": "Withdrawals not paid out yet",
+      "issuance": "Sold coins, less paid withdrawals",
+      "promotions": "Bonuses and prizes",
+      "adjustments": "Corrections by admins",
+      "forfeited": "Coins of removed users",
+      "migration": "Coins from before the ledger",
+      "removedUser": "Removed user",
+      "task": "Held for “{title}”",
+      "removedTask": "Held for a removed task"
+    },
+    "search": {
+      "who": "Email address or user ID",
+      "kind": "Kind",
+      "allKinds": "All kinds",
+      "from": "From",
+      "to": "To",
+      "submit": "Search",
+      "clear": "Clear",
+      "invalid": "Enter the whole email address or the user ID.",
+      "unknown": "Nobody has an account with this email address."
+    },
+    "list": {
+      "title": "Movements",
+      "of": "Movements: {name}",
+      "empty": "No movements found",
+      "older": "Show older",
+      "by": "by {name}"
+    },
+    "user": {
+      "balance": "{coins} coins",
+      "change": "Change balance",
+      "own": "You cannot change your own balance."
+    },
+    "adjust": {
+      "direction": "What should happen?",
+      "add": "Add coins",
+      "take": "Take coins away",
+      "amount": "Coins",
+      "reason": "Reason",
+      "reasonHint": "{name} gets a message with this reason.",
+      "after": "New balance: {coins}",
+      "confirmAdd": "Add {coins} coins to the balance of {name}?",
+      "confirmTake": "Take {coins} coins from the balance of {name}?",
+      "confirmText": "The new balance will be {coins}. The change stays in the ledger and can only be corrected with another one.",
+      "confirmYes": "Yes, change it",
+      "done": "{name} now has {coins} coins",
+      "amountInvalid": "Enter a whole number from 1 to {max}.",
+      "tooMany": "{name} has only {coins} coins.",
+      "reasonShort": "Write a reason of at least {min} characters."
+    }
+  },
   "adminSubmissions": {
     "title": "All Submissions",
     "subtitle": "Every submission on the platform, newest first. The table shows the latest {limit}.",
@@ -2500,7 +2589,8 @@
       "mfaConfirm": "Yes, reset"
     },
     "resetMfa": "Reset two-factor",
-    "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in"
+    "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in",
+    "movements": "{coins} coins, show the movements of {name}"
   },
   "adminStats": {
     "overview": "Performance Overview",

@@ -171,7 +171,7 @@ export default async function WorkerEarningsPage() {
         </div>
       </div>
 
-      <RecentCoinActivity />
+      <RecentCoinActivity role="worker" />
 
       <div>
         <div className="mb-5">

@@ -29,7 +29,9 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/fraud-flags/[id]` | PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/fraud-flags` | GET | admin |  |
 | `/api/v1/admin/ledger/open` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
-| `/api/v1/admin/ledger/reconcile` | GET | admin |  |
+| `/api/v1/admin/ledger/overview` | GET | admin | Sums per kind of account and the last check. No personal data beyond account IDs. |
+| `/api/v1/admin/ledger/reconcile` | GET,POST | admin (POST: read-only demo admin refused) | GET compares, POST also stores the result. Neither changes a balance. |
+| `/api/v1/admin/ledger/transactions` | GET | admin | The journal. For the demo admin the email is masked and admins' remarks are left out. |
 | `/api/v1/admin/mfa/enable` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/setup` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/status` | GET | admin; sets up or proves 2FA (read-only demo admin refused) |  |
@@ -47,6 +49,8 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/settings/prizes` | DELETE,GET,PUT | admin; saving and resetting need step-up 2FA (read-only demo admin refused) | Weekly leaderboard prizes (on/off, coins by place, minimum coins). Zod-validated, version-checked (409 on a stale version), reason required, audit-logged in the same transaction. |
 | `/api/v1/admin/stats` | GET | admin |  |
 | `/api/v1/admin/tasks` | GET,PATCH | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/users/[id]/coins` | POST | admin + step-up 2FA (read-only demo admin refused) | Corrects a balance through the ledger: never the admin's own, never below 0, at most 100,000 coins at once, once per `requestId`. Audited with the reason, and the user is told. |
+| `/api/v1/admin/users/lookup` | POST | admin (read-only demo admin refused) | The user behind an email address. A POST, so that the address stays out of URLs and logs. |
 | `/api/v1/admin/users/[id]/mfa-reset` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/users/[id]` | PATCH,DELETE | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/users` | GET | admin |  |

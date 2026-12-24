@@ -8820,7 +8820,7 @@
                           },
                           "type": {
                             "type": "string",
-                            "description": "The ledger entry type, for example task_fund, submission_approve, withdrawal_request."
+                            "description": "The ledger entry type, for example task_fund, submission_payout, withdrawal_request."
                           },
                           "amount": {
                             "type": "number",
@@ -8833,6 +8833,10 @@
                           "taskId": {
                             "type": "string"
                           },
+                          "taskTitle": {
+                            "description": "Missing when the task was deleted.",
+                            "type": "string"
+                          },
                           "submissionId": {
                             "type": "string"
                           },
@@ -8840,6 +8844,10 @@
                             "type": "string"
                           },
                           "withdrawalId": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "description": "Only for a correction by an admin (admin_adjustment): why.",
                             "type": "string"
                           }
                         },

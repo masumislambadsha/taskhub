@@ -184,7 +184,7 @@ npm run demo:video
 - **Metrics and alerts:** web, realtime and worker expose Prometheus metrics (request rates and latency, sockets, queue depth and age, ledger transactions); `compose.monitoring.yml` adds Prometheus, Alertmanager and Grafana with a committed dashboard and alert rules. The monitoring stack was started and the dashboard screenshotted under load on a sandbox VM ([docs/local-measurements.md](docs/local-measurements.md)); traces are not done.
 - **Errors:** Sentry is set up for the web app, the background worker and the chat server. It does nothing when no DSN is set.
 - **CI** (`.github/workflows/ci.yml`): lint (errors fail the build), typecheck, a dependency audit gate and a secret scan, web tests (with Redis), web build, worker bundle, realtime server tests, a separate job that runs the Playwright browser tests against a production build, and Docker builds of the web, worker and realtime images. On `main`, an optional job pushes the images to Docker Hub and deploys over SSH; it stays off until the repository secrets are set. Dependabot opens weekly update PRs.
-- **Ledger reconcile:** `npm run ledger:reconcile`, or the admin route `GET /api/v1/admin/ledger/reconcile`, recomputes every balance from the journal and compares it with the stored balance. It also checks that the journal adds up to zero and that no user or task escrow is negative. It returns IDs and amounts only.
+- **Ledger reconcile:** `npm run ledger:reconcile`, or the admin route `GET /api/v1/admin/ledger/reconcile`, recomputes every balance from the journal and compares it with the stored balance. It also checks that the journal adds up to zero and that no user or task escrow is negative. It returns IDs and amounts only. The same check runs once a day; the admin page `/admin/ledger` shows its result, and the admin dashboard warns when the books do not match or when no check ran for two days.
 
 ### Design docs
 
@@ -318,7 +318,7 @@ The VPS setup runs from prebuilt Docker Hub images on a VPS with Nginx on the ho
 - **Authentication**: NextAuth.js v5 beta — Credentials provider (email/password) + Google OAuth
 - **Session**: JWT sessions with custom callbacks to embed `id`, `role`, `coins` into session
 - **Payment**: Stripe Checkout Sessions + Stripe Webhooks, bKash and SSLCommerz. Every gateway credits coins through one function (see Payment Flow)
-- **Coin ledger**: double-entry journal in MongoDB transactions (see Coin Economy)
+- **Coin ledger**: double-entry journal in MongoDB transactions, with an admin page for the balances, every movement, and corrections with a reason (see Coin Economy)
 - **File Upload**: imgBB API through our own server, which checks every picture and drops its hidden data (`sharp`)
 - **Email**: Resend
 - **Real-time server**: Separate Express + Socket.io server (deployed on Render), authenticated with short-lived signed tokens
@@ -396,6 +396,7 @@ taskhub/
 │   │   │   ├── admin/stats/page.tsx            # Advanced analytics
 │   │   │   ├── admin/categories/page.tsx       # Category management
 │   │   │   ├── admin/activity/page.tsx         # Activity log
+│   │   │   ├── admin/ledger/page.tsx           # Balances, coin movements, corrections
 │   │   │   └── layout.tsx                      # Admin shell + auth guard
 │   │   ├── api/
 │   │   │   ├── auth/[...nextauth]/route.ts
@@ -415,7 +416,7 @@ taskhub/
 │   │       ├── messages/                       # conversation list and history
 │   │       ├── socket-token/route.ts           # Signed token for the chat server
 │   │       ├── admin/                          # stats, users, tasks, categories,
-│   │       │                                   #   ledger/open, ledger/reconcile
+│   │       │                                   #   ledger (overview, transactions, open, reconcile)
 │   │       └── uploads/imgbb/route.ts
 │   ├── components/
 │   │   ├── layout/
@@ -571,7 +572,7 @@ The spread between the buy rate and the withdrawal rate is the platform fee. Exa
 | Elite   | 1000  | $35   |
 
 **Coin ledger:**
-Every coin movement is a double-entry journal entry in `ledger_transactions`. The entries of each transaction add up to zero, so coins only move between accounts and never appear or vanish. There are three kinds of account: a user account (its balance is `User.coins`), a task escrow account that holds the coins for a task's open slots and pending submissions, and a few system accounts (for example issuance and promotions). One function, `postTransaction`, is the only code that changes a balance. It writes the journal entry and the balance change in the same MongoDB transaction, and each entry has a unique key, so a retried request never posts twice. Journal entries are never edited or deleted. A debit that would overdraw an account fails and rolls back the whole transaction. Users see their history on the coin pages (`GET /api/v1/wallet/transactions`), and admins can check the books with `npm run ledger:reconcile`. Design and trade-offs: [ADR 0002](docs/adr/0002-coin-ledger.md).
+Every coin movement is a double-entry journal entry in `ledger_transactions`. The entries of each transaction add up to zero, so coins only move between accounts and never appear or vanish. There are three kinds of account: a user account (its balance is `User.coins`), a task escrow account that holds the coins for a task's open slots and pending submissions, and a few system accounts (for example issuance and promotions). One function, `postTransaction`, is the only code that changes a balance. It writes the journal entry and the balance change in the same MongoDB transaction, and each entry has a unique key, so a retried request never posts twice. Journal entries are never edited or deleted. A debit that would overdraw an account fails and rolls back the whole transaction. Users see their history on the coin pages (`GET /api/v1/wallet/transactions`), and admins see all balances and movements on `/admin/ledger`, where they can also check the books and correct a balance: with a fresh two-factor code and a reason the user reads, as a new journal entry, never as an edit. Design and trade-offs: [ADR 0002](docs/adr/0002-coin-ledger.md).
 
 - Creating a task moves the cost from the buyer to the task's escrow. Raising or lowering the payout or worker count charges or refunds the difference. Task payouts must be whole coins.
 - Deleting a task refunds the unfilled slots from escrow.
@@ -870,10 +871,15 @@ GET    /api/v1/admin/stats                   Platform analytics (date-range filt
 GET    /api/v1/admin/users                   List all users
 PATCH  /api/v1/admin/users/[id]              Update user role or status
 DELETE /api/v1/admin/users/[id]              Delete user
+POST   /api/v1/admin/users/[id]/coins        Add coins to a balance or take some away, with a reason
+POST   /api/v1/admin/users/lookup            Find a user by email address
 GET    /api/v1/admin/tasks                   List all tasks
 PATCH  /api/v1/admin/tasks                   Block, unblock or end a task, with a reason for its buyer
 POST   /api/v1/admin/ledger/open             Open ledger accounts ahead of time (dry run by default)
 GET    /api/v1/admin/ledger/reconcile        Check every balance against the journal
+POST   /api/v1/admin/ledger/reconcile        The same check, stored for the dashboard's warning
+GET    /api/v1/admin/ledger/overview         Balance of every kind of account and the last check
+GET    /api/v1/admin/ledger/transactions     The journal, by account, kind and day
 ```
 
 ### Health
@@ -985,6 +991,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/admin/payment-events` | Every webhook and callback of the payment gateways, with a safe replay                                                                         |
 | `/admin/support`     | Support tickets and the feedback on the help bot's answers                                                                                     |
 | `/admin/settings`    | Earning caps, withdrawal limits and trust levels                                                                                               |
+| `/admin/ledger`      | Whether the coin ledger balances, every coin movement to search, and corrections of a balance                                                  |
 | `/admin/ai-spend`    | What the AI features cost, per feature and per day                                                                                             |
 | `/admin/outbox`      | Queued notices, emails and webhooks, with a retry for failed ones                                                                              |
 | `/admin/audit`       | Who did what, when and why, with a CSV export                                                                                                  |

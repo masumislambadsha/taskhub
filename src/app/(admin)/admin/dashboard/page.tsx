@@ -1,9 +1,11 @@
+import Link from "next/link";
 import {
   MdAccountBalanceWallet,
   MdArrowForward,
   MdPayments,
 } from "react-icons/md";
 import { getAdminViewer } from "@/lib/admin-page";
+import { booksWarning } from "@/lib/ledger/nightly-reconcile";
 import { maskEmailFields } from "@/lib/privacy";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
@@ -27,11 +29,13 @@ export default async function AdminDashboard() {
     totalBuyers,
     recentUsers,
     recentWithdrawals,
+    books,
   ] = await Promise.all([
     User.countDocuments({ role: "worker" }),
     User.countDocuments({ role: "buyer" }),
     User.find().sort("-createdAt").limit(5).select("-passwordHash").lean(),
     Withdrawal.find({ status: "pending" }).sort("-createdAt").limit(5).lean(),
+    booksWarning(),
   ]);
 
   const coinsAgg = await User.aggregate([
@@ -55,6 +59,20 @@ export default async function AdminDashboard() {
           {t("subtitle")}
         </p>
       </div>
+
+      {books && (
+        <Link
+          href="/admin/ledger"
+          data-testid="books-warning"
+          className={`block rounded-xl border px-4 py-3 text-sm font-semibold ${
+            books.kind === "mismatch" ? "border-red-300 bg-red-50 text-red-800" : "border-amber-300 bg-amber-50 text-amber-900"
+          }`}
+        >
+          {books.kind === "mismatch"
+            ? t("booksMismatch", { count: books.mismatches })
+            : t("booksStale", { date: formatDate(books.checkedAt, locale) })}
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label={t("workers")} value={n(totalWorkers)} icon="group" />

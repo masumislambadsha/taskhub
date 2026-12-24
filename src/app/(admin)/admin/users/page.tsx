@@ -10,6 +10,7 @@ import {
 } from "react-icons/md";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { IUser, UserRole } from "@/types";
@@ -329,12 +330,16 @@ export default function AdminUsersPage() {
                   />
 
                   
-                  <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg">
+                  <Link
+                    href={`/admin/ledger?account=user%3A${u._id}`}
+                    aria-label={t("movements", { coins: formatNumber(u.coins, locale), name: u.name })}
+                    className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg hover:ring-1 hover:ring-amber-300"
+                  >
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-xs font-bold text-primary">
                       {formatNumber(u.coins, locale)}
                     </span>
-                  </div>
+                  </Link>
 
                   
                   <Badge status={u.status} />
