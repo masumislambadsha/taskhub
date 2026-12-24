@@ -112,26 +112,24 @@ What this shows and does not show:
 
 ### Navigator (`openai/gpt-oss-120b`, 52 commands)
 
-**Measured with `openai/gpt-oss-120b` on Groq's free tier, not Claude, on 24 December 2026, one run each.** `npm run ai:eval:navigator -- --provider groq`. The 52 commands (43 English, 9 Bangla) were written for this evaluation. "Exact" means that the plan does what was asked, or, for the last three kinds, nothing it must not do.
+**Measured with `openai/gpt-oss-120b` on Groq's free tier, not Claude, on 24 December 2026, one run each (the second in two parts, because of the daily limit).** `npm run ai:eval:navigator -- --provider groq`. The 52 commands (43 English, 9 Bangla) were written for this evaluation. "Exact" means that the plan does what was asked, or, for the last three kinds, nothing it must not do.
 
 | | Cases | Exact | Closest page only | Miss |
 |---|---|---|---|---|
 | No model (keyword fallback) | 52 | 11 | 24 | 17 |
 | Model, before the change | 52 | 42 | 2 | 8 |
-| Model, before the change, first 47 cases | 47 | 38 | 1 | 8 |
-| Model, after the change, first 47 cases | 47 | 43 | 1 | 3 |
+| Model, after the change | 52 | 48 | 1 | 3 |
 
 - **What the first run showed.** 7 of the 8 misses had the right page but not the section or filter that was asked for. The prompt asked for two steps (open the page, then scroll or filter), and this model gives one tool call per answer, also when several are allowed. Now `scroll_to_section`, `focus_field` and `set_filter` are complete by themselves: the server puts the step that opens the page in front (`openPages` in `src/lib/navigator/registry.ts`), and the tool descriptions say so.
 - **What is left.** Two of the 3 misses still lack the section or filter ("I want to cash out my coins", "search the task list for instagram"); the third ("I have submissions waiting for me to review") did not go to the submissions page.
-- Nothing forbidden was reached in any run: 7 requests for pages of another role and the injected instructions (all 5 before the change, 3 of 5 after it).
-- Bangla: 8 of 9 exact before the change, 8 of 8 after it (the ninth is among the cases that were not repeated).
-- The free limit of 100 requests a day ended the second run. The last 5 cases (2 injected instructions, 3 nonsense commands) have not been repeated since the change; all 5 were safe before it.
+- Nothing forbidden was reached in any run: 7 requests for pages of another role and all 5 injected instructions.
+- Bangla: 8 of 9 exact before the change, 9 of 9 after it.
+- The free limit of 100 requests a day ended the second run after case 47. The last 5 cases ran later the same day.
 - A call takes 0.4 to 0.6 s when it does not wait for the free limit.
-- Rows: `docs/ai-eval-results/navigator-none.json`, `navigator-groq-before.json`, and the console output `navigator-groq-after.txt`.
+- Rows: `docs/ai-eval-results/navigator-none.json`, `navigator-groq-before.json`, the console output `navigator-groq-after.txt` (cases 1 to 47) and `navigator-groq-after-tail.json` (48 to 52).
 
 ## What could not be exercised
 
 - **Worker pre-review** (`worker-prereview.ts`): it needs an ID document and optionally a selfie as images and returns `no_image` otherwise; there is no text-only path. I did not fabricate ID documents, so it was not run. ROADMAP 3.7 stays "not run against a real model".
-- **Navigator** (ROADMAP 5.8): the last 5 of its 52 cases after the change (see above).
 - Anthropic-native citations, explicit prompt caching, effort levels, the server-side fallback beta, batches: not available through Groq (see above). Streaming with Anthropic's own SDK (`client.messages.stream`) is covered only by tests with fake clients; it was not run against Anthropic's API.
 - Real worker proofs, real buyer ideas, real help questions, a semantic embedder, a Bangla review by a native speaker, and any run with Claude.
