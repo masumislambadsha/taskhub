@@ -544,8 +544,9 @@ async function englishSentences(page: Page): Promise<string[]> {
 
 test("no English sentence is left on the public pages in Bangla", async ({ page, context }) => {
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
+  // Not the task list: buyers write their tasks in the language they like.
   const left: Record<string, string[]> = {};
-  for (const path of ["/", "/about", "/how-it-works", "/faq", "/contact", "/support", "/leaderboard", "/tasks", "/terms", "/privacy", "/login", "/register", "/forgot-password"]) {
+  for (const path of ["/", "/about", "/how-it-works", "/faq", "/contact", "/support", "/leaderboard", "/terms", "/privacy", "/login", "/register", "/forgot-password"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     left[path] = await englishSentences(page);
