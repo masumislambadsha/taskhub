@@ -162,7 +162,7 @@ set_var SENTRY_ENVIRONMENT  production
 set_var COMPOSE_FILE        compose.yml:compose.tls.yml
 ```
 
-(The same lines were run against a copy of `.env.example`; they replace the placeholders and add `METRICS_TOKEN`, which `.env.example` does not list.)
+(The same lines were run against a copy of `.env.example`; they replace the placeholders.)
 
 | Variable | What it is | How to get it |
 |---|---|---|

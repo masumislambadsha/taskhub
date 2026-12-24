@@ -29,6 +29,8 @@ export function configureGroq(model: string): void {
   process.env.AI_PRICE_INPUT_PER_MTOK ||= "1";
   process.env.AI_PRICE_OUTPUT_PER_MTOK ||= "1";
   process.env.GROQ_MAX_RETRIES ||= "6";
+  // Nobody waits for a page here: ride out the limit per minute.
+  process.env.GROQ_MAX_RETRY_WAIT_MS ||= "180000";
   process.env.LOG_LEVEL ||= "silent";
 }
 

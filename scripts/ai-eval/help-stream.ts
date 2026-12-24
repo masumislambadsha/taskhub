@@ -135,6 +135,7 @@ async function main() {
     AI_PRICE_INPUT_PER_MTOK: "1",
     AI_PRICE_OUTPUT_PER_MTOK: "1",
     GROQ_MAX_RETRIES: "6",
+    GROQ_MAX_RETRY_WAIT_MS: "180000",
   };
   const web: ChildProcess = spawn("npx", ["next", "dev", "-p", String(PORT)], { env: env as NodeJS.ProcessEnv, stdio: "ignore", detached: true });
   const stopWeb = () => {
