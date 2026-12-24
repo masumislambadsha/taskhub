@@ -1,3 +1,4 @@
+import { cache } from "react";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -86,7 +87,11 @@ const { handlers, auth: nextAuthAuth, signIn, signOut } = NextAuth({
   secret: process.env.NEXTAUTH_SECRET,
 });
 
-export const auth = async () => {
+/**
+ * Who is signed in. Every call reads the account from the database, so that a ban or a new role counts at once. While a
+ * page is made, the layout, the page and its parts share one answer (React `cache`); in API routes every call still reads.
+ */
+export const auth = cache(async () => {
   // Throws AuthUnavailableError when the database could not check the session (answered 503, never 401).
   const session = await nextAuthAuth();
   if (session) return assertSessionVerified(session);
@@ -109,6 +114,6 @@ export const auth = async () => {
   }
 
   return session;
-};
+});
 
 export { handlers, signIn, signOut };
