@@ -166,6 +166,10 @@ async function startFakeStripe(): Promise<void> {
     const url = new URL(req.url ?? "/", "http://x");
     if (req.method === "POST" && url.pathname === "/v1/checkout/sessions") {
       const form = new URLSearchParams(await readBody(req));
+      // As the real API since version 2026-09-30.endive: the old name of `allowed_payment_method_types` is an error.
+      if ([...form.keys()].some((k) => k.startsWith("payment_method_types"))) {
+        return json(res, 400, { error: { type: "invalid_request_error", param: "payment_method_types", message: "payment_method_types is no longer supported" } });
+      }
       const id = `cs_test_e2e_${randomBytes(8).toString("hex")}`;
       const unit = Number(form.get("line_items[0][price_data][unit_amount]") ?? 0);
       const quantity = Number(form.get("line_items[0][quantity]") ?? 1);
