@@ -133,6 +133,9 @@ describe("a failing step", () => {
     const state = await JobState.findById("sweep").lean();
     expect(state?.lastRun?.steps.find((s) => s.name === "broken")).toMatchObject({ ok: false, error: "no such collection" });
     expect(state?.nextStep).toBeUndefined();
+    // The lease is given back at the end of a run.
+    expect(state?.leaseOwner).toBeUndefined();
+    expect(state!.leaseUntil.getTime()).toBeLessThanOrEqual(state!.lastFinishedAt!.getTime());
   });
 
   it("the real list: approvals and refunds still happen when the help articles cannot be loaded", async () => {
@@ -230,7 +233,8 @@ describe("the time limit", () => {
       vi.useRealTimers();
     }
     const state = await JobState.findById("sweep").lean();
-    expect(state?.leaseUntil.getTime()).toBeGreaterThan(state!.lastStartedAt!.getTime());
+    // The step may still be working, so the lease is not given back.
+    expect(state?.leaseUntil.getTime()).toBe(state!.lastStartedAt!.getTime() + LEASE_MS);
     expect(state?.nextStep).toBe("b");
   });
 
