@@ -16,6 +16,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 export const DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 export const DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b";
 export const DEFAULT_GROQ_TIMEOUT_MS = 60_000;
+export const DEFAULT_GROQ_MAX_RETRY_WAIT_MS = 8_000;
 
 /** Error raised for anything that goes wrong talking to Groq. `status` is the HTTP status when there was one. */
 export class GroqApiError extends Error {
@@ -42,6 +43,12 @@ export interface GroqClientOptions {
   timeoutMs?: number;
   /** Retries after a 429 or a 5xx, honouring Retry-After. A request's own `maxRetries` option wins. Defaults to GROQ_MAX_RETRIES, then 2. */
   maxRetries?: number;
+  /**
+   * How long one request may wait for its retries, all pauses together, in ms. When Groq asks for more (a used-up daily
+   * limit asks for minutes or hours), the error comes at once and the caller goes on without the model: somebody is
+   * waiting for the page. Defaults to GROQ_MAX_RETRY_WAIT_MS, then 8 s.
+   */
+  maxRetryWaitMs?: number;
   fetchImpl?: typeof fetch;
   /** Pause before a retry (injected by tests). */
   sleep?: (ms: number) => Promise<void>;
@@ -366,6 +373,7 @@ export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, 
   async function post(body: AnyRecord, timeoutMs: number, maxRetries: number, opts2: { signal?: AbortSignal; stream?: boolean } = {}): Promise<{ res: Response; text: string }> {
     const apiKey = opts.apiKey ?? process.env.GROQ_API_KEY ?? "";
     const baseUrl = (opts.baseUrl ?? process.env.GROQ_BASE_URL ?? DEFAULT_GROQ_BASE_URL).replace(/\/+$/, "");
+    let mayWaitMs = opts.maxRetryWaitMs ?? envNumber("GROQ_MAX_RETRY_WAIT_MS") ?? DEFAULT_GROQ_MAX_RETRY_WAIT_MS;
     for (let attempt = 0; ; attempt++) {
       let res: Response;
       let text: string;
@@ -387,8 +395,10 @@ export function createGroqClient(opts: GroqClientOptions = {}): Pick<Anthropic, 
       if (res.ok) return { res, text };
       const retryAfter = retryAfterOf(res);
       const retryable = res.status === 429 || res.status >= 500;
-      if (retryable && attempt < maxRetries) {
-        await sleep(Math.min(retryAfter !== undefined ? retryAfter * 1000 : 1000 * 2 ** attempt, 30_000));
+      const pauseMs = retryAfter !== undefined ? retryAfter * 1000 : 1000 * 2 ** attempt;
+      if (retryable && attempt < maxRetries && pauseMs <= mayWaitMs) {
+        mayWaitMs -= pauseMs;
+        await sleep(pauseMs);
         continue;
       }
       let detail = text.slice(0, 300);

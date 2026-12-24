@@ -184,6 +184,28 @@ describe("groq adapter: errors", () => {
     expect(out.content[0].text).toBe("ok");
   });
 
+  it("a used-up daily limit is an error at once: nobody waits minutes for a retry", async () => {
+    const sleeps: number[] = [];
+    replies = [json(429, { error: { message: "Rate limit reached on requests per day (RPD): Limit 100, Used 100" } }, { "retry-after": "864" })];
+    const params = { model: "m", max_tokens: 5, messages: [{ role: "user", content: "x" }] };
+    const err = await create(client({ sleep: async (ms) => void sleeps.push(ms) }), params).catch((e) => e);
+    expect(err).toMatchObject({ status: 429, retryAfterSeconds: 864, kind: "http" });
+    expect(sleeps).toEqual([]);
+    expect(seen).toHaveLength(1);
+  });
+
+  it.each([
+    { name: "8 s when nothing is set", maxRetryWaitMs: undefined, pauses: [5000] },
+    { name: "a limit that was set", maxRetryWaitMs: 10_000, pauses: [5000, 5000] },
+  ])("the pauses of one request together stay within the limit: $name", async ({ maxRetryWaitMs, pauses }) => {
+    const sleeps: number[] = [];
+    replies = [1, 2, 3].map(() => json(429, { error: { message: "rate limit" } }, { "retry-after": "5" }));
+    const slow = client({ sleep: async (ms) => void sleeps.push(ms), maxRetryWaitMs, maxRetries: 5 });
+    await expect(create(slow, { model: "m", max_tokens: 5, messages: [{ role: "user", content: "x" }] })).rejects.toMatchObject({ status: 429, retryAfterSeconds: 5 });
+    expect(sleeps).toEqual(pauses);
+    expect(seen).toHaveLength(pauses.length + 1);
+  });
+
   it("a 429 that keeps coming becomes an error carrying status and retryAfterSeconds (no retries when maxRetries is 0)", async () => {
     replies = [json(429, { error: { message: "Rate limit reached" } }, { "retry-after": "12" })];
     const err = await create(client(), { model: "m", max_tokens: 5, messages: [{ role: "user", content: "x" }] }, { maxRetries: 0 }).catch((e) => e);
