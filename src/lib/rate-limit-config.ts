@@ -1,8 +1,9 @@
 /**
  * Every rate limit in one place. Each limit counts attempts per key in a fixed
- * window, shared by every instance through Redis.
+ * window, shared by every instance through Redis (or the database, on Vercel
+ * without Redis: `countsInDatabase` in ratelimit.ts).
  *
- * `failMode` is what happens when Redis is configured but cannot be reached:
+ * `failMode` is what happens when the counters cannot be reached:
  * - `closed`: refuse. For things that must never run unchecked (signing in,
  *   signing up, two-factor codes, withdrawals, AI spend).
  * - `open`: allow. For things where blocking is worse than the risk (chat,
@@ -63,6 +64,13 @@ export const LIMITS = {
 } as const;
 
 export type LimitName = keyof typeof LIMITS;
+
+/**
+ * Without Redis these stay in the memory of each server: they only keep down
+ * noise that comes many times a minute, and a database write for every one of
+ * them would cost more than it saves.
+ */
+export const MEMORY_IS_ENOUGH: ReadonlySet<string> = new Set<LimitName>(["chat", "csp_report", "task_events"]);
 
 /** Public API limits per plan (roadmap 5.5): requests per minute for one API key. */
 export const API_PLAN_LIMITS = {

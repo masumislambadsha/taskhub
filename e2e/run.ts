@@ -395,6 +395,8 @@ async function main() {
       : { SSLCOMMERZ_BASE_URL: `http://127.0.0.1:${SSLCOMMERZ_PORT}`, SSLCOMMERZ_STORE_ID: "e2estore", SSLCOMMERZ_STORE_PASSWORD: "e2estore@ssl" }),
     LOG_LEVEL: process.env.E2E_VERBOSE ? "error" : "silent",
     REDIS_URL: "",
+    // As on the live site, which has no Redis either: several servers share the rate limits through the database.
+    RATE_LIMIT_STORE: "database",
     NODE_ENV: process.env.E2E_BUILD === "1" ? "production" : "development",
   };
 

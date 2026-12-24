@@ -24,7 +24,7 @@ Some work belongs to no request: approving a submission nobody reviewed for 72 h
 
 **"Next run"** is at most 15 minutes away while somebody uses the site. A run can only start when a request arrives, so on a quiet site it is as late as the next visitor. The daily call is the backstop: with no visitor at all, work waits up to a day.
 
-Two more things differ from the Docker stack, and did before this: without Redis the notification bell is not pushed to open pages (they ask every 30 seconds), and rate limits are counted per server instance.
+Two more things differ from the Docker stack, and did before this: without Redis the notification bell is not pushed to open pages (they ask every 30 seconds), and rate limits are counted in the database instead of Redis ([ADR 0004](adr/0004-rate-limits.md)).
 
 ## Without a worker
 

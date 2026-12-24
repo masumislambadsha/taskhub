@@ -163,6 +163,8 @@ export function buildContext(stats: CategoryStats[]): string {
 export interface TaskWriterDeps {
   client?: Pick<Anthropic, "messages">;
   now?: Date;
+  /** Whose daily allowance counts (`allowanceOf`); the user's own unless given. */
+  allowance?: string;
 }
 
 export type TaskWriterOutcome =
@@ -186,7 +188,7 @@ export async function writeTaskDraft(userId: string, ideaRaw: string, deps: Task
   if (!idea) return { status: "failed", reason: "empty idea" };
   if (await budgetExhausted(deps.now)) return { status: "budget" };
 
-  const limit = await consumeAi("task-writer", userId);
+  const limit = await consumeAi("task-writer", deps.allowance ?? userId);
   if (!limit.ok) return { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds };
 
   const stats = await rewardStatsByCategory(deps.now);

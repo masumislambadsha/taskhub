@@ -6,6 +6,7 @@ import DeviceSighting from "@/models/DeviceSighting";
 import FraudFlag from "@/models/FraudFlag";
 import User from "@/models/User";
 import Withdrawal from "@/models/Withdrawal";
+import SupportTicket from "@/models/SupportTicket";
 import WorkerApplication from "@/models/WorkerApplication";
 import { DEMO_ACCOUNTS, isSharedDemoEmail } from "@/lib/demo-accounts";
 import { createPendingSubmission, startTestDb, taskInput } from "@/lib/payments/test-utils";
@@ -28,6 +29,7 @@ import { POST as uploadDocument } from "@/app/api/v1/worker/application/document
 import { PUT as saveStep } from "@/app/api/v1/worker/application/step/[step]/route";
 import { POST as submitApplication } from "@/app/api/v1/worker/application/submit/route";
 import { POST as forgotPassword } from "@/app/api/v1/auth/forgot-password/route";
+import { POST as openTicket } from "@/app/api/v1/help/ticket/route";
 import { sendRawEmail } from "@/lib/email";
 import { authorizeCredentials, LoginRateLimited } from "@/lib/credentials-login";
 import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
@@ -43,7 +45,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.reset();
-  await Promise.all([Withdrawal.deleteMany({}), WorkerApplication.deleteMany({}), DeviceSighting.deleteMany({}), FraudFlag.deleteMany({})]);
+  await Promise.all([Withdrawal.deleteMany({}), WorkerApplication.deleteMany({}), DeviceSighting.deleteMany({}), FraudFlag.deleteMany({}), SupportTicket.deleteMany({})]);
   resetRateLimits();
   sent.length = 0;
 });
@@ -127,6 +129,17 @@ describe("a shared demo account", () => {
     };
     expect(await list(DEMO)).toEqual(["017•••••123"]);
     expect(await list(OWN)).toEqual(["01700000123"]);
+  });
+
+  it("gives every visitor an allowance of their own, while an ordinary account has one wherever it signs in from", async () => {
+    const ask = async (ip: string) =>
+      (await openTicket(new NextRequest("https://app.test/api/v1/help/ticket", { method: "POST", headers: { "content-type": "application/json", "x-real-ip": ip }, body: JSON.stringify({ message: "Can a person help me?" }) }))).status;
+    for (const [email, secondVisitor] of [[DEMO, 201], [OWN, 429]] as const) {
+      await signIn(email);
+      for (let i = 0; i < 5; i++) expect(await ask("203.0.113.5")).toBe(201);
+      expect(await ask("203.0.113.5")).toBe(429);
+      expect(await ask("203.0.113.6")).toBe(secondVisitor);
+    }
   });
 
   it("gets no email: its address is on a domain that is not ours, and a reset link would hand the account over", async () => {

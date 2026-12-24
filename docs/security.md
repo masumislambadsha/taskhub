@@ -22,7 +22,7 @@ Not done: a penetration test, a review of every server component and page, fuzzi
 | **ID documents** | Anyone, insiders | Reading another person's ID, a leaked link | Private GridFS bucket, never a public URL, 5-minute links bound to one admin, demo admin refused, every view audited, deleted 30 days after a rejection |
 | **Admin power** | Attackers, a stolen admin password | Changing roles, approving withdrawals, deleting users | TOTP two-factor per login, step-up for dangerous actions, audit log that the app cannot edit, a read-only demo admin |
 | **Chat** | Other users | Reading or sending in someone else's conversation, flooding | Token-verified sockets (identity from the token only), participant checks on every event, conversation must belong to a real task, shared rate limit |
-| **Availability** | Anyone | Request floods, memory exhaustion, queue floods | Rate limits in Redis, request size limits, two instances behind Nginx, alerts ([observability](../ROADMAP.md)) |
+| **Availability** | Anyone | Request floods, memory exhaustion, queue floods | Rate limits shared by all instances (in Redis, or in the database on Vercel), request size limits, two instances behind Nginx, alerts ([observability](../ROADMAP.md)) |
 | **Privacy** | Anyone | Reading emails, last-seen, risk scores | Emails redacted for other users, last seen can be hidden, risk scores and flag reasons never shown to workers, IPs stored only as keyed hashes |
 
 ## Found in this review and fixed
