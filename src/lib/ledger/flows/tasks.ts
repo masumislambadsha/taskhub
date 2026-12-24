@@ -212,13 +212,15 @@ export async function deleteFundedTask(args: {
  * Closes open tasks whose deadline (`completionDate`) has passed: no new submissions, the coins for unfilled slots go
  * back to the buyer, and the buyer is told. Pending and held submissions still finish and are paid from the escrow
  * that was kept for them. Safe to run again: a closed task is no longer open, and the refund key is unique.
+ * `outOfTime` is asked before each task; the rest wait for the next sweep.
  */
-export async function closeExpiredTasks(opts: { now?: Date; limit?: number } = {}): Promise<{ closed: number; refunded: number }> {
+export async function closeExpiredTasks(opts: { now?: Date; limit?: number; outOfTime?: () => boolean } = {}): Promise<{ closed: number; refunded: number }> {
   const now = opts.now ?? new Date();
   const due = await Task.find({ status: "open", completionDate: { $lte: now } }).select("_id").limit(opts.limit ?? 100).lean();
   let closed = 0;
   let refundedTotal = 0;
   for (const { _id } of due) {
+    if (opts.outOfTime?.()) break;
     const done = await inLedgerTransaction(async (session): Promise<number | null> => {
       const task = await Task.findOne({ _id, status: "open", completionDate: { $lte: now } }).session(session);
       if (!task) return null;

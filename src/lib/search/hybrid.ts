@@ -71,12 +71,17 @@ export async function computeProfileVector(userId: string, embedder: Embedder = 
   return profile;
 }
 
-/** Nightly: refresh profile vectors for workers who had approvals in the last day. Returns how many. */
-export async function refreshProfiles(limit = 200, embedder: Embedder = getEmbedder(), now = new Date()): Promise<number> {
+/** Nightly: refresh profile vectors for workers who had approvals in the last day. Returns how many. `outOfTime` ends it early. */
+export async function refreshProfiles(limit = 200, embedder: Embedder = getEmbedder(), now = new Date(), outOfTime?: () => boolean): Promise<number> {
   const recent = await Submission.find({ status: "approved", decidedAt: { $gte: new Date(now.getTime() - 86400000) } }).distinct("workerId");
   const ids = recent.slice(0, limit);
-  for (const id of ids) await computeProfileVector(String(id), embedder, now);
-  return ids.length;
+  let done = 0;
+  for (const id of ids) {
+    if (outOfTime?.()) break;
+    await computeProfileVector(String(id), embedder, now);
+    done++;
+  }
+  return done;
 }
 
 /**

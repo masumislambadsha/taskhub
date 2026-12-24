@@ -7,6 +7,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/auth/[...nextauth]` | - | public by design | Auth.js handler (sign-in, session, CSRF). Credentials sign-in is rate limited in `authorizeCredentials`. |
 | `/api/auth/me` | GET | session |  |
 | `/api/bkash/callback` | GET | public by design | Provider redirect. Nothing is trusted from the URL: the payment is verified by asking bKash to execute it, then credited once (idempotent, logged in `payment_events`). |
+| `/api/cron/jobs` | GET | bearer token (CRON_SECRET) | Runs the background work of an app without a worker process. Compared in constant time; refused with 401 when `CRON_SECRET` is unset. At most one run per 15 minutes whoever calls, and nothing at all with `REDIS_URL` set. The answer holds step names and times only. Test: `src/lib/jobs/cron-route.test.ts`. |
 | `/api/health/ready` | GET | public by design | Readiness probe: reports whether MongoDB and Redis answer. No data. |
 | `/api/health` | GET | public by design | Liveness probe: uptime and version. No data. |
 | `/api/metrics` | GET | bearer token (METRICS_TOKEN) |  |

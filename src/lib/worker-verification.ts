@@ -271,14 +271,17 @@ export async function decideApplication(args: {
   });
 }
 
-/** Deletes the documents of applications rejected more than the retention period ago. Run by the worker's sweep. */
-export async function purgeRejectedDocuments(now = new Date()): Promise<number> {
+/** Deletes the documents of applications rejected more than the retention period ago. Run by the sweep; `outOfTime` ends it early. */
+export async function purgeRejectedDocuments(now = new Date(), outOfTime?: () => boolean): Promise<number> {
   const due = await WorkerApplication.find({ status: "rejected", purgeAfter: { $lte: now }, $or: [{ idDocumentId: { $exists: true } }, { selfieId: { $exists: true } }] }).limit(100).lean();
+  let purged = 0;
   for (const app of due) {
+    if (outOfTime?.()) break;
     for (const id of [app.idDocumentId, app.selfieId]) if (id) await bucket().delete(id).catch(() => {});
     await WorkerApplication.updateOne({ _id: app._id }, { $unset: { idDocumentId: "", selfieId: "" } });
+    purged++;
   }
-  return due.length;
+  return purged;
 }
 
 /** Applications waiting for review, longest waiting first. */

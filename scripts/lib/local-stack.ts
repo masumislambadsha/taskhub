@@ -86,6 +86,7 @@ export async function startLocalStack(opts: StackOptions): Promise<LocalStack> {
       MFA_ENFORCED: "false",
       LOG_LEVEL: "silent",
       REDIS_URL: "",
+      INLINE_JOBS: "0", // the recordings show the seeded data
       NODE_ENV: "production",
     };
     start("socket", "node", ["server/index.js"], { ...env, PORT: String(opts.socketPort), ALLOWED_ORIGINS: base });

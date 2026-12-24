@@ -16,8 +16,10 @@ export async function sweepDueHolds(
   opts: {
     now?: Date;
     limit?: number;
-    /** What settles one hold; the worker passes one that also notifies. */
+    /** What settles one hold; the sweep passes one that also notifies. */
     settle?: (submissionId: string) => Promise<SettleRejectionResult>;
+    /** Asked before each hold; the rest wait for the next sweep. */
+    outOfTime?: () => boolean;
   } = {},
 ): Promise<HoldSweepResult> {
   const now = opts.now ?? new Date();
@@ -35,6 +37,7 @@ export async function sweepDueHolds(
 
   const result: HoldSweepResult = { settled: [], failed: [] };
   for (const { _id } of due) {
+    if (opts.outOfTime?.()) break;
     const id = String(_id);
     try {
       const res = await (opts.settle ?? ((sid) => settleRejection({ submissionId: sid, via: "window" })))(id);

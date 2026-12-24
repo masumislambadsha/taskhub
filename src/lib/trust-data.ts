@@ -67,7 +67,8 @@ export async function recomputeTrust(userId: string, now = new Date()): Promise<
   );
   if (!today.modifiedCount) {
     await User.updateOne(
-      { _id: id },
+      // Asked again in the write itself, so two runs at the same moment still leave one point for today.
+      { _id: id, "trustHistory.at": { $not: { $gte: startOfDay } } },
       { $push: { trustHistory: { $each: [{ score: result.score, level: result.level, at: now }], $slice: -HISTORY_KEEP } } },
     );
   }
@@ -83,8 +84,8 @@ export async function ensureTrustLevel(userId: string, maxAgeMs = 3600_000, now 
   return res?.result.level ?? 0;
 }
 
-/** Nightly pass: recomputes workers whose score is a day old (or missing), oldest first. */
-export async function recomputeStaleTrust(limit = 200, now = new Date()): Promise<number> {
+/** Nightly pass: recomputes workers whose score is a day old (or missing), oldest first. `outOfTime` ends it early. */
+export async function recomputeStaleTrust(limit = 200, now = new Date(), outOfTime?: () => boolean): Promise<number> {
   const stale = await User.find({
     role: "worker",
     status: "active",
@@ -94,6 +95,11 @@ export async function recomputeStaleTrust(limit = 200, now = new Date()): Promis
     .select("_id")
     .limit(limit)
     .lean();
-  for (const u of stale) await recomputeTrust(String(u._id), now);
-  return stale.length;
+  let done = 0;
+  for (const u of stale) {
+    if (outOfTime?.()) break;
+    await recomputeTrust(String(u._id), now);
+    done++;
+  }
+  return done;
 }

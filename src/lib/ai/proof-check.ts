@@ -90,6 +90,8 @@ export interface ProofCheckDeps {
   client?: Pick<Anthropic, "messages">;
   fetchImage?: (url: string) => Promise<Buffer>;
   now?: Date;
+  /** Give up on the model after this long, with no retry. Without it the client's own limits apply. */
+  timeoutMs?: number;
 }
 
 export type ProofCheckOutcome =
@@ -137,6 +139,7 @@ export async function runProofCheck(submissionId: string, deps: ProofCheckDeps =
   let check: ProofCheck = UNSURE;
   let usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
+    const limits = deps.timeoutMs ? [{ timeout: deps.timeoutMs, maxRetries: 0 }] : [];
     const response = await client.messages.create({
       model,
       max_tokens: 2000,
@@ -160,7 +163,7 @@ export async function runProofCheck(submissionId: string, deps: ProofCheckDeps =
           ],
         },
       ],
-    } as never);
+    } as never, ...limits);
     usage = {
       inputTokens: response.usage?.input_tokens ?? 0,
       outputTokens: response.usage?.output_tokens ?? 0,

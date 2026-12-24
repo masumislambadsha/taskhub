@@ -13,8 +13,10 @@ import { redactEmailFields } from "@/lib/privacy";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { apiError } from "@/lib/api-errors";
+import { startDueJobs } from "@/lib/jobs/after-response";
 
 export async function GET(req: NextRequest) {
+  startDueJobs();
   await connectDB();
   const { searchParams } = new URL(req.url);
   // Numbers that are not numbers fall back to the defaults, and a page is at most 100 tasks (found by the OWASP ZAP API scan).

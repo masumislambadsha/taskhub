@@ -9,6 +9,10 @@ import "@fontsource-variable/noto-sans-bengali";
 import Providers from "@/components/Providers";
 import CommandBox from "@/components/navigator/CommandBox";
 import CallOverlay from "@/components/calls/CallOverlay";
+import { startDueJobs } from "@/lib/jobs/after-response";
+
+/** Background work after a page counts towards the page's time limit. See JOB_MAX_DURATION_S in src/lib/jobs/runner.ts. */
+export const maxDuration = 60;
 
 const manrope = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
@@ -47,6 +51,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Without a worker process, page views are what keeps the background work going. It runs after the response.
+  startDueJobs();
   const [locale, messages, requestHeaders] = await Promise.all([getLocale(), getMessages(), headers()]);
   // Set by src/proxy.ts for this request; the Content-Security-Policy only lets scripts with it run.
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
