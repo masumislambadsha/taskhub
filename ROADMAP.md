@@ -876,7 +876,7 @@ Two things the measurements changed from the plan. A plain dHash was unstable on
 | No lost disputes in 90 days | up to 10 |
 | No confirmed fraud flags | up to 15 (a confirmed flag also caps the score at 20) |
 
-**Levels:** L0 New (below 30), L1 Regular (30–59), L2 Skilled (60–79), L3 Trusted (80 and above).
+**Levels:** L0 New (below 35), L1 Regular (35–59), L2 Skilled (60–79), L3 Trusted (80 and above).
 
 **Effects**
 - Buyers can set a minimum level on a task (`minLevel`), so higher-paying tasks unlock only for trusted workers.
@@ -892,7 +892,7 @@ Two things the measurements changed from the plan. A plain dHash was unstable on
 
 **Done when:** the score is explained in the UI, each component has tests, and level gates are enforced on the server.
 
-**Status: done, with gaps** (see [ADR 0006](docs/adr/0006-trust-score-rules.md)). `src/lib/trust.ts` holds the six components and levels (each tested), `src/lib/trust-data.ts` gathers the counts (approvals from a buyer linked by an open or confirmed self-dealing flag do not count), stores `trust` and a daily `trustHistory` on the user, recomputes when stale (one hour) and for every active worker about once a day in the worker's sweep. Workers see their level, score, every component and what would move them up on the dashboard (`/api/v1/user/trust`). Effects enforced on the server: a task's `minLevel` (set by the buyer on the new-task form) refuses lower-level workers with a clear message before a slot is taken, and withdrawal limits are multiplied by level (1×, 1.5×, 2.5×, 4×). The earning caps (3.3) read the same level table. Gaps: no email or phone verification exists yet, so that component is 0 for everyone (3.7 adds it); recomputation after each event is replaced by "when stale", the sweep and when the worker looks, rather than a debounced event hook; the history chart is not drawn (the data is stored and returned); the edit-task form does not show `minLevel` yet.
+**Status: done, with gaps** (see [ADR 0006](docs/adr/0006-trust-score-rules.md)). `src/lib/trust.ts` holds the six components and levels (each tested), `src/lib/trust-data.ts` gathers the counts (approvals from a buyer linked by an open or confirmed self-dealing flag do not count), stores `trust` and a daily `trustHistory` on the user, recomputes when stale (one hour) and for every active worker about once a day in the worker's sweep. Workers see their level, score, every component and what would move them up on the dashboard (`/api/v1/user/trust`). Effects enforced on the server: a task's `minLevel` (set by the buyer on the new-task form) refuses lower-level workers with a clear message before a slot is taken, and withdrawal limits are multiplied by level (1×, 1.5×, 2.5×, 4×). The earning caps (3.3) read the same level table. A verified email counts for its 5 points (since 24 December 2026; until then the component was 0 for everyone, although email verification had been there for a while), and Regular starts at 35 instead of 30, so that a new account does not skip the New level with its email alone. The explanation is written in the worker's language. Gaps: there is no phone verification, so nobody has the other 5 points; recomputation after each event is replaced by "when stale", the sweep and when the worker looks, rather than a debounced event hook; the history chart is not drawn (the data is stored and returned); the edit-task form does not show `minLevel` yet.
 
 ## 3.5 AI proof check
 
@@ -1375,7 +1375,7 @@ Written 22 December 2026 after a sweep of this file and a grep of the repo for T
 | MCP session from Claude Desktop or Claude Code over the network (5.7) | A deployed server and a human running the client |
 | Lawyer's review of the Terms and Privacy text, English and Bangla (5.1) | A human reviewer; the Bangla text was approved by the project owner (a native speaker) on 23 December 2026 |
 | Penetration test, review of the VPS, Nginx, Atlas and the mobile app (4.6) | A human tester and the real infrastructure |
-| Email or phone verification as a trust component beyond the email check, phone-based rules (3.2, 3.4, 5.6 `countries`), FingerprintJS | A phone provider (SMS costs) and a paid FingerprintJS plan |
+| Phone verification as a trust component, phone-based rules (3.2, 3.4, 5.6 `countries`), FingerprintJS | A phone provider (SMS costs) and a paid FingerprintJS plan |
 | Daily bKash and SSLCommerz sandbox payments on GitHub (4.3): written, and run for real on 24 December 2026 from a development machine ([docs/e2e.md](docs/e2e.md)), not yet by the workflow | The repository secret `PAYMENTS_SANDBOX_ENV`; SSLCommerz's IPN also needs a public address |
 | WebAuthn passkeys | A decision to add passkeys |
 

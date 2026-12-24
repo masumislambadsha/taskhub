@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2077 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2085 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -16,6 +16,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [notifications](#notifications) — 25 strings
 - [newTask](#newtask) — 66 strings
 - [contact](#contact) — 36 strings
+- [trustCard](#trustcard) — 24 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
 - [dashboard](#dashboard) — 57 strings
 - [calls](#calls) — 34 strings
@@ -39,7 +40,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [editTask](#edittask) — 19 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
-- [trustCard](#trustcard) — 16 strings
 - [bulkTasks](#bulktasks) — 13 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [coinActivity](#coinactivity) — 23 strings
@@ -798,6 +798,37 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `contact.validation.subject` | Subject must be at least 3 characters | বিষয় কমপক্ষে ৩ অক্ষরের হতে হবে |
 | `contact.validation.message` | Message must be at least 10 characters | বার্তা কমপক্ষে ১০ অক্ষরের হতে হবে |
 
+## trustCard
+
+24 strings, 968 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `trustCard.label` | Your level | আপনার স্তর |
+| `trustCard.level` | Your level: {name} | আপনার স্তর: {name} |
+| `trustCard.levels.New` | New | নতুন |
+| `trustCard.levels.Regular` | Regular | নিয়মিত |
+| `trustCard.levels.Skilled` | Skilled | দক্ষ |
+| `trustCard.levels.Trusted` | Trusted | বিশ্বস্ত |
+| `trustCard.limit` | Today's limit (resets at midnight, Dhaka time) | আজকের সীমা (ঢাকার সময় মধ্যরাতে নতুন হয়) |
+| `trustCard.usage` | {used} / {cap} coins | {used} / {cap} কয়েন |
+| `trustCard.left` | {n} coins of work left today. Work waiting for review counts. | আজ আরও {n} কয়েনের কাজ বাকি। রিভিউয়ের অপেক্ষায় থাকা কাজও গণনায় ধরা হয়। |
+| `trustCard.reached` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা পূর্ণ হয়েছে। ঢাকার সময় মধ্যরাতে নতুন হবে। |
+| `trustCard.parts.approvalRate` | Approval rate (90 days) | অনুমোদনের হার (৯০ দিন) |
+| `trustCard.parts.volume` | Approved submissions | অনুমোদিত সাবমিশন |
+| `trustCard.parts.accountAge` | Account age | অ্যাকাউন্টের বয়স |
+| `trustCard.parts.verified` | Verified email and phone | যাচাইকৃত ইমেইল ও ফোন |
+| `trustCard.parts.disputes` | No lost disputes (90 days) | কোনো হারানো বিরোধ নেই (৯০ দিন) |
+| `trustCard.parts.fraud` | No confirmed fraud flags | নিশ্চিত জালিয়াতির চিহ্ন নেই |
+| `trustCard.explain.next` | Your level: {level} ({score}). {points} more points to reach {next}. | আপনার স্তর: {level} ({score})। {next} স্তরে যেতে আরও {points} পয়েন্ট লাগবে। |
+| `trustCard.explain.top` | Your level: {level} ({score}). This is the top level. | আপনার স্তর: {level} ({score})। এটিই সর্বোচ্চ স্তর। |
+| `trustCard.explain.rateLater` | Your approval rate counts after {need} reviewed submissions in 90 days (you have {have}). It is worth up to 40 points. | ৯০ দিনে {need}টি সাবমিশনের রিভিউ হলে আপনার অনুমোদনের হার গণনা করা হয় (এখন আছে {have}টি)। এতে সর্বোচ্চ ৪০ পয়েন্ট পাওয়া যায়। |
+| `trustCard.explain.rate` | Approval rate: {rate}% over the last 90 days (up to 40 points). | গত ৯০ দিনে অনুমোদনের হার: {rate}% (সর্বোচ্চ ৪০ পয়েন্ট)। |
+| `trustCard.explain.email` | Confirm your email address to get 5 points. | ৫ পয়েন্ট পেতে আপনার ইমেইল ঠিকানা নিশ্চিত করুন। |
+| `trustCard.explain.phone` | Phone verification is worth 5 points, but it is not available yet. | ফোন নম্বর যাচাই করলে ৫ পয়েন্ট পাওয়া যাবে, তবে এটি এখনো চালু হয়নি। |
+| `trustCard.explain.disputes` | Lost disputes in the last 90 days: {n}. They cost you {points} points and stop counting after 90 days. | গত ৯০ দিনে {n}টি হেরে যাওয়া বিরোধের জন্য {points} পয়েন্ট বাদ গেছে; ৯০ দিন পর এটি আর ধরা হয় না। |
+| `trustCard.explain.fraud` | A confirmed fraud flag caps your score at 20. Contact support if you think this is a mistake. | নিশ্চিত জালিয়াতির চিহ্ন থাকায় আপনার স্কোর সর্বোচ্চ ২০-এ আটকে আছে। এটি ভুল মনে হলে সাপোর্টে যোগাযোগ করুন। |
+
 ## buyerSubmissions
 
 34 strings, 851 characters of English.
@@ -1532,29 +1563,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerCoins.buy` | Buy Now | এখনই কিনুন |
 | `buyerCoins.noteLabel` | Note: | নোট: |
 | `buyerCoins.note` | 10 coins = $1 USD. Coins are non-refundable once used to post tasks. | ১০ কয়েন = ১ মার্কিন ডলার। টাস্ক পোস্টে খরচ হয়ে গেলে কয়েন ফেরতযোগ্য নয়। |
-
-## trustCard
-
-16 strings, 362 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `trustCard.label` | Your level | আপনার স্তর |
-| `trustCard.level` | Your level: {name} | আপনার স্তর: {name} |
-| `trustCard.levels.New` | New | নতুন |
-| `trustCard.levels.Regular` | Regular | নিয়মিত |
-| `trustCard.levels.Skilled` | Skilled | দক্ষ |
-| `trustCard.levels.Trusted` | Trusted | বিশ্বস্ত |
-| `trustCard.limit` | Today's limit (resets at midnight, Dhaka time) | আজকের সীমা (ঢাকার সময় মধ্যরাতে নতুন হয়) |
-| `trustCard.usage` | {used} / {cap} coins | {used} / {cap} কয়েন |
-| `trustCard.left` | {n} coins of work left today. Work waiting for review counts. | আজ আরও {n} কয়েনের কাজ বাকি। রিভিউয়ের অপেক্ষায় থাকা কাজও গণনায় ধরা হয়। |
-| `trustCard.reached` | Daily limit reached. It resets at midnight, Dhaka time. | দৈনিক সীমা পূর্ণ হয়েছে। ঢাকার সময় মধ্যরাতে নতুন হবে। |
-| `trustCard.parts.approvalRate` | Approval rate (90 days) | অনুমোদনের হার (৯০ দিন) |
-| `trustCard.parts.volume` | Approved submissions | অনুমোদিত সাবমিশন |
-| `trustCard.parts.accountAge` | Account age | অ্যাকাউন্টের বয়স |
-| `trustCard.parts.verified` | Verified email and phone | যাচাইকৃত ইমেইল ও ফোন |
-| `trustCard.parts.disputes` | No lost disputes (90 days) | কোনো হারানো বিরোধ নেই (৯০ দিন) |
-| `trustCard.parts.fraud` | No confirmed fraud flags | নিশ্চিত জালিয়াতির চিহ্ন নেই |
 
 ## bulkTasks
 

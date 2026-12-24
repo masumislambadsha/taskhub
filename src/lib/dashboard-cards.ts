@@ -7,6 +7,8 @@ import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "@/lib/earning-lim
 import { recommend } from "@/lib/search/hybrid";
 import { ensureTrustLevel, recomputeTrust } from "@/lib/trust-data";
 import { explainTrust, levelName, levelsFor } from "@/lib/trust";
+import { trustLines } from "@/lib/trust-text";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 
@@ -17,7 +19,7 @@ import User from "@/models/User";
  */
 
 /** The worker's own score, explained: components, level, history and what would move them up. */
-export async function trustFor(userId: string) {
+export async function trustFor(userId: string, locale: Locale = DEFAULT_LOCALE) {
   // Fresh when the worker looks at it.
   const res = await recomputeTrust(userId);
   if (!res) return null;
@@ -29,7 +31,7 @@ export async function trustFor(userId: string) {
     levelName: levelName(res.result.level),
     components: res.result.components,
     capped: res.result.capped,
-    explanation: explainTrust(res.result, res.input, mins),
+    explanation: trustLines(explainTrust(res.result, res.input, mins), locale),
     levels: levelsFor(mins),
     history: user?.trustHistory ?? [],
   };

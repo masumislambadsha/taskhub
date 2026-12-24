@@ -9,6 +9,9 @@ import { verifyEmailAndGrantBonus } from "@/lib/ledger/flows/users";
 import { sendEmailVerificationEmail } from "@/lib/email";
 import { apiError } from "@/lib/api-errors";
 import { logger } from "@/lib/logger";
+import { isEmailVerified } from "@/lib/email-verified";
+
+export { isEmailVerified };
 
 /** A verification link works for 24 hours, once. */
 export const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -19,15 +22,6 @@ export const hashVerificationToken = (token: string) => crypto.createHash("sha25
 /** The sign-up bonus a role gets once its address is proven (it used to be paid at registration). */
 export const signupBonusFor = (role: string): number =>
   role === "buyer" ? BUYER_INITIAL_COINS : role === "worker" ? WORKER_INITIAL_COINS : 0;
-
-/**
- * Whether the account counts as verified: it has `emailVerifiedAt`, or it predates verification (no
- * `emailVerificationRequired` flag), so deploying this never locks out an existing account before the backfill runs.
- */
-export function isEmailVerified(u: { emailVerifiedAt?: Date | null; emailVerificationRequired?: boolean | null } | null | undefined): boolean {
-  if (!u) return true;
-  return Boolean(u.emailVerifiedAt) || !u.emailVerificationRequired;
-}
 
 /**
  * The one guard for what an unverified account may not do (earn by submitting, withdraw, top up): returns a 403

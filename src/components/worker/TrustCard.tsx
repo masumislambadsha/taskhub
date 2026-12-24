@@ -22,8 +22,8 @@ export async function TrustCardFallback() {
 
 /** The worker's level and score, with every component, and what would move them up. Rendered on the server. */
 export default async function TrustCard({ userId }: { userId: string }) {
-  const [t, localeName, data, limits] = await Promise.all([getTranslations("trustCard"), getLocale(), trustFor(userId).catch(() => null), earningLimitsFor(userId).catch(() => null)]);
-  const locale = localeName as Locale;
+  const locale = (await getLocale()) as Locale;
+  const [t, data, limits] = await Promise.all([getTranslations("trustCard"), trustFor(userId, locale).catch(() => null), earningLimitsFor(userId).catch(() => null)]);
   const n = (v: number) => formatNumber(v, locale);
   const levelName = (name: string) => (t.has(`levels.${name}`) ? t(`levels.${name}`) : name);
   if (!data) return null;

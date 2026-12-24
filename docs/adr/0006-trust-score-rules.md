@@ -19,11 +19,14 @@ counts the database already has (`src/lib/trust.ts`):
 | Approval rate over 90 days, once there are 10 reviewed submissions | up to 40 |
 | Approved submissions, on a log scale (200 earn the maximum) | up to 15 |
 | Account age (180 days earn the maximum) | up to 10 |
-| Verified email and phone | up to 10 (not available yet, so 0) |
+| Verified email and phone | 5 each (there is no phone verification yet, so only the email counts) |
 | Lost disputes in 90 days | 10, minus 5 per lost dispute |
 | No confirmed fraud flag | 15, and a confirmed flag caps the whole score at 20 |
 
-Levels: New below 30, Regular 30 to 59, Skilled 60 to 79, Trusted 80 and above.
+Levels: New below 35, Regular 35 to 59, Skilled 60 to 79, Trusted 80 and above.
+Regular started at 30 until the verified email began to count (24 December 2026). A
+new account has 25 points for its clean record, so with the email it would have
+skipped New, and its lower earning and withdrawal limits, on the first day.
 Approvals from a buyer linked to the worker by an open or confirmed
 self-dealing flag do not count.
 

@@ -4,6 +4,7 @@ import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 import { getEconomySettings } from "./app-settings";
+import { isEmailVerified } from "./email-verified";
 import { computeTrust, type TrustInput, type TrustLevel, type TrustResult } from "./trust";
 
 const DAY = 24 * 3600 * 1000;
@@ -15,7 +16,7 @@ const HISTORY_KEEP = 90;
  */
 export async function gatherTrustInput(userId: string, now = new Date()): Promise<TrustInput | null> {
   const id = new Types.ObjectId(userId);
-  const user = await User.findById(id).select("createdAt").lean();
+  const user = await User.findById(id).select("createdAt emailVerifiedAt emailVerificationRequired").lean();
   if (!user) return null;
   const since = new Date(now.getTime() - 90 * DAY);
 
@@ -41,8 +42,8 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
     rejected90,
     approvedTotal,
     accountAgeDays: Math.floor((now.getTime() - user.createdAt.getTime()) / DAY),
-    // There is no email or phone verification yet (roadmap 3.7), so these earn nothing for now.
-    emailVerified: false,
+    emailVerified: isEmailVerified(user),
+    // There is no phone verification, so nobody has these points yet.
     phoneVerified: false,
     lostDisputes90,
     confirmedFlags,
