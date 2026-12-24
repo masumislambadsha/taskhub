@@ -34,6 +34,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useTaskText } from "@/lib/use-task-text";
+import { dhakaDateKey, lastDeadline } from "@/lib/dhaka-day";
 import DateInput from "@/components/ui/DateInput";
 
 const confirmTheme = {
@@ -428,7 +429,8 @@ export default function NewTaskPage() {
               <DateInput
                 label={t("deadline")}
                 value={watch("completionDate")}
-                min={new Date().toISOString().split("T")[0]}
+                min={dhakaDateKey(new Date())}
+                max={lastDeadline()}
                 onChange={(date) => setValue("completionDate", date, { shouldValidate: true })}
               />
               {errors.completionDate && (

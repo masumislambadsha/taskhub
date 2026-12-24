@@ -31,6 +31,8 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
 
 import { POST } from "@/app/api/mcp/route";
 
+const IN_A_MONTH = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+
 let db: Awaited<ReturnType<typeof startTestDb>>;
 beforeAll(async () => {
   process.env.MFA_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
@@ -103,7 +105,7 @@ describe("MCP server", () => {
     const client = await connect(key);
     expect(JSON.parse(text(await client.callTool({ name: "get_balance", arguments: {} })))).toEqual({ coins: 1000 });
 
-    const posted = JSON.parse(text(await client.callTool({ name: "create_task", arguments: { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: "2099-01-31" } })));
+    const posted = JSON.parse(text(await client.callTool({ name: "create_task", arguments: { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: IN_A_MONTH } })));
     expect(posted.payableAmount).toBe(10);
     expect(await coinsOf(buyer._id)).toBe(970); // 3 slots x 10 held in escrow
     const mine = JSON.parse(text(await client.callTool({ name: "list_my_tasks", arguments: { status: "open" } })));
@@ -178,7 +180,7 @@ describe("MCP server", () => {
     const queued = vi.mocked(scheduleAiTaskPolicy);
     queued.mockClear();
     const rich = await buyerWithKey();
-    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: "2099-01-31" };
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: IN_A_MONTH };
     const posted = JSON.parse(text(await (await connect(rich.key)).callTool({ name: "create_task", arguments: args })));
     expect(queued).toHaveBeenCalledTimes(1);
     expect(queued).toHaveBeenCalledWith(posted.id);
@@ -192,7 +194,7 @@ describe("MCP server", () => {
   it("create_task fails cleanly when the balance is too low and charges nothing", async () => {
     const { buyer, key } = await buyerWithKey(ALL, 20);
     const client = await connect(key);
-    const r = await client.callTool({ name: "create_task", arguments: { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 5, completionDate: "2099-01-31" } });
+    const r = await client.callTool({ name: "create_task", arguments: { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 5, completionDate: IN_A_MONTH } });
     expect((r as { isError?: boolean }).isError).toBe(true);
     expect(text(r)).toMatch(/Not enough coins/);
     expect(await Task.countDocuments({ buyerId: buyer._id })).toBe(0);
@@ -201,7 +203,7 @@ describe("MCP server", () => {
   it("create_task with an idempotencyKey posts once however many times it is retried", async () => {
     const { buyer, key } = await buyerWithKey(ALL, 1000);
     const client = await connect(key);
-    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: "2099-01-31" };
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 3, completionDate: IN_A_MONTH };
     const first = await client.callTool({ name: "create_task", arguments: { ...args, idempotencyKey: "retry-key-0001" } });
     const again = await client.callTool({ name: "create_task", arguments: { ...args, idempotencyKey: "retry-key-0001" } });
     expect((first as { isError?: boolean }).isError).toBeFalsy();
@@ -223,7 +225,7 @@ describe("MCP server", () => {
   it("a failed create_task releases its key, so the same key works after topping up", async () => {
     const { buyer, key } = await buyerWithKey(ALL, 20);
     const client = await connect(key);
-    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 5, completionDate: "2099-01-31", idempotencyKey: "retry-key-0002" };
+    const args = { title: "Rate our checkout", details: "Open the page and tell us honestly what you think of it.", submissionInfo: "Write three sentences about it.", payableAmount: 10, requiredWorkers: 5, completionDate: IN_A_MONTH, idempotencyKey: "retry-key-0002" };
     expect((await client.callTool({ name: "create_task", arguments: args })) as { isError?: boolean }).toMatchObject({ isError: true });
     await mongoose.connection.collection("users").updateOne({ _id: buyer._id }, { $set: { coins: 500 } });
     const r = await client.callTool({ name: "create_task", arguments: args });

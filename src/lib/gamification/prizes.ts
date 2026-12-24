@@ -3,7 +3,7 @@ import { z } from "zod";
 import AppSetting from "@/models/AppSetting";
 import User from "@/models/User";
 import WeeklyPrizeRun from "@/models/WeeklyPrizeRun";
-import { dhakaWeekKey, dhakaWeekStart } from "@/lib/earning-limits";
+import { dhakaWeekKey, dhakaWeekStart } from "@/lib/dhaka-day";
 import { isEmailVerified } from "@/lib/email-verification";
 import { pick, recordAudit, SYSTEM_AUDIT, type AuditContext } from "@/lib/audit";
 import { SYSTEM_ACCOUNTS, userAccount } from "@/lib/ledger/accounts";

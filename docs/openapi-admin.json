@@ -3253,8 +3253,8 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Change a task's status",
-        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. The task id is in the body, not the path. The new status is not validated by the route; send one of the task statuses.",
+        "summary": "Block, unblock or end a task",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. The task id is in the body, not the path. `open` on a task whose slots are all taken gives `closed`. A finished task (its coins went back) is a 409.",
         "operationId": "adminPatchTasks",
         "requestBody": {
           "required": true,
@@ -3269,7 +3269,17 @@
                   },
                   "status": {
                     "type": "string",
-                    "description": "The new status."
+                    "enum": [
+                      "open",
+                      "blocked",
+                      "archived"
+                    ],
+                    "description": "`blocked` hides the task until it is `open` again. `archived` ends it and returns the coins for its unfilled slots."
+                  },
+                  "reason": {
+                    "description": "Required (5 characters or more) for `blocked` and `archived`. The buyer is told.",
+                    "type": "string",
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -3291,6 +3301,10 @@
           },
           "400": {
             "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED",
+              "REASON_REQUIRED"
+            ],
             "content": {
               "application/json": {
                 "schema": {
@@ -3331,6 +3345,19 @@
             "description": "Not found, or not yours.",
             "x-error-codes": [
               "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "TASK_FINISHED"
             ],
             "content": {
               "application/json": {

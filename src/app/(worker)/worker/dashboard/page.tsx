@@ -15,7 +15,7 @@ import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
-import { format, subDays, startOfDay } from "date-fns";
+import { dayStart, lastDhakaDays } from "@/lib/dhaka-day";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/shared/StatCard";
@@ -41,7 +41,7 @@ export default async function WorkerDashboard() {
   const workerId = new mongoose.Types.ObjectId(session!.user.id);
 
   // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const days = lastDhakaDays(7);
   const stage1 = Promise.all([
     Submission.countDocuments({ workerId: session!.user.id }),
     Submission.countDocuments({
@@ -79,12 +79,13 @@ export default async function WorkerDashboard() {
       $match: {
         workerId,
         status: "approved",
-        updatedAt: { $gte: sevenDaysAgo },
+        updatedAt: { $gte: dayStart(days[0]) },
       },
     },
     {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$updatedAt" } },
+        // A later change, such as an admin's note, is not new work. The oldest entries have no day of the decision.
+        _id: { $dateToString: { format: "%Y-%m-%d", date: { $ifNull: ["$decidedAt", "$updatedAt"] }, timezone: "Asia/Dhaka" } },
         coins: { $sum: "$payableAmount" },
       },
     },
@@ -98,18 +99,9 @@ export default async function WorkerDashboard() {
   const usd = formatUsd(coinsToUsdWithdraw(coins), locale);
   const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
 
-  
-  const earningsMap: Record<string, number> = {};
-  for (let i = 6; i >= 0; i--) {
-    const key = format(subDays(new Date(), i), "yyyy-MM-dd");
-    earningsMap[key] = 0;
-  }
-  dailyEarnings.forEach((d) => {
-    earningsMap[d._id] = d.coins;
-  });
-  const chartData = Object.entries(earningsMap).map(([date, coins]) => ({
-    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
-    coins,
+  const chartData = days.map((day) => ({
+    label: formatDate(dayStart(day), locale, { dateStyle: undefined, weekday: "short" }),
+    coins: (dailyEarnings.find((d) => d._id === day)?.coins as number | undefined) ?? 0,
   }));
   const maxCoins = Math.max(...chartData.map((d) => d.coins), 1);
 

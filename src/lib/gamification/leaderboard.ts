@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { dhakaWeekKey, dhakaWeekStart } from "@/lib/earning-limits";
+import { dhakaWeekKey, dhakaWeekStart } from "@/lib/dhaka-day";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";

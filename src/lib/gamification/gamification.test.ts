@@ -8,7 +8,7 @@ import User from "@/models/User";
 import UserBadge from "@/models/UserBadge";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
-import { dhakaDateKey, dhakaWeekKey, dhakaWeekStart } from "@/lib/earning-limits";
+import { dhakaDateKey, dhakaWeekKey, dhakaWeekStart } from "@/lib/dhaka-day";
 import { BADGES, badgesOf, earnedBadgeIds, evaluateBadges, refreshGamification, type BadgeContext } from "./badges";
 import { computeWeeklyLeaderboard, resetLeaderboardCache } from "./leaderboard";
 import { computeStreak, recomputeStreak } from "./streak";

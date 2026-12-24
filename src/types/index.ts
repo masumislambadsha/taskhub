@@ -45,6 +45,8 @@ export interface ITask {
   /** Seconds a worker must have the task open before submitting (0 or missing: no minimum). */
   minSeconds?: number;
   status: TaskStatus;
+  /** Set when the coins for the open slots went back to the buyer: the task is finished (see `isFinished`). */
+  escrowReleasedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

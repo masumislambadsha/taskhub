@@ -12,7 +12,7 @@ Some work belongs to no request: approving a submission nobody reviewed for 72 h
 | Work | With the worker | Without a worker |
 |---|---|---|
 | Approve a submission after 72 hours; end a rejection's 3-day window | on time (a delayed job) | next run |
-| Close tasks at their deadline and refund the unfilled slots | within 15 minutes | next run |
+| End tasks at their deadline (midnight in Dhaka), also blocked ones, and refund the unfilled slots | within 15 minutes | next run |
 | Cancel withdrawals not confirmed in 24 hours; remind admins of disputes older than 48 hours; referral rewards | within 15 minutes | next run |
 | Notifications and emails | most with the action itself; the others (such as the answer to a worker's application) and retries within 30 seconds | most with the action itself; the others and retries at the next run |
 | Webhooks to a buyer's server | within 30 seconds | next run |

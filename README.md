@@ -237,8 +237,8 @@ npm run demo:video
 - 📜 Full payment history with gateway, coins, amount, and transaction ID
 - 💬 Direct real-time messaging with Workers, linked to task context
 - 🔔 Notifications for new submissions and platform events
-- ✏️ Edit task title, description, and instructions after creation
-- 🗑️ Delete open tasks with automatic coin refund for unfilled slots
+- ✏️ Edit a task after posting it: texts, reward, number of workers and deadline. The difference in cost is charged or refunded
+- 🗑️ Delete a task early with automatic coin refund for unfilled slots
 
 ### For Admins:
 
@@ -306,7 +306,6 @@ The VPS setup runs from prebuilt Docker Hub images on a VPS with Nginx on the ho
 - **Charts**: Recharts (revenue line chart in admin analytics)
 - **Real-time**: Socket.io client (`socket.io-client`)
 - **Notifications**: React Hot Toast + SweetAlert2 (confirmation dialogs)
-- **Date utilities**: date-fns
 - **Marquee**: react-fast-marquee (trusted brands section on homepage)
 - **HTTP client**: Axios
 
@@ -844,7 +843,7 @@ GET    /api/v1/admin/users                   List all users
 PATCH  /api/v1/admin/users/[id]              Update user role or status
 DELETE /api/v1/admin/users/[id]              Delete user
 GET    /api/v1/admin/tasks                   List all tasks
-PATCH  /api/v1/admin/tasks                   Update a task's status
+PATCH  /api/v1/admin/tasks                   Block, unblock or end a task, with a reason for its buyer
 POST   /api/v1/admin/ledger/open             Open ledger accounts ahead of time (dry run by default)
 GET    /api/v1/admin/ledger/reconcile        Check every balance against the journal
 ```
@@ -933,7 +932,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/admin/dashboard`   | Platform overview — user counts, task counts, revenue, recent activity                                                                         |
 | `/admin/users`       | Manage all users — filter by role/status, update role, suspend, delete                                                                         |
-| `/admin/tasks`       | Manage all tasks — filter, view, block                                                                                                         |
+| `/admin/tasks`       | Manage all tasks — filter, view, block with a reason, or end (the coins of unfilled slots go back)                                             |
 | `/admin/submissions` | All platform submissions                                                                                                                       |
 | `/admin/withdrawals` | Pending withdrawal requests — approve or reject                                                                                                |
 | `/admin/payments`    | All platform payments                                                                                                                          |

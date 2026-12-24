@@ -12,6 +12,7 @@ import Badge from "@/components/ui/Badge";
 import Image from "next/image";
 import NamedIcon from "@/components/ui/NamedIcon";
 import { categoryName } from "@/lib/task-categories";
+import { isFinished } from "@/lib/task-state";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -68,13 +69,15 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
             {t("deadlineOn", { date: formatDate(task.completionDate, locale) })}
           </p>
         </div>
-        <Link
-          href={`/buyer/tasks/${id}/edit`}
-          className="shrink-0 flex items-center gap-2 bg-white border border-primary/10 text-primary px-4 py-2 rounded-lg text-sm font-semibold hover:border-secondary/30 transition-colors shadow-sm"
-        >
-          <MdEdit className="text-sm" />
-          {t("edit")}
-        </Link>
+        {!isFinished(task) && (
+          <Link
+            href={`/buyer/tasks/${id}/edit`}
+            className="shrink-0 flex items-center gap-2 bg-white border border-primary/10 text-primary px-4 py-2 rounded-lg text-sm font-semibold hover:border-secondary/30 transition-colors shadow-sm"
+          >
+            <MdEdit className="text-sm" />
+            {t("edit")}
+          </Link>
+        )}
       </div>
 
       

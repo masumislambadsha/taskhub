@@ -225,13 +225,32 @@ describe("tasks, categories, payments and the ledger", () => {
     asAdmin();
     const buyer = await createUser(0);
     const task = await createPreLedgerTask(buyer._id);
-    const res = await taskPatch(req("/api/v1/admin/tasks", "PATCH", { id: String(task._id), status: "blocked" }));
+    const change = { id: String(task._id), status: "blocked", reason: "It asks for a password" };
+    const res = await taskPatch(req("/api/v1/admin/tasks", "PATCH", change));
     expect(res.status).toBe(200);
     const log = await entries();
     expect(log).toHaveLength(1);
-    expect(log[0]).toMatchObject({ action: "task.status_change", targetType: "task", before: { status: "open" }, after: { status: "blocked" } });
+    expect(log[0]).toMatchObject({ action: "task.status_change", targetType: "task", before: { status: "open" }, after: { status: "blocked" }, reason: "It asks for a password" });
     // The same status again changes nothing, so adds nothing.
-    await taskPatch(req("/api/v1/admin/tasks", "PATCH", { id: String(task._id), status: "blocked" }));
+    await taskPatch(req("/api/v1/admin/tasks", "PATCH", change));
+    expect(await AuditLog.countDocuments()).toBe(1);
+  });
+
+  it("a task is only taken down with a reason, and only put in a state an admin may choose", async () => {
+    asAdmin();
+    const buyer = await createUser(0);
+    const id = String((await createPreLedgerTask(buyer._id))._id);
+    const answer = async (body: object) => {
+      const res = await taskPatch(req("/api/v1/admin/tasks", "PATCH", body));
+      return [res.status, (await res.json()).code];
+    };
+    expect(await answer({ id, status: "blocked" })).toEqual([400, "REASON_REQUIRED"]);
+    expect(await answer({ id, status: "archived", reason: "bad " })).toEqual([400, "REASON_REQUIRED"]);
+    expect(await answer({ id, status: "closed", reason: "It is over now" })).toEqual([400, "VALIDATION_FAILED"]);
+    expect(await answer({ id: "nope", status: "open" })).toEqual([400, "VALIDATION_FAILED"]);
+    expect(await answer({ id: String(new mongoose.Types.ObjectId()), status: "open" })).toEqual([404, "NOT_FOUND"]);
+    expect(await answer({ id, status: "archived", reason: "It asks for a password" })).toEqual([200, undefined]);
+    expect(await answer({ id, status: "open" })).toEqual([409, "TASK_FINISHED"]);
     expect(await AuditLog.countDocuments()).toBe(1);
   });
 

@@ -7,7 +7,7 @@ import User from "@/models/User";
 import LedgerTransaction from "@/models/LedgerTransaction";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { reconcile } from "@/lib/ledger/reconcile";
-import { MAX_BULK_ROWS, CSV_TEMPLATE, createBulkTasks, parseCsv, previewBulk } from "@/lib/bulk-tasks";
+import { MAX_BULK_ROWS, createBulkTasks, csvTemplate, parseCsv, previewBulk } from "@/lib/bulk-tasks";
 import { deviceFromUserAgent } from "@/lib/device-type";
 import { coinsOf, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 
@@ -42,13 +42,14 @@ beforeEach(async () => {
   vi.clearAllMocks();
 });
 
+const IN_A_MONTH = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
 const MOBILE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
 const DESKTOP = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 
 function csvOf(n: number, over: (i: number) => Partial<Record<string, string | number>> = () => ({})) {
   const lines = ["title,details,submissionInfo,payableAmount,requiredWorkers,completionDate,category,minLevel,devices"];
   for (let i = 0; i < n; i++) {
-    const r = { title: `Rate page number ${i}`, details: "Open the page and tell us honestly what you think.", submissionInfo: "Write three sentences about it.", payableAmount: 5, requiredWorkers: 2, completionDate: "2099-01-31", category: "Testing", minLevel: 0, devices: "mobile|desktop", ...over(i) };
+    const r = { title: `Rate page number ${i}`, details: "Open the page and tell us honestly what you think.", submissionInfo: "Write three sentences about it.", payableAmount: 5, requiredWorkers: 2, completionDate: IN_A_MONTH, category: "Testing", minLevel: 0, devices: "mobile|desktop", ...over(i) };
     lines.push([r.title, r.details, r.submissionInfo, r.payableAmount, r.requiredWorkers, r.completionDate, r.category, r.minLevel, r.devices].join(","));
   }
   return lines.join("\n");
@@ -104,7 +105,7 @@ describe("reading the CSV", () => {
     expect(rows).toEqual([["a", "b"], ["x, y", 'say "hi"'], ["line\none", "2"]]);
   });
   it("the downloadable template is itself a valid file", async () => {
-    const p = previewBulk(CSV_TEMPLATE);
+    const p = previewBulk(csvTemplate());
     expect(p.fileErrors).toEqual([]);
     expect(p.valid).toBe(true);
     expect((await bulkTemplate()).headers.get("content-type")).toContain("text/csv");
@@ -114,6 +115,21 @@ describe("reading the CSV", () => {
     expect(previewBulk(csvOf(1).replace("category", "colour")).fileErrors.join()).toMatch(/Unknown columns: colour/);
     expect(previewBulk(csvOf(MAX_BULK_ROWS + 1)).fileErrors[0]).toMatch(/Too many rows/);
     expect(previewBulk("").fileErrors[0]).toMatch(/empty/);
+  });
+  it("says what is wrong with the file in codes too, so the page can say it in Bangla", () => {
+    expect(previewBulk("").fileProblems).toEqual([{ code: "empty" }]);
+    expect(previewBulk("title,details,size\n").fileProblems).toEqual([
+      { code: "missingColumns", columns: ["submissionInfo", "payableAmount", "requiredWorkers", "completionDate"] },
+      { code: "unknownColumns", columns: ["size"] },
+      { code: "noRows" },
+    ]);
+    expect(previewBulk(csvOf(MAX_BULK_ROWS + 1)).fileProblems).toEqual([{ code: "tooManyRows", rows: MAX_BULK_ROWS + 1 }]);
+    expect(previewBulk(csvOf(1)).fileProblems).toEqual([]);
+  });
+  it("reads numbers and dates typed in Bangla digits, and asks for a number where there is none", () => {
+    const p = previewBulk(csvOf(2, (i) => (i === 0 ? { payableAmount: "১২", requiredWorkers: "৩", completionDate: IN_A_MONTH.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]) } : { payableAmount: "ten", requiredWorkers: "" })));
+    expect(p.rows[0].task).toMatchObject({ payableAmount: 12, requiredWorkers: 3, completionDate: `${IN_A_MONTH}T17:59:59.999Z` });
+    expect(p.rows[1].errors.sort()).toEqual(["payableAmount: Enter the payout in coins", "requiredWorkers: Enter the number of workers"]);
   });
   it("lists the errors of each bad row with its line number", () => {
     const p = previewBulk(csvOf(3, (i) => (i === 1 ? { payableAmount: 0, completionDate: "2001-01-01", devices: "tv" } : {})));
@@ -212,7 +228,7 @@ describe("templates", () => {
     const body = await (await templatesGet()).json();
     expect(body.platform.map((t: { name: string }) => t.name)).toEqual(expect.arrayContaining(["App testing feedback", "Short survey", "Data labelling", "Website usability test"]));
     const { taskSchema } = await import("@/lib/validators/task");
-    for (const t of body.platform) expect(taskSchema.safeParse({ ...t.data, completionDate: "2099-01-01" }).success, t.name).toBe(true);
+    for (const t of body.platform) expect(taskSchema.safeParse({ ...t.data, completionDate: IN_A_MONTH }).success, t.name).toBe(true);
   });
 
   it("saves, lists and deletes a template, and one buyer cannot see or delete another's", async () => {
