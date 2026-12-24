@@ -13,12 +13,12 @@ import { newestPayment, reportPage, topupCount, typeSecret } from "./sandbox-pag
  * topup-bd.spec.ts covers the IPN with the fake.
  */
 test.skip(process.env.E2E_REAL_SSLCOMMERZ !== "1", "needs E2E_REAL_SSLCOMMERZ=1 and the SSLCommerz sandbox values (docs/e2e.md)");
-test.use({ trace: "off", screenshot: "off" });
+// No trace or screenshot: they would hold what is typed (see sandbox-page.ts). A field that is gone fails in a minute.
+test.use({ trace: "off", screenshot: "off", actionTimeout: 60_000 });
 test.setTimeout(240_000);
 
-let page: Page | undefined;
-// Playwright needs the empty object: the first argument is where fixtures go.
-test.afterEach(async ({}, testInfo) => reportPage(page, testInfo));
+let current: Page | undefined;
+test.afterEach(async ({}, testInfo) => reportPage(current, testInfo));
 
 /** Starts a top-up of 150 coins ($10, charged as 1,100 BDT) and waits for SSLCommerz's page. */
 async function startPayment(page: Page) {
@@ -44,7 +44,7 @@ async function submitCard(page: Page) {
 test("cancelling, or a payment the bank refuses, credits nothing on SSLCommerz's sandbox", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
-  page = b.page;
+  current = b.page;
 
   await startPayment(b.page);
   await b.page.getByRole("link", { name: "Cancel this transaction" }).click();
@@ -70,7 +70,7 @@ test("cancelling, or a payment the bank refuses, credits nothing on SSLCommerz's
 test("a buyer pays on SSLCommerz's sandbox page and the coins arrive exactly once", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
-  page = b.page;
+  current = b.page;
   const deviceCookie = async () => (await b.context.cookies()).find((c) => c.name === "th_device")?.value;
   const device = await deviceCookie();
   expect(device).toBeTruthy();
@@ -83,9 +83,11 @@ test("a buyer pays on SSLCommerz's sandbox page and the coins arrive exactly onc
   expect((await userDoc(buyer.email))?.coins).toBe(50);
 
   await submitCard(b.page);
-  const back = b.page.waitForRequest((r) => new URL(r.url()).pathname === "/api/sslcommerz/success", { timeout: 90_000 });
-  await b.page.getByRole("button", { name: "Success", exact: true }).click();
-  const returned = new URLSearchParams((await back).postData() ?? "");
+  const [back] = await Promise.all([
+    b.page.waitForRequest((r) => new URL(r.url()).pathname === "/api/sslcommerz/success", { timeout: 60_000 }),
+    b.page.getByRole("button", { name: "Success", exact: true }).click(),
+  ]);
+  const returned = new URLSearchParams(back.postData() ?? "");
 
   // SSLCommerz sent the browser back; the app asked its validation API and shows the result.
   await expect(b.page.getByText("Payment successful! Coins added.")).toBeVisible({ timeout: 60_000 });

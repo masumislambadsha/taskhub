@@ -140,6 +140,27 @@ describe("bKash callback", () => {
     expect(await coinsOf(user._id)).toBe(0);
   });
 
+  it("takes a refusal from execute as the last word: nobody was charged", async () => {
+    const user = await createUser(0);
+    const payment = await createPayment(user._id, { gateway: "bkash", bkashPaymentId: "BKP1" });
+    // What the real sandbox answers to the same amount from the same wallet twice in a row (24 December 2026). Query
+    // Payment then only says "System Error.", which must not turn the refusal into "still being confirmed".
+    exec(payment._id, { statusCode: "2029", statusMessage: "Duplicate for All Transactions", transactionStatus: undefined });
+    queryResponse = { statusCode: "9999", statusMessage: "System Error." };
+    expect((await call()).headers.get("location")).toBe("https://app.test/buyer/coins?cancelled=1");
+    expect(await coinsOf(user._id)).toBe(0);
+    expect((await PaymentEvent.findOne({ eventId: "BKP1" }).lean())?.outcome).toBe("not_paid");
+  });
+
+  it("does not take a system error from execute for a refusal", async () => {
+    const user = await createUser(0);
+    const payment = await createPayment(user._id, { gateway: "bkash", bkashPaymentId: "BKP1" });
+    exec(payment._id, { statusCode: "9999", statusMessage: "System Error.", transactionStatus: undefined });
+    completedInQuery(payment._id);
+    expect((await call()).headers.get("location")).toContain("success=1");
+    expect(await coinsOf(user._id)).toBe(150);
+  });
+
   it("says cancelled when bKash says the payment did not go through", async () => {
     const user = await createUser(0);
     const payment = await createPayment(user._id, { gateway: "bkash", bkashPaymentId: "BKP1" });

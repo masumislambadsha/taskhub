@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { register, signedIn, userDoc } from "./helpers";
 import { SANDBOX_PAGES } from "./payments-mode";
-import { newestPayment, reportPage, topupCount, typeSecret } from "./sandbox-page";
+import { newestPayment, paymentEvent, reportPage, topupCount, typeSecret } from "./sandbox-page";
 
 /**
  * A buyer pays on bKash's REAL sandbox page (test wallets, no money moves). Only runs with `E2E_REAL_BKASH=1` and the
@@ -10,12 +10,12 @@ import { newestPayment, reportPage, topupCount, typeSecret } from "./sandbox-pag
  * number, code and PIN steps, and what bKash really answers when the same payment is executed twice.
  */
 test.skip(process.env.E2E_REAL_BKASH !== "1", "needs E2E_REAL_BKASH=1 and the bKash sandbox values (docs/e2e.md)");
-test.use({ trace: "off", screenshot: "off" });
+// No trace or screenshot: they would hold what is typed (see sandbox-page.ts). A field that is gone fails in a minute.
+test.use({ trace: "off", screenshot: "off", actionTimeout: 60_000 });
 test.setTimeout(420_000);
 
-let page: Page | undefined;
-// Playwright needs the empty object: the first argument is where fixtures go.
-test.afterEach(async ({}, testInfo) => reportPage(page, testInfo));
+let current: Page | undefined;
+test.afterEach(async ({}, testInfo) => reportPage(current, testInfo));
 
 /** Starts a top-up of 10 coins ($1, charged as 110 BDT: the wallets are shared and hold little) and waits for bKash's page. */
 async function startPayment(page: Page) {
@@ -26,27 +26,25 @@ async function startPayment(page: Page) {
   await expect.poll(() => new URL(page.url()).origin, { message: "bKash's sandbox page", timeout: 60_000 }).toBe(SANDBOX_PAGES.bkash);
 }
 
-/** bKash's own sandbox page: account number, code, PIN. Resolves with the address bKash sends the browser back to, and why it failed, if it did. */
+/** bKash's own sandbox page: account number, code, PIN. Resolves with the address bKash sends the browser back to and, if it refused, why. */
 async function payWith(page: Page, wallet: string): Promise<{ callback: URL; reason: string }> {
   const confirm = page.getByRole("button", { name: "Confirm" });
-  const back = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/bkash/callback", { timeout: 180_000 });
-  const failed = page.getByText("Payment Failed").locator("xpath=..");
-  let reason = "";
-  void failed.innerText({ timeout: 180_000 }).then((t) => (reason = t.replace(/\s+/g, " ")), () => undefined);
-
   await typeSecret(page, page.locator("#WALLET").or(page.getByRole("textbox", { name: /^Your bKash Account Number/ })), wallet);
   await confirm.click();
   await typeSecret(page, page.locator("#OTP").or(page.getByRole("textbox", { name: /Verification Code/ })), process.env.BKASH_TEST_OTP!);
   await confirm.click();
   await typeSecret(page, page.locator("#PIN").or(page.getByRole("textbox", { name: /^Enter PIN/ })), process.env.BKASH_TEST_PIN!);
-  await confirm.click();
-  return { callback: new URL((await back).url()), reason };
+  // A refusal is shown for five seconds before bKash sends the browser back.
+  const refusal = page.getByText("Payment Failed").locator("xpath=..").innerText().catch(() => "no reason shown");
+  const [request] = await Promise.all([page.waitForRequest((r) => new URL(r.url()).pathname === "/api/bkash/callback", { timeout: 60_000 }), confirm.click()]);
+  const callback = new URL(request.url());
+  return { callback, reason: callback.searchParams.get("status") === "success" ? "" : (await refusal).replace(/\s+/g, " ").replace(/ Redirecting.*/, "") };
 }
 
 test("cancelling on bKash's sandbox page credits nothing", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
-  page = b.page;
+  current = b.page;
 
   await startPayment(b.page);
   await b.page.getByRole("button", { name: "Cancel" }).click();
@@ -63,10 +61,11 @@ test("cancelling on bKash's sandbox page credits nothing", async ({ browser, req
 test("a buyer pays on bKash's sandbox page and the coins arrive exactly once", async ({ browser, request }) => {
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
-  page = b.page;
+  current = b.page;
 
-  // The published sandbox wallets are shared by every bKash developer, so any of them can be locked or empty today. A
-  // payment that fails that way must credit nothing; then the next wallet is tried.
+  // The published sandbox wallets are shared by every bKash developer, so any of them can be locked or empty today, and
+  // bKash can still refuse the money after its page said yes (the same amount from the same wallet a few minutes ago). A
+  // payment that fails must credit nothing; then the next wallet is tried.
   const wallets = process.env.BKASH_TEST_WALLETS!.split(",").map((w) => w.trim());
   const refused: string[] = [];
   let callback: URL | undefined;
@@ -75,20 +74,28 @@ test("a buyer pays on bKash's sandbox page and the coins arrive exactly once", a
     // Nothing is credited before the payment, even if the browser asks.
     const early = await b.page.request.post("/api/v1/payments/confirm", { data: { paymentId: String((await newestPayment(buyer.email))!._id) } });
     expect((await early.json()).status).toBe("pending");
-    const result = await payWith(b.page, wallet);
-    if (result.callback.searchParams.get("status") === "success") {
-      callback = result.callback;
+
+    const attempt = await payWith(b.page, wallet);
+    const added = b.page.getByText("10 coins added to your account!");
+    const notPaid = b.page.getByText(/Payment cancelled\.|Payment is still being confirmed/);
+    await expect(added.or(notPaid)).toBeVisible({ timeout: 60_000 });
+    if (await added.isVisible()) {
+      callback = attempt.callback;
       break;
     }
-    refused.push(`wallet ${i + 1}: ${result.reason || "no reason shown"}`);
-    await expect(b.page.getByText("Payment cancelled.")).toBeVisible({ timeout: 60_000 });
+    if (attempt.callback.searchParams.get("status") === "success") {
+      // Only bKash's own answer may be the reason, not a check of ours that failed.
+      const event = await paymentEvent(attempt.callback.searchParams.get("paymentID")!);
+      expect(["not_paid", "unconfirmed"]).toContain(event?.outcome);
+      attempt.reason = `accepted on the page, then not executed (${event?.outcome})`;
+    }
+    refused.push(`wallet ${i + 1}: ${attempt.reason}`);
     expect((await userDoc(buyer.email))?.coins).toBe(50);
   }
-  if (refused.length) console.log(`bKash refused ${refused.length} of its sandbox wallets: ${refused.join("; ")}`);
-  if (!callback) throw new Error("No sandbox wallet in BKASH_TEST_WALLETS could pay (reasons above). That is the state of bKash's shared test wallets, not of this app: add another wallet.");
+  if (refused.length) console.log(`bKash took no money from ${refused.length} of its sandbox wallets: ${refused.join("; ")}`);
+  if (!callback) throw new Error("No sandbox wallet in BKASH_TEST_WALLETS could pay (reasons above). That is the state of bKash's shared test wallets, not of this app: wait a few minutes or add another wallet.");
 
-  // bKash sent the browser back; the app executed the payment with bKash and shows the result.
-  await expect(b.page.getByText("10 coins added to your account!")).toBeVisible({ timeout: 60_000 });
+  // bKash sent the browser back and the app executed the payment with bKash.
   const payment = await newestPayment(buyer.email);
   const paymentId = String(payment!._id);
   expect(payment).toMatchObject({ status: "success", gateway: "bkash", coinsPurchased: 10, creditedVia: "bkash" });

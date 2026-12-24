@@ -36,14 +36,33 @@ const isCompleted = (a: BkashAnswer) =>
   a.statusCode === "0000" && a.transactionStatus === "Completed";
 
 /**
+ * Execute errors after which the buyer may still have paid: an earlier execute
+ * went through (2062, 2068, 2117), bKash broke off in the middle (2003, 2020,
+ * 2024), or the payment is in another state than execute expects (2056).
+ */
+const MAY_BE_PAID = [2003, 2020, 2024, 2056, 2062, 2068, 2117];
+
+/**
+ * True when execute refused the payment, so nobody was charged: the balance is
+ * too low (2023), the same amount was paid a moment ago (2029), and so on. bKash
+ * publishes these codes as 2001 to 2119; its system errors have other numbers.
+ * https://developer.bka.sh/docs/payment-error-codes
+ */
+const isRefused = (a: BkashAnswer) => {
+  const code = Number(a.statusCode);
+  return code >= 2001 && code <= 2119 && !MAY_BE_PAID.includes(code);
+};
+
+/**
  * Has bKash execute the payment and credits it only if bKash says it is
  * Completed, names this paymentID, and the amount and currency match. The
  * `paymentID` comes from the callback URL and is not trusted.
  *
- * bKash executes a payment once. A second call is refused even though the buyer
- * has paid, so a payment we already credited is not asked about again, and when
- * execute does not answer Completed (its answer was lost, or an earlier delivery
- * of this callback used it up) bKash is asked for the payment's state instead.
+ * bKash executes a payment once. A second call gets an error even though the
+ * buyer has paid, so a payment we already credited is not asked about again, and
+ * when execute leaves it open whether the buyer paid (its answer was lost, or an
+ * earlier delivery of this callback used it up) bKash is asked for the payment's
+ * state instead.
  */
 export async function verifyAndCreditBkash(
   paymentID: string,
@@ -53,12 +72,14 @@ export async function verifyAndCreditBkash(
 
   let payment = await ours();
   let answer: BkashAnswer = {};
+  let refused = false;
   if (payment?.status !== "success") {
     answer = await ask(executeBkashPayment, paymentID);
-    if (!isCompleted(answer)) {
+    refused = isRefused(answer);
+    if (!isCompleted(answer) && !refused) {
       logger.warn(
         { bkashPaymentId: paymentID, statusCode: answer.statusCode },
-        "bKash execute not completed, asking for the payment's state",
+        "bKash execute left the payment open, asking for its state",
       );
       answer = await ask(queryBkashPayment, paymentID);
       // Another delivery of this callback may have credited it meanwhile.
@@ -86,10 +107,9 @@ export async function verifyAndCreditBkash(
   };
 
   if (!isCompleted(answer)) {
-    // "Initiated" is bKash's word for a payment that did not go through.
-    return refuse(
-      answer.transactionStatus === "Initiated" ? "not_paid" : "unconfirmed",
-    );
+    // "Initiated" is the state of a payment that did not go through.
+    const notPaid = refused || answer.transactionStatus === "Initiated";
+    return refuse(notPaid ? "not_paid" : "unconfirmed");
   }
   if (answer.paymentID !== paymentID || !answer.trxID) {
     return refuse("gateway_mismatch");

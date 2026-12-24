@@ -30,7 +30,7 @@ export async function reportPage(page: Page | undefined, testInfo: TestInfo): Pr
   if (!page || page.isClosed() || testInfo.status === testInfo.expectedStatus) return;
   const parts: string[] = [];
   for (const frame of page.frames()) {
-    const url = new URL(frame.url());
+    const url = new URL(frame.url() || "about:blank");
     const outline = await frame.locator("body").ariaSnapshot({ timeout: 5_000 }).catch(() => "(no outline)");
     const fields = await frame
       .evaluate(() =>
@@ -54,6 +54,11 @@ export async function reportPage(page: Page | undefined, testInfo: TestInfo): Pr
 /** The buyer's newest payment, without `meta` (the gateway's own answer), so a failed check cannot print it. */
 export async function newestPayment(email: string) {
   return (await db()).collection("payments").find({ userEmail: email }, { projection: { meta: 0 } }).sort({ createdAt: -1 }).next();
+}
+
+/** The app's record of a callback, by the gateway's own ID for it: whether the payment was credited and, if not, why. */
+export async function paymentEvent(eventId: string) {
+  return (await db()).collection("paymentevents").findOne({ eventId });
 }
 
 /** How many ledger transactions added coins for this payment: the ledger is the record the balance comes from. */
