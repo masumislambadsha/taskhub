@@ -115,7 +115,7 @@ export const defaultHandlers: OutboxHandlers = {
   },
   async email(payload, key) {
     const { sendRawEmail } = await import("@/lib/email");
-    const p = payload as { to: string; subject: string; html: string };
+    const p = payload as { to: string; subject: string; html: string; sender?: "support" };
     await sendRawEmail(p, key);
   },
   async webhook(payload) {

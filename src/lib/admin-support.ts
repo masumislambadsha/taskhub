@@ -76,6 +76,7 @@ export function supportReplyEmail(locale: Parameters<typeof emailTranslator>[0],
   const t = emailTranslator(locale);
   return {
     to,
+    sender: "support" as const,
     subject: t("supportReply.subject"),
     html: `
       <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:32px;color:#004030;">
