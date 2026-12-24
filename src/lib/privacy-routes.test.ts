@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import mongoose from "mongoose";
+import { resetTopWorkersCache } from "@/lib/gamification/top-workers";
+import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
 import Withdrawal from "@/models/Withdrawal";
@@ -65,12 +67,20 @@ const withdrawal = (w: { _id: unknown }, email: string, account: string) =>
 
 describe("GET /leaderboard", () => {
   it("returns no email, and nothing else private, to an anonymous caller", async () => {
-    await world();
+    const { worker, worker2, task } = await world();
+    for (const w of [worker, worker2]) {
+      await User.updateOne({ _id: w._id }, { coins: 777 });
+      const s = await createPendingSubmission(task, w._id);
+      await Submission.updateOne({ _id: s._id }, { status: "approved" });
+    }
+    resetTopWorkersCache();
     as(null);
     const res = await leaderboardGet();
     expect(res.status).toBe(200);
     const { data } = await res.json();
     expect(data.length).toBe(2);
+    // The balance is private: the list has what was earned from approved work.
+    expect(data.map((d: { coinsEarned: number }) => d.coinsEarned)).toEqual([task.payableAmount, task.payableAmount]);
     for (const row of data) {
       expect(Object.keys(row).sort()).toEqual(["_id", "approvalRate", "coinsEarned", "name", "rank"]);
     }

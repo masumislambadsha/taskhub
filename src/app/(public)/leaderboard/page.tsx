@@ -1,18 +1,16 @@
-import { connectDB } from "@/lib/db";
 import {
   MdAccountCircle,
   MdArrowForward,
   MdLeaderboard,
   MdTaskAlt,
 } from "react-icons/md";
-import User from "@/models/User";
-import Submission from "@/models/Submission";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatUsd } from "@/lib/format";
+import { topWorkers } from "@/lib/gamification/top-workers";
 import type { Locale } from "@/i18n/config";
 
 export default async function LeaderboardPage() {
@@ -22,29 +20,8 @@ export default async function LeaderboardPage() {
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
 
-  await connectDB();
-
-  const topWorkers = await Submission.aggregate([
-    { $match: { status: "approved" } },
-    {
-      $group: {
-        _id: "$workerId",
-        workerName: { $first: "$workerName" },
-        totalTasks: { $sum: 1 },
-        totalCoins: { $sum: "$payableAmount" },
-      },
-    },
-    { $sort: { totalCoins: -1 } },
-    { $limit: 20 },
-  ]);
-
-  const workerIds = topWorkers.map((w) => w._id?.toString());
-  const users = await User.find({ _id: { $in: workerIds } })
-    .select("_id photoUrl")
-    .lean();
-  const photoMap = Object.fromEntries(
-    users.map((u) => [String(u._id), u.photoUrl]),
-  );
+  const usd = (coins: number) => formatUsd(coinsToUsdWithdraw(coins), locale);
+  const top = await topWorkers(20);
 
   const rankStyles = [
     {
@@ -89,16 +66,16 @@ export default async function LeaderboardPage() {
       </section>
 
       
-      {topWorkers.length >= 3 && (
+      {top.length >= 3 && (
         <section id="top-ten" className="max-w-3xl mx-auto px-4 md:px-8 -mt-6 relative z-10 overflow-hidden">
           <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end">
             
             <div className="bg-white rounded-2xl border border-primary/5 shadow-md p-3 sm:p-6 text-center min-w-0">
               <div className="text-2xl sm:text-3xl mb-2 sm:mb-3">🥈</div>
               <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-2 sm:mb-3 overflow-hidden ring-4 ring-slate-200">
-                {photoMap[topWorkers[1]._id?.toString()] ? (
+                {top[1].photoUrl ? (
                   <Image
-                    src={photoMap[topWorkers[1]._id?.toString()]!}
+                    src={top[1].photoUrl}
                     alt=""
                     width={56}
                     height={56}
@@ -109,16 +86,16 @@ export default async function LeaderboardPage() {
                 )}
               </div>
               <p className="font-bold text-primary text-xs sm:text-sm truncate">
-                {topWorkers[1].workerName}
+                {top[1].name}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/70 mt-0.5">
-                {t("tasks", { n: n(topWorkers[1].totalTasks) })}
+                {t("tasks", { n: n(top[1].tasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
-                {t("coins", { n: n(topWorkers[1].totalCoins) })}
+                {t("coins", { n: n(top[1].coins) })}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/70">
-                {coinsToUsdWithdraw(topWorkers[1].totalCoins)}
+                {usd(top[1].coins)}
               </p>
             </div>
 
@@ -126,9 +103,9 @@ export default async function LeaderboardPage() {
             <div className="bg-primary rounded-2xl shadow-xl p-4 sm:p-7 text-center -mt-6 min-w-0">
               <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">🥇</div>
               <div className="w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-2 sm:mb-3 overflow-hidden ring-4 ring-secondary/40">
-                {photoMap[topWorkers[0]._id?.toString()] ? (
+                {top[0].photoUrl ? (
                   <Image
-                    src={photoMap[topWorkers[0]._id?.toString()]!}
+                    src={top[0].photoUrl}
                     alt=""
                     width={72}
                     height={72}
@@ -139,16 +116,16 @@ export default async function LeaderboardPage() {
                 )}
               </div>
               <p className="font-bold text-white text-sm truncate">
-                {topWorkers[0].workerName}
+                {top[0].name}
               </p>
               <p className="text-[10px] sm:text-[11px] text-white/70 mt-0.5">
-                {t("tasks", { n: n(topWorkers[0].totalTasks) })}
+                {t("tasks", { n: n(top[0].tasks) })}
               </p>
-              <p className="font-headline font-extrabold text-secondary mt-2 text-sm">
-                {t("coins", { n: n(topWorkers[0].totalCoins) })}
+              <p className="font-headline font-extrabold text-mint mt-2 text-sm">
+                {t("coins", { n: n(top[0].coins) })}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-white/30">
-                {coinsToUsdWithdraw(topWorkers[0].totalCoins)}
+              <p className="text-[10px] sm:text-[11px] text-white/70">
+                {usd(top[0].coins)}
               </p>
               <span className="inline-block mt-3 bg-secondary/20 text-mint text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
                 {t("topEarner")}
@@ -159,9 +136,9 @@ export default async function LeaderboardPage() {
             <div className="bg-white rounded-2xl border border-primary/5 shadow-md p-3 sm:p-6 text-center min-w-0">
               <div className="text-2xl sm:text-3xl mb-2 sm:mb-3">🥉</div>
               <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-2 sm:mb-3 overflow-hidden ring-4 ring-amber-100">
-                {photoMap[topWorkers[2]._id?.toString()] ? (
+                {top[2].photoUrl ? (
                   <Image
-                    src={photoMap[topWorkers[2]._id?.toString()]!}
+                    src={top[2].photoUrl}
                     alt=""
                     width={56}
                     height={56}
@@ -172,16 +149,16 @@ export default async function LeaderboardPage() {
                 )}
               </div>
               <p className="font-bold text-primary text-xs sm:text-sm truncate">
-                {topWorkers[2].workerName}
+                {top[2].name}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/70 mt-0.5">
-                {t("tasks", { n: n(topWorkers[2].totalTasks) })}
+                {t("tasks", { n: n(top[2].tasks) })}
               </p>
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
-                {t("coins", { n: n(topWorkers[2].totalCoins) })}
+                {t("coins", { n: n(top[2].coins) })}
               </p>
               <p className="text-[10px] sm:text-[11px] text-primary/70">
-                {coinsToUsdWithdraw(topWorkers[2].totalCoins)}
+                {usd(top[2].coins)}
               </p>
             </div>
           </div>
@@ -195,7 +172,7 @@ export default async function LeaderboardPage() {
             {t("full")}
           </h2>
           <span className="text-[11px] text-primary/70 font-medium">
-            {t("topCount", { n: n(topWorkers.length) })}
+            {t("topCount", { n: n(top.length) })}
           </span>
         </div>
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm overflow-hidden">
@@ -212,9 +189,9 @@ export default async function LeaderboardPage() {
             </span>
           </div>
           <div className="divide-y divide-primary/5">
-            {topWorkers.map((w, i) => (
+            {top.map((w, i) => (
               <div
-                key={String(w._id)}
+                key={w.id}
                 className={`flex items-center gap-4 px-6 py-4 hover:bg-slate-50 transition-colors ${i < 3 ? "bg-secondary/3" : ""}`}
               >
                 
@@ -232,9 +209,9 @@ export default async function LeaderboardPage() {
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0 ${i < 3 ? "ring-2 " + rankStyles[i].ring : "bg-secondary/10"}`}
                 >
-                  {photoMap[w._id?.toString()] ? (
+                  {w.photoUrl ? (
                     <Image
-                      src={photoMap[w._id?.toString()]!}
+                      src={w.photoUrl}
                       alt=""
                       width={40}
                       height={40}
@@ -248,26 +225,26 @@ export default async function LeaderboardPage() {
                 
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-primary text-sm truncate">
-                    {w.workerName}
+                    {w.name}
                   </p>
                   <p className="text-xs text-primary/70">
-                    {t("approved", { n: n(w.totalTasks) })}
+                    {t("approved", { n: n(w.tasks) })}
                   </p>
                 </div>
 
                 
                 <div className="text-right shrink-0">
                   <p className="font-headline font-extrabold text-secondary text-sm">
-                    {t("coins", { n: n(w.totalCoins) })}
+                    {t("coins", { n: n(w.coins) })}
                   </p>
                   <p className="text-xs text-primary/70">
-                    {coinsToUsdWithdraw(w.totalCoins)}
+                    {usd(w.coins)}
                   </p>
                 </div>
               </div>
             ))}
 
-            {topWorkers.length === 0 && (
+            {top.length === 0 && (
               <div className="px-6 py-16 text-center">
                 <MdLeaderboard className="text-5xl text-primary/20 block mb-3 mx-auto" />
                 <p className="text-primary/70 text-sm">

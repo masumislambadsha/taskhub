@@ -17,7 +17,7 @@ export const MESSAGE_SCOPES = {
   public: {
     folders: ["src/app/(public)/"],
     namespaces: [
-      "landing", "publicTasks", "publicTask", "leaderboard", "contact", "support", "faqPage", "howItWorks",
+      "landing", "footer", "publicTasks", "publicTask", "leaderboard", "contact", "support", "faqPage", "howItWorks",
       "about", "help", "blog",
     ],
   },

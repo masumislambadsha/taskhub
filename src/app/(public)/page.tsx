@@ -3,16 +3,13 @@ import {
   MdAnalytics,
   MdApi,
   MdArrowForward,
-  MdAssignment,
   MdAssignmentTurnedIn,
   MdBolt,
   MdContactSupport,
-  MdDashboard,
   MdExpandMore,
   MdFactCheck,
   MdInfo,
   MdPayments,
-  MdPerson,
   MdPostAdd,
   MdRateReview,
   MdSchedule,
@@ -26,34 +23,27 @@ import {
   MdVerifiedUser,
 } from "react-icons/md";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import MarqueeBrands from "@/components/ui/MarqueeBrands";
 import StatsSection from "@/components/ui/StatsSection";
 import CountUp from "@/components/ui/CountUp";
 import CoinPackageCards from "@/components/ui/CoinPackageCards";
-import { connectDB } from "@/lib/db";
-import User from "@/models/User";
+import { formatNumber } from "@/lib/format";
+import { topWorkers } from "@/lib/gamification/top-workers";
+import type { Locale } from "@/i18n/config";
 import HomeAnimations from "@/components/HomeAnimations";
 import { IconType } from "react-icons";
+import { DashboardPreview, EarningsPreview } from "./HomePreviews";
 
-async function getTopWorkers() {
+/** The best workers for the strip on this page. A row of one or two would look like a mistake, so it waits for three. */
+async function bestWorkers() {
   try {
-    await connectDB();
-    return User.find({ role: "worker", status: "active" })
-      .sort("-coins")
-      .limit(6)
-      .select("name photoUrl coins")
-      .lean();
+    const best = await topWorkers(6);
+    return best.length >= 3 ? best : [];
   } catch {
     return [];
   }
 }
-
-const FALLBACK_WORKERS = [
-  { name: "Alex Rodriguez", coins: 12450, approval: "99.2%" },
-  { name: "Sarah Chen", coins: 10820, approval: "98.7%" },
-  { name: "Priya Sharma", coins: 9450, approval: "100%" },
-];
 
 const WORKER_FEATURES: { icon: IconType; title: string; desc: string }[] = [
   {
@@ -166,31 +156,9 @@ const FAQ_ITEMS = [
 export default async function HomePage() {
   const t = await getTranslations("landing");
   const ts = await getTranslations("status");
-  const topWorkers = await getTopWorkers();
-
-  const workerList =
-    topWorkers.length > 0
-      ? topWorkers.map(
-          (w: {
-            _id: unknown;
-            name: string;
-            photoUrl?: string;
-            coins: number;
-          }) => ({
-            key: String(w._id),
-            name: w.name,
-            coins: w.coins,
-            photoUrl: w.photoUrl,
-            approval: null,
-          }),
-        )
-      : FALLBACK_WORKERS.map((w) => ({
-          key: w.name,
-          name: w.name,
-          coins: w.coins,
-          photoUrl: undefined,
-          approval: w.approval,
-        }));
+  const locale = (await getLocale()) as Locale;
+  const n = (v: number) => formatNumber(v, locale);
+  const workers = await bestWorkers();
 
   return (
     <>
@@ -240,85 +208,7 @@ export default async function HomePage() {
             className="relative w-full max-w-sm sm:max-w-md lg:max-w-full"
           >
             <div className="absolute -inset-4 bg-secondary/10 rounded-[2rem] blur-2xl" />
-            <div className="relative bg-white rounded-xl shadow-2xl overflow-hidden border border-primary/5 aspect-[4/3] flex">
-              <div className="w-16 sm:w-20 bg-primary h-full flex flex-col items-center py-6 gap-6">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white/20 flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">T</span>
-                </div>
-                <div className="space-y-4">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/40 flex items-center justify-center">
-                    <MdDashboard className="text-white text-sm" />
-                  </div>
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <MdSearch className="text-white/70 text-sm" />
-                  </div>
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center">
-                    <MdAssignment className="text-white/70 text-sm" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex-1 p-4 sm:p-6 bg-slate-50 flex flex-col gap-3 sm:gap-4">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p className="text-xs text-slate-500">Good morning,</p>
-                    <p className="text-sm font-semibold text-primary">
-                      Alex Johnson
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2 sm:px-4 py-1.5 rounded-full">
-                    <MdToll className="text-sm text-amber-500" />
-                    <span className="text-sm font-bold text-amber-700">
-                      1,240
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                  <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
-                    <p className="text-xs text-slate-500 mb-1">Tasks Done</p>
-                    <p className="text-lg sm:text-xl font-bold text-primary">
-                      38
-                    </p>
-                    <p className="text-xs text-green-700 mt-0.5">
-                      ↑ 4 this week
-                    </p>
-                  </div>
-                  <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
-                    <p className="text-xs text-slate-500 mb-1">Earned</p>
-                    <p className="text-lg sm:text-xl font-bold text-secondary">
-                      620{" "}
-                      <span className="text-xs font-normal text-slate-500">
-                        coins
-                      </span>
-                    </p>
-                    <p className="text-xs text-slate-500 mt-0.5">≈ $31.00</p>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border-l-4 border-secondary flex-1">
-                  <div className="flex items-start justify-between mb-2">
-                    <p className="text-xs font-semibold text-primary">
-                      Write a 5-star product review
-                    </p>
-                    <span className="text-xs bg-secondary/10 text-secondary px-2 py-0.5 rounded-full whitespace-nowrap ml-2">
-                      +20 coins
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mb-3">
-                    Take a screenshot of your review and submit proof.
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">
-                      2 of 50 slots left
-                    </span>
-                    <button className="text-xs bg-secondary text-white px-4 py-1 rounded-full">
-                      Start Task
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DashboardPreview />
           </div>
         </div>
       </section>
@@ -446,72 +336,8 @@ export default async function HomePage() {
           </div>
           <div data-gsap="feature-visual" className="lg:w-1/2 w-full min-w-0">
             <div className="bg-white p-5 md:p-10 rounded-2xl shadow-2xl border border-primary/5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8">
-                <MdPayments className="text-accent text-6xl opacity-10" />
-              </div>
               <div className="space-y-5 sm:space-y-6">
-                <div className="flex items-center gap-3 sm:gap-4">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-secondary/10 flex items-center justify-center shrink-0">
-                    <MdPerson className="text-secondary" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-bold text-primary text-sm">
-                      Maria S.
-                    </div>
-                    <div className="text-xs text-primary/70">
-                      Top Contributor · Level 4
-                    </div>
-                  </div>
-                  <span className="ml-auto text-xs font-bold px-2 py-1 bg-green-50 text-green-600 rounded-full shrink-0">
-                    Active
-                  </span>
-                </div>
-                <div className="space-y-3">
-                  {[
-                    {
-                      task: "Image labeling batch #48",
-                      reward: "$1.20",
-                      status: "Approved",
-                    },
-                    {
-                      task: "Sentiment analysis · 20 items",
-                      reward: "$2.50",
-                      status: "Approved",
-                    },
-                    {
-                      task: "Audio transcription clip",
-                      reward: "$0.80",
-                      status: "Pending",
-                    },
-                  ].map((t) => (
-                    <div
-                      key={t.task}
-                      className="flex items-center justify-between text-sm gap-2"
-                    >
-                      <span className="text-primary/70 truncate min-w-0">
-                        {t.task}
-                      </span>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-bold text-primary">
-                          {t.reward}
-                        </span>
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${t.status === "Approved" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-700"}`}
-                        >
-                          {t.status}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-4 border-t border-slate-100 flex justify-between items-center gap-2">
-                  <span className="text-sm font-bold text-primary">
-                    {t("earnWeek")}
-                  </span>
-                  <span className="text-xl sm:text-2xl font-bold text-secondary shrink-0">
-                    $<CountUp value={342.5} decimals={2} />
-                  </span>
-                </div>
+                <EarningsPreview />
                 <Link
                   href="/register?role=worker"
                   className="block w-full py-3.5 sm:py-4 bg-secondary text-white font-bold rounded-lg shadow-lg shadow-secondary/20 text-center hover:scale-95 transition-transform"
@@ -565,7 +391,7 @@ export default async function HomePage() {
                     <span>{t("realtime")}</span>
                     <span className="flex items-center gap-1 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      Live
+                      {t("demo.live")}
                     </span>
                   </div>
                   <div className="h-36 sm:h-48 bg-white/5 rounded-xl border border-white/10 p-4 sm:p-6 flex items-end gap-2">
@@ -615,13 +441,13 @@ export default async function HomePage() {
               <p className="flex items-start gap-3">
                 <MdToll className="text-secondary mt-0.5" />
                 <span>
-                  <strong className="text-primary">Buyers</strong> {t("buyersRule")}
+                  {t.rich("buyersRule", { b: (c) => <strong className="text-primary">{c}</strong> })}
                 </span>
               </p>
               <p className="flex items-start gap-3">
                 <MdPayments className="text-secondary mt-0.5" />
                 <span>
-                  <strong className="text-primary">Workers</strong> {t("workersRule")}
+                  {t.rich("workersRule", { b: (c) => <strong className="text-primary">{c}</strong> })}
                 </span>
               </p>
               <p className="flex items-start gap-3">
@@ -637,75 +463,84 @@ export default async function HomePage() {
       </section>
 
 
-      <section className="max-w-7xl mx-auto px-4 md:px-8 py-15 md:py-20 border-t border-primary/5">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16">
-          <div>
-            <h2 className="font-headline text-4xl font-bold text-primary mb-3">
-              {t("elite")}
-            </h2>
-            <p className="text-primary/70 font-light">
-              {t("eliteSub")}
-            </p>
-          </div>
-          <Link
-            href="/leaderboard"
-            className="text-secondary font-bold flex items-center gap-2 hover:underline shrink-0"
-          >
-            {t("viewLeaderboard")}
-            <MdTrendingFlat />
-          </Link>
-        </div>
-        <ScrollArea label={t("elite")} className="flex gap-6 pb-8 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {workerList.map((w) => (
-            <div
-              key={w.key}
-              data-gsap="worker-card"
-              className="min-w-[300px] bg-white p-8 rounded-xl shadow-xl shadow-primary/5 snap-start border border-primary/5"
+      {workers.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 md:px-8 py-15 md:py-20 border-t border-primary/5">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16">
+            <div>
+              <h2 className="font-headline text-4xl font-bold text-primary mb-3">
+                {t("elite")}
+              </h2>
+              <p className="text-primary/70 font-light">
+                {t("eliteSub")}
+              </p>
+            </div>
+            <Link
+              href="/leaderboard"
+              className="text-secondary font-bold flex items-center gap-2 hover:underline shrink-0"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="relative">
-                  <div className="w-16 h-16 rounded-full bg-slate-200 overflow-hidden">
-                    {w.photoUrl ? (
-                      <img
-                        src={w.photoUrl}
-                        alt={w.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-secondary text-white font-bold text-xl">
-                        {w.name[0]}
+              {t("viewLeaderboard")}
+              <MdTrendingFlat />
+            </Link>
+          </div>
+          <ScrollArea label={t("elite")} className="flex gap-6 pb-8 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {workers.map((w) => (
+              <div
+                key={w.id}
+                data-gsap="worker-card"
+                className="min-w-[300px] bg-white p-8 rounded-xl shadow-xl shadow-primary/5 snap-start border border-primary/5"
+              >
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="relative">
+                    <div className="w-16 h-16 rounded-full bg-slate-200 overflow-hidden">
+                      {w.photoUrl ? (
+                        <img
+                          src={w.photoUrl}
+                          alt={w.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-secondary text-white font-bold text-xl">
+                          {w.name[0]}
+                        </div>
+                      )}
+                    </div>
+                    {w.verified && (
+                      <div
+                        role="img"
+                        aria-label={t("verifiedWorker")}
+                        title={t("verifiedWorker")}
+                        className="absolute -bottom-1 -right-1 w-6 h-6 bg-secondary rounded-full border-2 border-white flex items-center justify-center"
+                      >
+                        <MdVerified className="text-white text-sm" />
                       </div>
                     )}
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-secondary rounded-full border-2 border-white flex items-center justify-center">
-                    <MdVerified className="text-white text-sm" />
-                  </div>
+                  <h3 className="font-bold text-lg text-primary">{w.name}</h3>
                 </div>
-                <h3 className="font-bold text-lg text-primary">{w.name}</h3>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-background p-3 rounded-lg">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
-                    {t("coinsEarned")}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-background p-3 rounded-lg">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
+                      {t("coinsEarned")}
+                    </div>
+                    <div className="font-bold text-primary flex items-center gap-1">
+                      <MdToll className="text-sm text-amber-500" />
+                      {n(w.coins)}
+                    </div>
                   </div>
-                  <div className="font-bold text-primary flex items-center gap-1">
-                    <MdToll className="text-sm text-amber-500" />
-                    {w.coins.toLocaleString()}
-                  </div>
-                </div>
-                <div className="bg-background p-3 rounded-lg">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
-                    {ts("approved")}
-                  </div>
-                  <div className="font-bold text-secondary">
-                    {w.approval ?? ts("active")}
+                  <div className="bg-background p-3 rounded-lg">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
+                      {ts("approved")}
+                    </div>
+                    <div className="font-bold text-secondary">
+                      {n(w.approvalRate)}%
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </ScrollArea>
-      </section>
+            ))}
+          </ScrollArea>
+        </section>
+      )}
 
 
       <section className="max-w-7xl mx-auto px-4 md:px-8 py-15 md:py-32 overflow-hidden border-t border-primary/5">
@@ -716,9 +551,9 @@ export default async function HomePage() {
             </div>
             <div className="relative z-10 space-y-8">
               <h2 className="font-headline text-4xl font-bold text-primary">
-                Community Voice
+                {t("voices")}
               </h2>
-              <p className="text-3xl font-light text-primary/80 italic leading-snug">
+              <p lang="en" className="text-3xl font-light text-primary/80 italic leading-snug">
                 &ldquo;TaskHub transformed our data annotation process. We
                 scaled from 100 to 10,000 labels a day without sacrificing
                 quality. The worker pool is exceptionally professional.&rdquo;
@@ -727,7 +562,7 @@ export default async function HomePage() {
                 <div className="w-14 h-14 rounded-full bg-slate-200 flex items-center justify-center font-bold text-primary text-lg">
                   M
                 </div>
-                <div>
+                <div lang="en">
                   <div className="font-bold text-primary">Marcus Thorne</div>
                   <div className="text-xs font-bold uppercase tracking-widest text-secondary">
                     Head of AI at Datastream
@@ -738,6 +573,7 @@ export default async function HomePage() {
           </div>
           <div className="grid gap-8">
             <div
+              lang="en"
               data-gsap="testimonial-card"
               className="bg-white group hover:bg-primary rounded-2xl shadow-lg p-5 md:p-10 border border-primary/5 transition-all duration-400"
             >
@@ -759,6 +595,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div
+              lang="en"
               data-gsap="testimonial-card"
               className="bg-white group hover:bg-primary group rounded-2xl shadow-xl p-10 text-primary transition-all duration-400"
             >
@@ -787,7 +624,7 @@ export default async function HomePage() {
           >
             {t("impactTitle")}
           </h2>
-          <p className="text-xl text-primary/70 font-light leading-relaxed">
+          <p lang="en" className="text-xl text-primary/70 font-light leading-relaxed">
             TaskHub isn&apos;t just a platform; it&apos;s a movement providing
             fair-wage opportunities to individuals in 140+ countries. By
             choosing TaskHub, you&apos;re supporting a more equitable digital
