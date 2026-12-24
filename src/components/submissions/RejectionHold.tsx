@@ -19,6 +19,8 @@ const small =
  * For a rejected submission whose reward is still held: when the rejection
  * becomes final, a button to accept it now so the slot reopens at once, and a
  * button to appeal. While an appeal is open it shows that and a way to withdraw.
+ * When an admin checks the rejection without an appeal, the worker can add
+ * their side to that check or accept.
  */
 export default function RejectionHold({ submission }: { submission: ISubmission }) {
   const t = useTranslations("rejection");
@@ -28,6 +30,7 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   const { readOnly, readOnlyTitle } = useReadOnly();
   const idem = useIdempotencyKeys();
   const hold = submission.rejectionHold;
+  const checked = Boolean(hold?.autoReview);
   const refresh = () => qc.invalidateQueries({ queryKey: ["worker-submissions"] });
 
   const accept = useMutation({
@@ -44,7 +47,7 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
       axios.post("/api/v1/disputes", { submissionId: submission._id, ...v }, idem.config(submission._id)),
     onSuccess: () => {
       idem.done(submission._id);
-      toast.success(t("appealSent"));
+      toast.success(t(checked ? "sideSent" : "appealSent"));
       refresh();
     },
     onError: (err) => toast.error(errorText(err)),
@@ -54,7 +57,7 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
     mutationFn: () =>
       axios.post(`/api/v1/disputes/${hold?.disputeId}/withdraw`),
     onSuccess: () => {
-      toast.success(t("withdrawn"));
+      toast.success(t(checked ? "accepted" : "withdrawn"));
       refresh();
     },
     onError: (err) => toast.error(errorText(err)),
@@ -62,13 +65,13 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
 
   async function startAppeal() {
     const { value, isConfirmed } = await Swal.fire({
-      title: t("appealTitle"),
+      title: t(checked ? "addSide" : "appealTitle"),
       html:
         '<textarea id="appeal-statement" class="swal2-textarea" placeholder="' + t("statementPlaceholder") + '"></textarea>' +
         '<input id="appeal-evidence" class="swal2-input" placeholder="' + t("evidencePlaceholder") + '">',
       focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: t("sendAppeal"),
+      confirmButtonText: t(checked ? "sendSide" : "sendAppeal"),
       cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
       preConfirm: () => {
@@ -86,7 +89,7 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
 
   if (submission.status !== "rejected" || !hold || hold.settledAt) return null;
 
-  if (hold.disputeId) {
+  if (hold.disputeId && !checked) {
     return (
       <div className="mt-1 space-y-1">
         <p className="text-[11px] text-amber-700">{t("underReview")}</p>
@@ -103,21 +106,20 @@ export default function RejectionHold({ submission }: { submission: ISubmission 
   }
   return (
     <div className="mt-1 space-y-1">
-      <p className="text-[11px] text-primary/70">
-        {t("finalOn", { when: formatDateTime(hold.windowEndsAt, locale) })}
-      </p>
+      {checked && <p className="text-[11px] text-amber-700">{t("adminChecks")}</p>}
+      <p className="text-[11px] text-primary/70">{t(checked ? "sideUntil" : "finalOn", { when: formatDateTime(hold.windowEndsAt, locale) })}</p>
       <div className="flex gap-1 flex-wrap">
         <button
           onClick={startAppeal}
           disabled={readOnly || appeal.isPending}
-          title={readOnly ? readOnlyTitle : t("appealHint")}
+          title={readOnly ? readOnlyTitle : t(checked ? "addSideHint" : "appealHint")}
           className={small}
         >
-          {t("appeal")}
+          {t(checked ? "addSide" : "appeal")}
         </button>
         <button
-          onClick={() => accept.mutate()}
-          disabled={readOnly || accept.isPending}
+          onClick={() => (checked ? withdraw : accept).mutate()}
+          disabled={readOnly || accept.isPending || withdraw.isPending}
           title={readOnly ? readOnlyTitle : t("acceptHint")}
           className={small}
         >

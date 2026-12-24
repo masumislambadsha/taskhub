@@ -6,8 +6,11 @@ import { InsufficientCoinsError, UnknownAccountError } from "../errors";
 import { ensureEscrowOpen } from "../escrow";
 import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
+import { asSentence } from "@/lib/as-sentence";
 import { autoApproveAtFrom } from "@/lib/auto-approve";
+import { isHarshReviewer } from "@/lib/dispute-context";
 import { disputeWindowMs } from "@/lib/dispute-window";
+import Dispute from "@/models/Dispute";
 import User from "@/models/User";
 import TaskView from "@/models/TaskView";
 import { getEconomySettings } from "@/lib/app-settings";
@@ -282,6 +285,10 @@ export type RejectSubmissionResult =
  * is paid from the held coins. The slot reopens only when the hold settles,
  * up to `DISPUTE_WINDOW_MS` (3 days) later.
  *
+ * When many earlier rejections of this buyer were overturned, an admin checks
+ * the new one without an appeal: it opens a dispute at once, so only the admin's
+ * decision or the worker accepting it ends the hold.
+ *
  * With `DISPUTE_WINDOW_MS=0` the hold is settled straight away.
  */
 export async function rejectSubmission(args: {
@@ -302,11 +309,12 @@ export async function rejectSubmission(args: {
     // Pre-ledger task: open its escrow from the state before this rejection.
     await ensureEscrowOpen(pending.taskId, session);
 
+    const checkId = windowMs > 0 && (await isHarshReviewer(buyerId, session)) ? new mongoose.Types.ObjectId() : null;
     const $set: Record<string, unknown> = {
       status: "rejected",
       decidedAt: new Date(),
       decidedBy: buyerId,
-      rejectionHold: { windowEndsAt: new Date(Date.now() + windowMs) },
+      rejectionHold: { windowEndsAt: new Date(Date.now() + windowMs), ...(checkId && { disputeId: checkId, autoReview: true }) },
     };
     if (reason) $set.rejectionReason = reason;
     const submission = await Submission.findOneAndUpdate(
@@ -315,19 +323,44 @@ export async function rejectSubmission(args: {
       { session, returnDocument: "after" },
     );
     if (!submission) return { ok: false, reason: "not_found" };
+    const params = { task: submission.taskTitle, reason: asSentence(reason ?? "") };
+    const rejected = `Your submission for "${params.task}" was rejected.${reason ? ` Reason: ${params.reason}` : ""}`;
     await queueNotification(
       {
         toUserId: String(submission.workerId),
         toEmail: submission.workerEmail,
-        message: `Your submission for "${submission.taskTitle}" was rejected.${reason ? ` Reason: ${reason}` : ""} You can accept the rejection now, appeal it, or it becomes final after the review window.`,
-        key: reason ? "rejectedWithReason" : "rejected",
-        params: { task: submission.taskTitle, reason: reason ?? "" },
-        actionRoute: "/worker/messages",
+        ...(checkId
+          ? { key: reason ? "rejectedCheckedWithReason" : "rejectedChecked", message: `${rejected} An admin will check this rejection. You can add your side, or accept it.` }
+          : { key: reason ? "rejectedWithReason" : "rejected", message: `${rejected} You can accept the rejection now, appeal it, or it becomes final after the review window.` }),
+        params,
+        actionRoute: "/worker/submissions",
         type: "warning",
       },
       `submission-rejected:${submissionId}`,
       session,
     );
+    if (checkId) {
+      await Dispute.create(
+        [{ _id: checkId, submissionId: submission._id, taskId: submission.taskId, workerId: submission.workerId, buyerId: submission.taskBuyerId, openedBy: "system" }],
+        { session },
+      );
+      const buyer = await User.findById(buyerId).select("email").session(session).lean();
+      if (buyer?.email) {
+        await queueNotification(
+          {
+            toUserId: buyerId,
+            toEmail: buyer.email,
+            message: `An admin will check your rejection for "${params.task}", because many of your earlier rejections were overturned. You have 48 hours to add your side.`,
+            key: "rejectionChecked",
+            params: { task: params.task },
+            actionRoute: "/buyer/disputes",
+            type: "warning",
+          },
+          `rejection-checked:${submissionId}`,
+          session,
+        );
+      }
+    }
     return { ok: true, submission };
   });
   if (!result.ok || windowMs > 0) return result;

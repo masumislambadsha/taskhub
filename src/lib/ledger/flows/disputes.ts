@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Dispute, { ACTIVE_DISPUTE_STATUSES, type IDisputeDoc } from "@/models/Dispute";
+import Dispute, { ACTIVE_DISPUTE_STATUSES, OPENED_BY_WORKER, type IDisputeDoc } from "@/models/Dispute";
 import Submission from "@/models/Submission";
 import { escrowAccount, userAccount } from "../accounts";
 import { UnknownAccountError } from "../errors";
@@ -7,6 +7,7 @@ import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
 import { settleRejectionInSession } from "./submissions";
 import { recordAudit, type AuditContext } from "@/lib/audit";
+import { workerCanAnswerUntil } from "@/lib/dispute-context";
 import { queueNotification } from "@/lib/outbox";
 import User from "@/models/User";
 
@@ -46,6 +47,9 @@ const isHttpUrl = (u: unknown) => {
  * stops being settled by the window or by "accept"; only the admin's decision
  * or the worker withdrawing the appeal ends it. At most 3 appeals per worker
  * are active at once, and each submission can be appealed once.
+ *
+ * When an admin already checks the rejection without an appeal, the worker's
+ * side goes into that check, once and until it is decided.
  */
 export async function openDispute(args: {
   submissionId: string;
@@ -70,12 +74,24 @@ export async function openDispute(args: {
       "rejectionHold.settledAt": { $exists: false },
     }).session(session);
     if (!sub) return { ok: false, reason: "not_found" };
+    if (sub.rejectionHold?.autoReview) {
+      const dispute = await Dispute.findOneAndUpdate(
+        { _id: sub.rejectionHold.disputeId, openedBy: "system", workerStatement: "", status: { $in: ACTIVE_DISPUTE_STATUSES } },
+        { $set: { workerStatement: statement, workerEvidence: evidence, workerStatementAt: now } },
+        { session, returnDocument: "after" },
+      );
+      if (!dispute) return { ok: false, reason: "already_disputed" };
+      await Submission.updateOne({ _id: sub._id }, { $unset: { "rejectionHold.autoReview": "" } }, { session });
+      await tellBuyer(dispute, session);
+      return { ok: true, dispute };
+    }
     if (sub.rejectionHold?.disputeId) return { ok: false, reason: "already_disputed" };
     if (sub.rejectionHold!.windowEndsAt.getTime() <= now.getTime()) return { ok: false, reason: "window_closed" };
 
     const active = await Dispute.countDocuments({
       workerId: args.workerId,
       status: { $in: ACTIVE_DISPUTE_STATUSES },
+      ...OPENED_BY_WORKER,
     }).session(session);
     if (active >= MAX_ACTIVE_DISPUTES_PER_WORKER) return { ok: false, reason: "too_many_open" };
 
@@ -100,21 +116,7 @@ export async function openDispute(args: {
       { session },
     );
     if (flipped.modifiedCount !== 1) return { ok: false, reason: "already_disputed" };
-    const buyer = await User.findById(sub.taskBuyerId).select("email").session(session).lean();
-    if (buyer?.email) {
-      await queueNotification(
-        {
-          toUserId: String(sub.taskBuyerId),
-          toEmail: buyer.email,
-          message: "A worker appealed one of your rejections. You have 48 hours to add your side.",
-          key: "appealed",
-          actionRoute: "/buyer/disputes",
-          type: "warning",
-        },
-        `dispute-opened:${dispute._id}`,
-        session,
-      );
-    }
+    await tellBuyer(dispute, session);
     return { ok: true, dispute };
   }).catch((err) => {
     // The unique index on submissionId: another appeal won the race.
@@ -123,11 +125,29 @@ export async function openDispute(args: {
   });
 }
 
+/** The worker wrote their side, so the buyer has 48 hours for theirs. */
+async function tellBuyer(dispute: IDisputeDoc, session: mongoose.mongo.ClientSession): Promise<void> {
+  const buyer = await User.findById(dispute.buyerId).select("email").session(session).lean();
+  if (!buyer?.email) return;
+  await queueNotification(
+    {
+      toUserId: String(dispute.buyerId),
+      toEmail: buyer.email,
+      message: "A worker appealed one of your rejections. You have 48 hours to add your side.",
+      key: "appealed",
+      actionRoute: "/buyer/disputes",
+      type: "warning",
+    },
+    `dispute-opened:${dispute._id}`,
+    session,
+  );
+}
+
 export type BuyerStatementResult =
   | { ok: true; dispute: IDisputeDoc }
   | { ok: false; reason: "not_found" | "too_late" | "already_answered" | "statement_too_short" };
 
-/** The buyer's one reply, within 48 hours of the appeal and before it is decided. */
+/** The buyer's one reply, within 48 hours of the worker's (or of the start, while the worker has not written), and before it is decided. */
 export async function addBuyerStatement(args: {
   disputeId: string;
   buyerId: string;
@@ -146,7 +166,7 @@ export async function addBuyerStatement(args: {
   }).lean();
   if (!d) return { ok: false, reason: "not_found" };
   if (d.buyerStatement) return { ok: false, reason: "already_answered" };
-  if (now.getTime() - d.createdAt.getTime() > BUYER_REPLY_WINDOW_MS) return { ok: false, reason: "too_late" };
+  if (now.getTime() - (d.workerStatementAt ?? d.createdAt).getTime() > BUYER_REPLY_WINDOW_MS) return { ok: false, reason: "too_late" };
 
   const updated = await Dispute.findOneAndUpdate(
     { _id: d._id, status: { $in: ACTIVE_DISPUTE_STATUSES }, buyerStatement: { $exists: false } },
@@ -160,7 +180,7 @@ export type WithdrawDisputeResult =
   | { ok: true; dispute: IDisputeDoc }
   | { ok: false; reason: "not_found" | "buyer_missing" };
 
-/** The worker drops the appeal; the rejection then settles as if they had accepted it. */
+/** The worker drops the appeal, or accepts a rejection that an admin checks: it settles as accepted. */
 export async function withdrawDispute(args: {
   disputeId: string;
   workerId: string;
@@ -177,7 +197,7 @@ export async function withdrawDispute(args: {
       // The hold no longer has an open appeal, so the normal settlement can run.
       await Submission.updateOne(
         { _id: dispute.submissionId },
-        { $unset: { "rejectionHold.disputeId": "" } },
+        { $unset: { "rejectionHold.disputeId": "", "rejectionHold.autoReview": "" } },
         { session },
       );
       const settled = await settleRejectionInSession(session, {
@@ -205,7 +225,7 @@ export async function claimDispute(args: { disputeId: string; adminId: string })
 
 export type DecideDisputeResult =
   | { ok: true; dispute: IDisputeDoc; winner: "worker" | "buyer"; outcome?: "reopened" | "refunded" | "shrunk" }
-  | { ok: false; reason: "not_found" | "note_too_short" | "buyer_missing" | "worker_missing" };
+  | { ok: false; reason: "not_found" | "note_too_short" | "worker_can_answer" | "buyer_missing" | "worker_missing" };
 
 /**
  * An admin decides an appeal, once. The decision, the payout or settlement and
@@ -216,6 +236,8 @@ export type DecideDisputeResult =
  * - Buyer wins: the hold settles like any other rejection: the slot reopens,
  *   or the buyer is refunded if no slot can reopen.
  * The flip of the dispute's status is conditional, so deciding twice is refused.
+ * A check that started without an appeal cannot be decided against a worker who
+ * still has time to add their side.
  */
 export async function decideDispute(args: {
   disputeId: string;
@@ -223,13 +245,20 @@ export async function decideDispute(args: {
   note: string;
   adminId: string;
   audit: AuditContext;
+  now?: Date;
 }): Promise<DecideDisputeResult> {
+  const now = args.now ?? new Date();
   const note = (args.note ?? "").trim();
   if (note.length < MIN_ADMIN_NOTE_LENGTH) return { ok: false, reason: "note_too_short" };
   if (!mongoose.isValidObjectId(args.disputeId)) return { ok: false, reason: "not_found" };
 
   try {
     return await inLedgerTransaction(async (session): Promise<DecideDisputeResult> => {
+      if (args.winner === "buyer") {
+        const waiting = await Dispute.findOne({ _id: args.disputeId, openedBy: "system" }).session(session).lean();
+        const sub = waiting && (await Submission.findById(waiting.submissionId).select("rejectionHold").session(session).lean());
+        if (waiting && workerCanAnswerUntil(waiting, sub, now)) return { ok: false, reason: "worker_can_answer" };
+      }
       const dispute = await Dispute.findOneAndUpdate(
         { _id: args.disputeId, status: { $in: ACTIVE_DISPUTE_STATUSES } },
         {
@@ -237,7 +266,7 @@ export async function decideDispute(args: {
             status: args.winner === "worker" ? "resolved_worker" : "resolved_buyer",
             adminId: args.adminId,
             adminNote: note,
-            resolvedAt: new Date(),
+            resolvedAt: now,
           },
         },
         { session, returnDocument: "after" },

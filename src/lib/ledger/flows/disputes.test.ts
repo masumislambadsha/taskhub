@@ -31,7 +31,9 @@ import {
 import { notifyOverdueDisputes } from "@/lib/dispute-sla";
 import { drainOutbox } from "@/lib/outbox";
 import Outbox from "@/models/Outbox";
-import { buyerHistory, workerHistory } from "@/lib/dispute-context";
+import { buyerHistory, disputeContext, isHarshReviewer, workerHistory } from "@/lib/dispute-context";
+import { badgeContext } from "@/lib/gamification/badges";
+import { gatherTrustInput } from "@/lib/trust-data";
 import { reconcile } from "@/lib/ledger/reconcile";
 import { escrowAccount } from "@/lib/ledger";
 
@@ -180,6 +182,146 @@ describe("withdrawing", () => {
     expect((await Task.findById(ctx.task._id))?.filledWorkers).toBe(0);
     expect((await withdrawDispute({ disputeId: String(res.dispute._id), workerId: String(worker._id) })).ok).toBe(false);
     expect((await reconcile()).ok).toBe(true);
+  });
+});
+
+describe("a buyer whose rejections are often overturned", () => {
+  /** What decided appeals of other workers leave behind. */
+  const past = (buyerId: unknown, overturned: number, upheld: number) =>
+    Dispute.insertMany(
+      Array.from({ length: overturned + upheld }, (_, i) => ({
+        submissionId: new mongoose.Types.ObjectId(),
+        taskId: new mongoose.Types.ObjectId(),
+        workerId: new mongoose.Types.ObjectId(),
+        buyerId,
+        workerStatement: STATEMENT,
+        status: i < overturned ? "resolved_worker" : "resolved_buyer",
+        resolvedAt: new Date(),
+      })),
+    );
+  /** A new rejection of such a buyer, and the check that it started. */
+  async function checked() {
+    const ctx = await setup(5);
+    await past(ctx.buyer._id, 2, 1);
+    const { worker, sub } = await rejected(ctx);
+    const check = await Dispute.findOne({ submissionId: sub._id });
+    if (!check) throw new Error("no check");
+    return { ...ctx, worker, sub, check };
+  }
+  const noticesOf = async (user: { _id: mongoose.Types.ObjectId }) => {
+    await drainOutbox();
+    return (await Notification.find({ toUserId: user._id }).sort("createdAt").lean()).map((n) => [n.message, n.actionRoute]);
+  };
+
+  it("an admin checks the next rejection without an appeal, and both people are told", async () => {
+    const { buyer, worker, task, sub, check } = await checked();
+    expect(check).toMatchObject({ openedBy: "system", status: "open", workerStatement: "", workerEvidence: [] });
+    expect([check.taskId, check.workerId, check.buyerId].map(String)).toEqual([task._id, worker._id, buyer._id].map(String));
+    const hold = (await Submission.findById(sub._id))?.rejectionHold;
+    expect(hold).toMatchObject({ disputeId: check._id, autoReview: true });
+
+    // Only the admin or the worker ends it: not the end of the three days, and not the buyer.
+    await Submission.updateOne({ _id: sub._id }, { $set: { "rejectionHold.windowEndsAt": new Date(Date.now() - 1000) } });
+    expect((await sweepDueHolds()).settled).toEqual([]);
+    expect((await settleRejection({ submissionId: String(sub._id), via: "window" })).ok).toBe(false);
+
+    expect(await noticesOf(worker)).toEqual([
+      ['Your submission for "A task title" was rejected. Reason: Not right. An admin will check this rejection. You can add your side, or accept it.', "/worker/submissions"],
+    ]);
+    expect(await noticesOf(buyer)).toEqual([
+      ['An admin will check your rejection for "A task title", because many of your earlier rejections were overturned. You have 48 hours to add your side.', "/buyer/disputes"],
+    ]);
+
+    const res = await decideDispute({ disputeId: String(check._id), winner: "worker", note: NOTE, adminId: "a", audit });
+    expect(res.ok).toBe(true);
+    expect(await coinsOf(worker._id)).toBe(10);
+    expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("leaves the rejections of all other buyers alone", async () => {
+    for (const [overturned, upheld] of [[0, 0], [2, 0], [2, 3], [0, 4]]) {
+      const ctx = await setup();
+      await past(ctx.buyer._id, overturned, upheld);
+      const { sub } = await rejected(ctx);
+      expect(await Dispute.exists({ submissionId: sub._id }), `${overturned} overturned, ${upheld} upheld`).toBeNull();
+      expect(await isHarshReviewer(String(ctx.buyer._id))).toBe((await buyerHistory(String(ctx.buyer._id))).harshReviewer);
+    }
+    // Without a time to appeal a rejection is final at once, also for this buyer.
+    process.env.DISPUTE_WINDOW_MS = "0";
+    const ctx = await setup();
+    await past(ctx.buyer._id, 3, 0);
+    const { sub } = await rejected(ctx);
+    expect(await Dispute.exists({ submissionId: sub._id })).toBeNull();
+    expect((await Submission.findById(sub._id))?.rejectionHold?.settledAs).toBe("window");
+  });
+
+  it("takes the worker's side once, also late, and gives the buyer 48 hours from then", async () => {
+    const { buyer, worker, sub, check } = await checked();
+    const later = new Date(Date.now() + 4 * 24 * 3600 * 1000);
+    const results = await Promise.all(Array.from({ length: 4 }, () => appeal(sub, worker, { now: later, evidence: ["https://i.ibb.co/extra.png"] })));
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok).every((r) => !r.ok && r.reason === "already_disputed")).toBe(true);
+    expect(await Dispute.findById(check._id)).toMatchObject({ openedBy: "system", workerStatement: STATEMENT, workerEvidence: ["https://i.ibb.co/extra.png"], workerStatementAt: later });
+    const hold = (await Submission.findById(sub._id))?.rejectionHold;
+    expect([String(hold?.disputeId), hold?.autoReview]).toEqual([String(check._id), undefined]);
+    expect((await noticesOf(buyer)).at(-1)).toEqual(["A worker appealed one of your rejections. You have 48 hours to add your side.", "/buyer/disputes"]);
+
+    const reply = (now: number) => addBuyerStatement({ disputeId: String(check._id), buyerId: String(buyer._id), statement: STATEMENT, now: new Date(now) });
+    expect(await reply(later.getTime() + BUYER_REPLY_WINDOW_MS + 60_000)).toEqual({ ok: false, reason: "too_late" });
+    expect((await reply(later.getTime() + BUYER_REPLY_WINDOW_MS - 60_000)).ok).toBe(true);
+  });
+
+  it("cannot be decided against a worker who still has time to add their side", async () => {
+    const { worker, sub, check } = await checked();
+    const decide = (winner: "worker" | "buyer", over = {}) => decideDispute({ disputeId: String(check._id), winner, note: NOTE, adminId: "a", audit, ...over });
+    const end = (await Submission.findById(sub._id))!.rejectionHold!.windowEndsAt;
+    expect(await decide("buyer")).toEqual({ ok: false, reason: "worker_can_answer" });
+    expect(await decide("buyer", { now: new Date(end.getTime() - 60_000) })).toEqual({ ok: false, reason: "worker_can_answer" });
+    expect((await Dispute.findById(check._id))?.status).toBe("open");
+    expect((await disputeContext(String(check._id)))?.workerCanAnswerUntil).toEqual(end);
+    // As soon as the worker has written, an admin can decide either way.
+    expect((await appeal(sub, worker)).ok).toBe(true);
+    expect((await disputeContext(String(check._id)))?.workerCanAnswerUntil).toBeNull();
+    expect((await decide("buyer")).ok).toBe(true);
+    expect((await reconcile()).ok).toBe(true);
+
+    // Or when the time is over. A decision for the worker never has to wait (see the first test).
+    const second = await checked();
+    const late = await decideDispute({ disputeId: String(second.check._id), winner: "buyer", note: NOTE, adminId: "a", audit, now: new Date(Date.now() + 4 * 24 * 3600 * 1000) });
+    expect(late.ok).toBe(true);
+  });
+
+  it("the worker can accept the rejection instead: it is final and the place opens again", async () => {
+    const { task, worker, sub, check } = await checked();
+    expect((await withdrawDispute({ disputeId: String(check._id), workerId: String(worker._id) })).ok).toBe(true);
+    expect((await Submission.findById(sub._id))?.rejectionHold).toMatchObject({ settledAs: "accepted" });
+    expect((await Submission.findById(sub._id))?.rejectionHold?.autoReview).toBeUndefined();
+    expect((await Task.findById(task._id))?.filledWorkers).toBe(0);
+    expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("counts for the buyer, so that upheld rejections end the checks, and never against the worker", async () => {
+    const { buyer, worker, task } = await checked();
+    for (let i = 0; i < MAX_ACTIVE_DISPUTES_PER_WORKER; i++) {
+      // The checks do not use up the appeals a worker may have open.
+      const { sub } = await rejected({ buyer, task }, worker);
+      expect((await appeal(sub, worker)).ok).toBe(true);
+    }
+    const ofOthers = await setup();
+    const { sub } = await rejected(ofOthers, worker);
+    expect((await appeal(sub, worker)).ok).toBe(true);
+
+    expect(await isHarshReviewer(String(buyer._id))).toBe(true);
+    // Four days later, so the worker who wrote nothing had their time too.
+    const now = new Date(Date.now() + 4 * 24 * 3600 * 1000);
+    for (const d of await Dispute.find({ buyerId: buyer._id, status: "open" }))
+      expect((await decideDispute({ disputeId: String(d._id), winner: "buyer", note: NOTE, adminId: "a", audit, now })).ok).toBe(true);
+    expect((await buyerHistory(String(buyer._id))).disputes).toEqual({ overturned: 2, upheld: 5, withdrawn: 0 });
+    expect(await isHarshReviewer(String(buyer._id))).toBe(false);
+
+    expect((await workerHistory(String(worker._id))).disputes).toEqual({ won: 0, lost: 0, withdrawn: 0 });
+    expect((await gatherTrustInput(String(worker._id)))?.lostDisputes90).toBe(0);
+    expect((await badgeContext(String(worker._id)))?.ctx.disputesOpened90).toBe(1); // the one they opened themselves
   });
 });
 

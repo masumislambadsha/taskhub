@@ -278,7 +278,7 @@ async function endAndReturn(args: {
           message: args.notice.message,
           key: args.notice.key,
           params: args.notice.params,
-          actionRoute: args.to === "rejected" ? "/worker/messages" : "/worker/withdrawals",
+          actionRoute: "/worker/withdrawals",
           type: "warning",
         },
         `withdrawal-${args.to}:${withdrawal._id}`,

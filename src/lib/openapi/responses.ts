@@ -114,7 +114,15 @@ const submissionDoc = z.looseObject({
   status: z.enum(["pending", "approved", "rejected"]),
   autoApproveAt: date.optional(),
   decidedAt: date.optional(),
-  rejectionHold: z.looseObject({ windowEndsAt: date, settledAt: date.optional(), settledAs: z.enum(["accepted", "window", "buyer_won", "worker_won"]).optional() }).optional(),
+  rejectionHold: z
+    .looseObject({
+      windowEndsAt: date,
+      settledAt: date.optional(),
+      settledAs: z.enum(["accepted", "window", "buyer_won", "worker_won"]).optional(),
+      disputeId: oid.optional().describe("The appeal, or the check that an admin makes without one."),
+      autoReview: z.boolean().optional().describe("True while an admin checks the rejection without an appeal and the worker has not added their side."),
+    })
+    .optional(),
   possibleDuplicateProof: z.boolean().optional().describe("Buyers only, in the list."),
   aiBadge: z.enum(["good", "problem"]).nullable().optional().describe("Buyers only, in the list."),
   aiProblems: z.array(z.string()).optional().describe("Buyers only, in the list."),
@@ -130,7 +138,9 @@ const disputeDoc = z.looseObject({
   workerId: oid,
   buyerId: oid,
   status: z.enum(["open", "under_review", "resolved_worker", "resolved_buyer", "withdrawn"]),
-  workerStatement: z.string(),
+  openedBy: z.enum(["worker", "system"]).optional().describe("`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned."),
+  workerStatement: z.string().describe("Empty while the worker has not added their side to a check that the system opened."),
+  workerStatementAt: date.optional(),
   workerEvidence: z.array(z.string()),
   buyerStatement: z.string().optional(),
   buyerStatementAt: date.optional(),

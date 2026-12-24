@@ -7,7 +7,7 @@ test.describe.configure({ mode: "serial" });
 const REASON = "The screenshot does not show the subscribe button.";
 
 /** The buyer rejects on the review page. Without a real reason the dialog stays open and says so. */
-async function rejectOnScreen(page: Page) {
+async function rejectOnScreen(page: Page, answer = "Submission rejected") {
   await page.goto("/buyer/submissions");
   await page.getByRole("button", { name: "Review", exact: true }).click();
   await page.getByRole("button", { name: "Reject", exact: true }).click();
@@ -19,7 +19,7 @@ async function rejectOnScreen(page: Page) {
   await expect(dialog.getByText("write a reason of at least 10 characters")).toBeVisible();
   await reason.fill(REASON);
   await dialog.getByRole("button", { name: "Reject", exact: true }).click();
-  await expect(page.getByText("Submission rejected")).toBeVisible();
+  await expect(page.getByText(answer)).toBeVisible();
 }
 
 /**
@@ -182,4 +182,90 @@ test("admin decides for the buyer: no payout, the slot reopens and the worker's 
   }
 
   for (const c of [s.b, s.w, s.a]) await c.context.close();
+});
+
+test("a buyer whose rejections are often overturned: an admin checks the next one, and the worker adds their side or accepts", async ({ browser, request }) => {
+  const buyer = await register(request, "buyer");
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  const b = await signedIn(browser, buyer);
+  const w = await signedIn(browser, worker);
+  // Three earlier rejections of this buyer were overturned.
+  const buyerId = (await userDoc(buyer.email))!._id;
+  await (await db()).collection("disputes").insertMany(
+    [1, 2, 3].map(() => ({
+      submissionId: new mongoose.Types.ObjectId(), taskId: new mongoose.Types.ObjectId(), workerId: new mongoose.Types.ObjectId(), buyerId,
+      workerStatement: "The proof shows everything the task asked for.", workerEvidence: [], status: "resolved_worker", createdAt: new Date(Date.now() - 86_400_000), resolvedAt: new Date(),
+    })),
+  );
+  const submit = async () => {
+    const task = await createTask(b.page, { title: unique("Checked rejection"), requiredWorkers: 1, payableAmount: 10 });
+    const res = await w.page.request.post("/api/v1/submissions", {
+      data: { taskId: task._id, details: "Done, here is everything I did for you.", proofLinks: ["https://example.com/proof"] },
+      headers: { "idempotency-key": unique("sub") },
+    });
+    expect(res.status(), await res.text()).toBe(201);
+    return task;
+  };
+  const task = await submit();
+
+  // The buyer rejects as always, and reads that an admin will look at it.
+  await rejectOnScreen(b.page, "Rejected. An admin will check this rejection.");
+  await b.page.goto("/buyer/disputes");
+  const mine = b.page.locator("div").filter({ hasText: task.title }).filter({ has: b.page.getByRole("button", { name: "Add your side" }) }).last();
+  await expect(mine).toContainText("Sent to an admin automatically");
+  await expect(mine).toContainText("Many of your earlier rejections were overturned");
+  await expect(mine).toContainText("The worker has not added their side yet.");
+
+  // The admin sees where it came from. They cannot decide against a worker who still has time to answer.
+  const a = await adminSignedIn(browser, request);
+  await a.page.goto("/admin/disputes");
+  const listed = a.page.getByRole("row").filter({ hasText: task.title });
+  await expect(listed).toContainText("Sent automatically");
+  await listed.getByRole("button", { name: "Review" }).click();
+  await expect(a.page.getByText("because many earlier rejections of this buyer were overturned")).toBeVisible();
+  await expect(a.page.getByText("Until then you can only decide for the worker.")).toBeVisible();
+  await expect(a.page.getByRole("button", { name: "Buyer wins" })).toBeDisabled();
+  await expect(a.page.getByRole("button", { name: "Worker wins" })).toBeEnabled();
+
+  // The worker did not appeal, and is told what they can do. The notice leads to the page with the buttons.
+  await expect.poll(async () => (await notificationsOf(w.page)).map((n) => [n.message.includes("An admin will check this rejection"), n.actionRoute])).toContainEqual([true, "/worker/submissions"]);
+  await w.page.goto("/worker/submissions");
+  const row = w.page.getByRole("row").filter({ hasText: task.title });
+  await expect(row.getByText("An admin checks this rejection")).toBeVisible();
+  await row.getByRole("button", { name: "Add your side" }).click();
+  const dialog = w.page.getByRole("dialog");
+  const statement = dialog.getByPlaceholder("Explain why the rejection is unfair");
+  await expect(statement).toBeFocused();
+  await statement.fill("The screenshot shows the Subscribed button at the top right.");
+  await dialog.getByRole("button", { name: "Send to the admin" }).click();
+  await expect(w.page.getByText("Sent. The admin will read it.")).toBeVisible();
+  await expect(row.getByRole("button", { name: "Add your side" })).toHaveCount(0);
+  await b.page.reload();
+  await expect(b.page.getByText("The screenshot shows the Subscribed button at the top right.")).toBeVisible();
+
+  // Now the admin decides as for an appeal.
+  await a.page.reload();
+  await listed.getByRole("button", { name: "Review" }).click();
+  await expect(a.page.getByRole("button", { name: "Buyer wins" })).toBeEnabled();
+  await expect(a.page.getByText("Worker's side: The screenshot shows the Subscribed button at the top right.")).toBeVisible();
+  await a.page.getByRole("button", { name: "Worker wins" }).click();
+  const note = a.page.getByRole("dialog").getByRole("textbox");
+  await expect(note).toBeFocused();
+  await note.fill("The proof does show the Subscribed button.");
+  await a.page.getByRole("dialog").getByRole("button", { name: "Save decision" }).click();
+  await expect(a.page.getByText("Decision saved")).toBeVisible();
+  expect((await userDoc(worker.email))?.coins).toBe(20);
+
+  // With another rejection the worker agrees: it is final at once and the place is free again.
+  const second = await submit();
+  await rejectOnScreen(b.page, "Rejected. An admin will check this rejection.");
+  await w.page.reload();
+  await w.page.getByRole("row").filter({ hasText: second.title }).getByRole("button", { name: "Accept rejection" }).click();
+  await expect(w.page.getByText("Rejection accepted")).toBeVisible();
+  expect((await taskDoc(second._id))?.filledWorkers).toBe(0);
+  await b.page.goto("/buyer/disputes");
+  await expect(b.page.getByText("Accepted by the worker")).toBeVisible();
+
+  for (const c of [b, w, a]) await c.context.close();
 });

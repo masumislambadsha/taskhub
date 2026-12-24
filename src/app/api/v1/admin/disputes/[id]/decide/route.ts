@@ -12,7 +12,8 @@ import { withRequestLogging } from "@/lib/with-request-logging";
 /**
  * Decides an appeal: `{ winner: "worker" | "buyer", note }`. Admin only, needs a
  * two-factor code from the last 15 minutes, and a note of at least 10
- * characters. Deciding twice is refused.
+ * characters. Deciding twice is refused, and so is a decision against a worker
+ * who can still add their side to a check that started without an appeal.
  */
 export const POST = withRequestLogging(
   "/api/v1/admin/disputes/[id]/decide",
@@ -36,6 +37,7 @@ export const POST = withRequestLogging(
       const map = {
         not_found: apiError("ALREADY_DECIDED", 404, { error: "Not found or already decided" }),
         note_too_short: apiError("NOTE_TOO_SHORT", 400),
+        worker_can_answer: apiError("WORKER_CAN_STILL_ANSWER", 409),
         buyer_missing: apiError("BUYER_MISSING", 409),
         worker_missing: apiError("WORKER_MISSING", 409),
       };

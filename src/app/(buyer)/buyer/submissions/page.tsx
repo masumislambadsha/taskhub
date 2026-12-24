@@ -55,11 +55,10 @@ export default function BuyerSubmissionsPage() {
         { action, reason },
         idem.config(`${id}:${action}`),
       ),
-    onSuccess: (_, vars) => {
+    onSuccess: (res, vars) => {
       idem.done(`${vars.id}:${vars.action}`);
-      toast.success(
-        vars.action === "approve" ? t("approvedToast") : t("rejectedToast"),
-      );
+      const checked = Boolean(res.data?.rejectionHold?.autoReview);
+      toast.success(vars.action === "approve" ? t("approvedToast") : checked ? t("rejectedCheckedToast") : t("rejectedToast"));
       setSelected(null);
       qc.invalidateQueries({ queryKey: ["buyer-submissions"] });
     },

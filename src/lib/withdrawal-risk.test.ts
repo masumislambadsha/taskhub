@@ -163,8 +163,9 @@ describe("assessWithdrawalRisk", () => {
 
   it("two lost disputes in the last 30 days are a review flag; old or won ones are not", async () => {
     const id = await worker();
-    const dispute = (status: string, daysAgo: number) =>
+    const dispute = (status: string, daysAgo: number, openedBy?: string) =>
       Dispute.collection.insertOne({
+        ...(openedBy && { openedBy }),
         submissionId: new mongoose.Types.ObjectId(), taskId: new mongoose.Types.ObjectId(),
         workerId: new mongoose.Types.ObjectId(id), buyerId: new mongoose.Types.ObjectId(),
         status, workerStatement: "s", workerEvidence: [], createdAt: new Date(), resolvedAt: new Date(Date.now() - daysAgo * DAY),
@@ -174,6 +175,7 @@ describe("assessWithdrawalRisk", () => {
     await dispute("resolved_buyer", 10);
     await dispute("resolved_worker", 1);
     await dispute("resolved_buyer", 45); // too old
+    await dispute("resolved_buyer", 1, "system"); // not the worker's appeal
     const res = await assess(id);
     expect(codes(res)).toEqual(["lost_disputes"]);
     expect(res.flags[0].message).toContain("2 disputes");

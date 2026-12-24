@@ -217,6 +217,7 @@ npm run demo:video
 - 🔍 Browse and filter tasks by keyword, payout amount, category, and deadline
 - 📝 Submit proof: a description with a picture, links or both
 - 📊 Track all submissions by status — pending, approved, rejected — with paginated history
+- ⚖️ Appeal a rejection within 3 days: the reward stays held until an admin has decided
 - 💰 View available coin balance, pending clearance coins, and lifetime earnings in USD
 - 🏧 Request withdrawals once balance hits 200 coins minimum (≈ $10 USD)
 - 📈 Personal earnings portal with full transaction history (earnings + withdrawals combined)
@@ -232,7 +233,7 @@ npm run demo:video
 - 💡 Automatic coin deduction on task creation — total cost = requiredWorkers × payableAmount
 - 👀 Review worker submissions one by one — view full proof details, links, and images
 - ✅ Approve submissions to credit worker coins instantly
-- ❌ Reject submissions to free up the worker slot for re-submission
+- ❌ Reject submissions with a reason: the reward stays held while the worker can appeal, then the slot opens again
 - 📊 Dashboard with task activity chart (7-day bar chart), approval rate, and submission breakdown
 - 🪙 Purchase coins via Stripe, bKash, or SSLCommerz with 4 package tiers
 - 📜 Full payment history with gateway, coins, amount, and transaction ID
@@ -247,6 +248,7 @@ npm run demo:video
 
 - 👥 Manage all users — view, update roles, suspend/activate, delete accounts
 - 📋 Manage all tasks — view details, block fraudulent or inappropriate tasks
+- ⚖️ Decide appeals with the task, the proof, the AI check and both sides on one screen. New rejections of a buyer who is often overturned arrive there without an appeal
 - 📬 Process withdrawal requests — approve (deducts worker coins) or reject with notification
 - 💵 View all platform payments with gateway breakdown and transaction details
 - 📊 Advanced analytics dashboard with date range filtering (7d, 30d, 90d, custom)
@@ -531,7 +533,7 @@ Notifications are created server-side whenever key events occur and delivered to
 
 - Worker submits proof → Buyer receives "New submission on [task]"
 - Buyer approves submission → Worker receives "Your submission was approved, +X coins"
-- Buyer rejects submission → Worker receives "Your submission was rejected"
+- Buyer rejects submission → Worker receives "Your submission was rejected", with the reason and what they can do
 - Admin approves withdrawal → Worker receives "Your withdrawal of X coins has been approved"
 - Admin rejects withdrawal → Worker receives "Your withdrawal request was rejected"
 

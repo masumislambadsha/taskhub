@@ -15,6 +15,7 @@ import ProofHints from "./ProofHints";
 interface Row {
   _id: string;
   status: string;
+  openedBy?: "worker" | "system";
   createdAt: string;
   ageHours: number;
   overdue: boolean;
@@ -87,6 +88,7 @@ export default function AdminDisputesPage() {
 
   const rows: Row[] = list.data?.disputes ?? [];
   const d = detail.data;
+  const automatic = d?.dispute.openedBy === "system";
 
   return (
     <div className="space-y-6">
@@ -123,7 +125,10 @@ export default function AdminDisputesPage() {
                   <td className={`px-4 py-3 ${r.overdue ? "text-red-600 font-semibold" : ""}`}>
                     {t(r.overdue ? "ageOverdue" : "age", { hours: n(r.ageHours) })}
                   </td>
-                  <td className="px-4 py-3">{statusText(r.status)}</td>
+                  <td className="px-4 py-3">
+                    {statusText(r.status)}
+                    {r.openedBy === "system" && <p className="text-xs text-primary/70">{t("automatic")}</p>}
+                  </td>
                   <td className="px-4 py-3 text-right">
                     <button onClick={() => setOpen(r._id)} className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary">
                       {t("review")}
@@ -143,7 +148,7 @@ export default function AdminDisputesPage() {
               <div>
                 <h2 className="font-bold text-primary text-lg">{d.task?.title}</h2>
                 <p className="text-xs text-primary/70">
-                  {t("appealedLine", { when: formatDateTime(d.dispute.createdAt, locale), coins: n(d.submission?.payableAmount ?? 0) })}
+                  {t(automatic ? "checkedLine" : "appealedLine", { when: formatDateTime(d.dispute.createdAt, locale), coins: n(d.submission?.payableAmount ?? 0) })}
                 </p>
               </div>
               <button onClick={() => setOpen(null)} className="text-primary/70 hover:text-primary" aria-label={t("close")}>✕</button>
@@ -178,7 +183,7 @@ export default function AdminDisputesPage() {
               </section>
               <section className="space-y-1">
                 <h3 className="font-semibold text-primary">{t("workerHeading", { name: d.worker.name })}</h3>
-                <p><b>{t("appeal")}</b> {d.dispute.workerStatement}</p>
+                <p><b>{t(automatic ? "workerSide" : "appeal")}</b> {d.dispute.workerStatement || t("noneYet")}</p>
                 {d.dispute.workerEvidence.map((u: string) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{u}</a>
                 ))}
@@ -199,9 +204,10 @@ export default function AdminDisputesPage() {
                 <button onClick={() => choose(open, "worker")} disabled={readOnly} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg bg-primary text-white text-sm disabled:opacity-50">
                   {t("workerWins")}
                 </button>
-                <button onClick={() => choose(open, "buyer")} disabled={readOnly} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg bg-secondary text-white text-sm disabled:opacity-50">
+                <button onClick={() => choose(open, "buyer")} disabled={readOnly || Boolean(d.workerCanAnswerUntil)} title={readOnly ? readOnlyTitle : undefined} className="px-4 py-2 rounded-lg bg-secondary text-white text-sm disabled:opacity-50">
                   {t("buyerWins")}
                 </button>
+                {d.workerCanAnswerUntil && <p className="basis-full text-xs text-primary/70">{t("waitForWorker", { when: formatDateTime(d.workerCanAnswerUntil, locale) })}</p>}
               </div>
             )}
           </div>

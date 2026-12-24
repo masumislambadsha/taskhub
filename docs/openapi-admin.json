@@ -4364,7 +4364,7 @@
           "Disputes"
         ],
         "summary": "Decide a dispute: pay the worker or refund the buyer",
-        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). Moves coins from escrow in one ledger transaction, once. Deciding twice, or an unknown dispute, is a 404 (`Not found or already decided`). A short note is a 400 and a missing buyer or worker account a 409; these answers carry `error` text only, no `code`.",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). Moves coins from escrow in one ledger transaction, once. Deciding twice, or an unknown dispute, is a 404 (`Not found or already decided`). A short note is a 400 and a missing buyer or worker account a 409. So is a decision for the buyer in a check that started without an appeal, while the worker still has time to add their side (`WORKER_CAN_STILL_ANSWER`).",
         "operationId": "adminPostDisputesIdDecide",
         "parameters": [
           {
@@ -4502,7 +4502,8 @@
             "description": "The request conflicts with the current state (see `code`).",
             "x-error-codes": [
               "BUYER_MISSING",
-              "WORKER_MISSING"
+              "WORKER_MISSING",
+              "WORKER_CAN_STILL_ANSWER"
             ],
             "content": {
               "application/json": {
@@ -4563,7 +4564,7 @@
           "Fraud"
         ],
         "summary": "Suspend the linked accounts behind an account-level flag and freeze their open withdrawals",
-        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). No money moves. Admin accounts are skipped. Refused (409) for a group of more than 25 accounts or one that contains the acting admin; 400 for a flag that does not link accounts. These answers carry `error` text only, no `code`.",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). No money moves. Admin accounts are skipped. Refused (409) for a group of more than 25 accounts or one that contains the acting admin; 400 for a flag that does not link accounts.",
         "operationId": "adminPostFraud-flagsIdBan-group",
         "parameters": [
           {

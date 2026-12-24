@@ -8,6 +8,7 @@ import { z } from "zod";
 import { latinDigits } from "@/lib/digits";
 import { recordAudit, type AuditContext } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { asSentence } from "@/lib/as-sentence";
 import { queueNotification } from "@/lib/outbox";
 import { PAYOUT_METHODS } from "@/lib/payout-methods";
 import { MAX_IMAGE_PIXELS, MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
@@ -257,10 +258,10 @@ export async function decideApplication(args: {
           message:
             decision === "approved"
               ? "Your worker application was approved. You can start earning now."
-              : `Your worker application was not approved: ${reason}. You can fix it and apply again.`,
+              : `Your worker application was not approved: ${asSentence(reason ?? "")} You can fix it and apply again.`,
           // The reason is what the admin typed; it is shown as written in either language.
           key: decision === "approved" ? "workerApproved" : "workerRejected",
-          ...(decision === "approved" ? {} : { params: { reason: reason ?? "" } }),
+          ...(decision === "approved" ? {} : { params: { reason: asSentence(reason ?? "") } }),
           actionRoute: decision === "approved" ? "/worker/tasks" : "/worker/verification",
           type: decision === "approved" ? "success" : "warning",
         },
