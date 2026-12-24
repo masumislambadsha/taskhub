@@ -53,7 +53,10 @@ export function proxy(req: NextRequest) {
   res.headers.set("Reporting-Endpoints", REPORTING_ENDPOINTS);
   for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
 
-  if (!readDeviceCookie(req.headers.get("cookie")) && !cleanDeviceId(req.headers.get("x-device-id"))) {
+  // A form that another site posts to us (SSLCommerz returning a buyer) arrives without our SameSite=Lax cookies, so a
+  // missing device cookie there does not mean that the browser has none, and a new one would replace it.
+  const cookiesWithheld = req.method === "POST" && req.headers.get("sec-fetch-site") === "cross-site";
+  if (!cookiesWithheld && !readDeviceCookie(req.headers.get("cookie")) && !cleanDeviceId(req.headers.get("x-device-id"))) {
     const issued = newDeviceCookie();
     if (issued) res.cookies.set(DEVICE_COOKIE, issued.value, deviceCookieOptions());
   }

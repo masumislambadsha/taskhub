@@ -1377,7 +1377,8 @@ Written 22 December 2026 after a sweep of this file and a grep of the repo for T
 | Penetration test, review of the VPS, Nginx, Atlas and the mobile app (4.6) | A human tester and the real infrastructure |
 | Email or phone verification as a trust component beyond the email check, phone-based rules (3.2, 3.4, 5.6 `countries`), FingerprintJS | A phone provider (SMS costs) and a paid FingerprintJS plan |
 | Per-sender email address for support replies (4.2) | A verified sending domain at the email provider |
-| Real bKash and SSLCommerz sandbox payments, WebAuthn passkeys | Sandbox accounts and a decision to add passkeys |
+| Daily bKash and SSLCommerz sandbox payments on GitHub (4.3): written, and run for real on 24 December 2026 from a development machine ([docs/e2e.md](docs/e2e.md)), not yet by the workflow | The repository secret `PAYMENTS_SANDBOX_ENV`; SSLCommerz's IPN also needs a public address |
+| WebAuthn passkeys | A decision to add passkeys |
 
 ## Buildable, not built (nothing outside is needed)
 

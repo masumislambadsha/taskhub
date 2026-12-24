@@ -26,7 +26,11 @@ async function handleGET(req: NextRequest) {
   const query =
     isAdminRole(session.user.role) ? {} : { userId: session.user.id };
   const [payments, total] = await Promise.all([
+    // `meta` is the gateway's own answer, for our records: bKash's used to be
+    // stored with the payer's phone number. `bkashPaymentId` is all it takes to
+    // call bKash's callback, which would use up a payment still being made.
     Payment.find(query)
+      .select("-meta -bkashPaymentId")
       .sort("-createdAt")
       .skip((page - 1) * limit)
       .limit(limit)

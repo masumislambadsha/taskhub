@@ -1,0 +1,94 @@
+name: bKash and SSLCommerz sandbox e2e
+
+# Once a day: buyer top-ups through the REAL sandboxes of bKash and SSLCommerz, on their own hosted pages (test wallets
+# and a test card, no money moves). Everything it needs is in ONE repository secret, PAYMENTS_SANDBOX_ENV, which holds
+# dotenv lines; docs/e2e.md lists their names. e2e/payments-mode.ts refuses every address that is not one of the two
+# sandboxes, live hosts included, and makes the runner print *** for the values before anything else happens.
+# Without the secret the job does nothing and ends green. It is not part of CI, so a sandbox that is down or a page that
+# changed never blocks a pull request; a failure shows up here.
+on:
+  schedule:
+    - cron: "23 4 * * *" # 04:23 UTC, 10:23 in Dhaka: office hours, when someone is likely to look after the sandboxes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: payments-sandbox-nightly
+  cancel-in-progress: false
+
+jobs:
+  sandboxes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the sandbox values exist
+        id: have
+        env:
+          VALUES: ${{ secrets.PAYMENTS_SANDBOX_ENV }}
+        run: |
+          if [ -z "$VALUES" ]; then echo "PAYMENTS_SANDBOX_ENV is not set: nothing to do."; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v5
+        if: steps.have.outputs.run == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.have.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Read mongodb-memory-server version
+        if: steps.have.outputs.run == 'true'
+        id: mms
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/mongodb-memory-server-core'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache MongoDB binary
+        if: steps.have.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ steps.mms.outputs.version }}
+
+      - name: Install dependencies
+        if: steps.have.outputs.run == 'true'
+        run: npm ci
+        env:
+          MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
+
+      - name: Install realtime server dependencies
+        if: steps.have.outputs.run == 'true'
+        working-directory: server
+        run: npm ci
+        env:
+          MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
+
+      - name: Install Chromium
+        if: steps.have.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Top-ups through the bKash and SSLCommerz sandboxes
+        if: steps.have.outputs.run == 'true'
+        run: npx tsx e2e/run.ts bkash-real sslcommerz-real
+        env:
+          E2E_BUILD: "1"
+          E2E_AUTO_APPROVE: "0" # the auto-approve stack (Redis, worker) is not needed here
+          E2E_REAL_BKASH: "1"
+          E2E_REAL_SSLCOMMERZ: "1"
+          PAYMENTS_SANDBOX_ENV: ${{ secrets.PAYMENTS_SANDBOX_ENV }}
+          MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
+
+      # Only this text, not Playwright's report: anyone can download an artifact of a public repository. sandbox-page.txt
+      # describes the page a test failed on, with the values and all digits blanked (e2e/sandbox-page.ts).
+      - name: Upload what the page looked like (only when a test failed)
+        if: failure() && steps.have.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: payments-sandbox-pages
+          path: test-results/**/sandbox-page.txt
+          if-no-files-found: ignore
+          retention-days: 7

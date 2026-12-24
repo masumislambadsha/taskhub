@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
-
-const BASE = process.env.NEXTAUTH_URL!;
+import { returnToApp } from "@/lib/sslcommerz";
 
 export async function POST() {
-  return NextResponse.redirect(`${BASE}/payment-return?status=cancelled`);
+  return returnToApp("status=cancelled");
 }

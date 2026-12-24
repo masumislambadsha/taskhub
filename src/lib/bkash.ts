@@ -6,6 +6,30 @@ import BkashToken from "@/models/BkashToken";
 // counted from when we received it (not from `expires_in`).
 export const BKASH_TOKEN_TTL_MS = 50 * 60 * 1000;
 const TOKEN_ID = "grant";
+// bKash asks merchants to give every call 30 seconds. After that its answer counts as lost.
+const TIMEOUT_MS = 30_000;
+
+/** The fields we use from bKash's create, execute and query answers. */
+export interface BkashAnswer {
+  statusCode?: string;
+  statusMessage?: string;
+  paymentID?: string;
+  bkashURL?: string;
+  trxID?: string;
+  transactionStatus?: string;
+  amount?: string;
+  currency?: string;
+  paymentExecuteTime?: string;
+  /** Our Payment ID, as execute returns it. */
+  merchantInvoiceNumber?: string;
+  /** Our Payment ID, as query returns it. */
+  merchantInvoice?: string;
+}
+
+// Some of bKash's error bodies have raw line breaks inside a string, which JSON.parse refuses.
+async function readJson(res: Response) {
+  return JSON.parse((await res.text()).replace(/\s+/g, " "));
+}
 
 let memory: { idToken: string; expiresAt: number } | null = null;
 let inflight: Promise<string> | null = null;
@@ -28,10 +52,11 @@ async function requestGrant(): Promise<string> {
         app_key: process.env.BKASH_APP_KEY,
         app_secret: process.env.BKASH_APP_SECRET,
       }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     },
   );
 
-  const data = await res.json();
+  const data = await readJson(res);
   if (!data.id_token)
     throw new Error(data.statusMessage || "bKash auth failed");
   return data.id_token;
@@ -114,6 +139,7 @@ async function postWithToken(path: string, body: unknown): Promise<Response> {
         "x-app-key": process.env.BKASH_APP_KEY!,
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
   const res = await send();
@@ -122,10 +148,11 @@ async function postWithToken(path: string, body: unknown): Promise<Response> {
   return send();
 }
 
+/** Starts a payment. `url` is bKash's page for the buyer; `paymentID` is the only thing its callback will name. */
 export async function createBkashPayment(
   amountBDT: string,
   paymentId: string,
-): Promise<string> {
+): Promise<{ url: string; paymentID: string }> {
   const res = await postWithToken("/tokenized/checkout/create", {
     mode: "0011",
     payerReference: paymentId,
@@ -136,13 +163,18 @@ export async function createBkashPayment(
     merchantInvoiceNumber: paymentId,
   });
 
-  const data = await res.json();
-  if (!data.bkashURL)
+  const data: BkashAnswer = await readJson(res);
+  if (!data.bkashURL || !data.paymentID)
     throw new Error(data.statusMessage || "bKash create failed");
-  return data.bkashURL;
+  return { url: data.bkashURL, paymentID: data.paymentID };
 }
 
-export async function executeBkashPayment(paymentID: string) {
-  const res = await postWithToken("/tokenized/checkout/execute", { paymentID });
-  return res.json();
+/** Takes the money for a payment the buyer approved. bKash does this once per payment: a second call gets an error. */
+export async function executeBkashPayment(paymentID: string): Promise<BkashAnswer> {
+  return readJson(await postWithToken("/tokenized/checkout/execute", { paymentID }));
+}
+
+/** Asks what state a payment is in. Changes nothing, so unlike execute it can be repeated. */
+export async function queryBkashPayment(paymentID: string): Promise<BkashAnswer> {
+  return readJson(await postWithToken("/tokenized/checkout/payment/status", { paymentID }));
 }

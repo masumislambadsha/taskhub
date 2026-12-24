@@ -93,7 +93,6 @@ export interface IPayment {
   currency: string;
   status: PaymentStatus;
   gatewayTransactionId?: string;
-  meta?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
 }

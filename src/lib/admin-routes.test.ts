@@ -420,4 +420,17 @@ describe("payments history for non-admins", () => {
     expect(body.total).toBe(1);
     expect(body.payments[0].userEmail).toBe("buyer@example.test");
   });
+
+  it("never returns the gateway's own answer or bKash's payment ID, to a buyer or a demo admin", async () => {
+    const { buyer, demo } = await setup();
+    const payment = await createPayment(buyer._id, { gateway: "bkash", bkashPaymentId: "BKP-pending" });
+    // What bKash payments were stored with before the phone number was left out.
+    await Payment.updateOne({ _id: payment._id }, { $set: { meta: { customerMsisdn: "payer-phone-number" } } });
+    for (const who of [buyer, demo]) {
+      as(who);
+      const text = await (await paymentsHistory(req("/api/v1/payments/history"))).text();
+      expect(text).toContain(String(payment._id));
+      expect(text).not.toMatch(/payer-phone-number|BKP-pending/);
+    }
+  });
 });

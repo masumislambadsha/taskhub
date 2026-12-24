@@ -47,7 +47,7 @@ beforeEach(async () => {
     if (u.endsWith("/create")) {
       const status = createStatuses.shift() ?? 200;
       return status === 200
-        ? jsonResponse({ bkashURL: "https://pay.test/1" })
+        ? jsonResponse({ bkashURL: "https://pay.test/1", paymentID: "BKP1" })
         : jsonResponse({ message: "Unauthorized" }, status);
     }
     if (u.endsWith("/execute")) return jsonResponse({ statusCode: "0000" });
@@ -97,7 +97,7 @@ describe("bKash grant token cache", () => {
 
   it("retries create once after a 401 and succeeds", async () => {
     createStatuses = [401, 200];
-    expect(await createBkashPayment("100.00", "p1")).toBe("https://pay.test/1");
+    expect(await createBkashPayment("100.00", "p1")).toEqual({ url: "https://pay.test/1", paymentID: "BKP1" });
     expect(grants).toBe(2);
     expect(authHeaders).toEqual(["tok-1", "tok-2"]);
     expect((await BkashToken.findById("grant").lean())?.idToken).toBe("tok-2");

@@ -25,13 +25,14 @@ npm run test:e2e -- --repeat-each=10   # a flakiness check
 - `auto-approve.spec.ts`: a worker submits, nobody reviews, the buyer's list counts down, and at the end of the window the BullMQ worker approves it: the submission is `approved` by `system`, the worker is paid exactly once (balances, one `submission_payout` ledger transaction with the `approve:<id>` key, one audit entry), the worker and the buyer are each notified once, and a late manual approval is refused. It takes about 1.7 minutes (window 90 s, `E2E_AUTO_APPROVE_AFTER_MS`).
 - `inline-jobs.spec.ts`: the same promise without Redis and without a worker, as on the hosted demo ([background-jobs.md](background-jobs.md)). The main stack is such an app. A submission whose 72 hours are over (its date is moved back in the database) is approved by the page views of somebody who is not signed in, and paid once; a second run, started through `/api/cron/jobs` with its secret, does every step and pays nothing again. Needs `E2E_BUILD=1`, takes up to about a minute.
 - `linked-accounts.spec.ts` also checks the device cookie: the server's httpOnly `th_device` cookie wins over a different `x-device-id` header, which only serves clients with no cookie.
-- `topup-bd.spec.ts`: buyer top-up through the fake bKash and SSLCommerz APIs. bKash: cancelling credits nothing; paying credits 150 coins once (the app executes the payment with "bKash" and checks status, amount and currency) and a repeated callback adds nothing. SSLCommerz: failing credits nothing; paying sends both the IPN and the browser success redirect and credits once; a replayed IPN adds nothing; IPNs for a second, unpaid payment carrying a made-up val_id and another payment's val_id are refused.
+- `topup-bd.spec.ts`: buyer top-up through the fake bKash and SSLCommerz APIs. bKash: cancelling credits nothing; paying credits 150 coins once (the app executes the payment with "bKash" and checks status, amount and currency) and a repeated callback adds nothing. SSLCommerz: failing credits nothing; paying sends both the IPN and the browser success redirect and credits once; a replayed IPN adds nothing; IPNs for a second, unpaid payment carrying a made-up val_id and another payment's val_id are refused. A buyer who uses Bangla comes back from SSLCommerz in Bangla and with the same device cookie.
+- `bkash-real.spec.ts` and `sslcommerz-real.spec.ts`: the same top-ups on the gateways' real sandbox pages. Skipped unless asked for; see "The real bKash and SSLCommerz sandboxes" below.
 - `i18n.spec.ts`: the Bangla pages (public, worker, buyer and admin screens) show Bangla headings and digits; the admin tests sign in with two-factor.
 
 ## What is not covered, and shortcuts taken
 
 - Admin two-factor is now ON in the e2e stack, as in production: `adminSignedIn` (in `e2e/helpers.ts`) makes an admin by changing the role in the database, signs in through the form and enrols two-factor through the app's own endpoints. Approving a **worker** is still done in the database (`approveWorker`), not through the admin page. The BullMQ worker is tested in the browser only against the second stack described below; the main stack has no queue and does its background work itself.
-- Buyer top-up runs against a fake Stripe API that the runner starts (see below), not the real Stripe; bKash and SSLCommerz run against their own fakes (below). Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
+- In CI, buyer top-up runs against fakes of Stripe, bKash and SSLCommerz that the runner starts (see below), not the real ones; the two daily workflows run it against Stripe's test mode and the bKash and SSLCommerz sandboxes. Tasks are created through the API (the form's category dropdown is a HeroUI control that is not driven yet); login, sign-in state, the worker's submission form, the buyer's review and the chat go through the real UI.
 - The nightly real Stripe test-mode payment ran against Stripe's test mode for the first time on 23 December 2026 and passed on the third try, after two selector fixes (the hosted page keeps its card form in an Elements iframe, found by accessible name; the Pay button is inside that frame; "Save my information" (Link) is switched off). Stripe changes this page without notice, so a later failure there is most likely a selector again: look at the uploaded report first. `.github/workflows/stripe-nightly.yml` runs `e2e/stripe-real.spec.ts` once a day (and by hand) with the repository secret `STRIPE_TEST_SECRET_KEY`; without the secret it does nothing and ends green. `E2E_REAL_STRIPE=1` plus `E2E_STRIPE_TEST_KEY=sk_test_...` does the same locally (`E2E_BUILD=1 E2E_AUTO_APPROVE=0 npx tsx e2e/run.ts stripe-real`); `e2e/stripe-mode.ts` refuses a live or malformed key before anything starts, and `topup.spec.ts` (fake API) is skipped in that mode.
 - The `docker compose` stack is smoke-tested in CI by the `compose-smoke` job (see "The compose stack in CI" below). It is a smoke test, not the Playwright suite: the specs still run against `next start`, not against the compose stack.
 
@@ -41,7 +42,55 @@ npm run test:e2e -- --repeat-each=10   # a flakiness check
 
 ## The fake bKash and SSLCommerz APIs
 
-`run.ts` starts both next to the fake Stripe (ports web+4 and web+5, `E2E_BKASH_PORT`, `E2E_SSLCOMMERZ_PORT`) and sets the app's existing `BKASH_BASE_URL`, `SSLCOMMERZ_BASE_URL` and credentials to them; no app code changed, because both clients already read those variables (the real sandboxes are used the same way). The fake bKash implements token grant, create payment, execute payment and a page with Confirm and Cancel; execute answers `Completed` only after the buyer confirmed. The fake SSLCommerz implements session init, the validation API (it knows only val_ids it issued), and a page with Pay, Fail and Cancel; paying sends the server-to-server IPN and then returns the browser to the app's success URL by a form POST. What they do not do: signatures, OTP and PIN screens, refunds, partial payments, delayed or out-of-order IPNs, and a mismatching amount (the amount check is covered by unit tests in `src/lib/payments`).
+`run.ts` starts both next to the fake Stripe (ports web+4 and web+5, `E2E_BKASH_PORT`, `E2E_SSLCOMMERZ_PORT`) and sets the app's existing `BKASH_BASE_URL`, `SSLCOMMERZ_BASE_URL` and credentials to them; no app code changed, because both clients already read those variables (the real sandboxes are used the same way). The fake bKash implements token grant, create payment, execute payment and a page with Confirm and Cancel; execute answers `Completed` only after the buyer confirmed. The fake SSLCommerz implements session init, the validation API (it knows only val_ids it issued), and a page with Pay, Fail and Cancel; paying sends the server-to-server IPN and then returns the browser to the app's success URL by a form POST. Three things were changed after the first payments on the real sandboxes, because the fakes had been kinder and hid bugs: bKash executes a payment only once (a second try gets an error), its answer has the payer's phone number in it, and SSLCommerz's page is on another site than the app (127.0.0.1, not localhost), so the browser leaves the app's cookies out of the return POST. What they do not do: signatures, OTP and PIN screens, refunds, partial payments, delayed or out-of-order IPNs, and a mismatching amount (the amount check is covered by unit tests in `src/lib/payments`).
+
+## The real bKash and SSLCommerz sandboxes
+
+`.github/workflows/payments-sandbox-nightly.yml` runs `bkash-real.spec.ts` and `sslcommerz-real.spec.ts` once a day (04:23 UTC) and by hand (Actions, "bKash and SSLCommerz sandbox e2e", Run workflow). A buyer starts a top-up in the app, pays on the gateway's own sandbox page and comes back; no money moves. It is not part of CI, so a sandbox that is down never blocks a pull request.
+
+**The secret.** Everything it needs is in one repository secret, `PAYMENTS_SANDBOX_ENV`. Without it the job does nothing and ends green. It holds these lines, each as `NAME=value` (dotenv format; put a value that contains `#` in double quotes; other lines are ignored):
+
+| Lines | What they are |
+|---|---|
+| `BKASH_BASE_URL` | The sandbox API address. Must be on `tokenized.sandbox.bka.sh`. |
+| `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY`, `BKASH_APP_SECRET` | The bKash sandbox merchant. |
+| `BKASH_TEST_WALLETS` | One or more sandbox wallet numbers, separated by commas. They are tried in this order. |
+| `BKASH_TEST_OTP`, `BKASH_TEST_PIN` | The code and PIN of those wallets. |
+| `SSLCOMMERZ_BASE_URL` | The sandbox address. Must be on `sandbox.sslcommerz.com`. |
+| `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD` | The SSLCommerz sandbox store. |
+| `SSLCOMMERZ_TEST_CARD`, `SSLCOMMERZ_TEST_CVV` | The sandbox test card. The expiry date and the bank's code are not needed: the test makes up a date three years ahead and six digits, and the sandbox takes them. |
+
+**Locally**, with the same lines in a file outside the repository:
+
+```bash
+PAYMENTS_SANDBOX_ENV="$(cat ~/payments-sandbox.env)" E2E_REAL_BKASH=1 E2E_REAL_SSLCOMMERZ=1 \
+  E2E_BUILD=1 E2E_AUTO_APPROVE=0 npx tsx e2e/run.ts bkash-real sslcommerz-real
+```
+
+Each flag works on its own; the other gateway then stays on its fake. Behind an HTTPS proxy add `NODE_USE_ENV_PROXY=1`. bKash refuses the same amount from the same wallet again for about two minutes, so leave a pause between runs.
+
+**Only the sandboxes.** `e2e/payments-mode.ts` accepts the two sandbox hosts above over https and nothing else. A live host (`tokenized.pay.bka.sh`, `securepay.sslcommerz.com`), a look-alike or a missing value stops the run before anything starts, and the message never repeats a value (unit tests in `src/lib/e2e-payments-mode.test.ts`). The specs also check that the payment page is the sandbox's before they type anything.
+
+**Nothing secret in the logs.** This repository is public, and so are its workflow logs and artifacts. The runner first tells GitHub to print the values as `***`. The two specs also never hand a value to a Playwright call that writes it down: traces, screenshots and Playwright's own page snapshot are off, and the numbers are typed through a DevTools command. When a test fails, `test-results/**/sandbox-page.txt` describes the page it stopped on (its outline and its fields, with the values and every digit blanked). It is printed in the log and is the only thing the workflow uploads. **If a run fails, read that first:** the gateways change these pages without notice.
+
+**bKash's wallets.** The sandbox wallets are shared by every bKash developer (bKash shows one on its [demo merchant portal](https://merchantdemo.sandbox.bka.sh), and developer guides list five more), so any of them can be locked or out of money. Put several in the secret: the test tries the next one, and checks each time that the failed payment credited nothing. It fails, and says so, only when none of them can pay. On 24 December 2026 four of the six were locked, one was empty and one could pay.
+
+**What is checked.** For each gateway: cancelling credits nothing (for SSLCommerz also a payment the bank refuses); nothing is credited before the payment, even if the browser asks; after it the coins are in the balance, the payment is `success` and the ledger has exactly one top-up for it; the gateway's return delivered again, and a repeated confirm, add nothing and still say that the buyer paid.
+
+**What is not:**
+
+- SSLCommerz's server-to-server notice (IPN). It cannot reach localhost, so on the real sandbox only the browser's return is tested. The spec then posts the same notice to the app's IPN address itself; `topup-bd.spec.ts` has the fake send one.
+- Getting a payment back whose `execute` answer was lost. The app then asks bKash's Query Payment, as bKash documents, but the sandbox cannot show that: for payments that it had just completed it answered "Transaction Not Found" or a system error every time on 24 December 2026. This path is covered by unit tests only.
+- A payment that SSLCommerz marks as high risk (`risk_level` 1; its sandbox has a "Success with risk" button for it). The app credits it like any other, while SSLCommerz asks merchants to hold it and verify the customer. That is an open decision, not something these tests check.
+- Refunds, wrong codes or PINs, and the live gateways, which may behave differently from their sandboxes.
+
+**What the first payments found.** The app had only been tested against the fakes. On the real sandboxes these turned up, and are fixed:
+
+- bKash executes a payment once. When its callback arrived a second time, a buyer who had paid was told that the payment was cancelled. And if bKash's first answer had been lost, only an admin could still have credited the coins, by hand.
+- bKash's answer contains the payer's phone number. It was stored with the payment and returned by the payment history, also to a demo admin, who is not shown such numbers anywhere else.
+- SSLCommerz returns the buyer with a POST from its own site, which browsers send without the app's cookies. The app took the buyer for a new device and replaced their device cookie, and showed a page that uses Bangla as English until it was reloaded.
+
+**What ran.** All of it on 24 December 2026, from a development machine against a production build, not yet on GitHub. The first payments found the bugs above. With the fixes, one bKash payment still failed, because bKash refused the same amount twice within two minutes; the test now handles that. After that both specs passed three times in a row (four tests each time, once with the empty wallet first). The daily workflow has not run with the secret yet.
 
 ## The compose stack in CI
 
