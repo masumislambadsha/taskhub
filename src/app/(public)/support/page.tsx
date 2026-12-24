@@ -14,6 +14,7 @@ import { formatNumber } from "@/lib/format";
 import { WORKER_INITIAL_COINS } from "@/lib/constants";
 import type { Locale } from "@/i18n/config";
 import MyTickets from "./MyTickets";
+import NamedIcon from "@/components/ui/NamedIcon";
 
 // The text for these comes from messages/*.json (support.categories, support.faqs, support.info).
 const CATEGORIES = [
@@ -42,10 +43,10 @@ const VALIDATION: Record<string, string> = {
 };
 
 const USEFUL_LINKS = [
-  { href: "/how-it-works", key: "how" },
-  { href: "/terms", key: "terms" },
-  { href: "/privacy", key: "privacy" },
-  { href: "/faq", key: "faq" },
+  { href: "/how-it-works", key: "how", icon: "help" },
+  { href: "/terms", key: "terms", icon: "gavel" },
+  { href: "/privacy", key: "privacy", icon: "privacy_tip" },
+  { href: "/faq", key: "faq", icon: "quiz" },
 ];
 
 export default function SupportPage() {
@@ -96,7 +97,7 @@ export default function SupportPage() {
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
             {t("titleA")}
             <br />
-            <span className="text-secondary">{t("titleB")}</span>
+            <span className="text-mint">{t("titleB")}</span>
           </h1>
           <p className="text-white/70 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}
@@ -142,7 +143,7 @@ export default function SupportPage() {
             >
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-primary group-hover:bg-secondary transition-colors flex items-center justify-center shrink-0">
-                  {(() => { const Icon = iconMap[c.icon] ?? MdCategory; return <Icon className="text-xl group-hover:text-white text-secondary" />; })()}
+                  <NamedIcon name={c.icon} className="text-xl text-mint group-hover:text-white" />
                 </div>
                 <div>
                   <p className="font-bold text-primary text-sm">{t(`categories.${c.key}.label`)}</p>
@@ -264,7 +265,7 @@ export default function SupportPage() {
                       className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 transition"
                     />
                     {errors.name && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-red-700 text-xs mt-1">
                         {v(errors.name.message)}
                       </p>
                     )}
@@ -284,7 +285,7 @@ export default function SupportPage() {
                       className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 transition"
                     />
                     {errors.email && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-red-700 text-xs mt-1">
                         {v(errors.email.message)}
                       </p>
                     )}
@@ -310,7 +311,7 @@ export default function SupportPage() {
                     ))}
                   </select>
                   {errors.subject && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-red-700 text-xs mt-1">
                       {v(errors.subject.message)}
                     </p>
                   )}
@@ -330,13 +331,13 @@ export default function SupportPage() {
                     className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 resize-none transition"
                   />
                   {errors.message && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-red-700 text-xs mt-1">
                       {v(errors.message.message)}
                     </p>
                   )}
                 </div>
                 {submitError && (
-                  <p className="text-red-500 text-xs">{submitError}</p>
+                  <p className="text-red-700 text-xs">{submitError}</p>
                 )}
                 <button
                   type="submit"
@@ -377,7 +378,7 @@ export default function SupportPage() {
                   href={l.href}
                   className="flex items-center gap-3 text-sm text-primary/70 hover:text-primary transition-colors group"
                 >
-                  <MdCategory className="text-secondary text-xl" />
+                  <NamedIcon name={l.icon} className="text-secondary text-xl" />
                   {t(`usefulLinks.${l.key}`)}
                   <MdArrowForward className="text-base" />
                 </Link>

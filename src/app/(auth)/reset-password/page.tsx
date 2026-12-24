@@ -10,6 +10,7 @@ import { describeApiError } from "@/lib/error-codes";
 
 function ResetPasswordForm() {
   const t = useTranslations("auth.reset");
+  const tl = useTranslations("auth.login");
   const tErr = useTranslations("errors");
   const router = useRouter();
   const params = useSearchParams();
@@ -101,11 +102,12 @@ function ResetPasswordForm() {
 
       <form method="post" onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-primary mb-1.5">
+          <label htmlFor="reset-password-new" className="block text-sm font-medium text-primary mb-1.5">
             {t("newPassword")}
           </label>
           <div className="relative">
             <input
+              id="reset-password-new"
               type={showPassword ? "text" : "password"}
               required
               value={password}
@@ -117,6 +119,7 @@ function ResetPasswordForm() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
+              aria-label={showPassword ? tl("hide") : tl("show")}
             >
               {showPassword ? (
                 <MdVisibilityOff className="text-xl" />
@@ -127,11 +130,12 @@ function ResetPasswordForm() {
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-primary mb-1.5">
+          <label htmlFor="reset-password-confirm" className="block text-sm font-medium text-primary mb-1.5">
             {t("confirm")}
           </label>
           <div className="relative">
             <input
+              id="reset-password-confirm"
               type={showConfirm ? "text" : "password"}
               required
               value={confirm}
@@ -143,6 +147,7 @@ function ResetPasswordForm() {
               type="button"
               onClick={() => setShowConfirm(!showConfirm)}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
+              aria-label={showConfirm ? tl("hide") : tl("show")}
             >
               {showConfirm ? (
                 <MdVisibilityOff className="text-xl" />

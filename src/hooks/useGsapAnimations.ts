@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +21,8 @@ const isRendered = () =>
 
 export function useGsapAnimations() {
   useEffect(() => {
+    // Without the animations everything simply stands where it belongs.
+    if (prefersReducedMotion()) return;
     let ctx: gsap.Context | undefined;
     let frame = 0;
     let tries = 0;

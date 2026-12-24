@@ -10,6 +10,10 @@ export function formatNumber(n: number, locale: Locale, opts?: Intl.NumberFormat
 export function formatCoins(n: number, locale: Locale) {
   return formatNumber(n, locale, { maximumFractionDigits: 0 });
 }
+/** An amount in US dollars, always with cents: "$0.50". */
+export function formatUsd(n: number, locale: Locale) {
+  return `$${formatNumber(n, locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 export function formatBdt(n: number, locale: Locale) {
   return formatNumber(n, locale, { style: "currency", currency: "BDT", maximumFractionDigits: 2 });
 }

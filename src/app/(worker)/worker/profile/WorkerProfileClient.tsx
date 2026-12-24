@@ -17,8 +17,8 @@ interface Props {
   name: string;
   email: string;
   image: string | null;
+  /** The name of the trust level, in the reader's language. */
   level: string;
-  isTop: boolean;
 }
 
 export default function WorkerProfileClient({
@@ -26,7 +26,6 @@ export default function WorkerProfileClient({
   email,
   image,
   level,
-  isTop,
 }: Props) {
   const t = useTranslations("workerProfile");
   const { update } = useSession();
@@ -126,13 +125,8 @@ export default function WorkerProfileClient({
         <p className="text-white/70 text-xs mt-1 z-10">{email}</p>
         <div className="flex gap-2 flex-wrap justify-center mt-3 z-10">
           <span className="bg-secondary/20 text-mint px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
-            {t(`levels.${level}`)}
+            {level}
           </span>
-          {isTop && (
-            <span className="bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
-              {t("top")}
-            </span>
-          )}
         </div>
         {!editing && (
           <button
@@ -147,14 +141,15 @@ export default function WorkerProfileClient({
 
       {editing && (
         <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-5">
-          {error && <p className="text-red-500 text-xs mb-3">{error}</p>}
+          {error && <p className="text-red-700 text-xs mb-3">{error}</p>}
           <h3 className="font-bold text-primary text-sm mb-4">{t("edit")}</h3>
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-primary/70 mb-1">
+              <label htmlFor="worker-profile-name" className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("fullName")}
               </label>
               <input
+                id="worker-profile-name"
                 ref={nameRef}
                 type="text"
                 defaultValue={currentName}
@@ -162,10 +157,11 @@ export default function WorkerProfileClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-primary/70 mb-1">
+              <label htmlFor="worker-profile-email" className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("email")}
               </label>
               <input
+                id="worker-profile-email"
                 type="email"
                 defaultValue={email}
                 disabled
@@ -173,10 +169,10 @@ export default function WorkerProfileClient({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-primary/70 mb-1">
+              <span className="block text-xs font-semibold text-primary/70 mb-1">
                 {t("photo")}
-              </label>
-              <label className="flex items-center gap-2 border border-primary/15 rounded-lg px-3 py-2.5 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
+              </span>
+              <label className="relative focus-within:ring-2 focus-within:ring-secondary flex items-center gap-2 border border-primary/15 rounded-lg px-3 py-2.5 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-sm text-secondary" />
                 <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("upload")}
@@ -184,7 +180,7 @@ export default function WorkerProfileClient({
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleFileChange}
                 />
               </label>

@@ -68,7 +68,7 @@ export default function StatCard({
           : "bg-white border-primary/5"
       }`}
     >
-      {Icon && <Icon className="text-3xl mb-3 block text-secondary" />}
+      {Icon && <Icon className={`text-3xl mb-3 block ${accent ? "text-mint" : "text-secondary"}`} />}
       <div
         className={`text-2xl text-wrap sm:text-3xl font-bold font-headline ${accent ? "text-white" : "text-primary"}`}
       >

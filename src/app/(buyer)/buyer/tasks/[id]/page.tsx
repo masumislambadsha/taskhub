@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { MdArrowBack, MdCategory, MdEdit } from 'react-icons/md';
+import { MdArrowBack, MdEdit } from 'react-icons/md';
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import Image from "next/image";
+import NamedIcon from "@/components/ui/NamedIcon";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -19,6 +20,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
   const { id } = await params;
   const session = await auth();
   const t = await getTranslations("buyerTask");
+  const te = await getTranslations("editTask");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   await connectDB();
@@ -49,6 +51,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
           <div className="flex items-center gap-3 mb-2">
             <Link
               href="/buyer/tasks"
+              aria-label={te("back")}
               className="text-primary/70 hover:text-primary transition-colors"
             >
               <MdArrowBack className="text-xl" />
@@ -89,7 +92,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
             key={s.label}
             className={`rounded-xl p-5 shadow-sm border ${s.accent ? "bg-primary text-white border-primary" : "bg-white border-primary/5"}`}
           >
-            <MdCategory className="text-secondary text-xl" />
+            <NamedIcon name={s.icon} className={`text-xl ${s.accent ? "text-mint" : "text-secondary"}`} />
             <div
               className={`text-2xl font-bold font-headline ${s.accent ? "text-white" : "text-primary"}`}
             >
@@ -192,7 +195,7 @@ export default async function BuyerTaskDetailPage({ params }: Props) {
                       <p className="text-xs text-primary/70 mt-0.5 truncate">
                         {s.details.slice(0, 80)}...
                       </p>
-                      <p className="text-xs text-primary/30 mt-1">
+                      <p className="text-xs text-primary/70 mt-1">
                         {formatDateTime(s.createdAt as unknown as string, locale)}
                       </p>
                     </div>

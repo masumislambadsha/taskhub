@@ -10,6 +10,7 @@ import {
 } from "@/lib/constants";
 import iconMap from '@/lib/iconMap';
 import { MdArrowForward, MdBusinessCenter, MdCategory, MdEngineering, MdHandshake } from 'react-icons/md';
+import NamedIcon from "@/components/ui/NamedIcon";
 
 // The text comes from messages/*.json (about). The strip of figures shows platform rules taken from the
 // constants, not usage numbers: this repository measures no users, tasks or payout times.
@@ -61,7 +62,7 @@ export default async function AboutPage() {
           <h1 className="font-headline text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-none mb-6">
             {t("titleA")}
             <br />
-            <span className="text-secondary">{t("titleB")}</span>
+            <span className="text-mint">{t("titleB")}</span>
           </h1>
           <p className="text-white/70 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
@@ -154,11 +155,11 @@ export default async function AboutPage() {
             >
               <div className="flex items-start gap-5">
                 <div className="shrink-0 w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:bg-secondary/20 transition-colors">
-                  <MdCategory className="text-secondary group-hover:text-white text-xl" />
+                  <NamedIcon name={v.icon} className="text-secondary group-hover:text-white text-xl" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[10px] font-bold group-hover:text-white text-primary/30 font-headline">
+                    <span className="text-[10px] font-bold group-hover:text-white text-primary/70 font-headline">
                       {formatNumber(i + 1, locale, { minimumIntegerDigits: 2 })}
                     </span>
                     <h3 className="font-bold group-hover:text-white text-primary">{t(`values.${v.key}.title`)}</h3>
@@ -225,7 +226,7 @@ export default async function AboutPage() {
                 key={tk.name}
                 className="flex items-center gap-3 bg-white/5 hover:bg-white/10 transition-colors rounded-xl px-5 py-4"
               >
-                <MdCategory className="text-secondary text-xl" />
+                <NamedIcon name={tk.icon} className="text-mint text-xl" />
                 <span className="text-white font-semibold text-sm">
                   {tk.name}
                 </span>
@@ -244,7 +245,7 @@ export default async function AboutPage() {
               <h3 className="font-headline text-xl font-bold text-primary mb-2">
                 {t("readyTitle")}
               </h3>
-              <p className="text-sm text-primary/70 leading-relaxed">
+              <p className="text-sm text-primary/80 leading-relaxed">
                 {t("readyBody", params)}
               </p>
             </div>
@@ -258,7 +259,7 @@ export default async function AboutPage() {
           </div>
           <div className="bg-primary rounded-2xl p-8 flex flex-col justify-between">
             <div>
-              <MdBusinessCenter className="text-3xl text-secondary" />
+              <MdBusinessCenter className="text-3xl text-mint" />
               <h3 className="font-headline text-xl font-bold text-white mb-2">
                 {t("needTitle")}
               </h3>

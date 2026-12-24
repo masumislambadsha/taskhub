@@ -242,7 +242,7 @@ export default function AdminCategoriesPage() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <p className="text-xs text-primary/30 mt-1">
+                    <p className="text-xs text-primary/70 mt-1">
                       {t("pctOfAll", { pct: n(pct) })}
                     </p>
                   </div>
@@ -291,10 +291,11 @@ export default function AdminCategoriesPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-primary mb-1">
+                <label htmlFor="category-name" className="block text-sm font-medium text-primary mb-1">
                   {t("name")}
                 </label>
                 <input
+                  id="category-name"
                   type="text"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
@@ -304,10 +305,10 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-primary mb-2">
+                <p id="category-icon-label" className="block text-sm font-medium text-primary mb-2">
                   {t("icon")}
-                </label>
-                <div className="grid grid-cols-5 gap-2">
+                </p>
+                <div role="group" aria-labelledby="category-icon-label" className="grid grid-cols-5 gap-2">
                   {ICON_OPTIONS.map((icon) => (
                     <button
                       key={icon}
@@ -318,15 +319,17 @@ export default function AdminCategoriesPage() {
                           ? "border-secondary bg-secondary/10 text-secondary"
                           : "border-primary/10 hover:border-secondary/40 text-primary/70"
                       }`}
-                      title={icon}
+                      title={icon.replace(/_/g, " ")}
+                      aria-label={icon.replace(/_/g, " ")}
+                      aria-pressed={formIcon === icon}
                     >
-                      <MdCategory className="text-secondary text-xl" />
+                      {(() => { const Icon = iconMap[icon] ?? MdCategory; return <Icon className="text-secondary text-xl" />; })()}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-red-700 text-sm">{error}</p>}
             </div>
 
             <div className="flex gap-3 pt-1">

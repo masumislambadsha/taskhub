@@ -19,7 +19,7 @@ import BkashIcon from "@/components/icons/BkashIcon";
 import RecentCoinActivity from "@/components/ui/RecentCoinActivity";
 
 const GATEWAY_COLORS: Record<string, string> = {
-  stripe: "#635BFF",
+  stripe: "#544CF0",
   bkash: "#E2136E",
   sslcommerz: "#1a3c8f",
 };
@@ -191,8 +191,8 @@ export default function BuyCoinsPage() {
 function GatewayLogo({ gateway }: { gateway: string }) {
   if (gateway === "stripe") {
     return (
-      <span className="flex items-center gap-2 text-[#635BFF]">
-        <SiStripe size={22} />
+      <span className="flex items-center gap-2 text-[#544CF0]">
+        <SiStripe aria-hidden="true" size={22} />
         <span className="font-bold text-sm">Stripe</span>
       </span>
     );

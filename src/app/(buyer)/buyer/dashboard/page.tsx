@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
-import { MdAddCircle, MdCategory, MdChevronRight, MdRateReview, MdToll } from 'react-icons/md';
+import { MdAddCircle, MdChevronRight, MdRateReview, MdToll } from 'react-icons/md';
 import { connectDB } from "@/lib/db";
 import Task from "@/models/Task";
 import Submission from "@/models/Submission";
@@ -14,6 +14,7 @@ import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
 import { Suspense } from "react";
 import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 import { format, subDays, startOfDay } from "date-fns";
+import NamedIcon from "@/components/ui/NamedIcon";
 
 export default async function BuyerDashboard() {
   const session = await auth();
@@ -336,9 +337,9 @@ export default async function BuyerDashboard() {
               className="flex items-center gap-3 p-4 hover:bg-background/60 transition-colors"
             >
               <div className="w-9 h-9 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
-                <MdCategory className="text-secondary text-xl" />
+                <NamedIcon name={a.icon} className="text-secondary text-xl" />
               </div>
-              <div className="min-w-0">
+              <div className="flex-1 min-w-0">
                 <p className="font-semibold text-primary text-sm">{a.label}</p>
                 <p className="text-xs text-primary/70 truncate">{a.desc}</p>
               </div>

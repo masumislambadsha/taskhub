@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { registerServiceWorker } from "@/lib/push-client";
 import { installRetry } from "@/lib/client-retry";
-import { LazyMotion } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import SmoothScroll from "./SmoothScroll";
 
 // The `m` components used across the app only animate once this chunk has arrived, after the first paint.
@@ -35,7 +35,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <ReduxProvider store={store}>
         <QueryClientProvider client={queryClient}>
           <LazyMotion features={loadMotionFeatures}>
-            <SmoothScroll>{children}</SmoothScroll>
+            <MotionConfig reducedMotion="user">
+              <SmoothScroll>{children}</SmoothScroll>
+            </MotionConfig>
           </LazyMotion>
           <Toaster
             position="bottom-center"

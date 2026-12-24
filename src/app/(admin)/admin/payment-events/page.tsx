@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollArea from "@/components/ui/ScrollArea";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -74,6 +75,7 @@ export default function AdminPaymentEventsPage() {
 
       <div className="flex gap-3 flex-wrap items-center">
         <select
+          aria-label={t("colProvider")}
           value={provider}
           onChange={(e) => {
             setProvider(e.target.value);
@@ -99,7 +101,7 @@ export default function AdminPaymentEventsPage() {
         </label>
       </div>
 
-      <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
+      <ScrollArea label={t("title")} className="bg-white rounded-xl border border-primary/5 shadow-sm">
         {isLoading ? (
           <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : events.length === 0 ? (
@@ -157,7 +159,7 @@ export default function AdminPaymentEventsPage() {
             </tbody>
           </table>
         )}
-      </div>
+      </ScrollArea>
 
       {pages > 1 && (
         <div className="flex items-center gap-3 justify-end text-sm text-primary">

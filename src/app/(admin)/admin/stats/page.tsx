@@ -1,7 +1,8 @@
+import ScrollArea from "@/components/ui/ScrollArea";
 import { getAdminViewer } from "@/lib/admin-page";
 import { maskEmailFields } from "@/lib/privacy";
 import iconMap from '@/lib/iconMap';
-import { MdCategory, MdDescription, MdPayments, MdToll } from 'react-icons/md';
+import { MdCategory, MdDescription, MdPayments, MdToll, MdTrendingDown, MdTrendingUp } from 'react-icons/md';
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Task from "@/models/Task";
@@ -354,9 +355,9 @@ export default async function AdminStatsPage({ searchParams }: Props) {
             </h3>
             <p className="text-[11px] text-primary/70 mb-2">{m.sub}</p>
             <div
-              className={`flex items-center gap-1 text-xs font-bold ${m.up ? "text-secondary" : "text-red-500"}`}
+              className={`flex items-center gap-1 text-xs font-bold ${m.up ? "text-secondary" : "text-red-700"}`}
             >
-              <MdCategory className="text-secondary text-xl" />
+              {m.up ? <MdTrendingUp className="text-xl" /> : <MdTrendingDown className="text-xl" />}
               {m.trend}
             </div>
             <div className="absolute bottom-0 left-0 w-full h-10 bg-linear-to-t from-secondary/5 to-transparent" />
@@ -811,7 +812,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
             {t("topTasks.sub")}
           </p>
         </div>
-        <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">
+        <ScrollArea label={t("title")}><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">
                 {t("topTasks.task")}
               </th>
               <th className="px-4 sm:px-8 py-3 sm:py-4 text-left text-[10px] font-bold uppercase tracking-widest text-primary/70">{t("topTasks.completions")}
@@ -863,7 +864,7 @@ export default async function AdminStatsPage({ searchParams }: Props) {
                 </td>
               </tr>
             )}
-          </tbody></table></div></div>
+          </tbody></table></ScrollArea></div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import Withdrawal from "@/models/Withdrawal";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
@@ -110,7 +110,7 @@ export default async function WorkerEarningsPage() {
               <span className="text-sm opacity-60">{t("coins")}</span>
             </div>
             <p className="text-white/70 text-xs mt-1">
-              ≈ ${n(coinsToUsdWithdraw(availableCoins))}
+              ≈ {formatUsd(coinsToUsdWithdraw(availableCoins), locale)}
             </p>
           </div>
           <Link
@@ -152,7 +152,7 @@ export default async function WorkerEarningsPage() {
               <h4 className="text-4xl font-headline font-bold text-amber-900">
                 {n(totalEarned)}
               </h4>
-              <span className="text-sm text-amber-700/60">{t("coins")}</span>
+              <span className="text-sm text-amber-800">{t("coins")}</span>
             </div>
             <div className="mt-3 h-1 bg-amber-200 rounded-full overflow-hidden">
               <div
@@ -163,7 +163,7 @@ export default async function WorkerEarningsPage() {
               />
             </div>
           </div>
-          <p className="text-amber-700/80 text-sm mt-4">
+          <p className="text-amber-800 text-sm mt-4">
             {t("usdTotal", { usd: n(coinsToUsdWithdraw(totalEarned)) })}
           </p>
         </div>
@@ -217,7 +217,7 @@ export default async function WorkerEarningsPage() {
                     </div>
                     <div className="text-right shrink-0">
                       <span
-                        className={`font-bold font-headline text-sm ${tx.positive ? "text-secondary" : "text-red-500"}`}
+                        className={`font-bold font-headline text-sm ${tx.positive ? "text-secondary" : "text-red-700"}`}
                       >
                         {tx.positive ? "+" : "-"}
                         {n(tx.amount)} {t("coins")}
@@ -227,7 +227,7 @@ export default async function WorkerEarningsPage() {
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-primary/30 mt-1">
+                  <p className="text-xs text-primary/70 mt-1">
                     {formatDate(tx.date, locale)}
                   </p>
                 </div>

@@ -89,7 +89,7 @@ export default async function AdminActivityPage({
         s.status === "approved"
           ? "text-secondary"
           : s.status === "rejected"
-            ? "text-red-500"
+            ? "text-red-700"
             : "text-amber-700",
       title: tSubmission(s.status),
       detail: `${s.workerName} → ${s.taskTitle}`,
@@ -100,7 +100,7 @@ export default async function AdminActivityPage({
         s.status === "approved"
           ? "bg-secondary/10 text-secondary"
           : s.status === "rejected"
-            ? "bg-red-50 text-red-600"
+            ? "bg-red-50 text-red-700"
             : "bg-amber-50 text-amber-700",
     })),
     ...recentWithdrawals.map((w) => ({
@@ -117,7 +117,7 @@ export default async function AdminActivityPage({
         w.status === "approved"
           ? "bg-secondary/10 text-secondary"
           : w.status === "rejected"
-            ? "bg-red-50 text-red-600"
+            ? "bg-red-50 text-red-700"
             : "bg-amber-50 text-amber-700",
     })),
   ]
@@ -202,11 +202,11 @@ export default async function AdminActivityPage({
                   {log.detail}
                 </p>
                 
-                <p className="text-xs text-primary/30 mt-1 sm:hidden">
+                <p className="text-xs text-primary/70 mt-1 sm:hidden">
                   {formatDateTime(log.time, locale)}
                 </p>
               </div>
-              <span className="text-xs text-primary/30 shrink-0 whitespace-nowrap hidden sm:block">
+              <span className="text-xs text-primary/70 shrink-0 whitespace-nowrap hidden sm:block">
                 {formatDateTime(log.time, locale)}
               </span>
             </div>

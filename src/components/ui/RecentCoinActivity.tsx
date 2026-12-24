@@ -71,7 +71,7 @@ export default function RecentCoinActivity({ limit = 8 }: { limit?: number }) {
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 font-bold font-headline text-sm ${positive ? "text-secondary" : "text-red-500"}`}
+                  className={`shrink-0 font-bold font-headline text-sm ${positive ? "text-secondary" : "text-red-700"}`}
                 >
                   {positive ? "+" : ""}
                   {formatNumber(item.amount, locale)} {t("coins")}

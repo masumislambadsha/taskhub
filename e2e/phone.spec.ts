@@ -28,3 +28,13 @@ test("a phone shows what a task pays, in the public list, on its page and in the
   await expect(worker.page.getByText("37 coins", { exact: true })).toBeVisible({ timeout: 10_000 });
   await worker.context.close();
 });
+
+test("the server's page already has the real amount, before any script runs", async ({ page, browser }) => {
+  const buyer = await signedInAs(browser, "buyer");
+  const task = await createTask(buyer.page, { title: unique("Amount task"), payableAmount: 7 });
+  await buyer.context.close();
+  const words = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const text = words(await (await page.request.get(`/tasks/${task._id}`)).text());
+  expect(text).toContain(task.title);
+  expect(text).toMatch(/Payout 7 Slots Left [1-9]/i);
+});

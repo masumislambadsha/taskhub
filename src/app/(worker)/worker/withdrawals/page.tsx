@@ -22,7 +22,7 @@ import WithdrawalActions from "@/components/withdrawals/WithdrawalActions";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import { MIN_WITHDRAWAL_COINS, PAYMENT_GATEWAYS } from "@/lib/constants";
 import { useLocale, useTranslations } from "next-intl";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import Swal from "sweetalert2";
@@ -131,16 +131,16 @@ export default function WorkerWithdrawalsPage() {
             <span className="text-2xl font-bold">{n(coins)}</span>
             <span className="text-white/70 text-sm">{t("coins")}</span>
           </div>
-          <p className="text-secondary text-sm mt-1">
-            ≈ ${n(coinsToUsdWithdraw(coins))} USD
+          <p className="text-white/90 text-sm mt-1">
+            ≈ {formatUsd(coinsToUsdWithdraw(coins), locale)} USD
           </p>
         </div>
         {!canWithdraw && (
           <div className="text-right">
-            <p className="text-white/70 text-sm">
+            <p className="text-white/90 text-sm">
               {t("needMore", { n: n(MIN_WITHDRAWAL_COINS - coins) })}
             </p>
-            <p className="text-white/70 text-xs">{t("toRequest")}</p>
+            <p className="text-white/90 text-xs">{t("toRequest")}</p>
           </div>
         )}
       </div>
@@ -152,25 +152,26 @@ export default function WorkerWithdrawalsPage() {
           <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-primary mb-1.5">
+                <label htmlFor="withdraw-coins" className="block text-sm font-medium text-primary mb-1.5">
                   {t("coinsToWithdraw")}
                 </label>
                 <input
+                  id="withdraw-coins"
                   {...register("coinRequested", { valueAsNumber: true })}
                   type="number"
                   min={MIN_WITHDRAWAL_COINS}
                   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
                 />
                 {errors.coinRequested && (
-                  <p className="text-red-500 text-xs mt-1">
+                  <p className="text-red-700 text-xs mt-1">
                     {validation(errors.coinRequested.message)}
                   </p>
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-primary mb-1.5">
+                <p className="block text-sm font-medium text-primary mb-1.5">
                   {t("usdAmount")}
-                </label>
+                </p>
                 <div className="px-4 py-3 rounded-lg border border-primary/10 bg-background text-secondary font-bold">
                   ${n(coinsToUsdWithdraw(Number(coinRequested) || 0))}
                 </div>
@@ -179,9 +180,9 @@ export default function WorkerWithdrawalsPage() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-primary mb-1.5">
+                <span className="block text-sm font-medium text-primary mb-1.5">
                   {t("method")}
-                </label>
+                </span>
                 <Dropdown>
                   <Button
                     variant="secondary"
@@ -216,10 +217,11 @@ export default function WorkerWithdrawalsPage() {
                 </Dropdown>
               </div>
               <div>
-                <label className="block text-sm font-medium text-primary mb-1.5">
+                <label htmlFor="withdraw-account" className="block text-sm font-medium text-primary mb-1.5">
                   {t("account")}
                 </label>
                 <input
+                  id="withdraw-account"
                   {...register("accountNumber")}
                   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary tracking-widest"
                   placeholder="XXXX XXXX XXXX XXXX"
@@ -231,7 +233,7 @@ export default function WorkerWithdrawalsPage() {
                   }}
                 />
                 {errors.accountNumber && (
-                  <p className="text-red-500 text-xs mt-1">
+                  <p className="text-red-700 text-xs mt-1">
                     {validation(errors.accountNumber.message)}
                   </p>
                 )}
@@ -324,8 +326,8 @@ export default function WorkerWithdrawalsPage() {
 function GatewayOption({ gateway }: { gateway: string }) {
   if (gateway === "stripe") {
     return (
-      <span className="flex items-center gap-2 text-[#635BFF]">
-        <SiStripe size={18} />
+      <span className="flex items-center gap-2 text-[#544CF0]">
+        <SiStripe aria-hidden="true" size={18} />
         <span className="font-semibold text-sm">Stripe</span>
       </span>
     );

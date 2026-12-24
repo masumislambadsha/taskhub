@@ -138,7 +138,7 @@ test("the worker profile page follows the chosen language", async ({ browser, re
   const { context, page } = await signedIn(browser, worker);
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/worker/profile");
-  await expect(page.getByRole("heading", { name: "দক্ষতার ব্যাজ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^ব্যাজ/ })).toBeVisible();
   await expect(page.getByText("নতুন", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "প্রোফাইল সম্পাদনা" }).click();
   await expect(page.getByRole("button", { name: "পরিবর্তন সংরক্ষণ করুন" })).toBeVisible();

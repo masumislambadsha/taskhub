@@ -71,6 +71,17 @@ import {
   MdPerson,
   MdArrowForward,
   MdCheckCircle,
+  MdAssignment,
+  MdPending,
+  MdAddCircle,
+  MdTask,
+  MdDataObject,
+  MdPalette,
+  MdDevices,
+  MdUploadFile,
+  MdAccountCircle,
+  MdPendingActions,
+  MdMoveToInbox,
 } from "react-icons/md";
 
 const iconMap: Record<string, IconType> = {
@@ -151,6 +162,18 @@ const iconMap: Record<string, IconType> = {
   open_in_new: MdOpenInNew,
   arrow_forward: MdArrowForward,
   check_circle: MdCheckCircle,
+  assignment: MdAssignment,
+  pending: MdPending,
+  add_circle: MdAddCircle,
+  task: MdTask,
+  data_object: MdDataObject,
+  palette: MdPalette,
+  devices: MdDevices,
+  upload_file: MdUploadFile,
+  account_circle: MdAccountCircle,
+  storage: MdStorage,
+  pending_actions: MdPendingActions,
+  move_to_inbox: MdMoveToInbox,
 };
 
 export default iconMap;

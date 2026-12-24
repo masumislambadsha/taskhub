@@ -241,17 +241,18 @@ export default function TaskDetailPage() {
           </h2>
           <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="submission-details" className="block text-sm font-medium text-primary mb-1.5">
                 {t("details")}
               </label>
               <textarea
+                id="submission-details"
                 {...register("details")}
                 rows={4}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm resize-none"
                 placeholder={t("detailsPlaceholder")}
               />
               {errors.details && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {validation(errors.details.message)}
                 </p>
               )}
@@ -290,17 +291,18 @@ export default function TaskDetailPage() {
               </button>
 
               {errors.proofLinks && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {validation(errors.proofLinks.message) || t("badLinks")}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="submission-proof-image" className="block text-sm font-medium text-primary mb-1.5">
                 {t("proofImage")} <span className="text-primary/70">{t("optional")}</span>
               </label>
               <input
+                id="submission-proof-image"
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"

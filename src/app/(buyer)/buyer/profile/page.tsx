@@ -184,13 +184,14 @@ export default function BuyerProfilePage() {
           <h2 className="font-headline text-lg font-extrabold text-primary mb-6">
             {t("edit")}
           </h2>
-          {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
+          {error && <p className="text-red-700 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="buyer-profile-name" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("fullName")}
               </label>
               <input
+                id="buyer-profile-name"
                 ref={nameRef}
                 type="text"
                 defaultValue={session?.user?.name ?? ""}
@@ -198,10 +199,11 @@ export default function BuyerProfilePage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="buyer-profile-email" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("email")}
               </label>
               <input
+                id="buyer-profile-email"
                 type="email"
                 defaultValue={session?.user?.email ?? ""}
                 disabled
@@ -209,10 +211,10 @@ export default function BuyerProfilePage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <span className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("photo")}
-              </label>
-              <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
+              </span>
+              <label className="relative focus-within:ring-2 focus-within:ring-secondary flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
                 <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("upload")}
@@ -220,16 +222,17 @@ export default function BuyerProfilePage() {
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleFileChange}
                 />
               </label>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="buyer-profile-about" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("about")}
               </label>
               <textarea
+                id="buyer-profile-about"
                 ref={aboutRef}
                 rows={4}
                 defaultValue={about}

@@ -157,7 +157,7 @@ export default async function AdminSubmissionsPage() {
                         {n(s.payableAmount)}
                       </span>
                     </div>
-                    <span className="text-xs text-primary/30">
+                    <span className="text-xs text-primary/70">
                       {formatDate(s.createdAt as unknown as string, locale)}
                     </span>
                   </div>

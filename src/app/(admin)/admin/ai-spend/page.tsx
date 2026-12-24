@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollArea from "@/components/ui/ScrollArea";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
@@ -133,7 +134,7 @@ export default function AdminAiSpendPage() {
             <p className="text-xs text-primary/70">{t("chartNote")}</p>
           </div>
 
-          <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
+          <ScrollArea label={t("title")} className="bg-white rounded-xl border border-primary/5 shadow-sm">
             <h2 className="font-headline text-lg font-bold text-primary p-5 pb-0">{t("byFeature")}</h2>
             <table className="w-full text-sm mt-2">
               <thead>
@@ -157,9 +158,9 @@ export default function AdminAiSpendPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
 
-          <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
+          <ScrollArea label={t("title")} className="bg-white rounded-xl border border-primary/5 shadow-sm">
             <h2 className="font-headline text-lg font-bold text-primary p-5 pb-0">{t("byDay")}</h2>
             <table className="w-full text-sm mt-2">
               <thead>
@@ -183,7 +184,7 @@ export default function AdminAiSpendPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         </>
       )}
     </div>

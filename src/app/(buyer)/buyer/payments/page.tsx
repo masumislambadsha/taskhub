@@ -1,4 +1,5 @@
 "use client";
+import ScrollArea from "@/components/ui/ScrollArea";
 import { MdToll } from 'react-icons/md';
 
 import { useState } from "react";
@@ -54,7 +55,7 @@ export default function BuyerPaymentsPage() {
             description={t("emptyBody")}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <ScrollArea label={t("title")}>
             <table className="w-full text-sm">
               <thead className="bg-background border-b border-primary/5">
                 <tr>
@@ -103,7 +104,7 @@ export default function BuyerPaymentsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         )}
       </div>
 

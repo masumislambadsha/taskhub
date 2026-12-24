@@ -74,13 +74,13 @@ export default async function LeaderboardPage() {
         <div className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-secondary/10" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-white/5" />
         <div className="relative max-w-4xl mx-auto text-center space-y-4">
-          <span className="inline-block bg-white/10 text-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full mb-2">
+          <span className="inline-block bg-white/10 text-mint px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full mb-2">
             {t("eyebrow")}
           </span>
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-tight">
             {t("title")}
             <br />
-            <span className="text-secondary/80">{t("titleAccent")}</span>
+            <span className="text-mint">{t("titleAccent")}</span>
           </h1>
           <p className="text-white/70 text-sm max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}
@@ -117,7 +117,7 @@ export default async function LeaderboardPage() {
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
                 {t("coins", { n: n(topWorkers[1].totalCoins) })}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-primary/30">
+              <p className="text-[10px] sm:text-[11px] text-primary/70">
                 {coinsToUsdWithdraw(topWorkers[1].totalCoins)}
               </p>
             </div>
@@ -180,7 +180,7 @@ export default async function LeaderboardPage() {
               <p className="font-headline font-extrabold text-secondary mt-2 text-xs sm:text-sm">
                 {t("coins", { n: n(topWorkers[2].totalCoins) })}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-primary/30">
+              <p className="text-[10px] sm:text-[11px] text-primary/70">
                 {coinsToUsdWithdraw(topWorkers[2].totalCoins)}
               </p>
             </div>
@@ -201,13 +201,13 @@ export default async function LeaderboardPage() {
         <div className="bg-white rounded-2xl border border-primary/5 shadow-sm overflow-hidden">
           
           <div className="grid grid-cols-[2rem_1fr_auto] gap-4 px-6 py-3 border-b border-primary/5 bg-primary/2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/30">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/70">
               #
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/30">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/70">
               {t("worker")}
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/30 text-right">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary/70 text-right">
               {t("earned")}
             </span>
           </div>
@@ -222,7 +222,7 @@ export default async function LeaderboardPage() {
                   {i < 3 ? (
                     <span className="text-lg">{rankStyles[i].label}</span>
                   ) : (
-                    <span className="font-bold text-primary/30 text-sm">
+                    <span className="font-bold text-primary/70 text-sm">
                       {n(i + 1)}
                     </span>
                   )}

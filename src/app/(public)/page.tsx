@@ -1,3 +1,4 @@
+import ScrollArea from "@/components/ui/ScrollArea";
 import {
   MdAnalytics,
   MdApi,
@@ -5,7 +6,6 @@ import {
   MdAssignment,
   MdAssignmentTurnedIn,
   MdBolt,
-  MdCategory,
   MdContactSupport,
   MdDashboard,
   MdExpandMore,
@@ -165,6 +165,7 @@ const FAQ_ITEMS = [
 
 export default async function HomePage() {
   const t = await getTranslations("landing");
+  const ts = await getTranslations("status");
   const topWorkers = await getTopWorkers();
 
   const workerList =
@@ -388,7 +389,7 @@ export default async function HomePage() {
                 data-gsap="how-card"
                 className="bg-primary p-5 sm:p-8 rounded-xl shadow-xl shadow-primary/10 text-white flex gap-4 sm:gap-6 items-start min-w-0"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white/10 flex items-center justify-center text-secondary shrink-0">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-white/10 flex items-center justify-center text-mint shrink-0">
                   {(() => {
                     const Icon = s.icon;
                     return <Icon className="text-base sm:text-xl" />;
@@ -495,7 +496,7 @@ export default async function HomePage() {
                           {t.reward}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${t.status === "Approved" ? "bg-green-50 text-green-600" : "bg-amber-50 text-amber-700"}`}
+                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${t.status === "Approved" ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-700"}`}
                         >
                           {t.status}
                         </span>
@@ -647,14 +648,14 @@ export default async function HomePage() {
             </p>
           </div>
           <Link
-            href="/tasks"
+            href="/leaderboard"
             className="text-secondary font-bold flex items-center gap-2 hover:underline shrink-0"
           >
             {t("viewLeaderboard")}
             <MdTrendingFlat />
           </Link>
         </div>
-        <div className="flex gap-6 overflow-x-auto pb-8 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ScrollArea label={t("elite")} className="flex gap-6 pb-8 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {workerList.map((w) => (
             <div
               key={w.key}
@@ -677,7 +678,7 @@ export default async function HomePage() {
                     )}
                   </div>
                   <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-secondary rounded-full border-2 border-white flex items-center justify-center">
-                    <MdVerified className="text-secondary text-xl" />
+                    <MdVerified className="text-white text-sm" />
                   </div>
                 </div>
                 <h3 className="font-bold text-lg text-primary">{w.name}</h3>
@@ -694,16 +695,16 @@ export default async function HomePage() {
                 </div>
                 <div className="bg-background p-3 rounded-lg">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-primary/70 mb-1">
-                    Approved
+                    {ts("approved")}
                   </div>
                   <div className="font-bold text-secondary">
-                    {w.approval ?? "Active"}
+                    {w.approval ?? ts("active")}
                   </div>
                 </div>
               </div>
             </div>
           ))}
-        </div>
+        </ScrollArea>
       </section>
 
 
@@ -807,8 +808,8 @@ export default async function HomePage() {
                 <div className="text-4xl font-bold text-primary">
                   <CountUp value={s.end} suffix={s.suffix} />
                 </div>
-                <div className="text-xs uppercase font-bold tracking-[0.2em] text-primary/70">
-                  {s.label}
+                <div className="text-xs uppercase font-bold tracking-[0.2em] text-primary/80">
+                  {t(s.label)}
                 </div>
               </div>
             ))}
@@ -844,18 +845,18 @@ export default async function HomePage() {
             <div className="hidden lg:block pt-8">
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: "bolt", label: "perks.instant" },
-                  { icon: "verified_user", label: "perks.trusted" },
-                  { icon: "payments", label: "perks.fast" },
-                  { icon: "support_agent", label: "perks.support" },
+                  { icon: MdBolt, label: "perks.instant" },
+                  { icon: MdVerifiedUser, label: "perks.trusted" },
+                  { icon: MdPayments, label: "perks.fast" },
+                  { icon: MdContactSupport, label: "perks.support" },
                 ].map((f) => (
                   <div
                     key={t(f.label)}
                     className="flex items-center gap-3 bg-white rounded-xl p-4 border hover:bg-primary  border-primary/5 shadow-sm group transition-all duration-200"
                   >
-                    <MdCategory className="text-secondary text-xl" />
+                    <f.icon className="text-secondary text-xl group-hover:text-mint" />
                     <span className="text-sm font-semibold text-primary group-hover:text-white">
-                      {f.label}
+                      {t(f.label)}
                     </span>
                   </div>
                 ))}

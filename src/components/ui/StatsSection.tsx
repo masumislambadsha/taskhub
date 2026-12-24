@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useMotionValue, useTransform, animate, m } from "framer-motion";
-import { useInView } from "framer-motion";
+import CountUp from "@/components/ui/CountUp";
 
 const STATS = [
   { value: 450, suffix: "k+", label: "Workers registered" },
@@ -10,41 +8,6 @@ const STATS = [
   { value: 15, suffix: "M+", label: "USD paid out", prefix: "$" },
   { value: 99.8, suffix: "%", label: "Success rate", decimal: true },
 ];
-
-function CountUp({
-  end,
-  suffix = "",
-  prefix = "",
-  decimal = false,
-}: {
-  end: number;
-  suffix?: string;
-  prefix?: string;
-  decimal?: boolean;
-}) {
-  const count = useMotionValue(0);
-  const rounded = useTransform(
-    count,
-    (latest) =>
-      prefix + (decimal ? latest.toFixed(1) : Math.round(latest)) + suffix,
-  );
-
-  const ref = useRef<HTMLSpanElement>(null);
-  // No margin, see CountUp.tsx: it also counts at the left and right edge of a phone.
-  const inView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!inView) return;
-    const controls = animate(count, end, { duration: 2.5, ease: "easeOut" });
-    return controls.stop;
-  }, [inView, count, end]);
-
-  return (
-    <m.span ref={ref} className="tabular-nums">
-      {rounded}
-    </m.span>
-  );
-}
 
 export default function StatsSection() {
   return (
@@ -58,14 +21,9 @@ export default function StatsSection() {
           {STATS.map((s) => (
             <div key={s.label} data-gsap="stat" className="space-y-2">
               <div className="text-3xl sm:text-4xl lg:text-5xl font-headline font-extrabold leading-tight">
-                <CountUp
-                  end={s.value}
-                  suffix={s.suffix}
-                  prefix={s.prefix ?? ""}
-                  decimal={s.decimal}
-                />
+                <CountUp value={s.value} suffix={s.suffix} prefix={s.prefix} decimals={s.decimal ? 1 : 0} duration={2.5} className="tabular-nums" />
               </div>
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-secondary">
+              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-mint">
                 {s.label}
               </div>
             </div>

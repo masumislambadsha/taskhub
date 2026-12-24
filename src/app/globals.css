@@ -182,6 +182,27 @@ body {
 .dark .bg-purple-50 {
   background-color: #261b3a;
 }
+.dark .bg-emerald-50 {
+  background-color: #0c2b1c;
+}
+.dark .bg-emerald-100 {
+  background-color: #113a27;
+}
+.dark .bg-teal-50 {
+  background-color: #0b2b28;
+}
+.dark .bg-indigo-50 {
+  background-color: #1c1f3d;
+}
+.dark .bg-purple-100 {
+  background-color: #33244d;
+}
+.dark .bg-orange-50 {
+  background-color: #3a2210;
+}
+.dark .bg-rose-50 {
+  background-color: #3a1420;
+}
 
 /* Readable color on the dark tinted surfaces */
 .dark .bg-white\/5 {
@@ -237,7 +258,7 @@ body {
 }
 
 /* Hardcoded brand-ish violet accent */
-.dark .text-\[\#635BFF\] {
+.dark .text-\[\#544CF0\] {
   color: #8f89ff;
 }
 
@@ -278,10 +299,12 @@ body {
 .dark .text-orange-600 {
   color: #fb923c;
 }
-.dark .text-orange-700 {
+.dark .text-orange-700,
+.dark .text-orange-800 {
   color: #fdba74;
 }
-.dark .text-purple-700 {
+.dark .text-purple-700,
+.dark .text-purple-800 {
   color: #d8b4fe;
 }
 .dark .text-indigo-700 {
@@ -289,6 +312,17 @@ body {
 }
 .dark .text-teal-700 {
   color: #5eead4;
+}
+.dark .text-rose-700 {
+  color: #fda4af;
+}
+.dark .text-emerald-600 {
+  color: #34d399;
+}
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-emerald-900 {
+  color: #6ee7b7;
 }
 
 /* Selects & inputs inside dark mode */

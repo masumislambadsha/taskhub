@@ -246,7 +246,7 @@ export default function AdminWithdrawalsPage() {
                               onClick={() => handleReject(w)}
                               disabled={actionMutation.isPending || readOnly}
  title={readOnly ? t("readOnly") : undefined}
-                              className="text-xs px-3 py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
+                              className="text-xs px-3 py-1.5 rounded-lg font-medium bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
                             >
                               {t("reject")}
                             </button>
@@ -295,7 +295,7 @@ export default function AdminWithdrawalsPage() {
                     <span className="text-xs text-primary/70 capitalize">
                       {w.paymentSystem}
                     </span>
-                    <span className="text-xs text-primary/30">
+                    <span className="text-xs text-primary/70">
                       {formatDate(w.createdAt, locale)}
                     </span>
                   </div>
@@ -330,7 +330,7 @@ export default function AdminWithdrawalsPage() {
                         onClick={() => handleReject(w)}
                         disabled={actionMutation.isPending || readOnly}
  title={readOnly ? t("readOnly") : undefined}
-                        className="flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
+                        className="flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition-colors disabled:opacity-60"
                       >
                         {t("reject")}
                       </button>

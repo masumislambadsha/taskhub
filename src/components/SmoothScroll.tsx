@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { prefersReducedMotion } from "@/lib/reduced-motion";
 
 /**
  * Smooth scrolling (Lenis driven by the GSAP ticker). The three libraries are about 150 KB of script that
@@ -13,6 +14,7 @@ export default function SmoothScroll({
   children: React.ReactNode;
 }) {
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     let cancelled = false;
     let stop: (() => void) | undefined;
 

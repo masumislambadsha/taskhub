@@ -10,6 +10,7 @@ import { useSession, signOut } from "next-auth/react";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import HamburgerIcon from "@/components/ui/HamburgerIcon";
 import DarkThemeToggle from "@/components/DarkThemeToggle";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
@@ -25,6 +26,7 @@ export default function DashboardShell({
   children,
   role,
 }: DashboardShellProps) {
+  const tc = useTranslations("common");
   const dispatch = useDispatch();
   const sidebarOpen = useSelector((s: RootState) => s.ui.sidebarOpen);
   const { data: session } = useSession();
@@ -56,7 +58,7 @@ export default function DashboardShell({
           </div>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-2 sm:gap-4">
-            <DarkThemeToggle dark />
+            <DarkThemeToggle />
             <div className="flex items-center gap-2   py-1.5 rounded-lg">
               <MdToll className="text-amber-500 text-lg" />
               <span className="text-sm font-bold text-primary">
@@ -72,6 +74,7 @@ export default function DashboardShell({
                 aria-haspopup="menu"
                 aria-expanded={profileOpen}
               >
+                <span className="sr-only">{tc("accountMenu")}</span>
                 {session?.user?.image ? (
                   <img
                     src={session.user.image}
@@ -79,7 +82,7 @@ export default function DashboardShell({
                     className="w-9 h-9 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white text-sm font-bold">
+                  <div aria-hidden="true" className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white text-sm font-bold">
                     {session?.user?.name?.[0]?.toUpperCase()}
                   </div>
                 )}

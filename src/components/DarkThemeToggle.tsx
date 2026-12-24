@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 import {
@@ -14,6 +15,7 @@ interface DarkThemeToggleProps {
 }
 
 export default function DarkThemeToggle({ dark }: DarkThemeToggleProps) {
+  const t = useTranslations("common");
   const isDark = useSyncExternalStore(
     subscribeTheme,
     getIsDarkSnapshot,
@@ -53,7 +55,7 @@ export default function DarkThemeToggle({ dark }: DarkThemeToggleProps) {
           ? "text-slate-300 hover:text-white hover:bg-white/10"
           : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10"
       }`}
-      aria-label="Toggle dark mode"
+      aria-label={t("toggleTheme")}
     >
       {isDark ? <Sun size={18} /> : <Moon size={18} />}
     </button>

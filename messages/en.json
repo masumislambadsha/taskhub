@@ -3,7 +3,9 @@
     "language": "Language",
     "loading": "Loading…",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "toggleTheme": "Switch between light and dark",
+    "accountMenu": "Account menu"
   },
   "nav": {
     "howItWorks": "How it Works",
@@ -863,21 +865,12 @@
     }
   },
   "workerProfile": {
-    "badges": {
-      "rapid": "Rapid Response",
-      "elite": "Elite Precision",
-      "pillar": "Community Pillar",
-      "streak": "100-Day Streak",
-      "mentor": "Mentor Status",
-      "guild": "Guild Leader"
-    },
     "approvedTasks": "Approved Tasks",
     "currentCoins": "Current Coins",
     "totalEarned": "Total Earned",
     "portfolio": "Worker Portfolio",
     "portfolioLine": "{total} total submissions · {approved} approved · {other} pending or rejected",
     "viewAll": "View All",
-    "badgesTitle": "Mastery Badges",
     "recent": "Recent Commissions",
     "noApproved": "No approved tasks yet",
     "by": "by {name}",
@@ -886,12 +879,6 @@
     "saveFailed": "Failed to save profile",
     "wrong": "Something went wrong",
     "photoAlt": "Profile",
-    "levels": {
-      "master": "Master Level",
-      "pro": "Pro Level",
-      "starter": "Starter"
-    },
-    "top": "Top 1%",
     "edit": "Edit Profile",
     "fullName": "Full Name",
     "email": "Email",
@@ -1131,7 +1118,8 @@
     "problems": "Problems",
     "working": "Working…",
     "post": "Post {count} tasks for {cost} coins",
-    "fix": "Fix the errors and upload again"
+    "fix": "Fix the errors and upload again",
+    "file": "CSV file"
   },
   "taskForm": {
     "validation": {
@@ -1172,7 +1160,8 @@
     "saving": "Saving…",
     "save": "Save Changes",
     "minSeconds": "Minimum time on the task (seconds, optional)",
-    "minSecondsHelp": "For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task."
+    "minSecondsHelp": "For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task.",
+    "back": "Back to my tasks"
   },
   "newTask": {
     "uploading": "Uploading image…",
@@ -1240,12 +1229,14 @@
     "insufficient": "Insufficient coins.",
     "purchase": "Purchase more",
     "creating": "Creating…",
-    "post": "Post Task ({coins} coins)"
+    "post": "Post Task ({coins} coins)",
+    "back": "Back to my tasks"
   },
   "bell": {
     "title": "Notifications",
     "markAll": "Mark all read",
-    "none": "No notifications"
+    "none": "No notifications",
+    "titleUnread": "Notifications, {n} unread"
   },
   "referral": {
     "label": "Invite friends",

@@ -38,6 +38,7 @@ function Section({
 export default function WorkerSettingsPage() {
   const t = useTranslations("settings");
   const ts = useTranslations("status");
+  const tl = useTranslations("auth.login");
   const errorText = useApiError();
   const { data: session } = useSession();
   const [pwForm, setPwForm] = useState({
@@ -113,7 +114,7 @@ export default function WorkerSettingsPage() {
         </div>
         <p className="text-xs text-primary/70 mt-4">
           {t("profileHintBefore")}{" "}
-          <a href="/worker/profile" className="text-secondary hover:underline">
+          <a href="/worker/profile" className="text-secondary underline">
             {t("profilePage")}
           </a>
           {t("profileHintAfter")}
@@ -127,11 +128,12 @@ export default function WorkerSettingsPage() {
       >
         <form method="post" onSubmit={handlePasswordChange} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
+            <label htmlFor="settings-current-password" className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
               {t("current")}
             </label>
             <div className="relative">
               <input
+                id="settings-current-password"
                 type={showCurrent ? "text" : "password"}
                 value={pwForm.currentPassword}
                 onChange={(e) =>
@@ -145,6 +147,7 @@ export default function WorkerSettingsPage() {
                 type="button"
                 onClick={() => setShowCurrent(!showCurrent)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
+                aria-label={showCurrent ? tl("hide") : tl("show")}
               >
                 {showCurrent ? (
                   <MdVisibilityOff className="text-xl" />
@@ -156,11 +159,12 @@ export default function WorkerSettingsPage() {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
+              <label htmlFor="settings-new-password" className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                 {t("new")}
               </label>
               <div className="relative">
                 <input
+                  id="settings-new-password"
                   type={showNew ? "text" : "password"}
                   value={pwForm.newPassword}
                   onChange={(e) =>
@@ -175,6 +179,7 @@ export default function WorkerSettingsPage() {
                   type="button"
                   onClick={() => setShowNew(!showNew)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
+                  aria-label={showNew ? tl("hide") : tl("show")}
                 >
                   {showNew ? (
                     <MdVisibilityOff className="text-xl" />
@@ -185,11 +190,12 @@ export default function WorkerSettingsPage() {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
+              <label htmlFor="settings-confirm-password" className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
                 {t("confirm")}
               </label>
               <div className="relative">
                 <input
+                  id="settings-confirm-password"
                   type={showConfirm ? "text" : "password"}
                   value={pwForm.confirmPassword}
                   onChange={(e) =>
@@ -204,6 +210,7 @@ export default function WorkerSettingsPage() {
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-primary/70 hover:text-secondary transition-colors"
+                  aria-label={showConfirm ? tl("hide") : tl("show")}
                 >
                   {showConfirm ? (
                     <MdVisibilityOff className="text-xl" />
