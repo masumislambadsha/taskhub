@@ -2,13 +2,13 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2123 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2125 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
 - [landing](#landing) — 107 strings
-- [errors](#errors) — 97 strings
+- [errors](#errors) — 99 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
@@ -273,7 +273,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-97 strings, 4476 characters of English.
+99 strings, 4691 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -340,6 +340,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
 | `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
 | `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
+| `errors.DEMO_ACCOUNT_SHARED` | This is a shared demo account, so its name, photo and password cannot be changed. | এটি সবার ব্যবহারের ডেমো অ্যাকাউন্ট, তাই এর নাম, ছবি ও পাসওয়ার্ড বদলানো যায় না। |
+| `errors.DEMO_NO_PERSONAL_DETAILS` | Every visitor shares this demo account, so it takes no personal details such as a phone number or an ID. Sign up for free to try this. | এই ডেমো অ্যাকাউন্ট সবাই ব্যবহার করেন, তাই এখানে ফোন নম্বর বা পরিচয়পত্রের মতো ব্যক্তিগত তথ্য নেওয়া হয় না। নিজে চেষ্টা করতে বিনা খরচে সাইন আপ করুন। |
 | `errors.INVALID_PACKAGE` | That coin package does not exist. | এই কয়েন প্যাকেজটি নেই। |
 | `errors.INVALID_GATEWAY` | That payment method is not available. | এই পেমেন্ট পদ্ধতিটি পাওয়া যাচ্ছে না। |
 | `errors.PAYMENT_NOT_VERIFIED` | We could not verify the payment yet. Please try again shortly. | পেমেন্টটি এখনও যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন। |

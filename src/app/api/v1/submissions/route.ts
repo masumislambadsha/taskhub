@@ -9,7 +9,7 @@ import { ensureTrustLevel } from "@/lib/trust-data";
 import { requireApprovedWorker } from "@/lib/worker-verification";
 import { requireVerifiedEmail } from "@/lib/email-verification";
 import { levelName } from "@/lib/trust";
-import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
+import { noteDevice } from "@/lib/fraud/signals";
 import { isAllowedProofImageUrl } from "@/lib/fraud/duplicate-proof";
 import { submitWork } from "@/lib/ledger/flows/submissions";
 import { submissionSchema } from "@/lib/validators/submission";
@@ -103,8 +103,7 @@ export const POST = withRequestLogging("/api/v1/submissions", async function POS
   const unverified = await requireVerifiedEmail(session.user.id);
   if (unverified) return unverified;
 
-  await recordSighting(session.user.id, req.headers, "submit");
-  await evaluateLinks(session.user.id);
+  await noteDevice(session.user, req.headers, "submit");
 
   return withIdempotency(req, session.user.id, async () => {
     // Counted here, so a replayed request does not use up the hour's 30.

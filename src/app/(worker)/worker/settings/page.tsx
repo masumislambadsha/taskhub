@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import axios from "axios";
 import { useTranslations } from "next-intl";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { useApiError } from "@/lib/use-api-error";
 import PushSettings from "@/components/notifications/PushSettings";
 import toast from "react-hot-toast";
@@ -40,7 +41,9 @@ export default function WorkerSettingsPage() {
   const ts = useTranslations("status");
   const tl = useTranslations("auth.login");
   const errorText = useApiError();
+  const te = useTranslations("errors");
   const { data: session } = useSession();
+  const sharedDemo = isSharedDemoEmail(session?.user?.email);
   const [pwForm, setPwForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -112,13 +115,15 @@ export default function WorkerSettingsPage() {
             </span>
           </div>
         </div>
-        <p className="text-xs text-primary/70 mt-4">
-          {t("profileHintBefore")}{" "}
-          <a href="/worker/profile" className="text-secondary underline">
-            {t("profilePage")}
-          </a>
-          {t("profileHintAfter")}
-        </p>
+        {!sharedDemo && (
+          <p className="text-xs text-primary/70 mt-4">
+            {t("profileHintBefore")}{" "}
+            <a href="/worker/profile" className="text-secondary underline">
+              {t("profilePage")}
+            </a>
+            {t("profileHintAfter")}
+          </p>
+        )}
       </Section>
 
       <Section
@@ -126,6 +131,9 @@ export default function WorkerSettingsPage() {
         title={t("changePassword")}
         subtitle={t("changePasswordBody")}
       >
+        {sharedDemo ? (
+          <p className="text-sm text-primary/70">{te("DEMO_ACCOUNT_SHARED")}</p>
+        ) : (
         <form method="post" onSubmit={handlePasswordChange} className="space-y-4">
           <div>
             <label htmlFor="settings-current-password" className="block text-xs font-bold uppercase tracking-widest text-primary/70 mb-1.5">
@@ -229,6 +237,7 @@ export default function WorkerSettingsPage() {
             {pwLoading ? t("updating") : t("update")}
           </button>
         </form>
+        )}
       </Section>
       <Section icon={MdLock} title={t("notifications")} subtitle={t("notificationsBody")}>
         <PushSettings />

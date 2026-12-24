@@ -10,14 +10,9 @@ import { loginSchema, LoginFormData } from "@/lib/validators/auth";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
+import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
 import { useValidationText } from "@/lib/use-validation-text";
 import { MdVisibility, MdVisibilityOff, MdPerson } from "react-icons/md";
-
-const DEMO_ACCOUNTS = [
-  { role: "worker", email: "worker@taskhub.com", password: "121212" },
-  { role: "buyer", email: "buyer@taskhub.com", password: "121212" },
-  { role: "admin", email: "admin@taskhub.com", password: "121212" },
-];
 
 function LoginForm() {
   const t = useTranslations("auth.login");

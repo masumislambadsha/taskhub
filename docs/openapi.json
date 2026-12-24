@@ -15767,6 +15767,16 @@
               }
             }
           },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
             "content": {
@@ -16043,6 +16053,16 @@
           },
           "401": {
             "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
             "content": {
               "application/json": {
                 "schema": {

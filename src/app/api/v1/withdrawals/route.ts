@@ -1,4 +1,4 @@
-import { evaluateLinks, recordSighting } from "@/lib/fraud/signals";
+import { noteDevice } from "@/lib/fraud/signals";
 import { requireApprovedWorker } from "@/lib/worker-verification";
 import { requireVerifiedEmail } from "@/lib/email-verification";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/db";
 import Withdrawal from "@/models/Withdrawal";
 import { withdrawalSchema } from "@/lib/validators/withdrawal";
 import { logger } from "@/lib/logger";
+import { refuseSharedDemo } from "@/lib/shared-demo";
 import { sendWithdrawalConfirmationEmail } from "@/lib/email";
 import { requestWithdrawal } from "@/lib/ledger/flows/withdrawals";
 import { workerWithdrawalView } from "@/lib/withdrawal-view";
@@ -80,14 +81,17 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
     return apiError("UNAUTHORIZED", 401);
   }
 
+  // Everybody who signs in to the demo worker sees its withdrawals, with the number that was typed.
+  const shared = refuseSharedDemo(session.user.email, "DEMO_NO_PERSONAL_DETAILS");
+  if (shared) return shared;
+
   await connectDB();
   const notApproved = await requireApprovedWorker(session.user.id);
   if (notApproved) return notApproved;
   const unverified = await requireVerifiedEmail(session.user.id);
   if (unverified) return unverified;
 
-  await recordSighting(session.user.id, req.headers, "withdraw");
-  await evaluateLinks(session.user.id);
+  await noteDevice(session.user, req.headers, "withdraw");
 
   return withIdempotency(req, session.user.id, async () => {
     // Counted here, so a repeat of a request that already ran (a double click, a

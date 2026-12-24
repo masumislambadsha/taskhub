@@ -105,8 +105,8 @@ export const ROUTE_STATUSES: Readonly<Record<string, readonly number[]>> = {
   "POST /api/v1/withdrawals/{id}/confirm": [400, 401, 403, 404, 410, 411, 413, 503],
   "POST /api/v1/withdrawals/{id}/pay": [400, 404, 409, 503],
   "POST /api/v1/withdrawals/{id}/resend": [401, 403, 404, 429, 502, 503],
-  "POST /api/v1/worker/application/document": [400, 401, 409, 411, 413, 503],
+  "POST /api/v1/worker/application/document": [400, 401, 403, 409, 411, 413, 503],
   "POST /api/v1/worker/application/submit": [400, 401, 403, 409, 503],
   "PUT /api/v1/tasks/{id}": [400, 401, 404, 409, 411, 413, 503],
-  "PUT /api/v1/worker/application/step/{step}": [400, 401, 404, 409, 411, 413, 503],
+  "PUT /api/v1/worker/application/step/{step}": [400, 401, 403, 404, 409, 411, 413, 503],
 };

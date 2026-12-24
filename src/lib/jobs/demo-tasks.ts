@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
 import { dhakaDayStart } from "@/lib/earning-limits";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { logger } from "@/lib/logger";
@@ -18,9 +19,10 @@ import { returnLease, takeLease } from "./lease";
  * deadline refunds what was not used, and anybody may take them. It reads and spends for the demo buyer only.
  */
 
-/** The accounts behind the buttons on the login page (a test compares them with the page). */
-export const DEMO_BUYER_EMAIL = "buyer@taskhub.com";
-export const DEMO_WORKER_EMAIL = "worker@taskhub.com";
+/** The accounts behind the buttons on the login page. */
+const emailOf = (role: "buyer" | "worker") => DEMO_ACCOUNTS.find((a) => a.role === role)!.email;
+export const DEMO_BUYER_EMAIL = emailOf("buyer");
+export const DEMO_WORKER_EMAIL = emailOf("worker");
 
 /** The most `DEMO_KEEP_TASKS` can ask for: half the list, so a finished task is not back at once with the same title. */
 export const MAX_KEEP = DEMO_TASKS.length / 2;

@@ -213,6 +213,8 @@
     "IMAGE_TYPE_NOT_ALLOWED": "Only JPEG, PNG, GIF or WebP images are allowed.",
     "UPLOAD_FAILED": "The upload failed. Please try again.",
     "DEMO_READ_ONLY": "The demo admin account is read-only.",
+    "DEMO_ACCOUNT_SHARED": "This is a shared demo account, so its name, photo and password cannot be changed.",
+    "DEMO_NO_PERSONAL_DETAILS": "Every visitor shares this demo account, so it takes no personal details such as a phone number or an ID. Sign up for free to try this.",
     "INVALID_PACKAGE": "That coin package does not exist.",
     "INVALID_GATEWAY": "That payment method is not available.",
     "PAYMENT_NOT_VERIFIED": "We could not verify the payment yet. Please try again shortly.",

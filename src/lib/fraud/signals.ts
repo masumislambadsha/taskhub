@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { Types } from "mongoose";
 import { clientIp } from "@/lib/audit";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { deviceIdFromHeaders } from "@/lib/device-cookie";
 import { logger } from "@/lib/logger";
 import DeviceSighting from "@/models/DeviceSighting";
@@ -94,6 +95,8 @@ async function flagPair(userId: Types.ObjectId, otherUserId: Types.ObjectId, typ
  * - The same payout number on 2 or more accounts is handled where withdrawals are
  *   requested (withdrawal-risk.ts).
  *
+ * The shared demo accounts are not counted: every visitor uses them, so sharing a device with one says nothing.
+ *
  * Flags are unique per pair, so a dismissed pair never fires again. Never throws.
  */
 export async function evaluateLinks(userId: string): Promise<{ created: number }> {
@@ -102,18 +105,20 @@ export async function evaluateLinks(userId: string): Promise<{ created: number }
     const mine = await DeviceSighting.find({ userId: me }).select("deviceId").lean();
     let created = 0;
     for (const { deviceId } of mine) {
-      const sharing = await DeviceSighting.find({ deviceId }).select("userId").lean();
-      const others = sharing.map((s) => s.userId).filter((id) => !id.equals(me));
+      const sharing = (await DeviceSighting.find({ deviceId }).select("userId").lean()).map((s) => s.userId);
+      if (sharing.length < 2) continue;
+      const people = new Map((await User.find({ _id: { $in: sharing } }).select("role email").lean()).map((p) => [String(p._id), p]));
+      const isDemo = (id: Types.ObjectId) => isSharedDemoEmail(people.get(String(id))?.email);
+      if (isDemo(me)) return { created };
+      const others = sharing.filter((id) => !id.equals(me) && !isDemo(id));
       if (others.length === 0) continue;
       const accounts = others.length + 1;
       if (accounts >= SHARED_DEVICE_MIN_ACCOUNTS) {
         for (const other of others) created += await flagPair(me, other, "shared_device", "high", accounts);
       }
       // Self-dealing: a worker's submissions on a task of a buyer who uses the same device.
-      const people = await User.find({ _id: { $in: [me, ...others] } }).select("role").lean();
-      const role = new Map(people.map((p) => [String(p._id), p.role]));
       for (const other of others) {
-        const [a, b] = [role.get(String(me)), role.get(String(other))];
+        const [a, b] = [people.get(String(me))?.role, people.get(String(other))?.role];
         const workerId = a === "worker" && b === "buyer" ? me : a === "buyer" && b === "worker" ? other : null;
         const buyerId = workerId === me ? other : me;
         if (!workerId) continue;
@@ -127,4 +132,16 @@ export async function evaluateLinks(userId: string): Promise<{ created: number }
     log.warn({ err, userId }, "could not evaluate linked accounts");
     return { created: 0 };
   }
+}
+
+/**
+ * What a sign-up, a sign-in, a submission and a withdrawal do with the device: remember it, then look for linked
+ * accounts. Nothing is kept for the shared demo accounts. Otherwise a visitor who tried the demo worker and the demo
+ * buyer and then signed up would be the third account on the device, and the demo worker would be flagged for working
+ * for itself.
+ */
+export async function noteDevice(user: { id: string; email?: string | null }, headers: Headers, context: SightingContext): Promise<void> {
+  if (isSharedDemoEmail(user.email)) return;
+  await recordSighting(user.id, headers, context);
+  await evaluateLinks(user.id);
 }

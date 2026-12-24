@@ -10,7 +10,7 @@ import {
 
 describe("maskEmail", () => {
   it("keeps the first letter and the domain", () => {
-    expect(maskEmail("mohammad@gmail.com")).toBe("m•••@gmail.com");
+    expect(maskEmail("somebody@example.com")).toBe("s•••@example.com");
     expect(maskEmail("a@b.co")).toBe("a•••@b.co");
   });
 
@@ -51,7 +51,7 @@ describe("maskEmailFields", () => {
 
 describe("maskAccount", () => {
   it("keeps the first 3 and last 3 characters", () => {
-    expect(maskAccount("01929686694")).toBe("019•••••694");
+    expect(maskAccount("01712345678")).toBe("017•••••678");
     expect(maskAccount("1234567")).toBe("123•567");
   });
 
@@ -64,11 +64,11 @@ describe("maskAccount", () => {
 });
 
 describe("maskAccountFields", () => {
-  const rows = [{ accountNumber: "01929686694", n: 1 }];
+  const rows = [{ accountNumber: "01712345678", n: 1 }];
   it("masks only for a demo admin", () => {
-    expect(maskAccountFields(rows, ["accountNumber"], { role: "demo_admin" })[0].accountNumber).toBe("019•••••694");
+    expect(maskAccountFields(rows, ["accountNumber"], { role: "demo_admin" })[0].accountNumber).toBe("017•••••678");
     expect(maskAccountFields(rows, ["accountNumber"], { role: "admin" })).toBe(rows);
-    expect(rows[0].accountNumber).toBe("01929686694");
+    expect(rows[0].accountNumber).toBe("01712345678");
   });
 });
 

@@ -12,6 +12,7 @@ import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { isSharedDemoEmail } from "@/lib/demo-accounts";
 
 interface Props {
   name: string;
@@ -28,6 +29,7 @@ export default function WorkerProfileClient({
   level,
 }: Props) {
   const t = useTranslations("workerProfile");
+  const te = useTranslations("errors");
   const { update } = useSession();
   const router = useRouter();
 
@@ -128,7 +130,8 @@ export default function WorkerProfileClient({
             {level}
           </span>
         </div>
-        {!editing && (
+        {isSharedDemoEmail(email) && <p className="mt-5 z-10 text-xs text-white/70">{te("DEMO_ACCOUNT_SHARED")}</p>}
+        {!editing && !isSharedDemoEmail(email) && (
           <button
             onClick={() => setEditing(true)}
             className="mt-5 z-10 flex items-center gap-1.5 text-xs font-semibold text-white/70 hover:text-white transition-colors"

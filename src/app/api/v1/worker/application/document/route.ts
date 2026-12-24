@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { rejectOversizedBody } from "@/lib/body-limits";
 import { uploadDocument } from "@/lib/worker-verification";
 import { apiError } from "@/lib/api-errors";
+import { refuseSharedDemo } from "@/lib/shared-demo";
 
 /** Uploads the ID document (image or PDF) or the selfie (image) into private storage. `?kind=id|selfie`, multipart field `file`. */
 async function handlePOST(req: NextRequest) {
@@ -13,6 +14,9 @@ async function handlePOST(req: NextRequest) {
   if (tooLarge) return tooLarge;
   const session = await auth();
   if (!session || session.user.role !== "worker") return apiError("UNAUTHORIZED", 401);
+  // The next visitor of a shared demo account would see what was typed, and an ID photo has no place there at all.
+  const shared = refuseSharedDemo(session.user.email, "DEMO_NO_PERSONAL_DETAILS");
+  if (shared) return shared;
   const kind = new URL(req.url).searchParams.get("kind");
   if (kind !== "id" && kind !== "selfie") return apiError("VALIDATION_FAILED", 400, { error: "kind must be id or selfie" });
   const form = await req.formData().catch(() => null);
