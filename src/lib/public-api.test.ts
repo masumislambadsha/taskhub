@@ -5,13 +5,15 @@ import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import ApiKey from "@/models/ApiKey";
 import Outbox from "@/models/Outbox";
+import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
 import WebhookDelivery from "@/models/WebhookDelivery";
 import WebhookEndpoint from "@/models/WebhookEndpoint";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { reconcile } from "@/lib/ledger/reconcile";
-import { drainOutbox, backoffMs } from "@/lib/outbox";
+import { drainOutbox } from "@/lib/outbox";
+import { backoffMs } from "@/lib/outbox-retries";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { createApiKey, hashKey, KEY_PREFIX, MAX_ACTIVE_KEYS } from "./api-keys";
@@ -324,9 +326,32 @@ describe("submissions through the API", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ status: "rejected", rejectionReason: "The screenshot is blurry" });
     expect(await coins(worker._id)).toBe(0);
-    expect((await extReject(req("/x", { method: "POST", key, body: {} }), ctx({ id: String(sub._id) }))).status).toBe(404);
+    expect((await extReject(req("/x", { method: "POST", key, body: { reason: "The screenshot is blurry" } }), ctx({ id: String(sub._id) }))).status).toBe(404);
     expect((await extApprove(req("/x", { method: "POST", key }), ctx({ id: String(sub._id) }))).status).toBe(404);
     expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("a rejection needs a reason of at least 10 characters, or nothing happens", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const { sub } = await pendingSubmission(String(buyer._id));
+    for (const body of [{}, { reason: "Blurry" }, { reason: "   Blurry     " }, { reason: 1234567890123 }]) {
+      const res = await extReject(req("/x", { method: "POST", key, body }), ctx({ id: String(sub._id) }));
+      expect(res.status).toBe(422);
+      expect(res.headers.get("content-type")).toBe("application/problem+json");
+      expect(await res.json()).toMatchObject({ code: "validation_failed", errors: { reason: [expect.stringContaining("at least 10 characters")] } });
+    }
+    expect((await Submission.findById(sub._id).lean())?.status).toBe("pending");
+  });
+
+  it("answers problems for the Idempotency-Key too", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const { sub } = await pendingSubmission(String(buyer._id));
+    const reject = (idem: string, reason: string) => extReject(req("/x", { method: "POST", key, body: { reason }, headers: { "idempotency-key": idem } }), ctx({ id: String(sub._id) }));
+    const bad = await reject("short", "The screenshot is blurry");
+    expect([bad.status, bad.headers.get("content-type"), (await bad.json()).code]).toEqual([400, "application/problem+json", "idempotency_key_invalid"]);
+    expect((await reject("reject-0001", "The screenshot is blurry")).status).toBe(200);
+    const reused = await reject("reject-0001", "Another reason altogether");
+    expect([reused.status, reused.headers.get("content-type"), (await reused.json()).code]).toEqual([422, "application/problem+json", "idempotency_key_reused"]);
   });
 
   it("needs the submissions:review scope to decide, and the other buyer's submission is 404", async () => {
@@ -510,7 +535,7 @@ describe("webhooks", () => {
     expect(d).toMatchObject({ status: "failed", attempts: 1, lastStatus: 500 });
     expect(d.lastError).toContain("500");
     expect(await drainOutbox({ types: ["webhook"], now })).toMatchObject({ sent: 0, retried: 0 }); // not due yet
-    expect(await drainOutbox({ types: ["webhook"], now: new Date(now.getTime() + backoffMs(1) + 1000) })).toMatchObject({ sent: 1 });
+    expect(await drainOutbox({ types: ["webhook"], now: new Date(now.getTime() + backoffMs("webhook", 1) + 1000) })).toMatchObject({ sent: 1 });
     d = (await WebhookDelivery.findOne({}).lean())!;
     expect(d).toMatchObject({ status: "delivered", attempts: 2, lastStatus: 200 });
     expect(r.seen).toHaveLength(2);
@@ -542,7 +567,7 @@ describe("webhooks", () => {
     await Outbox.create({ type: "webhook", payload: { deliveryId: String(other._id) }, idempotencyKey: `webhook:${other._id}:0` });
     expect(await redeliver(String(buyer._id), String(d._id))).toEqual({ status: "failed", lastStatus: 503 });
     expect(r.seen).toHaveLength(1);
-    expect(await drainOutbox({ types: ["webhook"], now: new Date(Date.now() + backoffMs(1) + 1000) })).toMatchObject({ sent: 2 });
+    expect(await drainOutbox({ types: ["webhook"], now: new Date(Date.now() + backoffMs("webhook", 1) + 1000) })).toMatchObject({ sent: 2 });
     expect(await WebhookDelivery.findById(d._id).lean()).toMatchObject({ status: "delivered", attempts: 10, redeliveries: 1, lastStatus: 200 });
   });
 

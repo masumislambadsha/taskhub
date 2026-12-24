@@ -2,7 +2,7 @@ import { z } from "zod";
 import { API_SCOPES, WEBHOOK_EVENTS } from "@/lib/developer-options";
 import { contactSchema } from "@/lib/validators/contact";
 import { loginSchema, registerSchema } from "@/lib/validators/auth";
-import { submissionSchema } from "@/lib/validators/submission";
+import { REJECT_REASON_MAX, REJECT_REASON_MIN, submissionSchema } from "@/lib/validators/submission";
 import { taskSchema } from "@/lib/validators/task";
 import { withdrawalSchema } from "@/lib/validators/withdrawal";
 import { payoutSchema, profileSchema, skillsSchema } from "@/lib/worker-verification";
@@ -37,14 +37,15 @@ const forgot = z.object({ email: z.string().max(254) });
 const reset = z.object({ token: z.string(), password: z.string().min(6).max(128) });
 const recoEvent = z.object({ list: z.enum(["recommended", "latest"]), type: z.enum(["impression", "click"]), taskIds: z.array(z.string()).min(1).max(20) });
 const privacy = z.object({ hideLastSeen: z.boolean() });
-const statusChange = z.object({ action: z.enum(["approve", "reject"]), reason: z.string().optional() });
+const reasonText = z.string().min(REJECT_REASON_MIN).max(REJECT_REASON_MAX);
+const statusChange = z.object({ action: z.enum(["approve", "reject"]), reason: reasonText.optional().describe("Required to reject: the worker reads it.") });
 const confirmPayment = z.object({ paymentId: z.string() });
 const dispute = z.object({ submissionId: z.string(), statement: z.string().min(30), evidence: z.array(z.string().url()).max(5).optional() });
 const createSession = z.object({ packageId: z.string(), gateway: z.enum(["stripe", "bkash", "sslcommerz"]) });
 const changePassword = z.object({ currentPassword: z.string(), newPassword: z.string().min(6) });
 const createKeyBody = z.object({ name: z.string().min(1).max(60), scopes: z.array(z.enum(API_SCOPES)).min(1) });
 const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(WEBHOOK_EVENTS)).min(1) });
-const rejectBody = z.object({ reason: z.string().max(500).optional() });
+const rejectBody = z.object({ reason: reasonText.describe("The worker reads it.") });
 const profilePatch = z.object({ name: z.string(), image: z.string().optional(), about: z.string().optional() });
 
 /**
@@ -139,7 +140,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/api-keys": { tag: "Developers", summary: "Create an API key", auth: "buyer", body: createKeyBody, notes: "The key (th_live_ and 64 hex characters) is in this answer only; only its hash is stored. At most 5 active keys." },
   "DELETE /api/v1/api-keys/{id}": { tag: "Developers", summary: "Revoke an API key at once", auth: "buyer" },
   "GET /api/v1/webhooks": { tag: "Developers", summary: "Your webhook endpoints", auth: "buyer" },
-  "POST /api/v1/webhooks": { tag: "Developers", summary: "Add a webhook endpoint", auth: "buyer", body: createHookBody, notes: "Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 8 times at most." },
+  "POST /api/v1/webhooks": { tag: "Developers", summary: "Add a webhook endpoint", auth: "buyer", body: createHookBody, notes: "Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 13 times in about 20 hours." },
   "DELETE /api/v1/webhooks/{id}": { tag: "Developers", summary: "Remove a webhook endpoint", auth: "buyer" },
   "POST /api/v1/webhooks/{id}/test": { tag: "Developers", summary: "Send a test event (ping) to a webhook endpoint", auth: "buyer", notes: "Sent at once and only once. The answer says how your server answered." },
   "GET /api/v1/webhook-deliveries": { tag: "Developers", summary: "The delivery log (30 days)", auth: "buyer", query: { limit: "Up to 100" } },

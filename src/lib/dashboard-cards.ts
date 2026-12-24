@@ -5,6 +5,7 @@ import { REFERRAL_REWARD_COINS, HOLD_MS, WORKER_QUALIFY_APPROVALS, summaryOf } f
 import { getEconomySettings } from "@/lib/app-settings";
 import { dhakaDayStart, dhakaNextMidnight } from "@/lib/dhaka-day";
 import { dailyCapFor } from "@/lib/earning-limits";
+import type { DeviceType } from "@/lib/device-type";
 import { recommend } from "@/lib/search/hybrid";
 import { ensureTrustLevel, recomputeTrust } from "@/lib/trust-data";
 import { explainTrust, levelName, levelsFor } from "@/lib/trust";
@@ -52,9 +53,9 @@ export async function earningLimitsFor(userId: string) {
 }
 
 /** "Recommended for you": nearest the worker's taste, or the newest tasks when there is no history yet. */
-export async function recommendedFor(userId: string) {
+export async function recommendedFor(userId: string, device?: DeviceType) {
   const level = await ensureTrustLevel(userId);
-  return recommend({ userId, level });
+  return recommend({ userId, level, device });
 }
 
 /** The worker's badges and streak. Evaluates the rules first, so a badge earned a moment ago is already there. */

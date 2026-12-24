@@ -2,12 +2,12 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2330 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2347 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 127 strings
+- [errors](#errors) — 131 strings
 - [landing](#landing) — 108 strings
 - [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
@@ -71,20 +71,20 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [payoutMethods](#payoutmethods) — 5 strings
 - [adminSettings](#adminsettings) — 36 strings
 - [adminStats](#adminstats) — 71 strings
+- [adminDisputes](#admindisputes) — 59 strings
 - [adminSecurity](#adminsecurity) — 29 strings
 - [adminFraud](#adminfraud) — 40 strings
-- [adminWithdrawals](#adminwithdrawals) — 39 strings
+- [adminWithdrawals](#adminwithdrawals) — 40 strings
 - [adminUsers](#adminusers) — 42 strings
-- [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
 - [adminActivity](#adminactivity) — 22 strings
+- [adminOutbox](#adminoutbox) — 16 strings
 - [adminPaymentEvents](#adminpaymentevents) — 19 strings
 - [adminAudit](#adminaudit) — 23 strings
-- [adminOutbox](#adminoutbox) — 16 strings
 - [adminProfile](#adminprofile) — 20 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
 - [adminDashboard](#admindashboard) — 11 strings
@@ -93,7 +93,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## faqPage
 
-66 strings, 6599 characters of English.
+66 strings, 6650 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `faqPage.items.workers.limits.q` | Is there a limit on withdrawals? | উত্তোলনের কি কোনো সীমা আছে? |
 | `faqPage.items.workers.limits.a` | Yes. At the lowest level you can withdraw up to {daily} coins in 24 hours and {weekly} coins in 7 days. The limits grow as your level rises. | হ্যাঁ। সবচেয়ে নিচের স্তরে আপনি ২৪ ঘণ্টায় {daily} কয়েন এবং ৭ দিনে {weekly} কয়েন পর্যন্ত তুলতে পারেন। স্তর বাড়লে সীমাও বাড়ে। |
 | `faqPage.items.workers.rejected.q` | What happens if my submission is rejected? | আমার সাবমিশন বাতিল হলে কী হবে? |
-| `faqPage.items.workers.rejected.a` | You will not earn coins for rejected submissions. The buyer may leave feedback explaining why. Review it carefully and apply those learnings to future tasks. Repeated rejections lower your approval rate, which is part of your level. | বাতিল সাবমিশনের জন্য কোনো কয়েন পাবেন না। ক্রেতা কারণ জানিয়ে মন্তব্য রাখতে পারেন। মন দিয়ে পড়ুন এবং ভবিষ্যতের টাস্কে তা কাজে লাগান। বারবার বাতিল হলে আপনার অনুমোদনের হার কমে, যা আপনার স্তরের অংশ। |
+| `faqPage.items.workers.rejected.a` | You will not earn coins for rejected submissions. The buyer has to tell you why, and you can appeal when the reason is unfair. Read the reason carefully and use it for your next tasks. Repeated rejections lower your approval rate, which is part of your level. | বাতিল সাবমিশনের জন্য কোনো কয়েন পাবেন না। ক্রেতাকে কারণ জানাতেই হয়, আর কারণটি অন্যায্য মনে হলে আপনি আপিল করতে পারেন। কারণটি মন দিয়ে পড়ুন এবং পরের টাস্কে কাজে লাগান। বারবার বাতিল হলে আপনার অনুমোদনের হার কমে, যা আপনার স্তরের অংশ। |
 | `faqPage.items.workers.earn.q` | Is there a limit to how much I can earn? | আমি কত আয় করতে পারব, তার কি কোনো সীমা আছে? |
 | `faqPage.items.workers.earn.a` | There is a daily limit that depends on your level (it resets at midnight, Dhaka time): New {cap0}, Regular {cap1}, Skilled {cap2} and Trusted {cap3} coins a day. Work waiting for review counts. Your level rises with a high approval rate, more approved work and an older account; see the level card on your dashboard. | আপনার স্তর অনুযায়ী একটি দৈনিক সীমা আছে (ঢাকার সময় মধ্যরাতে নতুন হয়): নতুন {cap0}, নিয়মিত {cap1}, দক্ষ {cap2} এবং বিশ্বস্ত {cap3} কয়েন প্রতিদিন। রিভিউয়ের অপেক্ষায় থাকা কাজও গণনায় ধরা হয়। উচ্চ অনুমোদনের হার, বেশি অনুমোদিত কাজ এবং পুরোনো অ্যাকাউন্টের সাথে আপনার স্তর বাড়ে; ড্যাশবোর্ডের স্তর কার্ড দেখুন। |
 | `faqPage.items.workers.once.q` | Can I submit to the same task multiple times? | একই টাস্কে কি একাধিকবার জমা দেওয়া যায়? |
@@ -148,7 +148,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `faqPage.items.buyers.rate.q` | What is the coin purchase rate? | কয়েন কেনার হার কত? |
 | `faqPage.items.buyers.rate.a` | Buyers purchase at {buyRate} coins = $1 USD. Packages range from ${lowPrice} ({lowCoins} coins) to ${highPrice} ({highCoins} coins). Larger packages offer better value per coin. | ক্রেতারা {buyRate} কয়েন = $১ ইউএসডি হারে কেনেন। প্যাকেজ ${lowPrice} ({lowCoins} কয়েন) থেকে ${highPrice} ({highCoins} কয়েন) পর্যন্ত। বড় প্যাকেজে প্রতি কয়েনে বেশি সাশ্রয় হয়। |
 | `faqPage.items.buyers.review.q` | How do I review and approve submissions? | কীভাবে সাবমিশন রিভিউ ও অনুমোদন করব? |
-| `faqPage.items.buyers.review.a` | Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve or reject it with optional feedback. By default you have {days} days to respond before the coins are released automatically. | ক্রেতা → সাবমিশন রিভিউ-এ যান। আপনার টাস্কগুলোর সব অপেক্ষমাণ সাবমিশন দেখতে পাবেন। যেকোনোটিতে ক্লিক করে কর্মীর প্রমাণ দেখুন, তারপর ইচ্ছামতো মন্তব্যসহ অনুমোদন বা বাতিল করুন। সাধারণত সাড়া দিতে আপনার {days} দিন সময় থাকে, তারপর কয়েন নিজে থেকেই ছাড়া হয়ে যায়। |
+| `faqPage.items.buyers.review.a` | Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve it, or reject it with a reason. The worker reads the reason. By default you have {days} days to respond before the coins are released automatically. | ক্রেতা → সাবমিশন রিভিউ-এ যান। আপনার টাস্কগুলোর সব অপেক্ষমাণ সাবমিশন দেখতে পাবেন। যেকোনোটিতে ক্লিক করে কর্মীর প্রমাণ দেখুন, তারপর অনুমোদন করুন, অথবা কারণ লিখে বাতিল করুন। কর্মী কারণটি পড়বেন। সাধারণত সাড়া দিতে আপনার {days} দিন সময় থাকে, তারপর কয়েন নিজে থেকেই ছাড়া হয়ে যায়। |
 | `faqPage.items.buyers.reject.q` | What happens to my coins if I reject a submission? | সাবমিশন বাতিল করলে আমার কয়েনের কী হয়? |
 | `faqPage.items.buyers.reject.a` | Your budget is held aside when you post a task, and approving a submission pays the worker from that hold. A rejected submission pays nothing: the reward stays held while the worker can appeal, and then either the slot opens again for another worker or the coins come back to your balance. | টাস্ক পোস্ট করার সময় আপনার বাজেট আলাদা করে রাখা হয়, আর সাবমিশন অনুমোদন করলে সেই জমা থেকে কর্মীকে পরিশোধ করা হয়। বাতিল সাবমিশনে কিছুই পরিশোধ হয় না: কর্মী আপিল করতে পারেন ততক্ষণ পুরস্কার আটকে থাকে, তারপর হয় অন্য কর্মীর জন্য জায়গাটি আবার খুলে যায়, নয়তো কয়েন আপনার ব্যালেন্সে ফিরে আসে। |
 | `faqPage.items.buyers.edit.q` | Can I edit or close a task after posting? | পোস্ট করার পর কি টাস্ক সম্পাদনা বা বন্ধ করা যায়? |
@@ -166,7 +166,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-127 strings, 6028 characters of English.
+131 strings, 6299 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -224,6 +224,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.CANNOT_CANCEL` | This request can no longer be cancelled. | এই অনুরোধটি আর বাতিল করা যাবে না। |
 | `errors.WORKER_INSUFFICIENT_COINS` | The worker no longer has enough coins for this. | কর্মীর কাছে এর জন্য আর যথেষ্ট কয়েন নেই। |
 | `errors.REASON_REQUIRED` | A reason of at least 5 characters is required. | অন্তত ৫টি অক্ষরের একটি কারণ দিতে হবে। |
+| `errors.REJECT_REASON_REQUIRED` | Tell the worker why: write a reason of at least 10 characters. | কর্মীকে কারণটি জানান: অন্তত ১০টি অক্ষরে লিখুন। |
 | `errors.ALREADY_DECIDED` | A decision has already been made. | এ বিষয়ে ইতিমধ্যে সিদ্ধান্ত নেওয়া হয়েছে। |
 | `errors.APPLICATION_INCOMPLETE` | Your application is missing some details. | আপনার আবেদনে কিছু তথ্য বাকি আছে। |
 | `errors.TOO_MANY_ATTEMPTS` | You have used all 3 attempts. Please contact support. | আপনি ৩টি সুযোগই ব্যবহার করে ফেলেছেন। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
@@ -297,6 +298,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.WEBHOOK_URL_NOT_ALLOWED` | That address cannot be used. It must be one that can be reached from the internet. | এই ঠিকানা ব্যবহার করা যাবে না। এটি ইন্টারনেট থেকে খোলা যায় এমন ঠিকানা হতে হবে। |
 | `errors.WEBHOOK_EVENTS` | Choose at least one event. | অন্তত একটি ঘটনা বেছে নিন। |
 | `errors.WEBHOOK_LIMIT` | You already have 5 webhooks. Remove one first. | আপনার ৫টি ওয়েবহুক আছে। আগে একটি সরান। |
+| `errors.REQUEST_IN_PROGRESS` | We are still working on your first click. Wait a moment, then look again. | আপনার প্রথম ক্লিকের কাজ এখনো চলছে। একটু অপেক্ষা করে আবার দেখুন। |
+| `errors.IDEMPOTENCY_KEY_REUSED` | The page still remembers an earlier request. Reload the page and try again. | পেজটি আগের একটি অনুরোধ মনে রেখেছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
+| `errors.IDEMPOTENCY_KEY_INVALID` | The page sent a wrong request. Reload the page and try again. | পেজটি ভুল অনুরোধ পাঠিয়েছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
 
 ## landing
 
@@ -509,7 +513,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## support
 
-82 strings, 2955 characters of English.
+82 strings, 2952 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -547,7 +551,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `support.faqs.paid.q` | When do I get paid? | আমি কখন টাকা পাব? |
 | `support.faqs.paid.a` | Coins are credited to your account immediately when a buyer approves your submission. You can request a cash withdrawal anytime you have 200 or more coins in your balance. | ক্রেতা আপনার সাবমিশন অনুমোদন করলেই কয়েন সঙ্গে সঙ্গে আপনার অ্যাকাউন্টে জমা হয়। ব্যালেন্সে ২০০ বা তার বেশি কয়েন থাকলে যেকোনো সময় নগদ উত্তোলনের অনুরোধ করতে পারবেন। |
 | `support.faqs.rejected.q` | What happens if my submission is rejected? | আমার সাবমিশন বাতিল হলে কী হবে? |
-| `support.faqs.rejected.a` | You will not earn coins for rejected submissions. The buyer may leave feedback — read it carefully and apply those learnings to future tasks. | বাতিল সাবমিশনের জন্য কোনো কয়েন পাবেন না। ক্রেতা মন্তব্য রাখতে পারেন — মন দিয়ে পড়ুন এবং ভবিষ্যতের টাস্কে তা কাজে লাগান। |
+| `support.faqs.rejected.a` | You will not earn coins for rejected submissions. The buyer has to tell you why: read the reason carefully and use it for your next tasks. | বাতিল সাবমিশনের জন্য কোনো কয়েন পাবেন না। ক্রেতাকে কারণ জানাতেই হয়: মন দিয়ে পড়ুন এবং পরের টাস্কে কাজে লাগান। |
 | `support.faqs.minimum.q` | Is there a minimum withdrawal amount? | ন্যূনতম উত্তোলনের পরিমাণ কত? |
 | `support.faqs.minimum.a` | Yes, the minimum withdrawal is 200 coins ($10 USD). Withdrawals are reviewed by our team on business days and paid by bKash, Nagad or bank transfer. | হ্যাঁ, ন্যূনতম উত্তোলন ২০০ কয়েন ($১০ ইউএসডি)। উত্তোলনের অনুরোধ কার্যদিবসে আমাদের টিম রিভিউ করে এবং বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে পরিশোধ করা হয়। |
 | `support.faqs.contact.q` | How do I contact a buyer about a task? | কোনো টাস্ক নিয়ে ক্রেতার সাথে কীভাবে যোগাযোগ করব? |
@@ -754,7 +758,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## buyerDeveloper
 
-68 strings, 2122 characters of English.
+68 strings, 2149 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -813,7 +817,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerDeveloper.hooks.madeTitle` | The signing secret of your webhook | আপনার ওয়েবহুকের গোপন কোড |
 | `buyerDeveloper.hooks.madeBody` | You see this secret only now. Your server uses it to check that a message really comes from TaskHub. The API reference says how. | এই গোপন কোড শুধু এখনই দেখা যাবে। কোনো বার্তা সত্যিই TaskHub থেকে এসেছে কি না, আপনার সার্ভার এটি দিয়ে যাচাই করে। কীভাবে, তা এপিআই নির্দেশিকায় আছে। |
 | `buyerDeveloper.log.title` | Sent messages | পাঠানো বার্তা |
-| `buyerDeveloper.log.body` | The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to 8 times (a test only once). | গত ৩০ দিনের সর্বশেষ ২০টি বার্তা। কোনো বার্তা না পৌঁছালে TaskHub আবার চেষ্টা করে, সর্বোচ্চ ৮ বার (পরীক্ষার বার্তা শুধু একবার)। |
+| `buyerDeveloper.log.body` | The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to {tries, number} times within a day (a test only once). | গত ৩০ দিনের সর্বশেষ ২০টি বার্তা। কোনো বার্তা না পৌঁছালে TaskHub আবার চেষ্টা করে, এক দিনের মধ্যে সর্বোচ্চ {tries, number} বার (পরীক্ষার বার্তা শুধু একবার)। |
 | `buyerDeveloper.log.none` | Nothing has been sent yet. | এখনো কোনো বার্তা পাঠানো হয়নি। |
 | `buyerDeveloper.log.status.pending` | Waiting | অপেক্ষায় |
 | `buyerDeveloper.log.status.delivered` | Arrived | পৌঁছেছে |
@@ -1066,7 +1070,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## buyerSubmissions
 
-34 strings, 851 characters of English.
+34 strings, 880 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1098,8 +1102,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerSubmissions.proofAlt` | proof | প্রমাণ |
 | `buyerSubmissions.approve` | Approve | অনুমোদন করুন |
 | `buyerSubmissions.rejectTitle` | Reject Submission | সাবমিশন বাতিল করুন |
-| `buyerSubmissions.reasonLabel` | Reason for rejection (optional) | বাতিলের কারণ (ঐচ্ছিক) |
-| `buyerSubmissions.reasonPlaceholder` | Tell the worker why their submission was rejected… | কর্মীকে জানান কেন সাবমিশনটি বাতিল হলো… |
+| `buyerSubmissions.reasonLabel` | Reason (the worker reads it) | কারণ (কর্মী এটি পড়বেন) |
+| `buyerSubmissions.reasonPlaceholder` | What is missing or wrong? For example: the screenshot does not show your username. | কী নেই বা কী ভুল? যেমন: স্ক্রিনশটে আপনার ইউজারনেম দেখা যাচ্ছে না। |
 | `buyerSubmissions.reject` | Reject | বাতিল করুন |
 | `buyerSubmissions.cancel` | Cancel | বাতিল |
 | `buyerSubmissions.aiUsername` | Username differs | ইউজারনেম মেলেনি |
@@ -2378,6 +2382,72 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminStats.filter.endDate` | End date | শেষের তারিখ |
 | `adminStats.taskUnit` | Tasks | টাস্ক |
 
+## adminDisputes
+
+59 strings, 1232 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminDisputes.title` | Disputes | বিরোধ |
+| `adminDisputes.subtitle` | Oldest first. Anything older than {hours} hours is marked overdue. | সবচেয়ে পুরনোটি আগে। {hours} ঘণ্টার বেশি পুরনো যেকোনোটিকে বিলম্বিত হিসেবে চিহ্নিত করা হয়। |
+| `adminDisputes.loading` | Loading… | লোড হচ্ছে… |
+| `adminDisputes.empty` | No open disputes | কোনো খোলা বিরোধ নেই |
+| `adminDisputes.colTask` | Task | টাস্ক |
+| `adminDisputes.colWorker` | Worker | কর্মী |
+| `adminDisputes.colBuyer` | Buyer | ক্রেতা |
+| `adminDisputes.colCoins` | Coins | কয়েন |
+| `adminDisputes.colAge` | Age | বয়স |
+| `adminDisputes.colStatus` | Status | অবস্থা |
+| `adminDisputes.age` | {hours}h | {hours} ঘণ্টা |
+| `adminDisputes.ageOverdue` | {hours}h overdue | {hours} ঘণ্টা, বিলম্বিত |
+| `adminDisputes.status.open` | Open | খোলা |
+| `adminDisputes.status.under_review` | Under review | পর্যালোচনাধীন |
+| `adminDisputes.status.resolved_worker` | Decided for the worker | কর্মীর পক্ষে রায় |
+| `adminDisputes.status.resolved_buyer` | Decided for the buyer | ক্রেতার পক্ষে রায় |
+| `adminDisputes.status.withdrawn` | Withdrawn by the worker | কর্মী প্রত্যাহার করেছেন |
+| `adminDisputes.review` | Review | পর্যালোচনা |
+| `adminDisputes.close` | Close | বন্ধ করুন |
+| `adminDisputes.appealedLine` | Appealed {when} · {coins} coins held | আপিল করা হয়েছে {when} · {coins} কয়েন আটকে আছে |
+| `adminDisputes.taskRequirements` | Task requirements | টাস্কের শর্ত |
+| `adminDisputes.proofAsked` | Proof asked: | চাওয়া প্রমাণ: |
+| `adminDisputes.workerProof` | Worker's proof | কর্মীর প্রমাণ |
+| `adminDisputes.proofImage` | Proof image | প্রমাণের ছবি |
+| `adminDisputes.buyerHeading` | Buyer: {name} | ক্রেতা: {name} |
+| `adminDisputes.rejectedBecause` | Rejected because: | বাতিলের কারণ: |
+| `adminDisputes.noReason` | No reason given | কোনো কারণ দেওয়া হয়নি |
+| `adminDisputes.reply` | Reply: | উত্তর: |
+| `adminDisputes.noneYet` | None yet | এখনো নেই |
+| `adminDisputes.buyerStats` | Rejection rate {rejection} · overturned on appeal {overturned} | বাতিলের হার {rejection} · আপিলে উল্টে গেছে {overturned} |
+| `adminDisputes.flagged` | flagged: often overturned | চিহ্নিত: প্রায়ই উল্টে যায় |
+| `adminDisputes.workerHeading` | Worker: {name} | কর্মী: {name} |
+| `adminDisputes.appeal` | Appeal: | আপিল: |
+| `adminDisputes.workerStats` | Approval rate {approval} · disputes won {won}, lost {lost} | অনুমোদনের হার {approval} · বিরোধে জিতেছেন {won}, হেরেছেন {lost} |
+| `adminDisputes.notAvailable` | n/a | প্রযোজ্য নয় |
+| `adminDisputes.startReview` | Start review | পর্যালোচনা শুরু করুন |
+| `adminDisputes.workerWins` | Worker wins | কর্মী জিতেছেন |
+| `adminDisputes.buyerWins` | Buyer wins | ক্রেতা জিতেছেন |
+| `adminDisputes.decideWorkerTitle` | Decide for the worker | কর্মীর পক্ষে রায় দিন |
+| `adminDisputes.decideBuyerTitle` | Decide for the buyer | ক্রেতার পক্ষে রায় দিন |
+| `adminDisputes.decideWorkerText` | The held reward is paid to the worker. | আটকে রাখা পুরস্কার কর্মীকে দেওয়া হবে। |
+| `adminDisputes.decideBuyerText` | The rejection stands. The slot reopens, or the buyer is refunded if it cannot. | বাতিল বহাল থাকবে। স্লট আবার খুলবে, না খুললে ক্রেতাকে ফেরত দেওয়া হবে। |
+| `adminDisputes.notePlaceholder` | Note for the record (at least {min} characters) | রেকর্ডের জন্য নোট (অন্তত {min}টি অক্ষর) |
+| `adminDisputes.noteTooShort` | Write at least {min} characters | অন্তত {min}টি অক্ষর লিখুন |
+| `adminDisputes.saveDecision` | Save decision | রায় সংরক্ষণ করুন |
+| `adminDisputes.cancel` | Cancel | বাতিল |
+| `adminDisputes.decided` | Decision saved | রায় সংরক্ষিত হয়েছে |
+| `adminDisputes.flags` | Fraud flags: {open, number} open, {confirmed, number} confirmed | জালিয়াতির পতাকা: {open, number}টি খোলা, {confirmed, number}টি নিশ্চিত |
+| `adminDisputes.copied` | Possible copy of another screenshot | অন্য একটি স্ক্রিনশটের নকল হতে পারে |
+| `adminDisputes.copiedLink` | See the fraud flags | জালিয়াতির পতাকাগুলো দেখুন |
+| `adminDisputes.ai.title` | AI check: | এআই যাচাই: |
+| `adminDisputes.ai.pass` | looks good ({sure} sure) | ঠিক আছে ({sure} নিশ্চিত) |
+| `adminDisputes.ai.fail` | possible problem ({sure} sure) | সম্ভাব্য সমস্যা ({sure} নিশ্চিত) |
+| `adminDisputes.ai.unsure` | could not decide | সিদ্ধান্ত নিতে পারেনি |
+| `adminDisputes.ai.none` | The AI did not check this proof. | এআই এই প্রমাণটি যাচাই করেনি। |
+| `adminDisputes.ai.met` | Met: | পূরণ হয়েছে: |
+| `adminDisputes.ai.notMet` | Not met: | পূরণ হয়নি: |
+| `adminDisputes.ai.username` | The screenshot seems to show “{visible}”, but the worker wrote “{stated}”. | স্ক্রিনশটে “{visible}” দেখা যাচ্ছে বলে মনে হচ্ছে, কিন্তু কর্মী লিখেছেন “{stated}”। |
+| `adminDisputes.ai.note` | An AI read the screenshot and can be wrong. You decide. | একটি এআই স্ক্রিনশটটি পড়েছে, এতে ভুল হতে পারে। সিদ্ধান্ত আপনার। |
+
 ## adminSecurity
 
 29 strings, 1153 characters of English.
@@ -2463,7 +2533,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminWithdrawals
 
-39 strings, 1057 characters of English.
+40 strings, 1109 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2506,6 +2576,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminWithdrawals.risk.number_shared` | The same payout number is used by other accounts too ({a}). | একই পেমেন্ট নম্বর অন্য অ্যাকাউন্টেও ব্যবহার হচ্ছে ({a}টি)। |
 | `adminWithdrawals.risk.earnings_spike` | Earned {a} coins in the last {b} hours, more than {c} times the daily average of {d} over the past month. | গত {b} ঘণ্টায় {a} কয়েন আয় করেছেন, যা গত এক মাসের দৈনিক গড় {d}-এর {c} গুণেরও বেশি। |
 | `adminWithdrawals.risk.lost_disputes` | Lost {a} disputes in the last {b} days. | গত {b} দিনে {a}টি বিরোধে হেরেছেন। |
+| `adminWithdrawals.risk.fraud_flags` | Fraud flags on this account, open or confirmed: {a}. | এই অ্যাকাউন্টে খোলা বা নিশ্চিত করা জালিয়াতির পতাকা: {a}টি। |
 
 ## adminUsers
 
@@ -2555,60 +2626,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminUsers.swal.mfaConfirm` | Yes, reset | হ্যাঁ, রিসেট করুন |
 | `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
 | `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
-
-## adminDisputes
-
-47 strings, 863 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminDisputes.title` | Disputes | বিরোধ |
-| `adminDisputes.subtitle` | Oldest first. Anything older than {hours} hours is marked overdue. | সবচেয়ে পুরনোটি আগে। {hours} ঘণ্টার বেশি পুরনো যেকোনোটিকে বিলম্বিত হিসেবে চিহ্নিত করা হয়। |
-| `adminDisputes.loading` | Loading… | লোড হচ্ছে… |
-| `adminDisputes.empty` | No open disputes | কোনো খোলা বিরোধ নেই |
-| `adminDisputes.colTask` | Task | টাস্ক |
-| `adminDisputes.colWorker` | Worker | কর্মী |
-| `adminDisputes.colBuyer` | Buyer | ক্রেতা |
-| `adminDisputes.colCoins` | Coins | কয়েন |
-| `adminDisputes.colAge` | Age | বয়স |
-| `adminDisputes.colStatus` | Status | অবস্থা |
-| `adminDisputes.age` | {hours}h | {hours} ঘণ্টা |
-| `adminDisputes.ageOverdue` | {hours}h overdue | {hours} ঘণ্টা, বিলম্বিত |
-| `adminDisputes.status.open` | Open | খোলা |
-| `adminDisputes.status.under_review` | Under review | পর্যালোচনাধীন |
-| `adminDisputes.status.resolved_worker` | Decided for the worker | কর্মীর পক্ষে রায় |
-| `adminDisputes.status.resolved_buyer` | Decided for the buyer | ক্রেতার পক্ষে রায় |
-| `adminDisputes.status.withdrawn` | Withdrawn by the worker | কর্মী প্রত্যাহার করেছেন |
-| `adminDisputes.review` | Review | পর্যালোচনা |
-| `adminDisputes.close` | Close | বন্ধ করুন |
-| `adminDisputes.appealedLine` | Appealed {when} · {coins} coins held | আপিল করা হয়েছে {when} · {coins} কয়েন আটকে আছে |
-| `adminDisputes.taskRequirements` | Task requirements | টাস্কের শর্ত |
-| `adminDisputes.proofAsked` | Proof asked: | চাওয়া প্রমাণ: |
-| `adminDisputes.workerProof` | Worker's proof | কর্মীর প্রমাণ |
-| `adminDisputes.proofImage` | Proof image | প্রমাণের ছবি |
-| `adminDisputes.buyerHeading` | Buyer: {name} | ক্রেতা: {name} |
-| `adminDisputes.rejectedBecause` | Rejected because: | বাতিলের কারণ: |
-| `adminDisputes.noReason` | No reason given | কোনো কারণ দেওয়া হয়নি |
-| `adminDisputes.reply` | Reply: | উত্তর: |
-| `adminDisputes.noneYet` | None yet | এখনো নেই |
-| `adminDisputes.buyerStats` | Rejection rate {rejection} · overturned on appeal {overturned} | বাতিলের হার {rejection} · আপিলে উল্টে গেছে {overturned} |
-| `adminDisputes.flagged` | flagged: often overturned | চিহ্নিত: প্রায়ই উল্টে যায় |
-| `adminDisputes.workerHeading` | Worker: {name} | কর্মী: {name} |
-| `adminDisputes.appeal` | Appeal: | আপিল: |
-| `adminDisputes.workerStats` | Approval rate {approval} · disputes won {won}, lost {lost} | অনুমোদনের হার {approval} · বিরোধে জিতেছেন {won}, হেরেছেন {lost} |
-| `adminDisputes.notAvailable` | n/a | প্রযোজ্য নয় |
-| `adminDisputes.startReview` | Start review | পর্যালোচনা শুরু করুন |
-| `adminDisputes.workerWins` | Worker wins | কর্মী জিতেছেন |
-| `adminDisputes.buyerWins` | Buyer wins | ক্রেতা জিতেছেন |
-| `adminDisputes.decideWorkerTitle` | Decide for the worker | কর্মীর পক্ষে রায় দিন |
-| `adminDisputes.decideBuyerTitle` | Decide for the buyer | ক্রেতার পক্ষে রায় দিন |
-| `adminDisputes.decideWorkerText` | The held reward is paid to the worker. | আটকে রাখা পুরস্কার কর্মীকে দেওয়া হবে। |
-| `adminDisputes.decideBuyerText` | The rejection stands. The slot reopens, or the buyer is refunded if it cannot. | বাতিল বহাল থাকবে। স্লট আবার খুলবে, না খুললে ক্রেতাকে ফেরত দেওয়া হবে। |
-| `adminDisputes.notePlaceholder` | Note for the record (at least {min} characters) | রেকর্ডের জন্য নোট (অন্তত {min}টি অক্ষর) |
-| `adminDisputes.noteTooShort` | Write at least {min} characters | অন্তত {min}টি অক্ষর লিখুন |
-| `adminDisputes.saveDecision` | Save decision | রায় সংরক্ষণ করুন |
-| `adminDisputes.cancel` | Cancel | বাতিল |
-| `adminDisputes.decided` | Decision saved | রায় সংরক্ষিত হয়েছে |
 
 ## adminAiSpend
 
@@ -2832,6 +2849,29 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminActivity.filter.submissions` | Submissions | জমা |
 | `adminActivity.filter.withdrawals` | Withdrawals | উত্তোলন |
 
+## adminOutbox
+
+16 strings, 402 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminOutbox.queued` | Queued again | আবার কিউতে দেওয়া হয়েছে |
+| `adminOutbox.title` | Outbox | আউটবক্স |
+| `adminOutbox.subtitle` | Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A notification or an email that fails {tries, number} times stops here until you retry it, a webhook after {webhookTries, number} times. | নোটিফিকেশন, ইমেইল ও ওয়েবহুক যে পরিবর্তনের কারণে হয় তার সাথেই কিউতে রাখা হয় এবং ওয়ার্কার পাঠায়। নোটিফিকেশন বা ইমেইল {tries, number} বার আর ওয়েবহুক {webhookTries, number} বার ব্যর্থ হলে সারিটি এখানে থেমে থাকে, যতক্ষণ না আপনি আবার চেষ্টা করান। |
+| `adminOutbox.filterAll` | Failed and waiting | ব্যর্থ ও অপেক্ষমাণ |
+| `adminOutbox.state.failed` | Failed | ব্যর্থ |
+| `adminOutbox.state.pending` | Waiting to send | পাঠানোর অপেক্ষায় |
+| `adminOutbox.state.sent` | Sent | পাঠানো হয়েছে |
+| `adminOutbox.counts` | {failed} failed · {pending} waiting · {sent} sent | {failed}টি ব্যর্থ · {pending}টি অপেক্ষমাণ · {sent}টি পাঠানো |
+| `adminOutbox.loading` | Loading… | লোড হচ্ছে… |
+| `adminOutbox.empty` | Nothing here | এখানে কিছু নেই |
+| `adminOutbox.colQueued` | Queued | কিউতে দেওয়া |
+| `adminOutbox.colType` | Type | ধরন |
+| `adminOutbox.colWhat` | What | কী |
+| `adminOutbox.colStatus` | Status | অবস্থা |
+| `adminOutbox.colAttempts` | Attempts | চেষ্টা |
+| `adminOutbox.retry` | Retry | আবার চেষ্টা করুন |
+
 ## adminPaymentEvents
 
 19 strings, 346 characters of English.
@@ -2887,29 +2927,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAudit.previous` | Previous page | আগের পৃষ্ঠা |
 | `adminAudit.next` | Next page | পরের পৃষ্ঠা |
 | `adminAudit.pageOf` | Page {page} of {pages} | পৃষ্ঠা {page} / {pages} |
-
-## adminOutbox
-
-16 strings, 321 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminOutbox.queued` | Queued again | আবার কিউতে দেওয়া হয়েছে |
-| `adminOutbox.title` | Outbox | আউটবক্স |
-| `adminOutbox.subtitle` | Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A row that fails 8 times stops here until you retry it. | নোটিফিকেশন, ইমেইল ও ওয়েবহুক যে পরিবর্তনের কারণে হয় তার সাথেই কিউতে রাখা হয় এবং ওয়ার্কার পাঠায়। ৮ বার ব্যর্থ হলে সারিটি এখানে থেমে থাকে, যতক্ষণ না আপনি আবার চেষ্টা করান। |
-| `adminOutbox.filterAll` | Failed and waiting | ব্যর্থ ও অপেক্ষমাণ |
-| `adminOutbox.state.failed` | Failed | ব্যর্থ |
-| `adminOutbox.state.pending` | Waiting to send | পাঠানোর অপেক্ষায় |
-| `adminOutbox.state.sent` | Sent | পাঠানো হয়েছে |
-| `adminOutbox.counts` | {failed} failed · {pending} waiting · {sent} sent | {failed}টি ব্যর্থ · {pending}টি অপেক্ষমাণ · {sent}টি পাঠানো |
-| `adminOutbox.loading` | Loading… | লোড হচ্ছে… |
-| `adminOutbox.empty` | Nothing here | এখানে কিছু নেই |
-| `adminOutbox.colQueued` | Queued | কিউতে দেওয়া |
-| `adminOutbox.colType` | Type | ধরন |
-| `adminOutbox.colWhat` | What | কী |
-| `adminOutbox.colStatus` | Status | অবস্থা |
-| `adminOutbox.colAttempts` | Attempts | চেষ্টা |
-| `adminOutbox.retry` | Retry | আবার চেষ্টা করুন |
 
 ## adminProfile
 

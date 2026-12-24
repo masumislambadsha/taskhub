@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import type { Locale } from "@/i18n/config";
 import { formatDateTime } from "@/lib/format";
+import { RETRIES } from "@/lib/outbox-retries";
 import { useApiError } from "@/lib/use-api-error";
 import { DELIVERIES, ENDPOINTS, eventKey, loadDeliveries, loadEndpoints, useOutcome, useStatusCode, type Delivery } from "./data";
 import { Card, quietLook } from "./parts";
@@ -36,7 +37,7 @@ export default function Deliveries() {
   });
 
   return (
-    <Card title={t("log.title")} body={t("log.body")}>
+    <Card title={t("log.title")} body={t("log.body", { tries: RETRIES.webhook.attempts })}>
       {isPending ? (
         <p className="text-sm text-primary/70">{tc("loading")}</p>
       ) : error ? (

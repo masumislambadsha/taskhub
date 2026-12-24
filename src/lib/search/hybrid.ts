@@ -1,4 +1,6 @@
 import { Types } from "mongoose";
+import type { DeviceType } from "@/lib/device-type";
+import { doableTasks } from "@/lib/targeting";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
@@ -11,6 +13,8 @@ const PROFILE_WINDOW_DAYS = 60;
 export interface Searcher {
   userId: string;
   level: number;
+  /** The device they are using now; left out, tasks for every device are found. */
+  device?: DeviceType;
 }
 
 function escapeRegex(s: string): string {
@@ -22,7 +26,7 @@ async function keywordSearch(query: string, filter: VectorFilter, limit: number)
   const words = tokens(query).slice(0, 8);
   if (words.length === 0) return [];
   const or = words.flatMap((w) => [{ title: { $regex: escapeRegex(w), $options: "i" } }, { category: { $regex: escapeRegex(w), $options: "i" } }]);
-  const q: Record<string, unknown> = { status: "open", minLevel: { $lte: filter.maxMinLevel }, $or: or };
+  const q: Record<string, unknown> = { status: "open", $and: [...doableTasks(filter.maxMinLevel, filter.device), { $or: or }] };
   if (filter.excludeBuyerId) q.buyerId = { $ne: new Types.ObjectId(filter.excludeBuyerId) };
   const rows = await Task.find(q).sort({ createdAt: -1 }).limit(limit).select("_id").lean();
   return rows.map((r) => String(r._id));
@@ -44,7 +48,7 @@ export function searchMode(embedder: Embedder = getEmbedder()): "semantic" | "ke
 export async function hybridSearch(query: string, who: Searcher, opts: { limit?: number; embedder?: Embedder; keywordOnly?: boolean } = {}) {
   const limit = opts.limit ?? 20;
   const embedder = opts.embedder ?? getEmbedder();
-  const filter: VectorFilter = { maxMinLevel: who.level, excludeBuyerId: who.userId };
+  const filter: VectorFilter = { maxMinLevel: who.level, device: who.device, excludeBuyerId: who.userId };
   const [keyword, vector] = await Promise.all([
     keywordSearch(query, filter, limit * 2),
     opts.keywordOnly ? Promise.resolve([]) : embedQuery(embedder, query).then((v) => vectorSearch(v, embedder.model, filter, limit * 2)),
@@ -85,7 +89,7 @@ export async function refreshProfiles(limit = 200, embedder: Embedder = getEmbed
 }
 
 /**
- * "Recommended for you": tasks nearest the worker's profile, that they can do (level),
+ * "Recommended for you": tasks nearest the worker's profile, that they can do (level, device),
  * have not submitted to, and did not post. Re-ranked by similarity, freshness and reward.
  * With no history (cold start) it falls back to the newest open tasks.
  */
@@ -95,14 +99,14 @@ export async function recommend(who: Searcher, opts: { limit?: number; embedder?
   const now = opts.now ?? new Date();
   const user = await User.findById(who.userId).select("recoProfile").lean();
   const submitted = (await Submission.find({ workerId: who.userId }).distinct("taskId")).map(String);
-  const filter: VectorFilter = { maxMinLevel: who.level, excludeBuyerId: who.userId, excludeTaskIds: submitted };
+  const filter: VectorFilter = { maxMinLevel: who.level, device: who.device, excludeBuyerId: who.userId, excludeTaskIds: submitted };
   const fields = "title category payableAmount requiredWorkers filledWorkers completionDate imageUrl minLevel createdAt";
 
   const profile = user?.recoProfile;
   if (!profile || profile.model !== embedder.model || !profile.vector?.length) {
     const newest = await Task.find({
       status: "open",
-      minLevel: { $lte: who.level },
+      $and: doableTasks(who.level, who.device),
       buyerId: { $ne: new Types.ObjectId(who.userId) },
       _id: { $nin: submitted.map((id) => new Types.ObjectId(id)) },
     })

@@ -10,6 +10,7 @@ import { useApiError } from "@/lib/use-api-error";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
+import ProofHints from "./ProofHints";
 
 interface Row {
   _id: string;
@@ -33,6 +34,8 @@ export default function AdminDisputesPage() {
   const n = (v: number) => formatNumber(v, locale);
   const pct = (v: number | null) =>
     v === null ? t("notAvailable") : formatNumber(v, locale, { style: "percent", maximumFractionDigits: 0 });
+  const flagsLine = (f: { open: number; confirmed: number }) =>
+    f.open + f.confirmed > 0 && <p className="text-xs font-semibold text-red-700">{t("flags", f)}</p>;
   const statusText = (s: string) => (KNOWN_STATUS.includes(s) ? t(`status.${s}`) : s.replace("_", " "));
   const [open, setOpen] = useState<string | null>(null);
   const qc = useQueryClient();
@@ -161,6 +164,7 @@ export default function AdminDisputesPage() {
                 {d.submission?.proofImageUrl && (
                   <a href={d.submission.proofImageUrl} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{t("proofImage")}</a>
                 )}
+                {d.submission && <ProofHints aiCheck={d.submission.aiCheck} copied={d.submission.possibleDuplicateProof} />}
               </section>
               <section className="space-y-1">
                 <h3 className="font-semibold text-primary">{t("buyerHeading", { name: d.buyer.name })}</h3>
@@ -170,6 +174,7 @@ export default function AdminDisputesPage() {
                   {t("buyerStats", { rejection: pct(d.buyer.history.rejectionRate), overturned: pct(d.buyer.history.overturnedRate) })}
                   {d.buyer.history.harshReviewer && <b className="text-red-600"> · {t("flagged")}</b>}
                 </p>
+                {flagsLine(d.buyer.fraudFlags)}
               </section>
               <section className="space-y-1">
                 <h3 className="font-semibold text-primary">{t("workerHeading", { name: d.worker.name })}</h3>
@@ -180,6 +185,7 @@ export default function AdminDisputesPage() {
                 <p className="text-xs text-primary/70">
                   {t("workerStats", { approval: pct(d.worker.history.approvalRate), won: n(d.worker.history.disputes.won), lost: n(d.worker.history.disputes.lost) })}
                 </p>
+                {flagsLine(d.worker.fraudFlags)}
               </section>
             </div>
 

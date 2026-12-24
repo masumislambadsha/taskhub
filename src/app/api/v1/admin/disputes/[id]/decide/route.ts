@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import { decideDispute } from "@/lib/ledger/flows/disputes";
 import { auditContextFrom } from "@/lib/audit";
 import { drainOutboxQuietly } from "@/lib/outbox";
+import { announceAppealDecision } from "@/lib/submission-actions";
 import { withRequestLogging } from "@/lib/with-request-logging";
 
 /**
@@ -43,6 +44,7 @@ export const POST = withRequestLogging(
 
     // Both notices were queued with the decision; send them now.
     await drainOutboxQuietly();
+    await announceAppealDecision(res.dispute, res.winner);
     return NextResponse.json({ ok: true, winner: res.winner, outcome: res.outcome });
   },
 );

@@ -3,9 +3,17 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { authenticateApiKey, type ApiContext } from "@/lib/api-keys";
 import type { ApiScope } from "@/lib/developer-options";
+import { problem } from "@/lib/problem";
 import { withRequestLogging } from "@/lib/with-request-logging";
 
 type Handler<P> = (req: NextRequest, ctx: ApiContext, params: P) => Promise<Response>;
+
+/** Shared helpers such as `withIdempotency` answer in the website's error format; this API promises problem details for every error. */
+async function asProblem(res: Response): Promise<Response> {
+  if (res.status < 400 || !res.headers.get("content-type")?.startsWith("application/json")) return res;
+  const body = (await res.clone().json().catch(() => null)) as { error?: unknown; code?: unknown } | null;
+  return typeof body?.code === "string" ? problem(res.status, body.code.toLowerCase(), String(body.error ?? body.code)) : res;
+}
 
 /** Wraps an API-key route: authenticates and checks the scope first, then runs the handler with the caller. */
 export function apiRoute<P = Record<string, never>>(name: string, scope: ApiScope, handler: Handler<P>) {
@@ -13,7 +21,7 @@ export function apiRoute<P = Record<string, never>>(name: string, scope: ApiScop
     await connectDB();
     const auth = await authenticateApiKey(req, scope);
     if (!auth.ok) return auth.response;
-    return handler(req, auth.ctx, context?.params ? await context.params : ({} as P));
+    return asProblem(await handler(req, auth.ctx, context?.params ? await context.params : ({} as P)));
   });
 }
 

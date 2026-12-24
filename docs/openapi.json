@@ -9161,7 +9161,7 @@
           "Developers"
         ],
         "summary": "Add a webhook endpoint",
-        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 8 times at most.",
+        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 13 times in about 20 hours.",
         "operationId": "postV1Webhooks",
         "requestBody": {
           "required": true,
@@ -10051,7 +10051,10 @@
                     ]
                   },
                   "reason": {
-                    "type": "string"
+                    "description": "Required to reject: the worker reads it.",
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -12113,9 +12116,14 @@
                 "properties": {
                   "reason": {
                     "type": "string",
-                    "maxLength": 500
+                    "minLength": 10,
+                    "maxLength": 500,
+                    "description": "The worker reads it."
                   }
-                }
+                },
+                "required": [
+                  "reason"
+                ]
               }
             }
           }

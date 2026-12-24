@@ -1,15 +1,33 @@
-import { expect, test, type Browser, type APIRequestContext } from "./fixtures";
+import { expect, test, type Browser, type APIRequestContext, type Page } from "./fixtures";
 import mongoose from "mongoose";
 import { adminSignedIn, approveWorker, createTask, db, notificationsOf, register, signedIn, unique, userDoc } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
+
+const REASON = "The screenshot does not show the subscribe button.";
+
+/** The buyer rejects on the review page. Without a real reason the dialog stays open and says so. */
+async function rejectOnScreen(page: Page) {
+  await page.goto("/buyer/submissions");
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await page.getByRole("button", { name: "Reject", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const reason = dialog.getByRole("textbox");
+  await expect(reason).toBeFocused();
+  await reason.fill("Bad work");
+  await dialog.getByRole("button", { name: "Reject", exact: true }).click();
+  await expect(dialog.getByText("write a reason of at least 10 characters")).toBeVisible();
+  await reason.fill(REASON);
+  await dialog.getByRole("button", { name: "Reject", exact: true }).click();
+  await expect(page.getByText("Submission rejected")).toBeVisible();
+}
 
 /**
  * Buyer rejects, worker appeals, an admin decides. Both tests share the setup: a 2-slot task at 10
  * coins (20 held in escrow, so the buyer has 30 left), one submission, one rejection (the reward stays
  * held in escrow and the slot stays taken until the dispute ends), one appeal.
  */
-async function rejectedAndAppealed(browser: Browser, request: APIRequestContext) {
+async function rejectedAndAppealed(browser: Browser, request: APIRequestContext, { onScreen = false } = {}) {
   const buyer = await register(request, "buyer");
   const worker = await register(request, "worker");
   await approveWorker(worker.email);
@@ -26,11 +44,14 @@ async function rejectedAndAppealed(browser: Browser, request: APIRequestContext)
   const sub = await (await db()).collection("submissions").findOne({ taskId: new mongoose.Types.ObjectId(task._id) });
   const submissionId = String(sub!._id);
 
-  const rejected = await b.page.request.patch(`/api/v1/submissions/${submissionId}/status`, {
-    data: { action: "reject", reason: "The screenshot does not show the subscribe button." },
-    headers: { "idempotency-key": unique("reject") },
-  });
-  expect(rejected.status(), await rejected.text()).toBe(200);
+  if (onScreen) await rejectOnScreen(b.page);
+  else {
+    const rejected = await b.page.request.patch(`/api/v1/submissions/${submissionId}/status`, {
+      data: { action: "reject", reason: REASON },
+      headers: { "idempotency-key": unique("reject") },
+    });
+    expect(rejected.status(), await rejected.text()).toBe(200);
+  }
   // Held, not final: no coins moved and the slot is still taken while the window is open.
   expect((await userDoc(worker.email))?.coins).toBe(10);
   expect((await userDoc(buyer.email))?.coins).toBe(30);
@@ -68,16 +89,31 @@ const taskDoc = async (id: string) => (await db()).collection("tasks").findOne({
 const submissionDoc = async (id: string) => (await db()).collection("submissions").findOne({ _id: new mongoose.Types.ObjectId(id) });
 
 test("admin decides for the worker: the reward is paid from escrow and the buyer's loss is counted", async ({ browser, request }) => {
-  const s = await rejectedAndAppealed(browser, request);
+  const s = await rejectedAndAppealed(browser, request, { onScreen: true });
 
   const tooShort = await s.a.page.request.post(`/api/v1/admin/disputes/${s.disputeId}/decide`, { data: { winner: "worker", note: "short" } });
   expect(tooShort.status()).toBe(400);
 
-  const decided = await s.a.page.request.post(`/api/v1/admin/disputes/${s.disputeId}/decide`, {
-    data: { winner: "worker", note: "The proof does show the Subscribed button." },
-  });
-  expect(decided.status(), await decided.text()).toBe(200);
-  expect((await decided.json()).winner).toBe("worker");
+  // The admin sees everything on one screen: both sides, what the AI read, and a fraud flag of the buyer.
+  await (await db()).collection("submissions").updateOne({ _id: new mongoose.Types.ObjectId(s.submissionId) }, { $set: { aiCheck: {
+    verdict: "pass", confidence: 0.93, badge: "good", problems: [], requirements: [{ requirement: "The Subscribed button is visible", met: true, evidence: "Grey button, right of the name" }],
+    detectedUsername: null, statedUsername: null, usernameCheck: "unknown", model: "test", checkedAt: new Date(),
+  } } });
+  const buyerId = (await userDoc(s.buyer.email))!._id;
+  await (await db()).collection("fraud_flags").insertOne({ userId: buyerId, accountLevel: true, type: "shared_device", severity: "medium", evidence: { accounts: 3 }, status: "open", createdAt: new Date() });
+  await s.a.page.goto("/admin/disputes");
+  await s.a.page.getByRole("row").filter({ hasText: s.task.title }).getByRole("button", { name: "Review" }).click();
+  await expect(s.a.page.getByText(REASON)).toBeVisible();
+  await expect(s.a.page.getByTestId("proof-hints")).toContainText("looks good (93% sure)");
+  await expect(s.a.page.getByTestId("proof-hints")).toContainText("Met: The Subscribed button is visible (Grey button, right of the name)");
+  await expect(s.a.page.getByText("Fraud flags: 1 open, 0 confirmed")).toBeVisible();
+  await s.a.page.getByRole("button", { name: "Worker wins" }).click();
+  const dialog = s.a.page.getByRole("dialog");
+  const note = dialog.getByRole("textbox");
+  await expect(note).toBeFocused();
+  await note.fill("The proof does show the Subscribed button.");
+  await dialog.getByRole("button", { name: "Save decision" }).click();
+  await expect(s.a.page.getByText("Decision saved")).toBeVisible();
 
   // Coins and slot: the worker is paid the held reward; the buyer gets nothing back; the slot stays used.
   expect((await userDoc(s.worker.email))?.coins).toBe(20);

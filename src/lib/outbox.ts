@@ -4,20 +4,12 @@ import Outbox, { type IOutboxDoc, type OutboxType } from "@/models/Outbox";
 import { connectDB } from "@/lib/db";
 import { emitToUser } from "@/lib/realtime-emit";
 import { logger } from "@/lib/logger";
+import { RETRIES, backoffMs } from "@/lib/outbox-retries";
 
 type Session = mongoose.mongo.ClientSession;
 
-/** After this many failed attempts a row stops retrying and waits for an admin. */
-export const MAX_ATTEMPTS = 8;
 /** A row claimed longer ago than this is taken to belong to a crashed worker. */
 export const CLAIM_LOCK_MS = 5 * 60 * 1000;
-const BASE_BACKOFF_MS = 30 * 1000;
-const MAX_BACKOFF_MS = 60 * 60 * 1000;
-
-/** 30s, 1m, 2m, 4m ... capped at an hour. */
-export function backoffMs(attempts: number): number {
-  return Math.min(BASE_BACKOFF_MS * 2 ** Math.max(0, attempts - 1), MAX_BACKOFF_MS);
-}
 
 function isDuplicateKey(err: unknown): boolean {
   return typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
@@ -136,8 +128,8 @@ export interface DrainResult {
 /**
  * Sends queued side effects. Each row is claimed with one atomic update (so two
  * workers never send the same row at once), sent, then marked `sent`. A failure
- * schedules a retry with exponential backoff, and after 8 attempts the row is
- * `failed` and shows up on the admin page. A row whose claimant crashed is
+ * schedules a retry with exponential backoff, and after the last attempt (see
+ * `RETRIES`) the row is `failed` and shows up on the admin page. A row whose claimant crashed is
  * taken over once the claim is older than 5 minutes. `outOfTime` is asked before each row.
  * With an `idempotencyKey` only that row is sent.
  */
@@ -173,7 +165,7 @@ export async function drainOutbox(
       result.sent++;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      const exhausted = row.attempts >= MAX_ATTEMPTS;
+      const exhausted = row.attempts >= RETRIES[row.type].attempts;
       await Outbox.updateOne(
         { _id: row._id },
         {
@@ -181,7 +173,7 @@ export async function drainOutbox(
             lastError: message.slice(0, 500),
             ...(exhausted
               ? { status: "failed" }
-              : { nextAttemptAt: new Date(now.getTime() + backoffMs(row.attempts)) }),
+              : { nextAttemptAt: new Date(now.getTime() + backoffMs(row.type, row.attempts)) }),
           },
           $unset: { claimedAt: "" },
         },

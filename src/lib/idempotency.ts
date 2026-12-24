@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { connectDB } from "@/lib/db";
 import IdempotencyKey from "@/models/IdempotencyKey";
 import { isDuplicateKeyError } from "@/lib/ledger/flows/users";
@@ -49,10 +50,7 @@ export async function withIdempotency(
   const key = req.headers.get(IDEMPOTENCY_HEADER);
   if (key === null) return handler();
   if (!KEY_PATTERN.test(key)) {
-    return NextResponse.json(
-      { error: "Invalid Idempotency-Key header" },
-      { status: 400 },
-    );
+    return apiError("IDEMPOTENCY_KEY_INVALID", 400);
   }
 
   await connectDB();
@@ -83,10 +81,7 @@ export async function withIdempotency(
     if (!existing) return claim();
 
     if (existing.requestHash !== requestHash) {
-      return NextResponse.json(
-        { error: "This Idempotency-Key was already used for a different request" },
-        { status: 422 },
-      );
+      return apiError("IDEMPOTENCY_KEY_REUSED", 422);
     }
 
     if (existing.status === "completed") {
@@ -111,10 +106,7 @@ export async function withIdempotency(
     );
     if (took) return "claimed";
 
-    return NextResponse.json(
-      { error: "This request is already being processed" },
-      { status: 409 },
-    );
+    return apiError("REQUEST_IN_PROGRESS", 409);
   };
 
   const claimed = await claim();

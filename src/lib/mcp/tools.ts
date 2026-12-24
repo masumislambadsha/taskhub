@@ -8,6 +8,7 @@ import { IDEMPOTENCY_HEADER, withIdempotency } from "@/lib/idempotency";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { decideSubmission } from "@/lib/submission-actions";
+import { REJECT_REASON_MAX, REJECT_REASON_MIN } from "@/lib/validators/submission";
 import { taskSchema } from "@/lib/validators/task";
 import type { ApiScope } from "@/lib/developer-options";
 import Submission from "@/models/Submission";
@@ -145,7 +146,7 @@ export const MCP_TOOLS: McpTool[] = [
     scope: "submissions:review",
     title: "Reject a submission",
     description: "Rejects a pending submission on your task with a reason the worker will see. The worker can dispute it.",
-    input: { submissionId: id, reason: z.string().min(5).max(500) },
+    input: { submissionId: id, reason: z.string().min(REJECT_REASON_MIN).max(REJECT_REASON_MAX) },
     writes: true,
     async run(ctx, a) {
       const r = await decideSubmission({ submissionId: String(a.submissionId), buyerId: ctx.userId, action: "reject", reason: String(a.reason) });

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import FraudFlag from "@/models/FraudFlag";
+import { countingFlags } from "@/lib/fraud/counting-flags";
 import Task from "@/models/Task";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import { requireApprovedWorker } from "@/lib/worker-verification";
@@ -60,14 +61,11 @@ export async function GET(req: NextRequest) {
     Submission.countDocuments(query),
   ]);
 
-  // Buyers see a "Possible duplicate proof" badge. Workers never see fraud flags.
+  // Buyers see a "Possible duplicate proof" badge on the later of two screenshots, not on the one that was copied.
+  // Workers never see fraud flags.
   let flagged = new Set<string>();
   if (session.user.role === "buyer" && submissions.length) {
-    const flags = await FraudFlag.find({
-      submissionId: { $in: submissions.map((s) => s._id) },
-      type: "duplicate_proof",
-      status: { $in: ["open", "confirmed"] },
-    })
+    const flags = await FraudFlag.find(countingFlags({ submissionId: { $in: submissions.map((s) => s._id) }, type: "duplicate_proof" as const }))
       .select("submissionId")
       .lean();
     flagged = new Set(flags.map((f) => String(f.submissionId)));

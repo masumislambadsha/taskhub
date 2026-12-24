@@ -1,4 +1,6 @@
 import { Types } from "mongoose";
+import type { DeviceType } from "@/lib/device-type";
+import { doableTasks } from "@/lib/targeting";
 import Task from "@/models/Task";
 import { getEmbedder, normalize, taskText, type Embedder } from "./embeddings";
 
@@ -33,6 +35,8 @@ export function reciprocalRankFusion(lists: string[][], k = 60): Array<{ id: str
 export interface VectorFilter {
   /** The most a worker's level allows: tasks with minLevel above this are hidden. */
   maxMinLevel: number;
+  /** The device in the worker's hands: tasks made for another one are hidden. */
+  device?: DeviceType;
   excludeTaskIds?: string[];
   excludeBuyerId?: string;
   category?: string;
@@ -52,7 +56,8 @@ export async function vectorSearch(
   filter: VectorFilter,
   limit = 20,
 ): Promise<Array<{ id: string; score: number }>> {
-  const base: Record<string, unknown> = { status: "open", embeddingModel: model, minLevel: { $lte: filter.maxMinLevel } };
+  const doable = doableTasks(filter.maxMinLevel, filter.device);
+  const base: Record<string, unknown> = { status: "open", embeddingModel: model, $and: doable };
   if (filter.category) base.category = filter.category;
 
   if (process.env.ATLAS_VECTOR_SEARCH === "1") {
@@ -63,10 +68,12 @@ export async function vectorSearch(
           path: "embedding",
           queryVector,
           numCandidates: Math.max(limit * 15, 100),
-          limit: limit + (filter.excludeTaskIds?.length ?? 0) + 5,
+          limit: limit * (filter.device ? 2 : 1) + (filter.excludeTaskIds?.length ?? 0) + 5,
           filter: { status: "open", minLevel: { $lte: filter.maxMinLevel }, ...(filter.category ? { category: filter.category } : {}) },
         },
       },
+      // The index knows no device lists, so tasks for another device are dropped here (that is why it asks for more).
+      ...(filter.device ? [{ $match: { $and: doable } }] : []),
       { $project: { _id: 1, buyerId: 1, score: { $meta: "vectorSearchScore" } } },
     ]);
     return rows
