@@ -78,11 +78,14 @@ export const POST = withRequestLogging("/api/v1/payments/create-session", async 
       const amountBDT = (pkg.price * 110).toFixed(2);
 
       try {
-        const bkashURL = await createBkashPayment(
+        const { url, paymentID } = await createBkashPayment(
           amountBDT,
           payment._id.toString(),
         );
-        return NextResponse.json({ url: bkashURL });
+        await Payment.findByIdAndUpdate(payment._id, {
+          bkashPaymentId: paymentID,
+        });
+        return NextResponse.json({ url });
       } catch (err: unknown) {
         await Payment.findByIdAndDelete(payment._id);
         const msg = err instanceof Error ? err.message : "bKash failed";

@@ -108,6 +108,14 @@ describe("proxy: device cookie", () => {
     expect(deviceSetCookie(proxy(req("/api/v1/tasks", { headers: { "x-device-id": "mobile-device-12345" } })))).toBeUndefined();
   });
 
+  it("does not replace the device cookie when another site posts a form to us, because the browser leaves the cookie out", () => {
+    const from = (site: string, method: string) => deviceSetCookie(proxy(req("/api/sslcommerz/success", { method, headers: { "sec-fetch-site": site, "content-length": "10" } })));
+    expect(from("cross-site", "POST")).toBeUndefined();
+    // A link from another site does carry the cookie, so without one this is a new visitor. So is a post from our own pages.
+    expect(from("cross-site", "GET")).toBeTruthy();
+    expect(from("same-origin", "POST")).toBeTruthy();
+  });
+
   it("removes the old script-readable th_did cookie", () => {
     const old = setCookies(proxy(req("/login", { headers: { cookie: "th_did=11112222-3333" } }))).find((c) => c.startsWith("th_did="));
     expect(old).toMatch(/Max-Age=0/);

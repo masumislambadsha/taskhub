@@ -82,6 +82,8 @@ describe("SSLCommerz success and IPN", () => {
 
     const [s, i] = await Promise.all([callSuccess(payment._id, "VAL1"), callIpn(payment._id, "VAL1")]);
     expect(s.headers.get("location")).toContain("/payment-return?status=success");
+    // 303: the browser goes on with GET, which carries the buyer's cookies; a repeated cross-site POST would not.
+    expect(s.status).toBe(303);
     expect(i.status).toBe(200);
     expect(await coinsOf(user._id)).toBe(150);
     const saved = await Payment.findById(payment._id);
@@ -180,6 +182,7 @@ describe("SSLCommerz fail redirect", () => {
 
     const res = await callFail(payment._id);
     expect(res.headers.get("location")).toBe("https://app.test/payment-return?status=cancelled");
+    expect(res.status).toBe(303);
     expect((await Payment.findById(payment._id))?.status).toBe("pending");
 
     valid(payment._id, "VALFAIL");
