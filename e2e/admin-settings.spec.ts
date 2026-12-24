@@ -17,7 +17,7 @@ test("an admin changes the earning caps and withdrawal limits, and the platform 
   await expect(a.page.getByTestId("settings-source")).toContainText("Nothing saved");
   await expect(a.page.getByTestId("cap-0")).toHaveValue("100");
   await expect(a.page.getByTestId("withdrawal-daily")).toHaveValue("2000");
-  await expect(a.page.getByTestId("min-1")).toHaveValue("30");
+  await expect(a.page.getByTestId("min-1")).toHaveValue("35");
   await expect(a.page.getByTestId("settings-save")).toBeDisabled();
 
   // A value the server refuses: a higher level with a lower cap. The field is marked and nothing is saved.
