@@ -243,7 +243,7 @@ async function startFakeBkash(): Promise<void> {
     if (req.method === "POST" && url.pathname === "/tokenized/checkout/execute") {
       const { paymentID } = JSON.parse(await readBody(req)) as { paymentID: string };
       const p = payments.get(paymentID);
-      if (!p) return json(res, 200, { statusCode: "2062", statusMessage: "The payment ID is not found" });
+      if (!p) return json(res, 200, { statusCode: "2002", statusMessage: "Invalid Payment ID" });
       if (p.executed) return json(res, 200, p.trxID ? { statusCode: "2062", statusMessage: "The payment has already been completed" } : { statusCode: "2117", statusMessage: "Payment execution already been called before" });
       p.executed = true;
       if (p.state !== "paid") return json(res, 200, { statusCode: "2056", statusMessage: "Invalid Payment State" });
