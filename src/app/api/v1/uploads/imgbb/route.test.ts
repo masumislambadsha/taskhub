@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import sharp from "sharp";
 
 const { authMock } = vi.hoisted(() => ({ authMock: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: authMock }));
 
-import { POST, MAX_IMAGE_BYTES } from "./route";
+import { POST } from "./route";
 import { resetRateLimits } from "@/lib/rate-limit-memory";
+import { MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 
-const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
-const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0];
+const picture = () => sharp({ create: { width: 30, height: 20, channels: 3, background: "#336699" } });
+const PNG = await picture().png().toBuffer();
+const JPEG = await picture().withExif({ IFD0: { Make: "PhoneMaker" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "23/1 48/1 0/1" } }).jpeg().toBuffer();
 
 function upload(bytes: number[] | Uint8Array, name = "pic.png", type = "image/png") {
   const fd = new FormData();
@@ -79,9 +82,29 @@ describe("POST /api/v1/uploads/imgbb", () => {
     expect((init.body as FormData).get("key")).toBe("sk_test_imgbb_key");
   });
 
-  it("accepts a JPEG", async () => {
-    const res = await POST(upload(JPEG, "a.jpg", "image/jpeg"));
+  it("stores a photo without its hidden data and without the name of the person's file", async () => {
+    expect(JPEG.includes("PhoneMaker")).toBe(true);
+    const res = await POST(upload(JPEG, "Rahim at home.jpg", "image/jpeg"));
     expect(res.status).toBe(200);
+    const [, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    const sent = (init.body as FormData).get("image") as File;
+    expect(sent.name).toBe("picture.jpeg");
+    const bytes = Buffer.from(await sent.arrayBuffer());
+    expect(bytes.includes("PhoneMaker")).toBe(false);
+    expect((await sharp(bytes).metadata()).exif).toBeUndefined();
+  });
+
+  it("says so when a picture is damaged", async () => {
+    const res = await POST(upload([...PNG.subarray(0, 20), 1, 2, 3, 4]));
+    expect(res.status).toBe(422);
+    expect((await res.json()).code).toBe("IMAGE_UNREADABLE");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("refuses a small file that holds an enormous picture", async () => {
+    const res = await POST(upload(await sharp({ create: { width: 8000, height: 7000, channels: 3, background: "#fff" } }).png().toBuffer()));
+    expect(res.status).toBe(413);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("refuses a file that is not an image even if it claims to be one", async () => {
@@ -93,7 +116,7 @@ describe("POST /api/v1/uploads/imgbb", () => {
   });
 
   it("refuses an image over the size limit", async () => {
-    const big = new Uint8Array(MAX_IMAGE_BYTES + 1);
+    const big = new Uint8Array(MAX_UPLOAD_BYTES + 1);
     big.set(PNG);
     const res = await POST(upload(big));
     expect(res.status).toBe(413);

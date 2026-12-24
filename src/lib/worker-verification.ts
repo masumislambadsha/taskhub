@@ -10,13 +10,13 @@ import { recordAudit, type AuditContext } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { queueNotification } from "@/lib/outbox";
 import { PAYOUT_METHODS } from "@/lib/payout-methods";
+import { MAX_IMAGE_PIXELS, MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 import User from "@/models/User";
 import WorkerApplication, { MAX_APPLICATION_ATTEMPTS, type IWorkerApplicationDoc } from "@/models/WorkerApplication";
 import { apiError } from "@/lib/api-errors";
 
 export type WorkerStatus = "unverified" | "pending" | "approved" | "rejected";
 const BUCKET = "worker_docs";
-const MAX_DOC_BYTES = 5 * 1024 * 1024;
 /** Rejected documents are deleted this many days after the decision. */
 export const REJECTED_DOC_RETENTION_DAYS = 30;
 const SIGNED_URL_TTL_MS = 5 * 60 * 1000;
@@ -109,7 +109,7 @@ export type UploadResult =
 export async function uploadDocument(userId: string, kind: "id" | "selfie", data: Buffer): Promise<UploadResult> {
   const app = await editableApplication(userId);
   if (!app) return { ok: false, reason: "not_editable" };
-  if (data.length > MAX_DOC_BYTES) return { ok: false, reason: "too_large" };
+  if (data.length > MAX_UPLOAD_BYTES) return { ok: false, reason: "too_large" };
   const type = sniff(data);
   if (!type || (type === "pdf" && kind === "selfie")) return { ok: false, reason: "bad_type" };
 
@@ -117,7 +117,7 @@ export async function uploadDocument(userId: string, kind: "id" | "selfie", data
   let contentType = "application/pdf";
   if (type !== "pdf") {
     try {
-      body = await sharp(data, { failOn: "none" }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+      body = await sharp(data, { failOn: "none", limitInputPixels: MAX_IMAGE_PIXELS }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
     } catch {
       return { ok: false, reason: "bad_type" };
     }

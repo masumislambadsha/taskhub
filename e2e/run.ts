@@ -8,6 +8,7 @@
  *   - a fake Stripe API for buyer top-up (the app is pointed at it with E2E_STRIPE_API_URL),
  *   - a fake bKash API and a fake SSLCommerz API (the app already reads their base URLs from
  *     BKASH_BASE_URL and SSLCOMMERZ_BASE_URL, so the real payment code runs unchanged),
+ *   - a fake picture host in place of imgbb (E2E_IMGBB_API_URL), which keeps what the app stored,
  * then runs Playwright against them. No real payment gateway, email or AI service is used by default.
  * With E2E_BUILD=1 (or E2E_AUTO_APPROVE=1, which needs the production build) it also starts a second
  * stack for e2e/auto-approve.spec.ts: a Redis server, the BullMQ worker (src/worker/index.ts) and a
@@ -35,6 +36,7 @@ const MAIL_PORT = Number(process.env.E2E_MAIL_PORT ?? WEB_PORT + 2);
 const STRIPE_PORT = Number(process.env.E2E_STRIPE_PORT ?? WEB_PORT + 3);
 const BKASH_PORT = Number(process.env.E2E_BKASH_PORT ?? WEB_PORT + 4);
 const SSLCOMMERZ_PORT = Number(process.env.E2E_SSLCOMMERZ_PORT ?? WEB_PORT + 5);
+const PICTURES_PORT = Number(process.env.E2E_PICTURES_PORT ?? WEB_PORT + 6);
 const AUTO_APPROVE = process.env.E2E_AUTO_APPROVE ? process.env.E2E_AUTO_APPROVE === "1" : process.env.E2E_BUILD === "1";
 const WEB2_PORT = Number(process.env.E2E_AUTO_WEB_PORT ?? WEB_PORT + 10);
 const REDIS_PORT = Number(process.env.E2E_REDIS_PORT ?? WEB_PORT + 11);
@@ -47,6 +49,8 @@ const PAYMENTS = paymentsMode(process.env); // the same for bKash and SSLCommerz
 if (process.env.GITHUB_ACTIONS) for (const command of maskCommands(PAYMENTS.secrets)) console.log(command);
 delete process.env.PAYMENTS_SANDBOX_ENV;
 const secret = "e2e-secret-e2e-secret-e2e-secret-123456";
+/** `.test` never exists on the real internet, so nothing can leave this machine. */
+const PICTURE_HOST = "pictures.e2e.test";
 const children: ChildProcess[] = [];
 
 function start(name: string, cmd: string, args: string[], env: Record<string, string>): ChildProcess {
@@ -156,6 +160,31 @@ interface FakeSession {
   metadata: Record<string, string>;
   success_url: string;
 }
+/**
+ * Stands in for imgbb. It answers like the real one with a public https address, on a host that does not exist
+ * (PROOF_IMAGE_HOSTS lets the app accept it as a proof), and gives the stored bytes back at `/_picture?url=<address>`.
+ */
+async function startFakePictureHost(): Promise<void> {
+  const pictures = new Map<string, { type: string; bytes: Buffer }>();
+  await listen(async (req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    if (req.method === "POST" && url.pathname === "/1/upload") {
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      const form = await new Response(new Uint8Array(Buffer.concat(chunks)), { headers: { "content-type": req.headers["content-type"] ?? "" } }).formData();
+      const image = form.get("image");
+      if (form.get("key") !== "e2e-imgbb-key" || !(image instanceof File)) return json(res, 400, { error: { message: "Invalid API v1 key." } });
+      const address = `https://${PICTURE_HOST}/${randomBytes(6).toString("hex")}/${image.name}`;
+      pictures.set(address, { type: image.type, bytes: Buffer.from(await image.arrayBuffer()) });
+      return json(res, 200, { data: { url: address }, success: true, status: 200 });
+    }
+    const picture = pictures.get(url.searchParams.get("url") ?? "");
+    if (req.method !== "GET" || url.pathname !== "/_picture" || !picture) return json(res, 404, { error: "not found" });
+    res.writeHead(200, { "content-type": picture.type });
+    res.end(picture.bytes);
+  }, PICTURES_PORT);
+}
+
 async function startFakeStripe(): Promise<void> {
   const sessions = new Map<string, FakeSession>();
   const publicSession = ({ success_url, ...rest }: FakeSession) => {
@@ -393,6 +422,9 @@ async function main() {
     ...(PAYMENTS.sslcommerz.real
       ? PAYMENTS.sslcommerz.app
       : { SSLCOMMERZ_BASE_URL: `http://127.0.0.1:${SSLCOMMERZ_PORT}`, SSLCOMMERZ_STORE_ID: "e2estore", SSLCOMMERZ_STORE_PASSWORD: "e2estore@ssl" }),
+    IMGBB_API_KEY: "e2e-imgbb-key",
+    E2E_IMGBB_API_URL: `http://127.0.0.1:${PICTURES_PORT}/1/upload`,
+    PROOF_IMAGE_HOSTS: PICTURE_HOST,
     LOG_LEVEL: process.env.E2E_VERBOSE ? "error" : "silent",
     REDIS_URL: "",
     // As on the live site, which has no Redis either: several servers share the rate limits through the database.
@@ -402,6 +434,7 @@ async function main() {
 
   await startMailCatcher();
   await startFakeStripe();
+  await startFakePictureHost();
   await startFakeBkash();
   await startFakeSslCommerz();
   start("socket", "node", ["server/index.js"], { ...env, PORT: String(SOCKET_PORT), ALLOWED_ORIGINS: base });
@@ -431,7 +464,7 @@ async function main() {
 
   const code = await new Promise<number>((resolve) => {
     const pw = spawn("npx", ["playwright", "test", ...process.argv.slice(2)], {
-      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, E2E_REAL_STRIPE: STRIPE.real ? "1" : "0", ...gatewaySpecEnv("E2E_REAL_BKASH", PAYMENTS.bkash), ...gatewaySpecEnv("E2E_REAL_SSLCOMMERZ", PAYMENTS.sslcommerz), ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
+      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, E2E_PICTURES_URL: `http://127.0.0.1:${PICTURES_PORT}`, E2E_REAL_STRIPE: STRIPE.real ? "1" : "0", ...gatewaySpecEnv("E2E_REAL_BKASH", PAYMENTS.bkash), ...gatewaySpecEnv("E2E_REAL_SSLCOMMERZ", PAYMENTS.sslcommerz), ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
       stdio: "inherit",
     });
     pw.on("exit", (c) => resolve(c ?? 1));

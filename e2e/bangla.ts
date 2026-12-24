@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { db } from "./helpers";
 
 /** Names, file formats and codes that are written the same way in Bangla, and the payout number an admin copies into the payment app. */
-const SAME_IN_BANGLA = /AM\b|PM\b|\b01\d{9}\b|XX XXXX XXX|TaskHub|Stripe|bKash|SSLCommerz|CSV|JSON|URL|HTTPS|UTC|USD|PIN|OTP|SMS|API|QR|PDF|GitHub|Claude( Code)?|MCP|FAQ|Next\.js|NextAuth(\.js)?|TypeScript|MongoDB|Tailwind CSS|TLS|HMAC-SHA-256|th_device|httpOnly|SameSite|Secure|Lax|AI_[A-Z_]+|ai_usage|withdrawal|WDR-[0-9A-F]+|#[0-9A-F]{6}\b/g;
+const SAME_IN_BANGLA = /AM\b|PM\b|\b01\d{9}\b|XX XXXX XXX|TaskHub|Stripe|bKash|SSLCommerz|CSV|JSON|URL|HTTPS|UTC|USD|PIN|OTP|SMS|API|QR|PDF|JPEG|PNG|WebP|GIF|GitHub|Claude( Code)?|MCP|FAQ|Next\.js|NextAuth(\.js)?|TypeScript|MongoDB|Tailwind CSS|TLS|HMAC-SHA-256|th_device|httpOnly|SameSite|Secure|Lax|AI_[A-Z_]+|ai_usage|withdrawal|WDR-[0-9A-F]+|#[0-9A-F]{6}\b/g;
 
 /** The names, titles and messages people wrote, those of the other tests too: people write in the language they like. */
 export async function writtenByPeople(): Promise<string[]> {

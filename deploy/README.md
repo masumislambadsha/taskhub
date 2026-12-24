@@ -203,7 +203,6 @@ Settings, Secrets and variables, Actions. Or run the upload script (section 9).
 | `NEXT_PUBLIC_SOCKET_URL` | publish (required) | public realtime URL, `https://taskhub.<your-domain>` (Nginx sends `/socket.io/` to realtime) |
 | `NEXT_PUBLIC_APP_URL` | publish (required) | `https://taskhub.<your-domain>` |
 | `NEXT_PUBLIC_SENTRY_DSN` | publish, optional | Sentry project DSN (empty turns browser Sentry off) |
-| `NEXT_PUBLIC_IMGBB_API_KEY` | publish, optional | imgbb key used by the browser forms |
 | `SENTRY_ENVIRONMENT` | publish, optional | defaults to `production-vps`; baked into the browser bundle |
 | `VPS_APP_DIR` | deploy, optional | defaults to `/opt/apps/taskhub` |
 | `DEPLOY_ENABLED` | deploy (second on/off switch) | set to `true` by hand, section 10 |

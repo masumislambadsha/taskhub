@@ -10,6 +10,7 @@ import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { latinDigits } from "@/lib/digits";
 import { PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useApiError } from "@/lib/use-api-error";
+import { uploadApplicationDocument } from "@/lib/upload-image";
 
 interface AppState {
   status: "unverified" | "pending" | "approved" | "rejected";
@@ -63,11 +64,7 @@ export default function VerificationPage() {
     onError: (err) => toast.error(errorText(err)),
   });
   const upload = useMutation({
-    mutationFn: (v: { kind: "id" | "selfie"; file: File }) => {
-      const fd = new FormData();
-      fd.append("file", v.file);
-      return axios.post(`/api/v1/worker/application/document?kind=${v.kind}`, fd);
-    },
+    mutationFn: (v: { kind: "id" | "selfie"; file: File }) => uploadApplicationDocument(v.kind, v.file),
     onSuccess: () => {
       toast.success(t("uploaded"));
       refresh();
