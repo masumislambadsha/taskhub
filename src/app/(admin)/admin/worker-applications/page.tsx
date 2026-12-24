@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { payoutMethodName } from "@/lib/payout-methods";
 import { useApiError } from "@/lib/use-api-error";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
@@ -30,6 +31,7 @@ interface Detail {
 /** Worker applications, longest waiting first. Documents open through short-lived signed links; every view is audited. */
 export default function WorkerApplicationsPage() {
   const t = useTranslations("adminWorkerApplications");
+  const tm = useTranslations("payoutMethods");
   const errorText = useApiError();
   const locale = useLocale() as Locale;
   const n = (v: number, opts?: Intl.NumberFormatOptions) => formatNumber(v, locale, opts);
@@ -120,7 +122,7 @@ export default function WorkerApplicationsPage() {
                 : t("formName", { name: d.profile.fullName, country: d.profile.country })}
             </p>
           )}
-          {d.payout && <p>{t("payout", { system: d.payout.paymentSystem, account: d.payout.accountNumber })}</p>}
+          {d.payout && <p>{t("payout", { system: payoutMethodName(tm, d.payout.paymentSystem), account: d.payout.accountNumber })}</p>}
           {d.skillsNote && <p>{t("skills", { note: d.skillsNote })}</p>}
           {d.aiSummary && <p className="rounded bg-primary/5 p-3">{t("aiSummary", { summary: d.aiSummary })}</p>}
           <p className="space-x-4">

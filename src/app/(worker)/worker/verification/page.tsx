@@ -5,6 +5,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useApiError } from "@/lib/use-api-error";
 
 interface AppState {
@@ -36,6 +37,7 @@ function Section({ title, done, saved, children }: { title: string; done: boolea
 /** The worker's verification: each step saves on its own, then the whole application is sent for review. */
 export default function VerificationPage() {
   const t = useTranslations("verification");
+  const tm = useTranslations("payoutMethods");
   const errorText = useApiError();
   const qc = useQueryClient();
   const { data } = useQuery<AppState>({
@@ -127,9 +129,9 @@ export default function VerificationPage() {
 
           <Section saved={t("savedLabel")} title={t("s4")} done={Boolean(data.steps.payout)}>
             <select aria-label={t("s4")} className={inputCls} defaultValue={data.steps.payout?.paymentSystem ?? "bkash"} onChange={(e) => setPayout({ ...payout, paymentSystem: e.target.value })}>
-              <option value="bkash">bKash</option>
-              <option value="nagad">Nagad</option>
-              <option value="bank">{t("bank")}</option>
+              {PAYOUT_METHODS.map((m) => (
+                <option key={m} value={m}>{payoutMethodName(tm, m)}</option>
+              ))}
             </select>
             <input className={inputCls} placeholder={t("accountNumber")} defaultValue={data.steps.payout?.accountNumber} onChange={(e) => setPayout({ ...payout, accountNumber: e.target.value })} />
             <button className="px-4 py-2 rounded-lg bg-primary text-white disabled:opacity-40" disabled={saveStep.isPending} onClick={() => saveStep.mutate({ step: "payout", body: { paymentSystem: payout.paymentSystem, accountNumber: payout.accountNumber || data.steps.payout?.accountNumber } })}>

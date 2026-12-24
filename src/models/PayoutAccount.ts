@@ -3,7 +3,7 @@ import mongoose, { Schema, Model } from "mongoose";
 export interface IPayoutAccountDoc {
   userId: string;
   paymentSystem: string;
-  /** Normalised: letters and digits only, lower case. */
+  /** Normalised by `normalizeAccountNumber`: letters and digits only, lower case, a mobile number without its country code. */
   accountNumber: string;
   firstSeenAt: Date;
 }

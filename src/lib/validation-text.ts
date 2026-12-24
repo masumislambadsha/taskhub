@@ -11,6 +11,7 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Minimum 200 coins required": "minCoins",
   "Select a payment method": "needMethod",
   "Account number is required": "needAccount",
+  "Enter the 11-digit mobile number of the account": "walletNumber",
 };
 
 export function validationText(t: (key: string) => string, message?: string): string | undefined {

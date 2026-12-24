@@ -8,6 +8,7 @@ import { z } from "zod";
 import { recordAudit, type AuditContext } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { queueNotification } from "@/lib/outbox";
+import { PAYOUT_METHODS } from "@/lib/payout-methods";
 import User from "@/models/User";
 import WorkerApplication, { MAX_APPLICATION_ATTEMPTS, type IWorkerApplicationDoc } from "@/models/WorkerApplication";
 import { apiError } from "@/lib/api-errors";
@@ -51,7 +52,7 @@ export const profileSchema = z.object({
   birthYear: z.number().int().min(1930).max(new Date().getFullYear() - 16).optional(),
 });
 export const payoutSchema = z.object({
-  paymentSystem: z.enum(["bkash", "nagad", "bank"]),
+  paymentSystem: z.enum(PAYOUT_METHODS),
   accountNumber: z.string().trim().min(6).max(40),
 });
 export const skillsSchema = z.object({ skillsNote: z.string().trim().min(10).max(1000) });

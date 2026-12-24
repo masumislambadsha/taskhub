@@ -46,8 +46,12 @@ const useNumber = (userId: string, number: string, hoursAgo: number, system = "b
 describe("normalizeAccountNumber", () => {
   it("keeps letters and digits only, in lower case", () => {
     expect(normalizeAccountNumber("017-0000 0000")).toBe("01700000000");
-    expect(normalizeAccountNumber(" +88 017.0000.0000 ")).toBe("8801700000000");
     expect(normalizeAccountNumber("AB-12 cd")).toBe("ab12cd");
+  });
+
+  it("drops the country code of a mobile number, so both ways to write it are one account", () => {
+    expect(normalizeAccountNumber(" +88 017.0000.0000 ")).toBe("01700000000");
+    expect(normalizeAccountNumber("8800000000000")).toBe("8800000000000"); // not a mobile number: kept as it is
   });
 });
 

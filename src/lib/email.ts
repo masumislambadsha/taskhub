@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { emailTranslator, localeOfEmail } from "@/lib/notification-text";
+import { emailTranslator, localeOfEmail, payoutMethodIn } from "@/lib/notification-text";
 
 // Created on first use so `next build` doesn't need RESEND_API_KEY.
 let resendClient: Resend | undefined;
@@ -131,7 +131,8 @@ export async function sendWithdrawalConfirmationEmail(
   confirmUrl: string,
   details: { coins: number; paymentSystem: string },
 ): Promise<void> {
-  const t = emailTranslator(await localeOfEmail(email));
+  const locale = await localeOfEmail(email);
+  const t = emailTranslator(locale);
   const { error } = await getResend().emails.send({
     from: emailFrom(),
     to: email,
@@ -140,7 +141,7 @@ export async function sendWithdrawalConfirmationEmail(
       <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:32px;color:#004030;">
         <h1 style="font-size:22px;margin:0 0 12px;">${t("withdrawal.title")}</h1>
         <p style="font-size:15px;line-height:1.6;">
-          ${t("withdrawal.body", { amount: `<b>${t("withdrawal.coins", { coins: details.coins })}</b>`, system: details.paymentSystem })}
+          ${t("withdrawal.body", { amount: `<b>${t("withdrawal.coins", { coins: details.coins })}</b>`, system: payoutMethodIn(locale, details.paymentSystem) })}
         </p>
         <p><a href="${confirmUrl}" style="display:inline-block;padding:14px 28px;background:#004030;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">${t("withdrawal.button")}</a></p>
         <p style="font-size:13px;color:rgba(0,64,48,0.6);line-height:1.6;">
