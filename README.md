@@ -102,6 +102,7 @@ flowchart LR
 | `restore-mongo.sh` restored 0 documents and exited 0 when `RESTORE_URI` named a database, so the documented restore drill checked an empty database. | The script maps the archive's database onto the one in `RESTORE_URI` and fails if nothing was restored. | The restore drill (353,702 documents restored, reconcile ok, counts equal) and `src/lib/backup-scripts.test.ts`. | [#114](https://github.com/masumislambadsha/taskhub/pull/114) |
 | A realtime instance going down left its clients waiting about 21 s for a reconnect (Nginx waited 60 s for the dead instance, clients give up after 20 s); 20% of the messages sent meanwhile were not saved. | `proxy_connect_timeout 2s` on `/socket.io/`. | 40 chat clients, instance stopped: median reconnect 21.6 s to 3.6 s, messages saved 1,888 to 2,320 of 2,360 ([docs/chaos.md](docs/chaos.md)). | [#114](https://github.com/masumislambadsha/taskhub/pull/114) |
 | Every task list, filter and leaderboard query read the whole collection (the tasks collection had no indexes). | Six indexes chosen from `explain` output. | `npm run perf:explain`: for example the task list from 34.8 ms and 100,000 documents examined to 1.3 ms and 12, on 100,000 tasks. See [docs/performance.md](docs/performance.md). | [#31](https://github.com/masumislambadsha/taskhub/pull/31) |
+| On Vercel every new server created all collections and indexes again while the first visitor waited (39 to 62 extra database commands). | The deployment does it once, before the new version goes live (`npm run db:indexes`). It also removes old unique indexes that refuse new data. | `src/lib/db-indexes.test.ts`. Counted before and after in [docs/performance.md](docs/performance.md#what-a-server-start-costs). | [#213](https://github.com/masumislambadsha/taskhub/pull/213) |
 
 ### Testing
 
@@ -120,6 +121,7 @@ E2E_BUILD=1 npm run test:e2e  # browser tests against a production build (npx pl
 npm run typecheck && npm run lint
 npm run audit:gate            # dependency advisories (CI runs this)
 npm run perf:explain          # query timings on a large seeded dataset
+npm run db:indexes            # give the database in MONGODB_URI the indexes the code needs (every Vercel deployment runs it)
 ```
 
 ### Numbers, and what has not been measured
