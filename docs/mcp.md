@@ -1,8 +1,8 @@
 # TaskHub MCP server
 
 Lets Claude (or any MCP client) post and review tasks for a buyer. Endpoint: `POST /api/mcp`
-(Streamable HTTP, stateless). Authenticate with a buyer API key (`th_live_...`, made in the
-buyer settings or `POST /api/v1/api-keys`) as `Authorization: Bearer <key>`.
+(Streamable HTTP, stateless). Authenticate with a buyer API key (`th_live_...`, made on the page
+**API and webhooks**, `/buyer/developer`, or with `POST /api/v1/api-keys`) as `Authorization: Bearer <key>`.
 
 ## Scopes and tools
 
@@ -29,7 +29,7 @@ the check passed.
 
 ## Connect Claude
 
-Claude Desktop / Claude Code, as a remote server:
+Claude Desktop / Claude Code, as a remote server (the page **API and webhooks** shows this command, ready to copy, when you make a key):
 
 ```bash
 claude mcp add --transport http taskhub https://YOUR-HOST/api/mcp --header "Authorization: Bearer th_live_..."

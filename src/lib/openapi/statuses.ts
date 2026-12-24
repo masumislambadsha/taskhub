@@ -23,12 +23,12 @@ import type { MethodScan } from "./scan-statuses";
 export const REVIEWED_DYNAMIC: Record<string, { statuses: number[]; source: string }> = {
   "GET /api/health/ready": { statuses: [503], source: "`ok ? 200 : 503`: 200 when MongoDB and Redis answer, otherwise 503" },
   "PATCH /api/v1/submissions/{id}/status": { statuses: [404, 409], source: "`decideSubmission` returns `status: 404 | 409` (src/lib/submission-actions.ts)" },
-  "POST /api/v1/api-keys": { statuses: [400, 409], source: "`too_many_keys ? 409 : 400`" },
+  "POST /api/v1/api-keys": { statuses: [400, 409], source: "`API_KEY_LIMIT ? 409 : 400`" },
   "POST /api/v1/disputes": { statuses: [400, 404, 409], source: "the `ERRORS` table in the route: 404 not_found, 409 window_closed, already_disputed, too_many_open, 400 statement_too_short, invalid_evidence" },
   "POST /api/v1/disputes/{id}/buyer-statement": { statuses: [400, 404, 409], source: "the `map` in the route: 404 not_found, 409 too_late, already_answered, 400 statement_too_short" },
   "POST /api/v1/disputes/{id}/withdraw": { statuses: [404, 409], source: "`buyer_missing ? 409 : 404`" },
   "POST /api/v1/submissions/{id}/accept-rejection": { statuses: [404, 409], source: "`buyer_missing ? 409 : 404`" },
-  "POST /api/v1/webhooks": { statuses: [400, 409], source: "`too_many ? 409 : 400`" },
+  "POST /api/v1/webhooks": { statuses: [400, 409], source: "`WEBHOOK_LIMIT ? 409 : 400`" },
   "POST /api/v1/withdrawals": { statuses: [400, 401, 422], source: "the `map` in the route: 400 below_minimum, insufficient_coins, 422 daily_limit, weekly_limit, 401 worker_missing" },
 };
 

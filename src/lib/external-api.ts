@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { authenticateApiKey, type ApiContext } from "@/lib/api-keys";
-import type { ApiScope } from "@/models/ApiKey";
+import type { ApiScope } from "@/lib/developer-options";
 import { withRequestLogging } from "@/lib/with-request-logging";
 
 type Handler<P> = (req: NextRequest, ctx: ApiContext, params: P) => Promise<Response>;

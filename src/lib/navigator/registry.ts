@@ -58,6 +58,7 @@ export const ROUTES: RouteEntry[] = [
   { path: "/buyer/messages", roles: ["buyer"], title: "Messages", keywords: ["messages", "chat", "inbox", "বার্তা"] },
   { path: "/buyer/coins", roles: ["buyer"], title: "Buy coins", keywords: ["buy coins", "top up", "add coins", "recharge", "কয়েন কিনুন"] },
   { path: "/buyer/payments", roles: ["buyer"], title: "Payment history", keywords: ["payment history", "payments", "invoices", "পেমেন্টের ইতিহাস"] },
+  { path: "/buyer/developer", roles: ["buyer"], title: "API and webhooks", keywords: ["api", "api key", "api keys", "webhook", "webhooks", "developer", "connect claude", "mcp", "এপিআই", "ওয়েবহুক"] },
   { path: "/buyer/profile", roles: ["buyer"], title: "My profile", keywords: ["profile", "my profile", "প্রোফাইল"] },
 
   { path: "/admin/dashboard", roles: ["admin"], title: "Admin dashboard", keywords: ["dashboard", "admin", "ড্যাশবোর্ড"] },

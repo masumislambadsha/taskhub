@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { API_SCOPES, WEBHOOK_EVENTS } from "@/lib/developer-options";
 import { templateDataSchema } from "@/lib/task-templates";
 
 /**
@@ -48,6 +49,7 @@ export const date = z
   .meta({ format: "date-time" });
 const int = z.number().int();
 const okBody = z.strictObject({ ok: z.literal(true) });
+const deliveryOutcome = z.strictObject({ ok: z.literal(true), status: z.enum(["pending", "delivered", "failed"]), lastStatus: z.number().optional().describe("What your server answered; left out when it did not answer") });
 const msgAt = z.strictObject({ message: z.string(), createdAt: z.string() });
 const ticketView = z.strictObject({ id: oid, message: z.string(), status: z.enum(["open", "closed"]), createdAt: z.string(), unread: int, canReply: z.boolean(), replies: z.array(msgAt), followUps: z.array(msgAt), thread: z.array(z.strictObject({ from: z.enum(["user", "support"]), message: z.string(), createdAt: z.string() })) });
 
@@ -436,7 +438,7 @@ export const RESPONSES: Record<string, ResponseSpec> = {
   "POST /api/v1/notifications/read-all": { schema: okBody },
 
   // ---- developers
-  "GET /api/v1/api-keys": { schema: z.strictObject({ keys: z.array(z.strictObject({ _id: oid, name: z.string(), prefix: z.string(), scopes: z.array(z.enum(["tasks:read", "tasks:write", "submissions:read", "submissions:review"])), lastUsedAt: date.optional(), revokedAt: date.optional(), createdAt: date })) }) },
+  "GET /api/v1/api-keys": { schema: z.strictObject({ keys: z.array(z.strictObject({ _id: oid, name: z.string(), prefix: z.string(), scopes: z.array(z.enum(API_SCOPES)), lastUsedAt: date.optional(), revokedAt: date.optional(), createdAt: date })) }) },
   "POST /api/v1/api-keys": {
     status: 201,
     description: "The only time the key is shown.",
@@ -444,7 +446,7 @@ export const RESPONSES: Record<string, ResponseSpec> = {
     also: { 409: { description: "You already have 5 active keys.", schema: errorBody } },
   },
   "DELETE /api/v1/api-keys/{id}": { schema: okBody },
-  "GET /api/v1/webhooks": { schema: z.strictObject({ endpoints: z.array(z.strictObject({ _id: oid, url: z.string(), events: z.array(z.enum(["submission.created", "submission.approved", "submission.rejected"])), active: z.boolean(), createdAt: date })) }) },
+  "GET /api/v1/webhooks": { schema: z.strictObject({ endpoints: z.array(z.strictObject({ _id: oid, url: z.string(), events: z.array(z.enum(WEBHOOK_EVENTS)), active: z.boolean(), createdAt: date })) }) },
   "POST /api/v1/webhooks": {
     status: 201,
     description: "The only time the signing secret is shown.",
@@ -452,12 +454,13 @@ export const RESPONSES: Record<string, ResponseSpec> = {
     also: { 409: { description: "You already have 5 endpoints.", schema: errorBody } },
   },
   "DELETE /api/v1/webhooks/{id}": { schema: okBody },
+  "POST /api/v1/webhooks/{id}/test": { schema: deliveryOutcome },
   "GET /api/v1/webhook-deliveries": {
     schema: z.strictObject({
       deliveries: z.array(z.strictObject({ _id: oid, endpointId: oid, event: z.string(), status: z.enum(["pending", "delivered", "failed"]), attempts: int, redeliveries: int, lastStatus: z.number().optional(), lastError: z.string().optional(), lastAttemptAt: date.optional(), deliveredAt: date.optional(), createdAt: date })),
     }),
   },
-  "POST /api/v1/webhook-deliveries/{id}/redeliver": { schema: okBody },
+  "POST /api/v1/webhook-deliveries/{id}/redeliver": { schema: deliveryOutcome },
 
   // ---- the external API (errors are problem+json)
   "GET /api/v1/external/tasks": { description: "Your tasks, newest first.", schema: cursorPage(externalTask) },

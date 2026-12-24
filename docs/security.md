@@ -4,7 +4,7 @@ What the assets and attack paths are, what a review of this codebase found, what
 
 ## How the review was done
 
-1. Every API route (93 of them) was classified by what protects it: [security-routes.md](security-routes.md). A test fails when a route is added without an entry.
+1. Every API route (93 at the time) was classified by what protects it: [security-routes.md](security-routes.md). A test fails when a route is added without an entry.
 2. The routes with no session, admin or signature check were read in full, as were the owner-scoped routes that touch money (task edit and delete, submission approval).
 3. Dependencies were audited with `npm audit` in the web app and in the realtime server.
 4. Response headers were checked, and the browser tests were run against the result.

@@ -1842,6 +1842,23 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "503": {
             "description": "A dependency is unavailable. Try again after the Retry-After delay.",
             "headers": {
@@ -9078,7 +9095,8 @@
                               "enum": [
                                 "submission.created",
                                 "submission.approved",
-                                "submission.rejected"
+                                "submission.rejected",
+                                "task.completed"
                               ]
                             }
                           },
@@ -9143,7 +9161,7 @@
           "Developers"
         ],
         "summary": "Add a webhook endpoint",
-        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints.",
+        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 8 times at most.",
         "operationId": "postV1Webhooks",
         "requestBody": {
           "required": true,
@@ -9285,6 +9303,23 @@
           },
           "413": {
             "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -14874,7 +14909,7 @@
           "Developers"
         ],
         "summary": "Send a delivery again",
-        "description": "A signed-in buyer.",
+        "description": "A signed-in buyer. Tried at once; when that fails, again later like a new one. The answer says how the first try ended.",
         "operationId": "postV1Webhook-deliveriesIdRedeliver",
         "parameters": [
           {
@@ -14905,10 +14940,140 @@
                     "ok": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered",
+                        "failed"
+                      ]
+                    },
+                    "lastStatus": {
+                      "description": "What your server answered; left out when it did not answer",
+                      "type": "number"
                     }
                   },
                   "required": [
-                    "ok"
+                    "ok",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{id}/test": {
+      "post": {
+        "tags": [
+          "Developers"
+        ],
+        "summary": "Send a test event (ping) to a webhook endpoint",
+        "description": "A signed-in buyer. Sent at once and only once. The answer says how your server answered.",
+        "operationId": "postV1WebhooksIdTest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered",
+                        "failed"
+                      ]
+                    },
+                    "lastStatus": {
+                      "description": "What your server answered; left out when it did not answer",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "status"
                   ],
                   "additionalProperties": false
                 }

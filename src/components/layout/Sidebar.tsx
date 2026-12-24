@@ -6,6 +6,7 @@ import { MdSupportAgent,
   MdAccountCircle,
   MdAddCircle,
   MdAnalytics,
+  MdApi,
   MdAssignment,
   MdAssignmentTurnedIn,
   MdCategory,
@@ -67,6 +68,7 @@ const buyerNav: NavItem[] = [
   { href: "/buyer/messages", label: "messages", icon: MdMail },
   { href: "/buyer/coins", label: "buyCoins", icon: MdToll },
   { href: "/buyer/payments", label: "paymentHistory", icon: MdReceiptLong },
+  { href: "/buyer/developer", label: "developer", icon: MdApi },
   { href: "/buyer/profile", label: "myProfile", icon: MdAccountCircle },
 ];
 

@@ -2,18 +2,19 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2252 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2330 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 118 strings
+- [errors](#errors) — 127 strings
 - [landing](#landing) — 108 strings
 - [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
 - [notifications](#notifications) — 28 strings
+- [buyerDeveloper](#buyerdeveloper) — 68 strings
 - [auth](#auth) — 88 strings, 1 ⚠
 - [contact](#contact) — 37 strings
 - [dashboard](#dashboard) — 60 strings
@@ -41,8 +42,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [leaderboard](#leaderboard) — 17 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
+- [sidebar](#sidebar) — 33 strings
 - [workerProfile](#workerprofile) — 23 strings
-- [sidebar](#sidebar) — 32 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [coinActivity](#coinactivity) — 23 strings
 - [referral](#referral) — 10 strings
@@ -165,7 +166,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-118 strings, 5620 characters of English.
+127 strings, 6028 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -287,6 +288,15 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.PAYMENT_START_FAILED` | The payment could not be started. Try again, or choose another way to pay. | পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন, অথবা অন্য উপায়ে পেমেন্ট করুন। |
 | `errors.IDEA_TOO_SHORT` | Describe the idea in a few words | কয়েকটি শব্দে আপনার ভাবনাটি লিখুন |
 | `errors.TOO_MANY_TEMPLATES` | You cannot keep more templates. Delete one first. | আর টেমপ্লেট রাখা যাবে না। আগে একটি মুছে দিন। |
+| `errors.API_KEY_LIMIT` | You already have 5 active keys. Revoke one first. | আপনার ৫টি চালু কী আছে। আগে একটি বাতিল করুন। |
+| `errors.API_KEY_SCOPES` | Choose at least one thing the key may do. | কী দিয়ে কী করা যাবে, তার অন্তত একটি বেছে নিন। |
+| `errors.API_KEY_NAME` | Give the key a name of up to 60 characters. | কী-টির একটি নাম দিন, সর্বোচ্চ ৬০ অক্ষর। |
+| `errors.WEBHOOK_URL_INVALID` | That is not a valid web address. | এই ওয়েব ঠিকানাটি সঠিক নয়। |
+| `errors.WEBHOOK_URL_HTTPS` | The address must start with https://. | ঠিকানাটি https:// দিয়ে শুরু হতে হবে। |
+| `errors.WEBHOOK_URL_CREDENTIALS` | The address must not contain a username or password. | ঠিকানায় ব্যবহারকারীর নাম বা পাসওয়ার্ড রাখা যাবে না। |
+| `errors.WEBHOOK_URL_NOT_ALLOWED` | That address cannot be used. It must be one that can be reached from the internet. | এই ঠিকানা ব্যবহার করা যাবে না। এটি ইন্টারনেট থেকে খোলা যায় এমন ঠিকানা হতে হবে। |
+| `errors.WEBHOOK_EVENTS` | Choose at least one event. | অন্তত একটি ঘটনা বেছে নিন। |
+| `errors.WEBHOOK_LIMIT` | You already have 5 webhooks. Remove one first. | আপনার ৫টি ওয়েবহুক আছে। আগে একটি সরান। |
 
 ## landing
 
@@ -741,6 +751,81 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
 | `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
 | `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
+
+## buyerDeveloper
+
+68 strings, 2122 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `buyerDeveloper.title` | API and webhooks | এপিআই ও ওয়েবহুক |
+| `buyerDeveloper.subtitle` | Post tasks and review submissions from your own programs, or let an AI assistant such as Claude do it for you. | নিজের প্রোগ্রাম থেকে টাস্ক পোস্ট করুন ও জমা পর্যালোচনা করুন, অথবা Claude-এর মতো এআই সহকারীকে দিয়ে করান। |
+| `buyerDeveloper.reference` | Open the API reference | এপিআই নির্দেশিকা দেখুন (ইংরেজিতে) |
+| `buyerDeveloper.demo` | Everybody shares this demo account. Others can see and remove what you make here, and it is deleted after a day. | এটি সবার ব্যবহারের ডেমো অ্যাকাউন্ট। এখানে যা তৈরি করবেন, অন্যরাও তা দেখতে ও সরাতে পারবেন, আর এক দিন পর তা মুছে যায়। |
+| `buyerDeveloper.copy` | Copy | কপি করুন |
+| `buyerDeveloper.copied` | Copied | কপি হয়েছে |
+| `buyerDeveloper.saved` | I have saved it | সংরক্ষণ করেছি |
+| `buyerDeveloper.sending` | Sending… | পাঠানো হচ্ছে… |
+| `buyerDeveloper.scopes.tasks:read` | See your tasks | আপনার টাস্ক দেখা |
+| `buyerDeveloper.scopes.tasks:write` | Post and close tasks (this spends coins) | টাস্ক পোস্ট ও বন্ধ করা (এতে কয়েন খরচ হয়) |
+| `buyerDeveloper.scopes.submissions:read` | See what workers sent | কর্মীদের জমা দেখা |
+| `buyerDeveloper.scopes.submissions:review` | Approve and reject submissions (this pays workers) | জমা অনুমোদন ও বাতিল করা (এতে কর্মী কয়েন পান) |
+| `buyerDeveloper.events.submission_created` | New submission | নতুন জমা |
+| `buyerDeveloper.events.submission_approved` | Submission approved | জমা অনুমোদিত |
+| `buyerDeveloper.events.submission_rejected` | Submission rejected | জমা বাতিল |
+| `buyerDeveloper.events.task_completed` | Task completed | টাস্ক সম্পূর্ণ |
+| `buyerDeveloper.events.ping` | Test | পরীক্ষা |
+| `buyerDeveloper.keys.title` | API keys | এপিআই কী |
+| `buyerDeveloper.keys.body` | A key works like a password for one program. Give each program its own key, with only the rights it needs. | কী হলো একটি প্রোগ্রামের পাসওয়ার্ডের মতো। প্রতিটি প্রোগ্রামকে আলাদা কী দিন, আর যতটুকু দরকার শুধু ততটুকু অনুমতি দিন। |
+| `buyerDeveloper.keys.none` | You have no keys yet. | এখনো কোনো কী নেই। |
+| `buyerDeveloper.keys.name` | Name | নাম |
+| `buyerDeveloper.keys.nameExample` | e.g. My website | যেমন: আমার ওয়েবসাইট |
+| `buyerDeveloper.keys.may` | This key may | এই কী দিয়ে যা করা যাবে |
+| `buyerDeveloper.keys.create` | Make a key | কী তৈরি করুন |
+| `buyerDeveloper.keys.made` | Made {when} | তৈরি: {when} |
+| `buyerDeveloper.keys.used` | last used {when} | শেষ ব্যবহার: {when} |
+| `buyerDeveloper.keys.unused` | never used | কখনো ব্যবহার হয়নি |
+| `buyerDeveloper.keys.madeTitle` | Your new key | আপনার নতুন কী |
+| `buyerDeveloper.keys.madeBody` | You see this key only now. Copy it and keep it in a safe place: anybody who has it can do what you allowed. | এই কী শুধু এখনই দেখা যাবে। কপি করে নিরাপদ জায়গায় রাখুন: এটি যার কাছে থাকবে, সে আপনার অনুমতি দেওয়া সব কাজ করতে পারবে। |
+| `buyerDeveloper.keys.try.tasks` | Try it: list your tasks | পরীক্ষা করুন: আপনার টাস্কের তালিকা আনুন |
+| `buyerDeveloper.keys.try.submissions` | Try it: list the submissions on your tasks | পরীক্ষা করুন: আপনার টাস্কের জমাগুলো আনুন |
+| `buyerDeveloper.keys.mcp` | Connect Claude Code, so that Claude can work with your tasks (MCP) | Claude Code যুক্ত করুন, যাতে Claude আপনার টাস্ক নিয়ে কাজ করতে পারে (MCP) |
+| `buyerDeveloper.keys.revoke` | Revoke | বাতিল করুন |
+| `buyerDeveloper.keys.revokeNamed` | Revoke the key {name} | “{name}” কী বাতিল করুন |
+| `buyerDeveloper.keys.revokeTitle` | Revoke this key? | এই কী বাতিল করবেন? |
+| `buyerDeveloper.keys.revokeBody` | Programs that use “{name}” stop working at once. This cannot be undone. | “{name}” ব্যবহার করা প্রোগ্রাম সঙ্গে সঙ্গে কাজ করা বন্ধ করবে। এটি আর ফেরানো যাবে না। |
+| `buyerDeveloper.keys.revoked` | The key no longer works | কীটি আর কাজ করবে না |
+| `buyerDeveloper.keys.old` | Revoked keys ({count}) | বাতিল করা কী ({count}) |
+| `buyerDeveloper.keys.revokedAt` | revoked {when} | বাতিল: {when} |
+| `buyerDeveloper.hooks.title` | Webhooks | ওয়েবহুক |
+| `buyerDeveloper.hooks.body` | TaskHub sends a signed message to your server when something happens, so your program does not have to keep asking. | কিছু ঘটলে TaskHub আপনার সার্ভারে স্বাক্ষর করা বার্তা পাঠায়, তাই আপনার প্রোগ্রামকে বারবার খোঁজ নিতে হয় না। |
+| `buyerDeveloper.hooks.none` | You have no webhooks yet. | এখনো কোনো ওয়েবহুক নেই। |
+| `buyerDeveloper.hooks.url` | Address of your server | আপনার সার্ভারের ঠিকানা |
+| `buyerDeveloper.hooks.when` | Send a message for | যেসব ঘটনায় বার্তা যাবে |
+| `buyerDeveloper.hooks.create` | Add webhook | ওয়েবহুক যোগ করুন |
+| `buyerDeveloper.hooks.test` | Send a test | পরীক্ষা পাঠান |
+| `buyerDeveloper.hooks.testNamed` | Send a test to {url} | {url} ঠিকানায় পরীক্ষা পাঠান |
+| `buyerDeveloper.hooks.remove` | Remove | সরান |
+| `buyerDeveloper.hooks.removeNamed` | Remove {url} | {url} সরান |
+| `buyerDeveloper.hooks.removeTitle` | Remove this webhook? | এই ওয়েবহুক সরাবেন? |
+| `buyerDeveloper.hooks.removeBody` | TaskHub stops sending messages to {url}. Messages that are still waiting are not sent either. | TaskHub আর {url} ঠিকানায় বার্তা পাঠাবে না। অপেক্ষায় থাকা বার্তাও যাবে না। |
+| `buyerDeveloper.hooks.removed` | The webhook is removed | ওয়েবহুক সরানো হয়েছে |
+| `buyerDeveloper.hooks.madeTitle` | The signing secret of your webhook | আপনার ওয়েবহুকের গোপন কোড |
+| `buyerDeveloper.hooks.madeBody` | You see this secret only now. Your server uses it to check that a message really comes from TaskHub. The API reference says how. | এই গোপন কোড শুধু এখনই দেখা যাবে। কোনো বার্তা সত্যিই TaskHub থেকে এসেছে কি না, আপনার সার্ভার এটি দিয়ে যাচাই করে। কীভাবে, তা এপিআই নির্দেশিকায় আছে। |
+| `buyerDeveloper.log.title` | Sent messages | পাঠানো বার্তা |
+| `buyerDeveloper.log.body` | The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to 8 times (a test only once). | গত ৩০ দিনের সর্বশেষ ২০টি বার্তা। কোনো বার্তা না পৌঁছালে TaskHub আবার চেষ্টা করে, সর্বোচ্চ ৮ বার (পরীক্ষার বার্তা শুধু একবার)। |
+| `buyerDeveloper.log.none` | Nothing has been sent yet. | এখনো কোনো বার্তা পাঠানো হয়নি। |
+| `buyerDeveloper.log.status.pending` | Waiting | অপেক্ষায় |
+| `buyerDeveloper.log.status.delivered` | Arrived | পৌঁছেছে |
+| `buyerDeveloper.log.status.failed` | Not arrived | পৌঁছায়নি |
+| `buyerDeveloper.log.tries` | {count, plural, one {# try} other {# tries}} | {count, number} বার চেষ্টা |
+| `buyerDeveloper.log.again` | Send again | আবার পাঠান |
+| `buyerDeveloper.log.againNamed` | Send again: {event}, {when} | আবার পাঠান: {event}, {when} |
+| `buyerDeveloper.log.gone` | To a webhook that was removed | সরিয়ে ফেলা একটি ওয়েবহুকের জন্য |
+| `buyerDeveloper.log.arrived` | It arrived. Your server answered {code}. | পৌঁছেছে। আপনার সার্ভার উত্তর দিয়েছে: {code}। |
+| `buyerDeveloper.log.refused` | It did not arrive: your server answered {code}. | পৌঁছায়নি। আপনার সার্ভার উত্তর দিয়েছে: {code}। |
+| `buyerDeveloper.log.noAnswer` | It did not arrive: no answer from your server. | পৌঁছায়নি: আপনার সার্ভার কোনো উত্তর দেয়নি। |
+| `buyerDeveloper.log.onTheWay` | The message is on its way. | বার্তাটি পাঠানো হচ্ছে। |
 
 ## auth
 
@@ -1668,39 +1753,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerCoins.noteLabel` | Note: | নোট: |
 | `buyerCoins.note` | 10 coins = $1 USD. Coins are non-refundable once used to post tasks. | ১০ কয়েন = ১ মার্কিন ডলার। টাস্ক পোস্টে খরচ হয়ে গেলে কয়েন ফেরতযোগ্য নয়। |
 
-## workerProfile
-
-23 strings, 337 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
-| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
-| `workerProfile.totalEarned` | Total Earned | মোট আয় |
-| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
-| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
-| `workerProfile.viewAll` | View All | সব দেখুন |
-| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
-| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
-| `workerProfile.by` | by {name} | {name}-এর |
-| `workerProfile.approved` | Approved | অনুমোদিত |
-| `workerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `workerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
-| `workerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
-| `workerProfile.photoAlt` | Profile | প্রোফাইল |
-| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
-| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
-| `workerProfile.email` | Email | ইমেইল |
-| `workerProfile.photo` | Photo | ছবি |
-| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
-| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
-| `workerProfile.saved` | Saved | সংরক্ষিত |
-| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `workerProfile.cancel` | Cancel | বাতিল |
-
 ## sidebar
 
-32 strings, 336 characters of English.
+33 strings, 352 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1736,6 +1791,37 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `sidebar.economySettings` | Limits and levels | সীমা ও লেভেল |
 | `sidebar.home` | Home | হোম |
 | `sidebar.signOut` | Sign out | সাইন আউট |
+| `sidebar.developer` | API and Webhooks | এপিআই ও ওয়েবহুক |
+
+## workerProfile
+
+23 strings, 337 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
+| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
+| `workerProfile.totalEarned` | Total Earned | মোট আয় |
+| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
+| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
+| `workerProfile.viewAll` | View All | সব দেখুন |
+| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
+| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
+| `workerProfile.by` | by {name} | {name}-এর |
+| `workerProfile.approved` | Approved | অনুমোদিত |
+| `workerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
+| `workerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
+| `workerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
+| `workerProfile.photoAlt` | Profile | প্রোফাইল |
+| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
+| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
+| `workerProfile.email` | Email | ইমেইল |
+| `workerProfile.photo` | Photo | ছবি |
+| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
+| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
+| `workerProfile.saved` | Saved | সংরক্ষিত |
+| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `workerProfile.cancel` | Cancel | বাতিল |
 
 ## workerEarnings
 

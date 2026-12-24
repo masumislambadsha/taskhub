@@ -63,7 +63,8 @@
     "aiSpend": "AI Spend",
     "economySettings": "Limits and levels",
     "home": "Home",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "developer": "API and Webhooks"
   },
   "auth": {
     "login": {
@@ -285,7 +286,16 @@
     "DOCUMENT_TYPE_NOT_ALLOWED": "Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document).",
     "PAYMENT_START_FAILED": "The payment could not be started. Try again, or choose another way to pay.",
     "IDEA_TOO_SHORT": "Describe the idea in a few words",
-    "TOO_MANY_TEMPLATES": "You cannot keep more templates. Delete one first."
+    "TOO_MANY_TEMPLATES": "You cannot keep more templates. Delete one first.",
+    "API_KEY_LIMIT": "You already have 5 active keys. Revoke one first.",
+    "API_KEY_SCOPES": "Choose at least one thing the key may do.",
+    "API_KEY_NAME": "Give the key a name of up to 60 characters.",
+    "WEBHOOK_URL_INVALID": "That is not a valid web address.",
+    "WEBHOOK_URL_HTTPS": "The address must start with https://.",
+    "WEBHOOK_URL_CREDENTIALS": "The address must not contain a username or password.",
+    "WEBHOOK_URL_NOT_ALLOWED": "That address cannot be used. It must be one that can be reached from the internet.",
+    "WEBHOOK_EVENTS": "Choose at least one event.",
+    "WEBHOOK_LIMIT": "You already have 5 webhooks. Remove one first."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",
@@ -1157,6 +1167,90 @@
     "yourReply": "Your reply:",
     "adminNote": "Admin note:",
     "add": "Add your side"
+  },
+  "buyerDeveloper": {
+    "title": "API and webhooks",
+    "subtitle": "Post tasks and review submissions from your own programs, or let an AI assistant such as Claude do it for you.",
+    "reference": "Open the API reference",
+    "demo": "Everybody shares this demo account. Others can see and remove what you make here, and it is deleted after a day.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saved": "I have saved it",
+    "sending": "Sending…",
+    "scopes": {
+      "tasks:read": "See your tasks",
+      "tasks:write": "Post and close tasks (this spends coins)",
+      "submissions:read": "See what workers sent",
+      "submissions:review": "Approve and reject submissions (this pays workers)"
+    },
+    "events": {
+      "submission_created": "New submission",
+      "submission_approved": "Submission approved",
+      "submission_rejected": "Submission rejected",
+      "task_completed": "Task completed",
+      "ping": "Test"
+    },
+    "keys": {
+      "title": "API keys",
+      "body": "A key works like a password for one program. Give each program its own key, with only the rights it needs.",
+      "none": "You have no keys yet.",
+      "name": "Name",
+      "nameExample": "e.g. My website",
+      "may": "This key may",
+      "create": "Make a key",
+      "made": "Made {when}",
+      "used": "last used {when}",
+      "unused": "never used",
+      "madeTitle": "Your new key",
+      "madeBody": "You see this key only now. Copy it and keep it in a safe place: anybody who has it can do what you allowed.",
+      "try": {
+        "tasks": "Try it: list your tasks",
+        "submissions": "Try it: list the submissions on your tasks"
+      },
+      "mcp": "Connect Claude Code, so that Claude can work with your tasks (MCP)",
+      "revoke": "Revoke",
+      "revokeNamed": "Revoke the key {name}",
+      "revokeTitle": "Revoke this key?",
+      "revokeBody": "Programs that use “{name}” stop working at once. This cannot be undone.",
+      "revoked": "The key no longer works",
+      "old": "Revoked keys ({count})",
+      "revokedAt": "revoked {when}"
+    },
+    "hooks": {
+      "title": "Webhooks",
+      "body": "TaskHub sends a signed message to your server when something happens, so your program does not have to keep asking.",
+      "none": "You have no webhooks yet.",
+      "url": "Address of your server",
+      "when": "Send a message for",
+      "create": "Add webhook",
+      "test": "Send a test",
+      "testNamed": "Send a test to {url}",
+      "remove": "Remove",
+      "removeNamed": "Remove {url}",
+      "removeTitle": "Remove this webhook?",
+      "removeBody": "TaskHub stops sending messages to {url}. Messages that are still waiting are not sent either.",
+      "removed": "The webhook is removed",
+      "madeTitle": "The signing secret of your webhook",
+      "madeBody": "You see this secret only now. Your server uses it to check that a message really comes from TaskHub. The API reference says how."
+    },
+    "log": {
+      "title": "Sent messages",
+      "body": "The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to 8 times (a test only once).",
+      "none": "Nothing has been sent yet.",
+      "status": {
+        "pending": "Waiting",
+        "delivered": "Arrived",
+        "failed": "Not arrived"
+      },
+      "tries": "{count, plural, one {# try} other {# tries}}",
+      "again": "Send again",
+      "againNamed": "Send again: {event}, {when}",
+      "gone": "To a webhook that was removed",
+      "arrived": "It arrived. Your server answered {code}.",
+      "refused": "It did not arrive: your server answered {code}.",
+      "noAnswer": "It did not arrive: no answer from your server.",
+      "onTheWay": "The message is on its way."
+    }
   },
   "buyerProfile": {
     "uploadFailed": "Image upload failed",

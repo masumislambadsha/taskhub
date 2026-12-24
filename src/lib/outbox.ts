@@ -139,9 +139,10 @@ export interface DrainResult {
  * schedules a retry with exponential backoff, and after 8 attempts the row is
  * `failed` and shows up on the admin page. A row whose claimant crashed is
  * taken over once the claim is older than 5 minutes. `outOfTime` is asked before each row.
+ * With an `idempotencyKey` only that row is sent.
  */
 export async function drainOutbox(
-  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[]; outOfTime?: () => boolean } = {},
+  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[]; idempotencyKey?: string; outOfTime?: () => boolean } = {},
 ): Promise<DrainResult> {
   const now = opts.now ?? new Date();
   const limit = opts.limit ?? 100;
@@ -154,6 +155,7 @@ export async function drainOutbox(
       {
         status: "pending",
         ...(opts.types ? { type: { $in: opts.types } } : {}),
+        ...(opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : {}),
         nextAttemptAt: { $lte: now },
         $or: [{ claimedAt: { $exists: false } }, { claimedAt: { $lt: new Date(now.getTime() - CLAIM_LOCK_MS) } }],
       },

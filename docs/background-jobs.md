@@ -19,7 +19,7 @@ Some work belongs to no request: approving a submission nobody reviewed for 72 h
 | Weekly leaderboard prizes (off by default) | Monday 00:10 in Dhaka | first run of the Dhaka week |
 | Screenshot fingerprint, task embedding, AI checks of a task, a proof or an application | a few seconds after the event | right after the response; the next run finds what was missed |
 | Help articles into the database | when the worker starts | at the next run, or on the first question if there are none |
-| Trust scores, badges, taste profiles, deleting rejected ID documents | within 15 minutes | next run |
+| Trust scores, badges, taste profiles, deleting rejected ID documents, deleting day-old API keys and webhooks of the shared demo accounts | within 15 minutes | next run |
 | Ledger reconciliation | about once a day | about once a day |
 
 **"Next run"** is at most 15 minutes away while somebody uses the site. A run can only start when a request arrives, so on a quiet site it is as late as the next visitor. The daily call is the backstop: with no visitor at all, work waits up to a day.

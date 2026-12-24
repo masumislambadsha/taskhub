@@ -122,6 +122,15 @@ export const ERROR_CODES = [
   "PAYMENT_START_FAILED",
   "IDEA_TOO_SHORT",
   "TOO_MANY_TEMPLATES",
+  "API_KEY_LIMIT",
+  "API_KEY_SCOPES",
+  "API_KEY_NAME",
+  "WEBHOOK_URL_INVALID",
+  "WEBHOOK_URL_HTTPS",
+  "WEBHOOK_URL_CREDENTIALS",
+  "WEBHOOK_URL_NOT_ALLOWED",
+  "WEBHOOK_EVENTS",
+  "WEBHOOK_LIMIT",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -248,6 +257,15 @@ export const ERROR_SENTENCES: Record<ErrorCode, string> = {
   PAYMENT_START_FAILED: "The payment could not be started. Try again, or choose another way to pay.",
   IDEA_TOO_SHORT: "Describe the idea in a few words",
   TOO_MANY_TEMPLATES: "You cannot keep more templates. Delete one first.",
+  API_KEY_LIMIT: "You already have 5 active keys. Revoke one first.",
+  API_KEY_SCOPES: "Choose at least one valid scope.",
+  API_KEY_NAME: "Give the key a name of up to 60 characters.",
+  WEBHOOK_URL_INVALID: "That is not a valid URL.",
+  WEBHOOK_URL_HTTPS: "The URL must start with https://.",
+  WEBHOOK_URL_CREDENTIALS: "The URL must not contain a username or password.",
+  WEBHOOK_URL_NOT_ALLOWED: "That address is not allowed.",
+  WEBHOOK_EVENTS: "Choose at least one valid event.",
+  WEBHOOK_LIMIT: "You already have 5 endpoints.",
 };
 
 export function isErrorCode(v: unknown): v is ErrorCode {
