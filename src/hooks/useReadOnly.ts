@@ -8,9 +8,11 @@ import { isDemoAdmin } from "@/lib/roles";
 export function useReadOnly() {
   const { data: session } = useSession();
   const t = useTranslations("common");
+  const readOnly = isDemoAdmin(session?.user?.role);
   return {
-    readOnly: isDemoAdmin(session?.user?.role),
-    readOnlyTitle: t("readOnlyDemo"),
+    readOnly,
+    /** For the `title` of a disabled button; undefined for everybody else. */
+    readOnlyTitle: readOnly ? t("readOnlyDemo") : undefined,
     userId: session?.user?.id,
   };
 }

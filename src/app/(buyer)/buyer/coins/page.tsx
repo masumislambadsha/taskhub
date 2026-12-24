@@ -183,7 +183,7 @@ export default function BuyCoinsPage() {
         </p>
       </div>
 
-      <RecentCoinActivity />
+      <RecentCoinActivity role="buyer" />
     </div>
   );
 }

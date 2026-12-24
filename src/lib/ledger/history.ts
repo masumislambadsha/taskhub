@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import LedgerTransaction, { type LedgerTxType } from "@/models/LedgerTransaction";
-import { userAccount } from "./accounts";
+import { escrowAccount, userAccount } from "./accounts";
+import { namesOf } from "./names";
 
 export interface WalletItem {
   id: string;
@@ -9,9 +10,13 @@ export interface WalletItem {
   amount: number;
   createdAt: string;
   taskId?: string;
+  /** Missing when the task was deleted. */
+  taskTitle?: string;
   submissionId?: string;
   paymentId?: string;
   withdrawalId?: string;
+  /** Only for a correction by an admin: the reason the admin wrote for this user. */
+  reason?: string;
 }
 
 export interface WalletPage {
@@ -22,7 +27,7 @@ export interface WalletPage {
 
 export const WALLET_PAGE_SIZE_MAX = 50;
 
-function encodeCursor(createdAt: Date, id: unknown): string {
+export function encodeCursor(createdAt: Date, id: unknown): string {
   return Buffer.from(`${createdAt.getTime()}_${String(id)}`).toString("base64url");
 }
 
@@ -37,6 +42,13 @@ function decodeCursor(cursor: string): { createdAt: Date; id: mongoose.Types.Obj
 }
 
 export class InvalidCursorError extends Error {}
+
+/** The part of a query that skips everything up to and including the row a cursor names. Throws `InvalidCursorError`. */
+export function olderThan(cursor: string): Record<string, unknown> {
+  const c = decodeCursor(cursor);
+  if (!c) throw new InvalidCursorError("Invalid cursor");
+  return { $or: [{ createdAt: { $lt: c.createdAt } }, { createdAt: c.createdAt, _id: { $lt: c.id } }] };
+}
 
 /**
  * The signed-in user's own coin history, newest first, cursor-paginated. Only
@@ -53,15 +65,8 @@ export async function getWalletHistory(
   const filter: Record<string, unknown> = {
     "entries.accountId": account,
     type: { $ne: "opening" },
+    ...(options.cursor ? olderThan(options.cursor) : {}),
   };
-  if (options.cursor) {
-    const c = decodeCursor(options.cursor);
-    if (!c) throw new InvalidCursorError("Invalid cursor");
-    filter.$or = [
-      { createdAt: { $lt: c.createdAt } },
-      { createdAt: c.createdAt, _id: { $lt: c.id } },
-    ];
-  }
 
   const rows = await LedgerTransaction.find(filter)
     .sort({ createdAt: -1, _id: -1 })
@@ -69,15 +74,17 @@ export async function getWalletHistory(
     .lean();
 
   const page = rows.slice(0, limit);
+  const titles = await namesOf(page.flatMap((row) => (row.meta?.taskId ? escrowAccount(row.meta.taskId) : [])));
   const items: WalletItem[] = page.map((row) => ({
     id: String(row._id),
     type: row.type,
     amount: row.entries.find((e) => e.accountId === account)?.amount ?? 0,
     createdAt: row.createdAt.toISOString(),
-    ...(row.meta?.taskId && { taskId: row.meta.taskId }),
+    ...(row.meta?.taskId && { taskId: row.meta.taskId, taskTitle: titles.get(escrowAccount(row.meta.taskId)) }),
     ...(row.meta?.submissionId && { submissionId: row.meta.submissionId }),
     ...(row.meta?.paymentId && { paymentId: row.meta.paymentId }),
     ...(row.meta?.withdrawalId && { withdrawalId: row.meta.withdrawalId }),
+    ...(row.type === "admin_adjustment" && row.meta?.note && { reason: row.meta.note }),
   }));
   const last = page[page.length - 1];
   return {

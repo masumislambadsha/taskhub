@@ -78,9 +78,16 @@ offline to migrate.
    it with the cache, checks that journal and cache each sum to 0, that no user or escrow
    is negative, and each escrow against its task. It runs in one snapshot, so concurrent
    postings cannot cause false alarms. It is `npm run ledger:reconcile` and an admin-only
-   `GET /api/v1/admin/ledger/reconcile`, and returns IDs and amounts only.
+   `GET /api/v1/admin/ledger/reconcile`, and returns IDs and amounts only. It also runs once
+   a day and stores the result, which the admin page `/admin/ledger` and a warning on the
+   admin dashboard show.
 7. **Wallet history** is `GET /api/v1/wallet/transactions`: the signed-in user's own
-   entries, newest first, cursor-paginated. The two coin pages show the latest few.
+   entries, newest first, cursor-paginated. The two coin pages show the latest few and more
+   on request.
+8. **Corrections** (`POST /api/v1/admin/users/{id}/coins`, on `/admin/ledger`) are ordinary
+   transactions against `system:adjustments`, once per request ID. They need a fresh
+   two-factor code and a reason, which goes into the journal, the audit log and the notice to
+   the user. An admin cannot correct their own balance.
 
 ## Consequences
 

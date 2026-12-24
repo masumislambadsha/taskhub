@@ -19,6 +19,7 @@ import { inLedgerTransaction } from "@/lib/ledger/run";
 import {
   CLAIM_LOCK_MS,
   drainOutbox,
+  drainOutboxQuietly,
   queueNotification,
   queueOutbox,
   retryOutboxRow,
@@ -176,6 +177,17 @@ describe("draining", () => {
     const later = new Date(claimedAt.getTime() + CLAIM_LOCK_MS + 1000);
     expect(await drainOutbox({ now: later, handlers: { notification: send } })).toEqual({ sent: 1, retried: 0, failed: 0 });
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("what a request just queued goes out at once, also when many older rows wait", async () => {
+    const minuteAgo = new Date(Date.now() - 60_000);
+    await Outbox.insertMany(Array.from({ length: 30 }, (_, i) => ({ type: "notification", payload: note(`old ${i}`), idempotencyKey: `old-${i}`, nextAttemptAt: minuteAgo })));
+    await queueNotification(note("new"), "new");
+    await drainOutboxQuietly();
+    expect(await Notification.countDocuments()).toBe(25);
+    expect(await Notification.countDocuments({ message: "new" })).toBe(1);
+    // The background run takes the rest, the oldest first.
+    expect(await drainOutbox({ now: new Date() })).toMatchObject({ sent: 6 });
   });
 
   it("a repeated delivery changes nothing: a notification is created once even if sent twice", async () => {

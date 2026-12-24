@@ -5,6 +5,7 @@ import { InsufficientCoinsError, UnknownAccountError } from "../errors";
 import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
 import { recordAudit, type AuditContext } from "@/lib/audit";
+import { queueNotification } from "@/lib/outbox";
 
 export function isDuplicateKeyError(err: unknown): boolean {
   return (
@@ -108,7 +109,7 @@ export async function verifyEmailAndGrantBonus(
 }
 
 export type AdjustCoinsResult =
-  | { ok: true; replayed: boolean }
+  | { ok: true; replayed: boolean; /** The user's balance now. */ coins: number }
   | { ok: false; reason: "user_not_found" | "insufficient_coins" };
 
 /**
@@ -116,7 +117,7 @@ export type AdjustCoinsResult =
  * (type `admin_adjustment`, createdBy = the admin). A positive `delta` gives
  * the user coins, a negative one takes them (refused if the balance can't
  * cover it). `requestId` makes the call idempotent: repeating it changes
- * nothing.
+ * nothing. The user is told, with the reason.
  */
 export async function adjustUserCoins(args: {
   userId: string;
@@ -143,21 +144,44 @@ export async function adjustUserCoins(args: {
         },
         session,
       );
-      // A replayed request already has its entry from the first time.
-      if (audit && !replayed) {
+      const user = await User.findById(userId).select("coins email role").session(session).lean();
+      const coins = user?.coins ?? 0;
+      // A replayed request already has its entry and its notice from the first time.
+      if (replayed) return { ok: true, replayed, coins };
+      if (audit) {
         await recordAudit(
           audit,
           {
             action: "coins.adjust",
             targetType: "user",
             targetId: userId,
-            after: { delta },
+            before: { coins: coins - delta },
+            after: { coins, delta },
             reason,
           },
           session,
         );
       }
-      return { ok: true, replayed };
+      if (user && reason) {
+        const amount = Math.abs(delta);
+        await queueNotification(
+          {
+            toUserId: userId,
+            toEmail: user.email,
+            message:
+              delta > 0
+                ? `An admin added ${amount} coins to your balance. Reason: ${reason}`
+                : `An admin took ${amount} coins from your balance. Reason: ${reason}`,
+            key: delta > 0 ? "coinsAdded" : "coinsTaken",
+            params: { coins: amount, reason },
+            actionRoute: user.role === "worker" ? "/worker/earnings" : user.role === "buyer" ? "/buyer/coins" : "/admin/dashboard",
+            type: delta > 0 ? "success" : "warning",
+          },
+          `admin-adjust:${requestId}`,
+          session,
+        );
+      }
+      return { ok: true, replayed, coins };
     });
   } catch (err) {
     if (err instanceof InsufficientCoinsError) return { ok: false, reason: "insufficient_coins" };

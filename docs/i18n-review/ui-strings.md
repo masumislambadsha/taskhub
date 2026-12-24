@@ -2,18 +2,18 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2334 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2410 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 132 strings
+- [errors](#errors) — 134 strings
 - [landing](#landing) — 108 strings
 - [support](#support) — 82 strings
 - [newTask](#newtask) — 80 strings
+- [notifications](#notifications) — 30 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
-- [notifications](#notifications) — 28 strings
 - [buyerDeveloper](#buyerdeveloper) — 68 strings
 - [auth](#auth) — 88 strings, 1 ⚠
 - [contact](#contact) — 37 strings
@@ -34,6 +34,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [bulkTasks](#bulktasks) — 19 strings
 - [taskSuccess](#tasksuccess) — 20 strings
 - [workerTasks](#workertasks) — 23 strings
+- [coinActivity](#coinactivity) — 30 strings
 - [settings](#settings) — 22 strings
 - [rejection](#rejection) — 17 strings
 - [buyerDisputes](#buyerdisputes) — 22 strings
@@ -42,9 +43,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [leaderboard](#leaderboard) — 17 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
-- [sidebar](#sidebar) — 33 strings
+- [sidebar](#sidebar) — 34 strings
 - [workerEarnings](#workerearnings) — 15 strings
-- [coinActivity](#coinactivity) — 23 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
 - [buyerTasks](#buyertasks) — 23 strings
@@ -70,24 +70,25 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [paymentReturn](#paymentreturn) — 1 strings
 - [payoutMethods](#payoutmethods) — 5 strings
 - [adminSettings](#adminsettings) — 36 strings
+- [adminLedger](#adminledger) — 61 strings
 - [adminStats](#adminstats) — 71 strings
 - [adminDisputes](#admindisputes) — 59 strings
 - [adminSecurity](#adminsecurity) — 29 strings
 - [adminFraud](#adminfraud) — 40 strings
 - [adminWithdrawals](#adminwithdrawals) — 40 strings
-- [adminUsers](#adminusers) — 42 strings
+- [adminUsers](#adminusers) — 43 strings
 - [adminAiSpend](#adminaispend) — 26 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
 - [adminActivity](#adminactivity) — 22 strings
+- [adminDashboard](#admindashboard) — 13 strings
 - [adminOutbox](#adminoutbox) — 16 strings
 - [adminPaymentEvents](#adminpaymentevents) — 19 strings
 - [adminAudit](#adminaudit) — 23 strings
 - [adminProfile](#adminprofile) — 18 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
-- [adminDashboard](#admindashboard) — 11 strings
 - [adminLayout](#adminlayout) — 4 strings
 - [adminPayments](#adminpayments) — 13 strings
 
@@ -166,7 +167,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-132 strings, 6411 characters of English.
+134 strings, 6503 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -251,6 +252,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.INVALID_STATUS` | Choose a valid status. | একটি সঠিক স্ট্যাটাস বেছে নিন। |
 | `errors.NOTHING_TO_UPDATE` | There is nothing to change. | পরিবর্তন করার মতো কিছু নেই। |
 | `errors.CANNOT_CHANGE_SELF` | You can't change your own role or status. | আপনি নিজের ভূমিকা বা স্ট্যাটাস বদলাতে পারবেন না। |
+| `errors.CANNOT_ADJUST_SELF` | You can't change your own balance. Ask another admin. | আপনি নিজের ব্যালেন্স বদলাতে পারবেন না। অন্য একজন অ্যাডমিনকে বলুন। |
+| `errors.USER_INSUFFICIENT_COINS` | This user doesn't have that many coins. | এই ব্যবহারকারীর কাছে এত কয়েন নেই। |
 | `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
 | `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
 | `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
@@ -594,6 +597,43 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `newTask.tplDeleteBody` | What you have typed in the form stays. | ফর্মে যা লিখেছেন, তা থেকে যাবে। |
 | `newTask.tplDeleted` | Template deleted | টেমপ্লেট মুছে ফেলা হয়েছে |
 
+## notifications
+
+30 strings, 2428 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `notifications.newSubmission` | New submission on "{task}" from {worker} | "{task}" টাস্কে {worker}-এর নতুন সাবমিশন |
+| `notifications.approved` | Your submission for "{task}" was approved! +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন অনুমোদিত হয়েছে! +{coins} কয়েন |
+| `notifications.approvedAuto` | Your submission for "{task}" was approved automatically. +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। +{coins} কয়েন |
+| `notifications.approvedAutoBuyer` | A submission for "{task}" was approved automatically because it was not reviewed in time. | "{task}"-এর একটি সাবমিশন সময়মতো রিভিউ না হওয়ায় স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। |
+| `notifications.rejected` | Your submission for "{task}" was rejected. You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
+| `notifications.rejectedWithReason` | Your submission for "{task}" was rejected. Reason: {reason} You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। কারণ: {reason} আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
+| `notifications.rejectionFinal` | The rejection of your submission for "{task}" is now final. | "{task}"-এর জন্য আপনার সাবমিশনের বাতিল এখন চূড়ান্ত। |
+| `notifications.disputeSla` | A dispute has waited more than 48 hours for a decision. | একটি বিরোধ সিদ্ধান্তের জন্য ৪৮ ঘণ্টার বেশি অপেক্ষা করছে। |
+| `notifications.appealed` | A worker appealed one of your rejections. You have 48 hours to add your side. | একজন কর্মী আপনার একটি বাতিলের বিরুদ্ধে আপিল করেছেন। নিজের কথা জানাতে আপনার হাতে ৪৮ ঘণ্টা আছে। |
+| `notifications.withdrawalConfirmed` | Your withdrawal of {coins} coins is confirmed and waiting for review. | আপনার {coins} কয়েন উত্তোলনের অনুরোধ নিশ্চিত হয়েছে এবং রিভিউয়ের অপেক্ষায় আছে। |
+| `notifications.withdrawalApproved` | Your withdrawal of {coins} coins (${usd}) has been approved. It will be paid shortly. | আপনার {coins} কয়েন (${usd}) উত্তোলন অনুমোদিত হয়েছে। শীঘ্রই পরিশোধ করা হবে। |
+| `notifications.withdrawalPaid` | Your withdrawal of {coins} coins (${usd}) was paid. Reference: {reference}. | আপনার {coins} কয়েন (${usd}) উত্তোলনের টাকা পরিশোধ করা হয়েছে। রেফারেন্স: {reference}। |
+| `notifications.disputeDecided_worker_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_worker_lost` | An admin decided the dispute in the buyer's favour. Note: {note} | অ্যাডমিন বিরোধটি ক্রেতার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_buyer_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_buyer_lost` | An admin decided the dispute in the worker's favour. Note: {note} | অ্যাডমিন বিরোধটি কর্মীর পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.taskClosed` | Your task "{task}" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance. | "{task}" টাস্কের সময়সীমা শেষ হওয়ায় এটি বন্ধ করা হয়েছে। অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
+| `notifications.taskBlocked` | An admin blocked your task "{task}", so workers cannot see it. Reason: {reason} You can edit it and write to support, or delete it to get the coins for unfilled slots back. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি ব্লক করেছেন, তাই কর্মীরা এটি দেখতে পাচ্ছেন না। কারণ: {reason} আপনি টাস্কটি সম্পাদনা করে সাপোর্টে লিখতে পারেন, অথবা মুছে দিয়ে অপূর্ণ স্লটের কয়েন ফেরত নিতে পারেন। |
+| `notifications.taskRemoved` | An admin removed your task "{task}". Reason: {reason} {coins} coins for unfilled slots were returned to your balance. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি সরিয়ে দিয়েছেন। কারণ: {reason} অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
+| `notifications.taskRestored` | An admin restored your task "{task}". | একজন অ্যাডমিন আপনার "{task}" টাস্কটি আবার চালু করেছেন। |
+| `notifications.workerApproved` | Your worker application was approved. You can start earning now. | আপনার কর্মী আবেদন অনুমোদিত হয়েছে। এখন আপনি আয় শুরু করতে পারেন। |
+| `notifications.weeklyPrize` | You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins. | গত সপ্তাহের লিডারবোর্ডে ({week}) আপনি {rank} নম্বরে ছিলেন এবং {coins} কয়েন পুরস্কার জিতেছেন। |
+| `notifications.workerRejected` | Your worker application was not approved: {reason}. You can fix it and apply again. | আপনার কর্মী আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন। |
+| `notifications.withdrawalRejected` | Your withdrawal request was rejected and the coins were returned. Reason: {reason} | আপনার উত্তোলনের অনুরোধ বাতিল হয়েছে এবং কয়েন ফেরত দেওয়া হয়েছে। কারণ: {reason} |
+| `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
+| `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
+| `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
+| `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
+| `notifications.coinsAdded` | An admin added {coins} coins to your balance. Reason: {reason} | একজন অ্যাডমিন আপনার ব্যালেন্সে {coins}টি কয়েন যোগ করেছেন। কারণ: {reason} |
+| `notifications.coinsTaken` | An admin took {coins} coins from your balance. Reason: {reason} | একজন অ্যাডমিন আপনার ব্যালেন্স থেকে {coins}টি কয়েন কেটে নিয়েছেন। কারণ: {reason} |
+
 ## about
 
 54 strings, 2393 characters of English.
@@ -714,41 +754,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `howItWorks.needTitle` | Need tasks done? | টাস্ক করাতে চান? |
 | `howItWorks.needBody` | Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve. | কয়েক মিনিটে টাস্ক পোস্ট করুন, বাজেট ঠিক করুন এবং আসল কর্মীদের কাছ থেকে ফল পান — শুধু অনুমোদন করা কাজের জন্যই পরিশোধ করতে হয়। |
 | `howItWorks.post` | Post a Task | টাস্ক পোস্ট করুন |
-
-## notifications
-
-28 strings, 2303 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `notifications.newSubmission` | New submission on "{task}" from {worker} | "{task}" টাস্কে {worker}-এর নতুন সাবমিশন |
-| `notifications.approved` | Your submission for "{task}" was approved! +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন অনুমোদিত হয়েছে! +{coins} কয়েন |
-| `notifications.approvedAuto` | Your submission for "{task}" was approved automatically. +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। +{coins} কয়েন |
-| `notifications.approvedAutoBuyer` | A submission for "{task}" was approved automatically because it was not reviewed in time. | "{task}"-এর একটি সাবমিশন সময়মতো রিভিউ না হওয়ায় স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। |
-| `notifications.rejected` | Your submission for "{task}" was rejected. You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
-| `notifications.rejectedWithReason` | Your submission for "{task}" was rejected. Reason: {reason} You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। কারণ: {reason} আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
-| `notifications.rejectionFinal` | The rejection of your submission for "{task}" is now final. | "{task}"-এর জন্য আপনার সাবমিশনের বাতিল এখন চূড়ান্ত। |
-| `notifications.disputeSla` | A dispute has waited more than 48 hours for a decision. | একটি বিরোধ সিদ্ধান্তের জন্য ৪৮ ঘণ্টার বেশি অপেক্ষা করছে। |
-| `notifications.appealed` | A worker appealed one of your rejections. You have 48 hours to add your side. | একজন কর্মী আপনার একটি বাতিলের বিরুদ্ধে আপিল করেছেন। নিজের কথা জানাতে আপনার হাতে ৪৮ ঘণ্টা আছে। |
-| `notifications.withdrawalConfirmed` | Your withdrawal of {coins} coins is confirmed and waiting for review. | আপনার {coins} কয়েন উত্তোলনের অনুরোধ নিশ্চিত হয়েছে এবং রিভিউয়ের অপেক্ষায় আছে। |
-| `notifications.withdrawalApproved` | Your withdrawal of {coins} coins (${usd}) has been approved. It will be paid shortly. | আপনার {coins} কয়েন (${usd}) উত্তোলন অনুমোদিত হয়েছে। শীঘ্রই পরিশোধ করা হবে। |
-| `notifications.withdrawalPaid` | Your withdrawal of {coins} coins (${usd}) was paid. Reference: {reference}. | আপনার {coins} কয়েন (${usd}) উত্তোলনের টাকা পরিশোধ করা হয়েছে। রেফারেন্স: {reference}। |
-| `notifications.disputeDecided_worker_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_worker_lost` | An admin decided the dispute in the buyer's favour. Note: {note} | অ্যাডমিন বিরোধটি ক্রেতার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_buyer_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_buyer_lost` | An admin decided the dispute in the worker's favour. Note: {note} | অ্যাডমিন বিরোধটি কর্মীর পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.taskClosed` | Your task "{task}" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance. | "{task}" টাস্কের সময়সীমা শেষ হওয়ায় এটি বন্ধ করা হয়েছে। অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
-| `notifications.taskBlocked` | An admin blocked your task "{task}", so workers cannot see it. Reason: {reason} You can edit it and write to support, or delete it to get the coins for unfilled slots back. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি ব্লক করেছেন, তাই কর্মীরা এটি দেখতে পাচ্ছেন না। কারণ: {reason} আপনি টাস্কটি সম্পাদনা করে সাপোর্টে লিখতে পারেন, অথবা মুছে দিয়ে অপূর্ণ স্লটের কয়েন ফেরত নিতে পারেন। |
-| `notifications.taskRemoved` | An admin removed your task "{task}". Reason: {reason} {coins} coins for unfilled slots were returned to your balance. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি সরিয়ে দিয়েছেন। কারণ: {reason} অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
-| `notifications.taskRestored` | An admin restored your task "{task}". | একজন অ্যাডমিন আপনার "{task}" টাস্কটি আবার চালু করেছেন। |
-| `notifications.workerApproved` | Your worker application was approved. You can start earning now. | আপনার কর্মী আবেদন অনুমোদিত হয়েছে। এখন আপনি আয় শুরু করতে পারেন। |
-| `notifications.weeklyPrize` | You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins. | গত সপ্তাহের লিডারবোর্ডে ({week}) আপনি {rank} নম্বরে ছিলেন এবং {coins} কয়েন পুরস্কার জিতেছেন। |
-| `notifications.workerRejected` | Your worker application was not approved: {reason}. You can fix it and apply again. | আপনার কর্মী আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন। |
-| `notifications.withdrawalRejected` | Your withdrawal request was rejected and the coins were returned. Reason: {reason} | আপনার উত্তোলনের অনুরোধ বাতিল হয়েছে এবং কয়েন ফেরত দেওয়া হয়েছে। কারণ: {reason} |
-| `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
-| `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
-| `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
-| `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
 
 ## buyerDeveloper
 
@@ -1537,6 +1542,43 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerTasks.smart.none` | No open tasks match "{q}". | "{q}"-এর সঙ্গে মেলে এমন কোনো খোলা টাস্ক নেই। |
 | `workerTasks.smart.coins` | {n} coins | {n} কয়েন |
 
+## coinActivity
+
+30 strings, 441 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `coinActivity.title` | Recent coin activity | সাম্প্রতিক কয়েন লেনদেন |
+| `coinActivity.loading` | Loading… | লোড হচ্ছে… |
+| `coinActivity.error` | Could not load your coin activity. | আপনার কয়েন লেনদেন লোড করা যায়নি। |
+| `coinActivity.none` | No coin activity yet. | এখনও কোনো কয়েন লেনদেন নেই। |
+| `coinActivity.coins` | coins | কয়েন |
+| `coinActivity.refWithdrawal` | WDR #{id} | উত্তোলন #{id} |
+| `coinActivity.refPayment` | PAY #{id} | পেমেন্ট #{id} |
+| `coinActivity.refTask` | Task #{id} | টাস্ক #{id} |
+| `coinActivity.showMore` | Show more | আরও দেখুন |
+| `coinActivity.reason` | Reason: {reason} | কারণ: {reason} |
+| `coinActivity.types.topup` | Coins purchased | কয়েন কেনা |
+| `coinActivity.types.signup_bonus` | Welcome bonus | স্বাগত বোনাস |
+| `coinActivity.types.referral_reward` | Referral reward | রেফারেল পুরস্কার |
+| `coinActivity.types.weekly_prize` | Weekly leaderboard prize | সাপ্তাহিক লিডারবোর্ড পুরস্কার |
+| `coinActivity.types.task_fund` | Task funded | টাস্কে কয়েন রাখা |
+| `coinActivity.types.task_adjust` | Task budget changed | টাস্কের বাজেট বদলেছে |
+| `coinActivity.types.task_reprice` | Task budget changed | টাস্কের বাজেট বদলেছে |
+| `coinActivity.types.task_refund` | Task refund | টাস্কের টাকা ফেরত |
+| `coinActivity.types.submission_payout` | Task payout | টাস্কের পাওনা |
+| `coinActivity.types.submission_reject_refund` | Task refund | টাস্কের টাকা ফেরত |
+| `coinActivity.types.withdrawal` | Withdrawal | উত্তোলন |
+| `coinActivity.types.admin_adjustment` | Balance adjustment | ব্যালেন্স সমন্বয় |
+| `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
+| `coinActivity.types.reversal` | Correction | সংশোধন |
+| `coinActivity.types.dispute_won` | Payout after an appeal | আপিলের পর পাওনা |
+| `coinActivity.types.withdrawal_request` | Withdrawal | উত্তোলন |
+| `coinActivity.types.withdrawal_return` | Withdrawal returned | উত্তোলনের কয়েন ফেরত |
+| `coinActivity.types.withdrawal_paid` | Withdrawal paid out | উত্তোলন পরিশোধ |
+| `coinActivity.types.opening` | Opening balance | শুরুর ব্যালেন্স |
+| `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
+
 ## settings
 
 22 strings, 436 characters of English.
@@ -1747,13 +1789,14 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## sidebar
 
-33 strings, 352 characters of English.
+34 strings, 363 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
 | `sidebar.activityLog` | Activity Log | কার্যকলাপের লগ |
 | `sidebar.analytics` | Analytics | বিশ্লেষণ |
 | `sidebar.auditLog` | Audit Log | অডিট লগ |
+| `sidebar.ledger` | Coin Ledger | কয়েন লেজার |
 | `sidebar.browseTasks` | Browse Tasks | টাস্ক খুঁজুন |
 | `sidebar.buyCoins` | Buy Coins | কয়েন কিনুন |
 | `sidebar.categories` | Categories | ক্যাটাগরি |
@@ -1806,36 +1849,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerEarnings.none` | No transactions yet. Complete tasks to start earning. | এখনও কোনো লেনদেন নেই। আয় শুরু করতে টাস্ক সম্পন্ন করুন। |
 | `workerEarnings.taskRef` | Task #{id} | টাস্ক #{id} |
 | `workerEarnings.withdrawalVia` | Withdrawal via {system} | {system} মাধ্যমে উত্তোলন |
-
-## coinActivity
-
-23 strings, 331 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `coinActivity.title` | Recent coin activity | সাম্প্রতিক কয়েন লেনদেন |
-| `coinActivity.loading` | Loading… | লোড হচ্ছে… |
-| `coinActivity.error` | Could not load your coin activity. | আপনার কয়েন লেনদেন লোড করা যায়নি। |
-| `coinActivity.none` | No coin activity yet. | এখনও কোনো কয়েন লেনদেন নেই। |
-| `coinActivity.coins` | coins | কয়েন |
-| `coinActivity.refWithdrawal` | WDR #{id} | উত্তোলন #{id} |
-| `coinActivity.refPayment` | PAY #{id} | পেমেন্ট #{id} |
-| `coinActivity.refTask` | Task #{id} | টাস্ক #{id} |
-| `coinActivity.types.topup` | Coins purchased | কয়েন কেনা |
-| `coinActivity.types.signup_bonus` | Welcome bonus | স্বাগত বোনাস |
-| `coinActivity.types.referral_reward` | Referral reward | রেফারেল পুরস্কার |
-| `coinActivity.types.weekly_prize` | Weekly leaderboard prize | সাপ্তাহিক লিডারবোর্ড পুরস্কার |
-| `coinActivity.types.task_fund` | Task funded | টাস্কে কয়েন রাখা |
-| `coinActivity.types.task_adjust` | Task budget changed | টাস্কের বাজেট বদলেছে |
-| `coinActivity.types.task_reprice` | Task budget changed | টাস্কের বাজেট বদলেছে |
-| `coinActivity.types.task_refund` | Task refund | টাস্কের টাকা ফেরত |
-| `coinActivity.types.submission_payout` | Task payout | টাস্কের পাওনা |
-| `coinActivity.types.submission_reject_refund` | Task refund | টাস্কের টাকা ফেরত |
-| `coinActivity.types.withdrawal` | Withdrawal | উত্তোলন |
-| `coinActivity.types.admin_adjustment` | Balance adjustment | ব্যালেন্স সমন্বয় |
-| `coinActivity.types.forfeit` | Balance removed | ব্যালেন্স কেটে নেওয়া |
-| `coinActivity.types.reversal` | Correction | সংশোধন |
-| `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
 
 ## referral
 
@@ -2293,6 +2306,74 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSettings.stepUpNote` | Saving asks for your two-factor code if you have not entered one in the last 15 minutes. | গত ১৫ মিনিটে টু-ফ্যাক্টর কোড না দিয়ে থাকলে সংরক্ষণের সময় কোড চাওয়া হবে। |
 | `adminSettings.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ |
 
+## adminLedger
+
+61 strings, 1606 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminLedger.title` | Coin Ledger | কয়েন লেজার |
+| `adminLedger.subtitle` | Every coin movement. Coins only move between accounts, so all balances together are always 0. | কয়েনের প্রতিটি লেনদেন। কয়েন শুধু এক হিসাব থেকে আরেক হিসাবে যায়, তাই সব ব্যালেন্সের যোগফল সবসময় ০। |
+| `adminLedger.loading` | Loading… | লোড হচ্ছে… |
+| `adminLedger.books.title` | Do the books balance? | হিসাব কি মিলছে? |
+| `adminLedger.books.balanced` | Yes, every balance matches the movements | হ্যাঁ, প্রতিটি ব্যালেন্স লেনদেনের সঙ্গে মিলছে |
+| `adminLedger.books.mismatch` | No, {count, plural, one {# difference was found} other {# differences were found}} | না, {count, number}টি গরমিল পাওয়া গেছে |
+| `adminLedger.books.never` | Not checked yet | এখনো যাচাই করা হয়নি |
+| `adminLedger.books.lastCheck` | Last check: {date} | শেষ যাচাই: {date} |
+| `adminLedger.books.lookAt` | Look at these accounts first: | আগে এই হিসাবগুলো দেখুন: |
+| `adminLedger.books.checkNow` | Check now | এখনই যাচাই করুন |
+| `adminLedger.books.checking` | Checking… | যাচাই হচ্ছে… |
+| `adminLedger.books.hint` | A check runs every day. It only compares and never changes a balance. | প্রতিদিন একবার যাচাই হয়। এতে শুধু মিলিয়ে দেখা হয়, কোনো ব্যালেন্স বদলায় না। |
+| `adminLedger.books.balances` | Balance of every account | প্রতিটি হিসাবের ব্যালেন্স |
+| `adminLedger.books.colAccount` | Account | হিসাব |
+| `adminLedger.books.colCoins` | Coins | কয়েন |
+| `adminLedger.books.total` | Together | মোট |
+| `adminLedger.books.minus` | A minus means that the platform gave out these coins. | বিয়োগ চিহ্ন মানে এই কয়েনগুলো প্ল্যাটফর্ম দিয়েছে। |
+| `adminLedger.books.waiting` | {users, plural, one {# older user} other {# older users}} with {coins, number} coins in all join the ledger with their next movement. | {users, number} জন পুরোনো ব্যবহারকারীর মোট {coins, number}টি কয়েন তাঁদের পরের লেনদেনের সময় লেজারে যোগ হবে। |
+| `adminLedger.accounts.users` | Coins of all users | সব ব্যবহারকারীর কয়েন |
+| `adminLedger.accounts.escrow` | Held for open tasks | খোলা টাস্কের জন্য রাখা |
+| `adminLedger.accounts.payouts_pending` | Withdrawals not paid out yet | যে উত্তোলন এখনো পরিশোধ হয়নি |
+| `adminLedger.accounts.issuance` | Sold coins, less paid withdrawals | বিক্রি হওয়া কয়েন, পরিশোধিত উত্তোলন বাদে |
+| `adminLedger.accounts.promotions` | Bonuses and prizes | বোনাস ও পুরস্কার |
+| `adminLedger.accounts.adjustments` | Corrections by admins | অ্যাডমিনের সংশোধন |
+| `adminLedger.accounts.forfeited` | Coins of removed users | মুছে ফেলা ব্যবহারকারীদের কয়েন |
+| `adminLedger.accounts.migration` | Coins from before the ledger | লেজার চালুর আগের কয়েন |
+| `adminLedger.accounts.removedUser` | Removed user | মুছে ফেলা ব্যবহারকারী |
+| `adminLedger.accounts.task` | Held for “{title}” | “{title}” টাস্কের জন্য রাখা |
+| `adminLedger.accounts.removedTask` | Held for a removed task | মুছে ফেলা টাস্কের জন্য রাখা |
+| `adminLedger.search.who` | Email address or user ID | ইমেইল ঠিকানা বা ব্যবহারকারীর আইডি |
+| `adminLedger.search.kind` | Kind | ধরন |
+| `adminLedger.search.allKinds` | All kinds | সব ধরন |
+| `adminLedger.search.from` | From | শুরুর তারিখ |
+| `adminLedger.search.to` | To | শেষ তারিখ |
+| `adminLedger.search.submit` | Search | খুঁজুন |
+| `adminLedger.search.clear` | Clear | মুছুন |
+| `adminLedger.search.invalid` | Enter the whole email address or the user ID. | পুরো ইমেইল ঠিকানা বা ব্যবহারকারীর আইডি লিখুন। |
+| `adminLedger.search.unknown` | Nobody has an account with this email address. | এই ইমেইল ঠিকানায় কারও অ্যাকাউন্ট নেই। |
+| `adminLedger.list.title` | Movements | লেনদেন |
+| `adminLedger.list.of` | Movements: {name} | লেনদেন: {name} |
+| `adminLedger.list.empty` | No movements found | কোনো লেনদেন পাওয়া যায়নি |
+| `adminLedger.list.older` | Show older | আরও পুরোনো দেখুন |
+| `adminLedger.list.by` | by {name} | করেছেন {name} |
+| `adminLedger.user.balance` | {coins} coins | {coins}টি কয়েন |
+| `adminLedger.user.change` | Change balance | ব্যালেন্স বদলান |
+| `adminLedger.user.own` | You cannot change your own balance. | আপনি নিজের ব্যালেন্স বদলাতে পারবেন না। |
+| `adminLedger.adjust.direction` | What should happen? | কী করতে চান? |
+| `adminLedger.adjust.add` | Add coins | কয়েন যোগ করুন |
+| `adminLedger.adjust.take` | Take coins away | কয়েন কেটে নিন |
+| `adminLedger.adjust.amount` | Coins | কয়েন |
+| `adminLedger.adjust.reason` | Reason | কারণ |
+| `adminLedger.adjust.reasonHint` | {name} gets a message with this reason. | {name} এই কারণসহ একটি বার্তা পাবেন। |
+| `adminLedger.adjust.after` | New balance: {coins} | নতুন ব্যালেন্স: {coins} |
+| `adminLedger.adjust.confirmAdd` | Add {coins} coins to the balance of {name}? | {name}-এর ব্যালেন্সে {coins}টি কয়েন যোগ করবেন? |
+| `adminLedger.adjust.confirmTake` | Take {coins} coins from the balance of {name}? | {name}-এর ব্যালেন্স থেকে {coins}টি কয়েন কেটে নেবেন? |
+| `adminLedger.adjust.confirmText` | The new balance will be {coins}. The change stays in the ledger and can only be corrected with another one. | নতুন ব্যালেন্স হবে {coins}। পরিবর্তনটি লেজারে থেকে যাবে, পরে শুধু আরেকটি পরিবর্তন করে ঠিক করা যাবে। |
+| `adminLedger.adjust.confirmYes` | Yes, change it | হ্যাঁ, বদলান |
+| `adminLedger.adjust.done` | {name} now has {coins} coins | {name}-এর এখন {coins}টি কয়েন আছে |
+| `adminLedger.adjust.amountInvalid` | Enter a whole number from 1 to {max}. | ১ থেকে {max} পর্যন্ত একটি পূর্ণ সংখ্যা লিখুন। |
+| `adminLedger.adjust.tooMany` | {name} has only {coins} coins. | {name}-এর কাছে মাত্র {coins}টি কয়েন আছে। |
+| `adminLedger.adjust.reasonShort` | Write a reason of at least {min} characters. | অন্তত {min}টি অক্ষরের একটি কারণ লিখুন। |
+
 ## adminStats
 
 71 strings, 1366 characters of English.
@@ -2569,7 +2650,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminUsers
 
-42 strings, 982 characters of English.
+43 strings, 1025 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2615,6 +2696,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminUsers.swal.mfaConfirm` | Yes, reset | হ্যাঁ, রিসেট করুন |
 | `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
 | `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
+| `adminUsers.movements` | {coins} coins, show the movements of {name} | {coins}টি কয়েন, {name}-এর লেনদেন দেখুন |
 
 ## adminAiSpend
 
@@ -2838,6 +2920,26 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminActivity.filter.submissions` | Submissions | জমা |
 | `adminActivity.filter.withdrawals` | Withdrawals | উত্তোলন |
 
+## adminDashboard
+
+13 strings, 420 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminDashboard.title` | Admin Dashboard | অ্যাডমিন ড্যাশবোর্ড |
+| `adminDashboard.subtitle` | Platform overview and key metrics | প্ল্যাটফর্মের সারসংক্ষেপ ও প্রধান মেট্রিক |
+| `adminDashboard.workers` | Total Workers | মোট কর্মী |
+| `adminDashboard.buyers` | Total Buyers | মোট ক্রেতা |
+| `adminDashboard.coins` | Coins in System | সিস্টেমে কয়েন |
+| `adminDashboard.revenue` | Total Revenue | মোট আয় |
+| `adminDashboard.recentUsers` | Recent Users | সাম্প্রতিক ব্যবহারকারী |
+| `adminDashboard.viewAll` | View all | সব দেখুন |
+| `adminDashboard.pending` | Pending Withdrawals | অপেক্ষমাণ উত্তোলন |
+| `adminDashboard.none` | No pending withdrawals | কোনো অপেক্ষমাণ উত্তোলন নেই |
+| `adminDashboard.withdrawal` | {coins} coins · ${amount} | {coins} কয়েন · ${amount} |
+| `adminDashboard.booksMismatch` | The coin ledger does not balance: {count, plural, one {# difference} other {# differences}}. Open the ledger to see where. | কয়েন লেজারের হিসাব মিলছে না: {count, number}টি গরমিল। কোথায়, তা দেখতে লেজার খুলুন। |
+| `adminDashboard.booksStale` | The coin ledger was last checked on {date}, so the daily check is not running. Open the ledger to check it now. | কয়েন লেজার শেষবার যাচাই হয়েছে {date}, অর্থাৎ দৈনিক যাচাই চলছে না। এখনই যাচাই করতে লেজার খুলুন। |
+
 ## adminOutbox
 
 16 strings, 402 characters of English.
@@ -2963,24 +3065,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSubmissions.colPayout` | Payout | পাওনা |
 | `adminSubmissions.colStatus` | Status | অবস্থা |
 | `adminSubmissions.colDate` | Date | তারিখ |
-
-## adminDashboard
-
-11 strings, 187 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminDashboard.title` | Admin Dashboard | অ্যাডমিন ড্যাশবোর্ড |
-| `adminDashboard.subtitle` | Platform overview and key metrics | প্ল্যাটফর্মের সারসংক্ষেপ ও প্রধান মেট্রিক |
-| `adminDashboard.workers` | Total Workers | মোট কর্মী |
-| `adminDashboard.buyers` | Total Buyers | মোট ক্রেতা |
-| `adminDashboard.coins` | Coins in System | সিস্টেমে কয়েন |
-| `adminDashboard.revenue` | Total Revenue | মোট আয় |
-| `adminDashboard.recentUsers` | Recent Users | সাম্প্রতিক ব্যবহারকারী |
-| `adminDashboard.viewAll` | View all | সব দেখুন |
-| `adminDashboard.pending` | Pending Withdrawals | অপেক্ষমাণ উত্তোলন |
-| `adminDashboard.none` | No pending withdrawals | কোনো অপেক্ষমাণ উত্তোলন নেই |
-| `adminDashboard.withdrawal` | {coins} coins · ${amount} | {coins} কয়েন · ${amount} |
 
 ## adminLayout
 

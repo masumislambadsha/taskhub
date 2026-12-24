@@ -7,7 +7,7 @@ import { connectDB } from "@/lib/db";
 import { auditContextFrom, recordAudit } from "@/lib/audit";
 import FraudFlag from "@/models/FraudFlag";
 import Task from "@/models/Task";
-import { queueNotification } from "@/lib/outbox";
+import { drainOutboxQuietly, queueNotification } from "@/lib/outbox";
 import { apiError } from "@/lib/api-errors";
 
 /**
@@ -62,6 +62,7 @@ async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id:
       }
     });
     if (!done) return apiError("NOT_FOUND", 404, { error: "Not found or already reviewed" });
+    await drainOutboxQuietly();
     return NextResponse.json({ ok: true });
   } finally {
     await session.endSession();

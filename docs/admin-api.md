@@ -10,7 +10,7 @@ The admin screens call `/api/v1/admin/*`. This page is the short human guide; th
 |---|---|
 | Not signed in, or not an admin role | `401` `UNAUTHORIZED` |
 | Full admin (`admin`) | everything, once two-factor is done |
-| Read-only demo admin (`demo_admin`) | the operations marked "admin or demo admin (read-only)" (16 of 48). Anything else is `403` `DEMO_READ_ONLY`. Reads of personal data (the audit log, worker applications and documents, the outbox) are refused too. Support tickets are readable with emails masked. The demo admin does not need two-factor |
+| Read-only demo admin (`demo_admin`) | the operations marked "admin or demo admin (read-only)" (18 of 53). Anything else is `403` `DEMO_READ_ONLY`. Reads of personal data (the audit log, worker applications and documents, the outbox) are refused too. Support tickets are readable with emails masked. The demo admin does not need two-factor |
 
 Calls are authenticated by the admin's browser session cookie (`authjs.session-token`, or `__Secure-authjs.session-token` over HTTPS). There is no bearer token or API key for the admin API. Two-factor state belongs to that login session, so copy the cookie from the browser you signed in with (and enter the code in that same browser first).
 
@@ -20,7 +20,7 @@ Every admin call checks two-factor on the server:
 
 1. **Not set up:** `403` `MFA_SETUP_REQUIRED`. Enroll with `POST /mfa/setup` (returns a QR code and the manual key), then `POST /mfa/enable` with a code from the authenticator app (returns the recovery codes once).
 2. **Not proved in this login:** `403` `MFA_REQUIRED`. `POST /mfa/verify` with `{"code": "123456"}` (a recovery code also works, once).
-3. **Step-up:** operations that move money or change roles, accounts or settings (12 of 48; marked `x-step-up` in the JSON, and "step-up 2FA" in `docs/security-routes.md`) also need a code entered within the last **15 minutes**, otherwise `403` `STEP_UP_REQUIRED`. Call `POST /mfa/verify` again, then repeat the request. `POST /ledger/open` needs it only with `?apply=1`; the dry run does not.
+3. **Step-up:** operations that move money or change roles, accounts or settings (13 of 53; marked `x-step-up` in the JSON, and "step-up 2FA" in `docs/security-routes.md`) also need a code entered within the last **15 minutes**, otherwise `403` `STEP_UP_REQUIRED`. Call `POST /mfa/verify` again, then repeat the request. `POST /ledger/open` needs it only with `?apply=1`; the dry run does not.
 
 Five wrong codes in 15 minutes lock verification for 15 minutes (`429` `MFA_LOCKED`, with `Retry-After`).
 

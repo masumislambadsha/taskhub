@@ -131,10 +131,10 @@ export interface DrainResult {
  * schedules a retry with exponential backoff, and after the last attempt (see
  * `RETRIES`) the row is `failed` and shows up on the admin page. A row whose claimant crashed is
  * taken over once the claim is older than 5 minutes. `outOfTime` is asked before each row.
- * With an `idempotencyKey` only that row is sent.
+ * With an `idempotencyKey` only that row is sent. The oldest row goes first, or the newest with `newestFirst`.
  */
 export async function drainOutbox(
-  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[]; idempotencyKey?: string; outOfTime?: () => boolean } = {},
+  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[]; idempotencyKey?: string; newestFirst?: boolean; outOfTime?: () => boolean } = {},
 ): Promise<DrainResult> {
   const now = opts.now ?? new Date();
   const limit = opts.limit ?? 100;
@@ -152,7 +152,7 @@ export async function drainOutbox(
         $or: [{ claimedAt: { $exists: false } }, { claimedAt: { $lt: new Date(now.getTime() - CLAIM_LOCK_MS) } }],
       },
       { $set: { claimedAt: now }, $inc: { attempts: 1 } },
-      { sort: { nextAttemptAt: 1 }, returnDocument: "after" },
+      { sort: { nextAttemptAt: opts.newestFirst ? -1 : 1 }, returnDocument: "after" },
     ).lean<IOutboxDoc>();
     if (!row) break;
 
@@ -199,7 +199,8 @@ export async function drainOutboxQuietly(): Promise<void> {
     await connectDB();
     // Notices and emails only. A webhook goes to a customer's server, which may be slow or down, and the
     // request that caused it must not wait: the worker delivers webhooks every 30 seconds.
-    await drainOutbox({ limit: 25, types: ["notification", "email"] });
+    // The newest go first: what this request queued is sent now, however many older ones wait.
+    await drainOutbox({ limit: 25, newestFirst: true, types: ["notification", "email"] });
   } catch (err) {
     logger.warn({ err }, "immediate outbox drain failed; the worker will send it");
   }
