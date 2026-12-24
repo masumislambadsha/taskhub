@@ -5990,7 +5990,7 @@
           "Submissions"
         ],
         "summary": "Submit proof for a task",
-        "description": "A signed-in worker. Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit.",
+        "description": "A signed-in worker. Proof is a picture (`proofImageUrl`, uploaded through this API), at least one link, or both. Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit.",
         "operationId": "postV1Submissions",
         "parameters": [
           {
@@ -6016,7 +6016,6 @@
                     "maxLength": 10000
                   },
                   "proofLinks": {
-                    "minItems": 1,
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -14607,7 +14606,7 @@
         "tags": [
           "Support"
         ],
-        "summary": "Upload an image (checked by content, 5 MB)",
+        "summary": "Upload a picture (JPEG, PNG, WebP or GIF, 4 MB). It is written again without its hidden data",
         "description": "Signed-in user (session cookie, or bearer token for the mobile app).",
         "operationId": "postV1UploadsImgbb",
         "requestBody": {
@@ -14714,6 +14713,16 @@
               }
             }
           },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
             "headers": {
@@ -14723,16 +14732,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "The server failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15917,7 +15916,7 @@
           "Workers"
         ],
         "summary": "Upload the ID document or selfie to private storage",
-        "description": "A signed-in worker. JPG, PNG, WebP (or PDF for the ID), at most 5 MB, checked by content.",
+        "description": "A signed-in worker. JPG, PNG, WebP (or PDF for the ID), at most 4 MB, checked by content.",
         "operationId": "postV1WorkerApplicationDocument",
         "parameters": [
           {

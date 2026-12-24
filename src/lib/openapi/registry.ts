@@ -100,7 +100,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/tasks/reco-events": { tag: "Tasks", summary: "Log impressions and clicks on recommendation lists", auth: "worker", body: recoEvent },
   // ---- submissions
   "GET /api/v1/submissions": { tag: "Submissions", summary: "Your submissions (a worker's own, or those on a buyer's tasks)", auth: "session", query: { status: "pending, approved, rejected or all", page: "Page number", limit: "Page size" } },
-  "POST /api/v1/submissions": { tag: "Submissions", summary: "Submit proof for a task", auth: "worker", body: submissionSchema, idempotent: true, notes: "Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit." },
+  "POST /api/v1/submissions": { tag: "Submissions", summary: "Submit proof for a task", auth: "worker", body: submissionSchema, idempotent: true, notes: "Proof is a picture (`proofImageUrl`, uploaded through this API), at least one link, or both. Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit." },
   "PATCH /api/v1/submissions/{id}/status": { tag: "Submissions", summary: "Approve or reject a submission", auth: "buyer", body: statusChange, notes: "Approving pays the worker once. Rejecting holds the reward for the dispute window." },
   "POST /api/v1/submissions/{id}/accept-rejection": { tag: "Submissions", summary: "Accept a rejection and release the held reward back", auth: "worker" },
   // ---- disputes
@@ -128,7 +128,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "GET /api/v1/user/earning-limits": { tag: "Workers", summary: "What you may still earn today", auth: "worker" },
   "GET /api/v1/worker/application": { tag: "Workers", summary: "Your verification application", auth: "worker" },
   "PUT /api/v1/worker/application/step/{step}": { tag: "Workers", summary: "Save one step of the application (profile, payout or skills)", auth: "worker", body: z.union([profileSchema, payoutSchema, skillsSchema]), notes: "The body depends on the step: profile, payout or skills." },
-  "POST /api/v1/worker/application/document": { tag: "Workers", summary: "Upload the ID document or selfie to private storage", auth: "worker", upload: true, query: { kind: "id or selfie" }, notes: "JPG, PNG, WebP (or PDF for the ID), at most 5 MB, checked by content." },
+  "POST /api/v1/worker/application/document": { tag: "Workers", summary: "Upload the ID document or selfie to private storage", auth: "worker", upload: true, query: { kind: "id or selfie" }, notes: "JPG, PNG, WebP (or PDF for the ID), at most 4 MB, checked by content." },
   "POST /api/v1/worker/application/submit": { tag: "Workers", summary: "Send the application for review", auth: "worker" },
   // ---- messages and notifications
   "GET /api/v1/messages": { tag: "Messages", summary: "Your conversations", auth: "session" },
@@ -168,7 +168,7 @@ export const OPERATIONS: Record<string, Operation> = {
   "GET /api/v1/user/referrals": { tag: "Workers", summary: "Your referral code and link, and what it has earned", auth: "session", notes: "A referral pays only after the invited person does real activity and a 7-day hold, and never when the two accounts look like one person." },
   "GET /api/v1/user/badges": { tag: "Workers", summary: "Your badges and streak", auth: "worker", notes: "Evaluates the badge rules first, so a badge earned a moment ago is included." },
   "GET /api/v1/leaderboard": { tag: "Workers", summary: "Top 100 active workers", auth: "public" },
-  "POST /api/v1/uploads/imgbb": { tag: "Support", summary: "Upload an image (checked by content, 5 MB)", auth: "session", upload: true },
+  "POST /api/v1/uploads/imgbb": { tag: "Support", summary: "Upload a picture (JPEG, PNG, WebP or GIF, 4 MB). It is written again without its hidden data", auth: "session", upload: true },
   "POST /api/v1/csp-report": { tag: "Operations", summary: "Receive a browser's Content-Security-Policy violation report", auth: "public", notes: "Sent by browsers, not by API clients: accepts `application/csp-report` (report-uri) and `application/reports+json` (report-to), up to 16 KiB, 60 per IP per minute. Stores nothing: one log line and one counter per violation, with query strings and fragments removed from URLs. 204 for any well-formed report, 400 for anything else." },
   "GET /api/openapi": { tag: "Operations", summary: "This API as an OpenAPI 3.1 document", auth: "public" },
   "GET /api/health": { tag: "Operations", summary: "Liveness: uptime and version", auth: "public" },

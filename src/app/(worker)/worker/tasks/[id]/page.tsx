@@ -1,7 +1,7 @@
 "use client";
-import { MdAdd, MdAddPhotoAlternate, MdChat, MdClose, MdToll } from 'react-icons/md';
+import { MdAdd, MdChat, MdClose, MdToll } from 'react-icons/md';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -17,17 +17,17 @@ import toast from "react-hot-toast";
 import { ITask } from "@/types";
 import { timeLeft } from "@/lib/time-ago";
 import { useLocale, useTranslations } from "next-intl";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { getConversationId } from "@/lib/conversation";
 import { useSession } from "next-auth/react";
 import { useTaskText } from "@/lib/use-task-text";
-
-const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
+import PictureField, { NO_PICTURE, type Picture } from "@/components/ui/PictureField";
 
 export default function TaskDetailPage() {
   const t = useTranslations("workerTask");
+  const tc = useTranslations("common");
   const taskText = useTaskText();
   const locale = useLocale() as Locale;
   const errorText = useApiError();
@@ -36,10 +36,7 @@ export default function TaskDetailPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const [submitting, setSubmitting] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageUploading, setImageUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState<string>("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [proof, setProof] = useState(NO_PICTURE);
 
   const { data: task, isLoading } = useQuery<ITask>({
     queryKey: ["task", id],
@@ -55,10 +52,11 @@ export default function TaskDetailPage() {
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    trigger,
+    formState: { errors, isSubmitted },
   } = useForm<SubmissionFormData>({
     resolver: zodResolver(submissionSchema),
-    defaultValues: { proofLinks: [""] },
+    defaultValues: { proofLinks: [], proofImageUrl: "" },
   });
 
   // The proof links are plain strings. react-hook-form's useFieldArray does not support arrays of
@@ -66,31 +64,15 @@ export default function TaskDetailPage() {
   const [links, setLinks] = useState<string[]>([""]);
   function updateLinks(next: string[]) {
     setLinks(next);
-    setValue("proofLinks", next, { shouldValidate: true });
+    // A line left empty is not a link.
+    setValue("proofLinks", next.map((l) => l.trim()).filter(Boolean));
+    if (isSubmitted) trigger("proofLinks");
   }
-
-  async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImagePreview(URL.createObjectURL(file));
-    setImageUploading(true);
-    const fd = new FormData();
-    fd.append("image", file);
-    try {
-      const res = await toast.promise(
-        axios.post(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, fd),
-        {
-          loading: t("uploading"),
-          success: t("uploaded"),
-          error: t("uploadFailed"),
-        },
-      );
-      setUploadedUrl(res.data.data.url);
-    } catch {
-      setImagePreview(null);
-    } finally {
-      setImageUploading(false);
-    }
+  function updateProof(next: Picture) {
+    setProof(next);
+    setValue("proofImageUrl", next.url);
+    // "Add a picture or a link" stands at the links, so they are the ones to look at again.
+    if (isSubmitted) trigger("proofLinks");
   }
 
   async function onSubmit(data: SubmissionFormData) {
@@ -101,7 +83,6 @@ export default function TaskDetailPage() {
         {
           ...data,
           taskId: id,
-          proofImageUrl: uploadedUrl || undefined,
         },
         idem.config(`submit:${id}`),
       );
@@ -130,7 +111,7 @@ export default function TaskDetailPage() {
   // The shared Zod schema carries English sentences; these are the ones this form can show.
   const VALIDATION: Record<string, string> = {
     "Please provide submission details": "needDetails",
-    "At least one proof link is required": "needLink",
+    "Add a picture or a link as proof": "needProof",
     "Invalid URL": "badUrl",
   };
   const validation = (m?: string) => (m && VALIDATION[m] ? t(`validation.${VALIDATION[m]}`) : m);
@@ -259,26 +240,32 @@ export default function TaskDetailPage() {
               )}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
-                {t("proofLinks")} <span className="text-primary/70"></span>
-              </label>
+            <p className="text-sm text-primary/70">{t("proofHelp")}</p>
+
+            <PictureField id="submission-proof-image" label={t("proofImage")} alt={t("previewAlt")} value={proof} onChange={updateProof} />
+
+            <div role="group" aria-labelledby="submission-links-label">
+              <p id="submission-links-label" className="text-sm font-medium text-primary mb-1.5">
+                {t("proofLinks")}
+              </p>
               {links.map((link, i) => (
                 <div key={i} className="flex gap-2 mb-2">
                   <input
                     value={link}
                     onChange={(e) => updateLinks(links.map((l, n) => (n === i ? e.target.value : l)))}
                     type="url"
-                    className="flex-1 px-4 py-2.5 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
+                    aria-label={`${t("proofLinks")} ${formatNumber(i + 1, locale)}`}
+                    className="min-w-0 flex-1 px-4 py-2.5 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
                     placeholder="https://..."
                   />
                   {links.length > 1 && (
                     <button
                       type="button"
                       onClick={() => updateLinks(links.filter((_, n) => n !== i))}
-                      className="p-2.5 text-red-400 hover:text-red-600"
+                      aria-label={t("removeLink")}
+                      className="p-2.5 text-red-600 hover:text-red-700"
                     >
-                      <MdClose className="text-sm" />
+                      <MdClose aria-hidden className="text-sm" />
                     </button>
                   )}
                 </div>
@@ -298,72 +285,12 @@ export default function TaskDetailPage() {
               )}
             </div>
 
-            <div>
-              <label htmlFor="submission-proof-image" className="block text-sm font-medium text-primary mb-1.5">
-                {t("proofImage")} <span className="text-primary/70">{t("optional")}</span>
-              </label>
-              <input
-                id="submission-proof-image"
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleImageChange}
-              />
-              {imagePreview ? (
-                <div className="relative rounded-lg overflow-hidden border border-primary/20 bg-background">
-                  <img
-                    src={imagePreview}
-                    alt={t("previewAlt")}
-                    className="w-full h-40 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="bg-white text-primary text-xs font-semibold px-3 py-1.5 rounded-lg"
-                    >
-                      {t("change")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImagePreview(null);
-                        setUploadedUrl("");
-                      }}
-                      className="bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
-                    >
-                      {t("remove")}
-                    </button>
-                  </div>
-                  {imageUploading && (
-                    <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                      <span className="text-sm text-primary/70 font-medium animate-pulse">
-                        {t("uploadingShort")}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/70 hover:text-secondary"
-                >
-                  <MdAddPhotoAlternate className="text-3xl" />
-                  <span className="text-sm font-medium">
-                    {t("clickUpload")}
-                  </span>
-                </button>
-              )}
-            </div>
-
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || proof.busy}
               className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
             >
-              {submitting ? t("submitting") : t("submit")}
+              {submitting ? t("submitting") : proof.busy ? tc("picture.wait") : t("submit")}
             </button>
           </form>
         </div>

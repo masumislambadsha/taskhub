@@ -2,15 +2,15 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2347 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2334 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 131 strings
+- [errors](#errors) — 132 strings
 - [landing](#landing) — 108 strings
-- [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
+- [newTask](#newtask) — 80 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
 - [notifications](#notifications) — 28 strings
@@ -28,9 +28,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [navigator](#navigator) — 17 strings
 - [publicTasks](#publictasks) — 27 strings
 - [badgesCard](#badgescard) — 18 strings
-- [workerTask](#workertask) — 34 strings
 - [workerWithdrawals](#workerwithdrawals) — 25 strings
 - [push](#push) — 12 strings
+- [workerTask](#workertask) — 28 strings
 - [bulkTasks](#bulktasks) — 19 strings
 - [taskSuccess](#tasksuccess) — 20 strings
 - [workerTasks](#workertasks) — 23 strings
@@ -43,23 +43,23 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
 - [sidebar](#sidebar) — 33 strings
-- [workerProfile](#workerprofile) — 23 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [coinActivity](#coinactivity) — 23 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
 - [buyerTasks](#buyertasks) — 23 strings
+- [common](#common) — 20 strings
 - [withdrawalConfirm](#withdrawalconfirm) — 7 strings
-- [buyerProfile](#buyerprofile) — 24 strings
 - [buyerTask](#buyertask) — 20 strings
 - [withdrawalActions](#withdrawalactions) — 11 strings
+- [workerProfile](#workerprofile) — 20 strings
 - [footer](#footer) — 14 strings
 - [validation](#validation) — 8 strings
+- [buyerProfile](#buyerprofile) — 21 strings
 - [emailBanner](#emailbanner) — 4 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
 - [offline](#offline) — 2 strings
 - [notFound](#notfound) — 5 strings
-- [common](#common) — 13 strings
 - [errorPage](#errorpage) — 5 strings
 - [status](#status) — 19 strings
 - [buyerPayments](#buyerpayments) — 9 strings
@@ -85,7 +85,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminOutbox](#adminoutbox) — 16 strings
 - [adminPaymentEvents](#adminpaymentevents) — 19 strings
 - [adminAudit](#adminaudit) — 23 strings
-- [adminProfile](#adminprofile) — 20 strings
+- [adminProfile](#adminprofile) — 18 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
 - [adminDashboard](#admindashboard) — 11 strings
 - [adminLayout](#adminlayout) — 4 strings
@@ -166,7 +166,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-131 strings, 6299 characters of English.
+132 strings, 6411 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -231,8 +231,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.APPLICATION_NOT_SUBMITTABLE` | Your application cannot be submitted right now. | আপনার আবেদন এখন জমা দেওয়া যাবে না। |
 | `errors.APPLICATION_NOT_EDITABLE` | Your application cannot be edited right now. | আপনার আবেদন এখন সম্পাদনা করা যাবে না। |
 | `errors.FILE_REQUIRED` | Please attach a file. | অনুগ্রহ করে একটি ফাইল যুক্ত করুন। |
-| `errors.IMAGE_TOO_LARGE` | The image must be under 5 MB. | ছবিটি ৫ এমবির কম হতে হবে। |
+| `errors.IMAGE_TOO_LARGE` | The picture is too big. It can have up to 4 MB and 50 megapixels. | ছবিটি অনেক বড়। সর্বোচ্চ ৪ এমবি ও ৫০ মেগাপিক্সেল হতে পারে। |
 | `errors.IMAGE_TYPE_NOT_ALLOWED` | Only JPEG, PNG, GIF or WebP images are allowed. | শুধু JPEG, PNG, GIF বা WebP ছবি দেওয়া যাবে। |
+| `errors.IMAGE_UNREADABLE` | This picture cannot be opened. It may be damaged. Please choose another one. | এই ছবিটি খোলা যাচ্ছে না। ফাইলটি হয়তো নষ্ট। অনুগ্রহ করে অন্য একটি ছবি দিন। |
 | `errors.UPLOAD_FAILED` | The upload failed. Please try again. | আপলোড ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন। |
 | `errors.DEMO_READ_ONLY` | The demo admin account is read-only. | ডেমো অ্যাডমিন অ্যাকাউন্টটি শুধু দেখার জন্য। |
 | `errors.DEMO_ACCOUNT_SHARED` | This is a shared demo account, so its name, photo and password cannot be changed. | এটি সবার ব্যবহারের ডেমো অ্যাকাউন্ট, তাই এর নাম, ছবি ও পাসওয়ার্ড বদলানো যায় না। |
@@ -284,7 +285,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.WITHDRAWAL_ALREADY_CONFIRMED` | Not found, or already confirmed | অনুরোধটি পাওয়া যায়নি, অথবা আগেই নিশ্চিত করা হয়েছে |
 | `errors.CONFIRM_LINK_INVALID` | This confirmation link is not valid | নিশ্চিত করার এই লিংকটি সঠিক নয় |
 | `errors.CONFIRM_LINK_EXPIRED` | This link has expired. Ask for a new one. | এই লিংকের মেয়াদ শেষ। নতুন একটি লিংক নিন। |
-| `errors.FILE_TOO_LARGE` | The file is larger than 5 MB. | ফাইলটি ৫ এমবির চেয়ে বড়। |
+| `errors.FILE_TOO_LARGE` | The file is larger than 4 MB. | ফাইলটি ৪ এমবির চেয়ে বড়। |
 | `errors.DOCUMENT_TYPE_NOT_ALLOWED` | Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document). | JPG, PNG বা WebP ছবি দিন (পরিচয়পত্রের জন্য PDF-ও চলবে)। |
 | `errors.PAYMENT_START_FAILED` | The payment could not be started. Try again, or choose another way to pay. | পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন, অথবা অন্য উপায়ে পেমেন্ট করুন। |
 | `errors.IDEA_TOO_SHORT` | Describe the idea in a few words | কয়েকটি শব্দে আপনার ভাবনাটি লিখুন |
@@ -417,100 +418,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `landing.voices` | Community Voice | ব্যবহারকারীদের কথা |
 | `landing.verifiedWorker` | Verified by an admin | অ্যাডমিন যাচাই করেছেন |
 
-## newTask
-
-87 strings, 3039 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `newTask.uploading` | Uploading image… | ছবি আপলোড হচ্ছে… |
-| `newTask.uploaded` | Image uploaded | ছবি আপলোড হয়েছে |
-| `newTask.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `newTask.notEnough` | Not enough coins. Please purchase more. | যথেষ্ট কয়েন নেই। অনুগ্রহ করে আরও কয়েন কিনুন। |
-| `newTask.postTitle` | Post this task? | এই টাস্ক পোস্ট করবেন? |
-| `newTask.postText` | This will deduct {coins} coins from your balance. | এতে আপনার ব্যালেন্স থেকে {coins} কয়েন কেটে নেওয়া হবে। |
-| `newTask.postYes` | Yes, post it | হ্যাঁ, পোস্ট করুন |
-| `newTask.cancel` | Cancel | বাতিল |
-| `newTask.created` | Task created successfully! | টাস্ক সফলভাবে তৈরি হয়েছে! |
-| `newTask.aiPolicy` | This idea cannot be posted: {issue} | এই ধারণাটি পোস্ট করা যাবে না: {issue} |
-| `newTask.aiReady` | Draft ready. Suggested reward: {coins} coins. {reason} About {minutes} minutes of work. Please check everything before posting. | খসড়া তৈরি। প্রস্তাবিত পুরস্কার: {coins} কয়েন। {reason} কাজটিতে প্রায় {minutes} মিনিট লাগবে। পোস্ট করার আগে সবকিছু দেখে নিন। |
-| `newTask.aiFailed` | Could not write a draft | খসড়া লেখা যায়নি |
-| `newTask.tplTitle` | Save as a template | টেমপ্লেট হিসেবে সংরক্ষণ করুন |
-| `newTask.tplName` | Name | নাম |
-| `newTask.tplSaved` | Template saved | টেমপ্লেট সংরক্ষিত হয়েছে |
-| `newTask.tplFill` | Fill in the title, details and submission instructions first. | আগে শিরোনাম, বিবরণ ও জমা দেওয়ার নির্দেশনা পূরণ করুন। |
-| `newTask.title` | Post New Task | নতুন টাস্ক পোস্ট করুন |
-| `newTask.balance` | Balance: | ব্যালেন্স: |
-| `newTask.coinsValue` | {n} coins | {n} কয়েন |
-| `newTask.aiLabel` | Write with AI | এআই দিয়ে লিখুন |
-| `newTask.aiTitle` | Write with AI (optional) | এআই দিয়ে লিখুন (ঐচ্ছিক) |
-| `newTask.aiPlaceholder` | Describe the job in a sentence or two, for example: I want 50 people to subscribe to my YouTube channel and send a screenshot. | কাজটি এক-দুই বাক্যে লিখুন, যেমন: আমার ইউটিউব চ্যানেলে ৫০ জন সাবস্ক্রাইব করুক এবং একটি স্ক্রিনশট পাঠাক। |
-| `newTask.aiHelp` | {used}/500. The AI only fills in the form. You review and edit everything before you post. | {used}/৫০০। এআই শুধু ফর্মটি পূরণ করে। পোস্ট করার আগে আপনি সবকিছু দেখে বদলে নেবেন। |
-| `newTask.aiWriting` | Writing… | লেখা হচ্ছে… |
-| `newTask.aiButton` | Write with AI | এআই দিয়ে লিখুন |
-| `newTask.tplStart` | Start from a template | টেমপ্লেট থেকে শুরু করুন |
-| `newTask.tplChoose` | Choose… | বেছে নিন… |
-| `newTask.tplPlatform` | TaskHub templates | TaskHub-এর টেমপ্লেট |
-| `newTask.tplOwn` | Your templates | আপনার টেমপ্লেট |
-| `newTask.tplSave` | Save this as a template | এটি টেমপ্লেট হিসেবে সংরক্ষণ করুন |
-| `newTask.bulk` | Post many from a CSV | CSV থেকে একসাথে অনেক পোস্ট করুন |
-| `newTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
-| `newTask.titlePlaceholder` | e.g. Watch my YouTube video and comment | যেমন: আমার ইউটিউব ভিডিও দেখুন ও মন্তব্য করুন |
-| `newTask.description` | Description | বিবরণ |
-| `newTask.detailsPlaceholder` | Describe the task in detail… | টাস্কটি বিস্তারিত লিখুন… |
-| `newTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
-| `newTask.instructionsPlaceholder` | What should workers submit as proof? | কর্মীরা প্রমাণ হিসেবে কী জমা দেবেন? |
-| `newTask.category` | Category | ক্যাটেগরি |
-| `newTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
-| `newTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
-| `newTask.level` | Lowest worker level allowed | সর্বনিম্ন কর্মী স্তর |
-| `newTask.level0` | Anyone (New and above) | যে কেউ (নতুন ও তার উপরে) |
-| `newTask.level1` | Regular and above | নিয়মিত ও তার উপরে |
-| `newTask.level2` | Skilled and above | দক্ষ ও তার উপরে |
-| `newTask.level3` | Trusted only | শুধু বিশ্বস্ত |
-| `newTask.levelHelp` | Higher levels mean a longer record of approved work. Fewer workers can take the task. | উঁচু স্তরের অর্থ অনুমোদিত কাজের দীর্ঘ রেকর্ড। কম কর্মী টাস্কটি নিতে পারবেন। |
-| `newTask.devices` | Devices allowed | অনুমোদিত ডিভাইস |
-| `newTask.mobile` | Phone or tablet | ফোন বা ট্যাবলেট |
-| `newTask.desktop` | Computer | কম্পিউটার |
-| `newTask.devicesHelp` | Leave both unticked to allow any device. Workers on other devices will not see the task. | যেকোনো ডিভাইস অনুমোদন করতে দুটিই খালি রাখুন। অন্য ডিভাইসের কর্মীরা টাস্কটি দেখবেন না। |
-| `newTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
-| `newTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
-| `newTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
-| `newTask.payout` | Payout per Worker (coins) | প্রতি কর্মীর পাওনা (কয়েন) |
-| `newTask.image` | Task Image | টাস্কের ছবি |
-| `newTask.optional` | (optional) | (ঐচ্ছিক) |
-| `newTask.previewAlt` | Task preview | টাস্কের প্রিভিউ |
-| `newTask.change` | Change | বদলান |
-| `newTask.remove` | Remove | সরান |
-| `newTask.uploadingShort` | Uploading… | আপলোড হচ্ছে… |
-| `newTask.clickUpload` | Click to upload image | ছবি আপলোড করতে ক্লিক করুন |
-| `newTask.totalCost` | Total Cost | মোট খরচ |
-| `newTask.insufficient` | Insufficient coins. | কয়েন যথেষ্ট নয়। |
-| `newTask.purchase` | Purchase more | আরও কিনুন |
-| `newTask.creating` | Creating… | তৈরি হচ্ছে… |
-| `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
-| `newTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
-| `newTask.templates.app-testing.name` | App testing feedback | অ্যাপ পরীক্ষা ও মতামত |
-| `newTask.templates.app-testing.title` | Try our app and report what is confusing | আমাদের অ্যাপটি ব্যবহার করে জানান কোথায় বুঝতে অসুবিধা হয় |
-| `newTask.templates.app-testing.details` | Install the app, create an account and finish the main flow once. Tell us where you got stuck, what was unclear and one thing you would change. Use your own honest opinion; do not create more than one account. | অ্যাপটি ইনস্টল করুন, একটি অ্যাকাউন্ট খুলুন এবং মূল কাজটি একবার শেষ করুন। কোথায় আটকে গেছেন, কী পরিষ্কার ছিল না এবং আপনি কোন একটি জিনিস বদলাতেন, তা জানান। নিজের সৎ মতামত দিন; একটির বেশি অ্যাকাউন্ট খুলবেন না। |
-| `newTask.templates.app-testing.submissionInfo` | Send 3 to 5 sentences of feedback and one screenshot of the screen where you got stuck. | ৩ থেকে ৫টি বাক্যে মতামত লিখুন এবং যে স্ক্রিনে আটকে গিয়েছিলেন তার একটি স্ক্রিনশট দিন। |
-| `newTask.templates.survey.name` | Short survey | ছোট জরিপ |
-| `newTask.templates.survey.title` | Answer a 10-question survey about your shopping habits | আপনার কেনাকাটার অভ্যাস নিয়ে ১০টি প্রশ্নের উত্তর দিন |
-| `newTask.templates.survey.details` | Open the survey link and answer every question honestly. It takes about 5 minutes. There are no right or wrong answers. | জরিপের লিংকটি খুলুন এবং প্রতিটি প্রশ্নের সৎ উত্তর দিন। এতে প্রায় ৫ মিনিট লাগে। এখানে ঠিক বা ভুল উত্তর বলে কিছু নেই। |
-| `newTask.templates.survey.submissionInfo` | Paste the completion code shown on the last page of the survey. | জরিপের শেষ পেজে যে কোডটি দেখাবে, সেটি এখানে দিন। |
-| `newTask.templates.data-labelling.name` | Data labelling | ছবি বাছাই |
-| `newTask.templates.data-labelling.title` | Label 30 photos as 'with person' or 'without person' | ৩০টি ছবি বাছাই করুন: মানুষ আছে, নাকি নেই |
-| `newTask.templates.data-labelling.details` | Open the sheet we share and write 'with' or 'without' next to each photo link. If you are unsure, write 'unsure' instead of guessing. | আমাদের দেওয়া শিটটি খুলুন এবং প্রতিটি ছবির লিংকের পাশে 'আছে' বা 'নেই' লিখুন। নিশ্চিত না হলে অনুমান না করে 'নিশ্চিত নই' লিখুন। |
-| `newTask.templates.data-labelling.submissionInfo` | Share the link to your finished sheet (set to 'anyone with the link can view'). | শেষ করা শিটের লিংক দিন। শেয়ার করার সেটিং এমন রাখুন, যাতে লিংক থাকলে যে কেউ শিটটি দেখতে পারেন। |
-| `newTask.templates.usability-test.name` | Website usability test | ওয়েবসাইট ব্যবহারের পরীক্ষা |
-| `newTask.templates.usability-test.title` | Find a product on our website and tell us how it went | আমাদের ওয়েবসাইটে একটি পণ্য খুঁজে জানান কেমন লাগল |
-| `newTask.templates.usability-test.details` | Visit the website and try to find the item we describe, as you would in real life. Note how long it took and anything that slowed you down. | ওয়েবসাইটে গিয়ে আমাদের বর্ণনা করা পণ্যটি খুঁজুন, যেভাবে আপনি সাধারণত খোঁজেন। কত সময় লাগল এবং কোথায় দেরি হলো, তা খেয়াল রাখুন। |
-| `newTask.templates.usability-test.submissionInfo` | Write how long it took (in minutes), the steps you took, and one screenshot of the product page you ended on. | কত মিনিট লেগেছে, কী কী করেছেন এবং শেষে যে পণ্যের পেজে পৌঁছেছেন তার একটি স্ক্রিনশট দিন। |
-| `newTask.tplDelete` | Delete this template | এই টেমপ্লেটটি মুছুন |
-| `newTask.tplDeleteTitle` | Delete the template “{name}”? | “{name}” টেমপ্লেটটি মুছবেন? |
-| `newTask.tplDeleteBody` | What you have typed in the form stays. | ফর্মে যা লিখেছেন, তা থেকে যাবে। |
-| `newTask.tplDeleted` | Template deleted | টেমপ্লেট মুছে ফেলা হয়েছে |
-
 ## support
 
 82 strings, 2952 characters of English.
@@ -599,6 +506,93 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `support.ticket.sending` | Sending... | পাঠানো হচ্ছে... |
 | `support.ticket.closedNote` | This request is resolved. Open a new request if you still need help. | এই অনুরোধটি সমাধান হয়েছে। আরও সাহায্য লাগলে নতুন অনুরোধ খুলুন। |
 | `support.ticket.limitNote` | This request has reached its limit of messages. Open a new request. | এই অনুরোধে বার্তার সীমা পূর্ণ হয়েছে। নতুন অনুরোধ খুলুন। |
+
+## newTask
+
+80 strings, 2947 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `newTask.notEnough` | Not enough coins. Please purchase more. | যথেষ্ট কয়েন নেই। অনুগ্রহ করে আরও কয়েন কিনুন। |
+| `newTask.postTitle` | Post this task? | এই টাস্ক পোস্ট করবেন? |
+| `newTask.postText` | This will deduct {coins} coins from your balance. | এতে আপনার ব্যালেন্স থেকে {coins} কয়েন কেটে নেওয়া হবে। |
+| `newTask.postYes` | Yes, post it | হ্যাঁ, পোস্ট করুন |
+| `newTask.cancel` | Cancel | বাতিল |
+| `newTask.created` | Task created successfully! | টাস্ক সফলভাবে তৈরি হয়েছে! |
+| `newTask.aiPolicy` | This idea cannot be posted: {issue} | এই ধারণাটি পোস্ট করা যাবে না: {issue} |
+| `newTask.aiReady` | Draft ready. Suggested reward: {coins} coins. {reason} About {minutes} minutes of work. Please check everything before posting. | খসড়া তৈরি। প্রস্তাবিত পুরস্কার: {coins} কয়েন। {reason} কাজটিতে প্রায় {minutes} মিনিট লাগবে। পোস্ট করার আগে সবকিছু দেখে নিন। |
+| `newTask.aiFailed` | Could not write a draft | খসড়া লেখা যায়নি |
+| `newTask.tplTitle` | Save as a template | টেমপ্লেট হিসেবে সংরক্ষণ করুন |
+| `newTask.tplName` | Name | নাম |
+| `newTask.tplSaved` | Template saved | টেমপ্লেট সংরক্ষিত হয়েছে |
+| `newTask.tplFill` | Fill in the title, details and submission instructions first. | আগে শিরোনাম, বিবরণ ও জমা দেওয়ার নির্দেশনা পূরণ করুন। |
+| `newTask.title` | Post New Task | নতুন টাস্ক পোস্ট করুন |
+| `newTask.balance` | Balance: | ব্যালেন্স: |
+| `newTask.coinsValue` | {n} coins | {n} কয়েন |
+| `newTask.aiLabel` | Write with AI | এআই দিয়ে লিখুন |
+| `newTask.aiTitle` | Write with AI (optional) | এআই দিয়ে লিখুন (ঐচ্ছিক) |
+| `newTask.aiPlaceholder` | Describe the job in a sentence or two, for example: I want 50 people to subscribe to my YouTube channel and send a screenshot. | কাজটি এক-দুই বাক্যে লিখুন, যেমন: আমার ইউটিউব চ্যানেলে ৫০ জন সাবস্ক্রাইব করুক এবং একটি স্ক্রিনশট পাঠাক। |
+| `newTask.aiHelp` | {used}/500. The AI only fills in the form. You review and edit everything before you post. | {used}/৫০০। এআই শুধু ফর্মটি পূরণ করে। পোস্ট করার আগে আপনি সবকিছু দেখে বদলে নেবেন। |
+| `newTask.aiWriting` | Writing… | লেখা হচ্ছে… |
+| `newTask.aiButton` | Write with AI | এআই দিয়ে লিখুন |
+| `newTask.tplStart` | Start from a template | টেমপ্লেট থেকে শুরু করুন |
+| `newTask.tplChoose` | Choose… | বেছে নিন… |
+| `newTask.tplPlatform` | TaskHub templates | TaskHub-এর টেমপ্লেট |
+| `newTask.tplOwn` | Your templates | আপনার টেমপ্লেট |
+| `newTask.tplSave` | Save this as a template | এটি টেমপ্লেট হিসেবে সংরক্ষণ করুন |
+| `newTask.bulk` | Post many from a CSV | CSV থেকে একসাথে অনেক পোস্ট করুন |
+| `newTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
+| `newTask.titlePlaceholder` | e.g. Watch my YouTube video and comment | যেমন: আমার ইউটিউব ভিডিও দেখুন ও মন্তব্য করুন |
+| `newTask.description` | Description | বিবরণ |
+| `newTask.detailsPlaceholder` | Describe the task in detail… | টাস্কটি বিস্তারিত লিখুন… |
+| `newTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
+| `newTask.instructionsPlaceholder` | What should workers submit as proof? | কর্মীরা প্রমাণ হিসেবে কী জমা দেবেন? |
+| `newTask.category` | Category | ক্যাটেগরি |
+| `newTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
+| `newTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
+| `newTask.level` | Lowest worker level allowed | সর্বনিম্ন কর্মী স্তর |
+| `newTask.level0` | Anyone (New and above) | যে কেউ (নতুন ও তার উপরে) |
+| `newTask.level1` | Regular and above | নিয়মিত ও তার উপরে |
+| `newTask.level2` | Skilled and above | দক্ষ ও তার উপরে |
+| `newTask.level3` | Trusted only | শুধু বিশ্বস্ত |
+| `newTask.levelHelp` | Higher levels mean a longer record of approved work. Fewer workers can take the task. | উঁচু স্তরের অর্থ অনুমোদিত কাজের দীর্ঘ রেকর্ড। কম কর্মী টাস্কটি নিতে পারবেন। |
+| `newTask.devices` | Devices allowed | অনুমোদিত ডিভাইস |
+| `newTask.mobile` | Phone or tablet | ফোন বা ট্যাবলেট |
+| `newTask.desktop` | Computer | কম্পিউটার |
+| `newTask.devicesHelp` | Leave both unticked to allow any device. Workers on other devices will not see the task. | যেকোনো ডিভাইস অনুমোদন করতে দুটিই খালি রাখুন। অন্য ডিভাইসের কর্মীরা টাস্কটি দেখবেন না। |
+| `newTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
+| `newTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
+| `newTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
+| `newTask.payout` | Payout per Worker (coins) | প্রতি কর্মীর পাওনা (কয়েন) |
+| `newTask.image` | Task Image | টাস্কের ছবি |
+| `newTask.optional` | (optional) | (ঐচ্ছিক) |
+| `newTask.previewAlt` | Task preview | টাস্কের প্রিভিউ |
+| `newTask.totalCost` | Total Cost | মোট খরচ |
+| `newTask.insufficient` | Insufficient coins. | কয়েন যথেষ্ট নয়। |
+| `newTask.purchase` | Purchase more | আরও কিনুন |
+| `newTask.creating` | Creating… | তৈরি হচ্ছে… |
+| `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
+| `newTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
+| `newTask.templates.app-testing.name` | App testing feedback | অ্যাপ পরীক্ষা ও মতামত |
+| `newTask.templates.app-testing.title` | Try our app and report what is confusing | আমাদের অ্যাপটি ব্যবহার করে জানান কোথায় বুঝতে অসুবিধা হয় |
+| `newTask.templates.app-testing.details` | Install the app, create an account and finish the main flow once. Tell us where you got stuck, what was unclear and one thing you would change. Use your own honest opinion; do not create more than one account. | অ্যাপটি ইনস্টল করুন, একটি অ্যাকাউন্ট খুলুন এবং মূল কাজটি একবার শেষ করুন। কোথায় আটকে গেছেন, কী পরিষ্কার ছিল না এবং আপনি কোন একটি জিনিস বদলাতেন, তা জানান। নিজের সৎ মতামত দিন; একটির বেশি অ্যাকাউন্ট খুলবেন না। |
+| `newTask.templates.app-testing.submissionInfo` | Send 3 to 5 sentences of feedback and one screenshot of the screen where you got stuck. | ৩ থেকে ৫টি বাক্যে মতামত লিখুন এবং যে স্ক্রিনে আটকে গিয়েছিলেন তার একটি স্ক্রিনশট দিন। |
+| `newTask.templates.survey.name` | Short survey | ছোট জরিপ |
+| `newTask.templates.survey.title` | Answer a 10-question survey about your shopping habits | আপনার কেনাকাটার অভ্যাস নিয়ে ১০টি প্রশ্নের উত্তর দিন |
+| `newTask.templates.survey.details` | Open the survey link and answer every question honestly. It takes about 5 minutes. There are no right or wrong answers. | জরিপের লিংকটি খুলুন এবং প্রতিটি প্রশ্নের সৎ উত্তর দিন। এতে প্রায় ৫ মিনিট লাগে। এখানে ঠিক বা ভুল উত্তর বলে কিছু নেই। |
+| `newTask.templates.survey.submissionInfo` | Paste the completion code shown on the last page of the survey. | জরিপের শেষ পেজে যে কোডটি দেখাবে, সেটি এখানে দিন। |
+| `newTask.templates.data-labelling.name` | Data labelling | ছবি বাছাই |
+| `newTask.templates.data-labelling.title` | Label 30 photos as 'with person' or 'without person' | ৩০টি ছবি বাছাই করুন: মানুষ আছে, নাকি নেই |
+| `newTask.templates.data-labelling.details` | Open the sheet we share and write 'with' or 'without' next to each photo link. If you are unsure, write 'unsure' instead of guessing. | আমাদের দেওয়া শিটটি খুলুন এবং প্রতিটি ছবির লিংকের পাশে 'আছে' বা 'নেই' লিখুন। নিশ্চিত না হলে অনুমান না করে 'নিশ্চিত নই' লিখুন। |
+| `newTask.templates.data-labelling.submissionInfo` | Share the link to your finished sheet (set to 'anyone with the link can view'). | শেষ করা শিটের লিংক দিন। শেয়ার করার সেটিং এমন রাখুন, যাতে লিংক থাকলে যে কেউ শিটটি দেখতে পারেন। |
+| `newTask.templates.usability-test.name` | Website usability test | ওয়েবসাইট ব্যবহারের পরীক্ষা |
+| `newTask.templates.usability-test.title` | Find a product on our website and tell us how it went | আমাদের ওয়েবসাইটে একটি পণ্য খুঁজে জানান কেমন লাগল |
+| `newTask.templates.usability-test.details` | Visit the website and try to find the item we describe, as you would in real life. Note how long it took and anything that slowed you down. | ওয়েবসাইটে গিয়ে আমাদের বর্ণনা করা পণ্যটি খুঁজুন, যেভাবে আপনি সাধারণত খোঁজেন। কত সময় লাগল এবং কোথায় দেরি হলো, তা খেয়াল রাখুন। |
+| `newTask.templates.usability-test.submissionInfo` | Write how long it took (in minutes), the steps you took, and one screenshot of the product page you ended on. | কত মিনিট লেগেছে, কী কী করেছেন এবং শেষে যে পণ্যের পেজে পৌঁছেছেন তার একটি স্ক্রিনশট দিন। |
+| `newTask.tplDelete` | Delete this template | এই টেমপ্লেটটি মুছুন |
+| `newTask.tplDeleteTitle` | Delete the template “{name}”? | “{name}” টেমপ্লেটটি মুছবেন? |
+| `newTask.tplDeleteBody` | What you have typed in the form stays. | ফর্মে যা লিখেছেন, তা থেকে যাবে। |
+| `newTask.tplDeleted` | Template deleted | টেমপ্লেট মুছে ফেলা হয়েছে |
 
 ## about
 
@@ -1231,7 +1225,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## verification
 
-24 strings, 726 characters of English.
+24 strings, 732 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1254,7 +1248,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `verification.fullName` | Full name, as on your ID | পরিচয়পত্র অনুযায়ী পূর্ণ নাম |
 | `verification.country` | Country | দেশ |
 | `verification.birthYear` | Birth year (optional) | জন্মসাল (ঐচ্ছিক) |
-| `verification.idHelp` | A photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB). | সরকারি পরিচয়পত্রের ছবি বা স্ক্যান (JPG, PNG, WebP বা PDF, সর্বোচ্চ ৫ MB)। |
+| `verification.idHelp` | A photo or scan of a government ID: JPG, PNG or WebP, or a PDF of up to 4 MB. | সরকারি পরিচয়পত্রের ছবি বা স্ক্যান: JPG, PNG বা WebP, অথবা সর্বোচ্চ ৪ এমবির PDF। |
 | `verification.accountNumber` | Account number | অ্যাকাউন্ট নম্বর |
 | `verification.skillsPlaceholder` | What kind of tasks are you good at? | কোন ধরনের টাস্কে আপনি দক্ষ? |
 | `verification.save` | Save | সংরক্ষণ করুন |
@@ -1374,47 +1368,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `badgesCard.items.top10_week.name` | Top 10 This Week | এই সপ্তাহের সেরা ১০ |
 | `badgesCard.items.top10_week.description` | Among the ten top earners of the current week. | চলতি সপ্তাহের সেরা দশ আয়কারীর একজন। |
 
-## workerTask
-
-34 strings, 592 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerTask.uploading` | Uploading image… | ছবি আপলোড হচ্ছে… |
-| `workerTask.uploaded` | Image uploaded | ছবি আপলোড হয়েছে |
-| `workerTask.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `workerTask.sent` | Submission sent! Waiting for buyer review. | সাবমিশন পাঠানো হয়েছে! ক্রেতার রিভিউয়ের অপেক্ষায়। |
-| `workerTask.failed` | Submission failed | সাবমিশন ব্যর্থ হয়েছে |
-| `workerTask.notFound` | Task not found | টাস্ক পাওয়া যায়নি |
-| `workerTask.payout` | Payout | পাওনা |
-| `workerTask.slotsLeft` | Slots Left | জায়গা বাকি |
-| `workerTask.deadline` | Deadline | শেষ তারিখ |
-| `workerTask.timeLeft` | Time Left | বাকি সময় |
-| `workerTask.ended` | Ended | শেষ হয়ে গেছে |
-| `workerTask.description` | Description | বিবরণ |
-| `workerTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
-| `workerTask.postedBy` | Posted by {name} | পোস্ট করেছেন {name} |
-| `workerTask.messageBuyer` | Message Buyer | ক্রেতাকে বার্তা পাঠান |
-| `workerTask.closed` | This task is no longer accepting submissions. | এই টাস্কে আর সাবমিশন নেওয়া হচ্ছে না। |
-| `workerTask.submitTitle` | Submit Your Work | আপনার কাজ জমা দিন |
-| `workerTask.details` | Submission Details | সাবমিশনের বিবরণ |
-| `workerTask.detailsPlaceholder` | Describe what you did and provide any relevant details… | আপনি কী করেছেন লিখুন এবং প্রয়োজনীয় তথ্য দিন… |
-| `workerTask.proofLinks` | Proof Links | প্রমাণের লিংক |
-| `workerTask.addLink` | Add another link | আরেকটি লিংক যোগ করুন |
-| `workerTask.badLinks` | Invalid or missing links | লিংক ভুল বা নেই |
-| `workerTask.proofImage` | Proof Image | প্রমাণের ছবি |
-| `workerTask.optional` | (optional) | (ঐচ্ছিক) |
-| `workerTask.previewAlt` | Proof preview | প্রমাণের প্রিভিউ |
-| `workerTask.change` | Change | বদলান |
-| `workerTask.remove` | Remove | সরান |
-| `workerTask.uploadingShort` | Uploading… | আপলোড হচ্ছে… |
-| `workerTask.clickUpload` | Click to upload proof image | প্রমাণের ছবি আপলোড করতে ক্লিক করুন |
-| `workerTask.submitting` | Submitting… | জমা হচ্ছে… |
-| `workerTask.submit` | Submit Work | কাজ জমা দিন |
-| `workerTask.validation.needDetails` | Please provide submission details | অনুগ্রহ করে সাবমিশনের বিবরণ দিন |
-| `workerTask.validation.needLink` | At least one proof link is required | কমপক্ষে একটি প্রমাণের লিংক দিতে হবে |
-| `workerTask.validation.badUrl` | Invalid URL | লিংকটি সঠিক নয় |
-
 ## workerWithdrawals
 
 25 strings, 558 characters of English.
@@ -1465,6 +1418,41 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `push.kinds.approvals` | Approvals and task updates | অনুমোদন ও টাস্কের খবর |
 | `push.kinds.payouts` | Payments and withdrawals | পেমেন্ট ও উত্তোলন |
 | `push.kinds.promotions` | Offers and news | অফার ও খবর |
+
+## workerTask
+
+28 strings, 529 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerTask.sent` | Submission sent! Waiting for buyer review. | সাবমিশন পাঠানো হয়েছে! ক্রেতার রিভিউয়ের অপেক্ষায়। |
+| `workerTask.failed` | Submission failed | সাবমিশন ব্যর্থ হয়েছে |
+| `workerTask.notFound` | Task not found | টাস্ক পাওয়া যায়নি |
+| `workerTask.payout` | Payout | পাওনা |
+| `workerTask.slotsLeft` | Slots Left | জায়গা বাকি |
+| `workerTask.deadline` | Deadline | শেষ তারিখ |
+| `workerTask.timeLeft` | Time Left | বাকি সময় |
+| `workerTask.ended` | Ended | শেষ হয়ে গেছে |
+| `workerTask.description` | Description | বিবরণ |
+| `workerTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
+| `workerTask.postedBy` | Posted by {name} | পোস্ট করেছেন {name} |
+| `workerTask.messageBuyer` | Message Buyer | ক্রেতাকে বার্তা পাঠান |
+| `workerTask.closed` | This task is no longer accepting submissions. | এই টাস্কে আর সাবমিশন নেওয়া হচ্ছে না। |
+| `workerTask.submitTitle` | Submit Your Work | আপনার কাজ জমা দিন |
+| `workerTask.details` | Submission Details | সাবমিশনের বিবরণ |
+| `workerTask.detailsPlaceholder` | Describe what you did and provide any relevant details… | আপনি কী করেছেন লিখুন এবং প্রয়োজনীয় তথ্য দিন… |
+| `workerTask.proofHelp` | Add a picture, a link, or both. | ছবি, লিংক বা দুটোই দিন। |
+| `workerTask.proofLinks` | Proof Links | প্রমাণের লিংক |
+| `workerTask.addLink` | Add another link | আরেকটি লিংক যোগ করুন |
+| `workerTask.removeLink` | Remove this link | এই লিংকটি সরান |
+| `workerTask.badLinks` | Invalid or missing links | লিংক ভুল বা নেই |
+| `workerTask.proofImage` | Proof Image | প্রমাণের ছবি |
+| `workerTask.previewAlt` | Proof preview | প্রমাণের প্রিভিউ |
+| `workerTask.submitting` | Submitting… | জমা হচ্ছে… |
+| `workerTask.submit` | Submit Work | কাজ জমা দিন |
+| `workerTask.validation.needDetails` | Please provide submission details | অনুগ্রহ করে সাবমিশনের বিবরণ দিন |
+| `workerTask.validation.needProof` | Add a picture or a link as proof. | প্রমাণ হিসেবে একটি ছবি বা লিংক দিন। |
+| `workerTask.validation.badUrl` | Invalid URL | লিংকটি সঠিক নয় |
 
 ## bulkTasks
 
@@ -1797,36 +1785,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `sidebar.signOut` | Sign out | সাইন আউট |
 | `sidebar.developer` | API and Webhooks | এপিআই ও ওয়েবহুক |
 
-## workerProfile
-
-23 strings, 337 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
-| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
-| `workerProfile.totalEarned` | Total Earned | মোট আয় |
-| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
-| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
-| `workerProfile.viewAll` | View All | সব দেখুন |
-| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
-| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
-| `workerProfile.by` | by {name} | {name}-এর |
-| `workerProfile.approved` | Approved | অনুমোদিত |
-| `workerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `workerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
-| `workerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
-| `workerProfile.photoAlt` | Profile | প্রোফাইল |
-| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
-| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
-| `workerProfile.email` | Email | ইমেইল |
-| `workerProfile.photo` | Photo | ছবি |
-| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
-| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
-| `workerProfile.saved` | Saved | সংরক্ষিত |
-| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `workerProfile.cancel` | Cancel | বাতিল |
-
 ## workerEarnings
 
 15 strings, 335 characters of English.
@@ -1937,6 +1895,33 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerTasks.edit` | Edit | সম্পাদনা |
 | `buyerTasks.delete` | Delete | মুছুন |
 
+## common
+
+20 strings, 311 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `common.language` | Language | ভাষা |
+| `common.loading` | Loading… | লোড হচ্ছে… |
+| `common.save` | Save | সংরক্ষণ |
+| `common.cancel` | Cancel | বাতিল |
+| `common.toggleTheme` | Switch between light and dark | লাইট বা ডার্ক মোড বদলান |
+| `common.accountMenu` | Account menu | অ্যাকাউন্ট মেনু |
+| `common.readOnlyDemo` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: কিছু বদলানো যায় না |
+| `common.openCalendar` | Open the calendar | ক্যালেন্ডার খুলুন |
+| `common.previousMonth` | Previous month | আগের মাস |
+| `common.nextMonth` | Next month | পরের মাস |
+| `common.datePart.day` | dd | দিন |
+| `common.datePart.month` | mm | মাস |
+| `common.datePart.year` | yyyy | বছর |
+| `common.picture.choose` | Choose a picture | ছবি বেছে নিন |
+| `common.picture.help` | JPEG, PNG, WebP or GIF. Hidden data, such as where a photo was taken, is removed. | JPEG, PNG, WebP বা GIF। ছবির লুকানো তথ্য, যেমন কোথায় তোলা হয়েছে, মুছে ফেলা হয়। |
+| `common.picture.uploading` | Uploading… | আপলোড হচ্ছে… |
+| `common.picture.uploaded` | Picture uploaded | ছবি আপলোড হয়েছে |
+| `common.picture.wait` | Waiting for the picture… | ছবি আপলোড হওয়া পর্যন্ত অপেক্ষা করুন… |
+| `common.picture.change` | Change | বদলান |
+| `common.picture.remove` | Remove | সরান |
+
 ## withdrawalConfirm
 
 7 strings, 303 characters of English.
@@ -1950,37 +1935,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `withdrawalConfirm.warning` | Only confirm if you asked for this withdrawal. If you did not, do not press the button and change your password. | উত্তোলনটি আপনি চেয়ে থাকলেই কেবল নিশ্চিত করুন। না চেয়ে থাকলে বোতাম চাপবেন না এবং পাসওয়ার্ড বদলে ফেলুন। |
 | `withdrawalConfirm.busy` | Confirming… | নিশ্চিত হচ্ছে… |
 | `withdrawalConfirm.confirm` | Confirm withdrawal | উত্তোলন নিশ্চিত করুন |
-
-## buyerProfile
-
-24 strings, 301 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `buyerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `buyerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
-| `buyerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
-| `buyerProfile.photoAlt` | Profile | প্রোফাইল |
-| `buyerProfile.buyer` | Buyer | ক্রেতা |
-| `buyerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
-| `buyerProfile.tasksPosted` | Tasks Posted | পোস্ট করা টাস্ক |
-| `buyerProfile.coinBalance` | Coin Balance | কয়েন ব্যালেন্স |
-| `buyerProfile.workersHired` | Workers Hired | নিয়োগ দেওয়া কর্মী |
-| `buyerProfile.fullName` | Full Name | পূর্ণ নাম |
-| `buyerProfile.email` | Email | ইমেইল |
-| `buyerProfile.photo` | Photo | ছবি |
-| `buyerProfile.upload` | Upload image | ছবি আপলোড করুন |
-| `buyerProfile.about` | About | পরিচিতি |
-| `buyerProfile.aboutPlaceholder` | Tell workers about your projects... | আপনার প্রকল্প সম্পর্কে কর্মীদের জানান... |
-| `buyerProfile.saving` | Saving... | সংরক্ষণ হচ্ছে... |
-| `buyerProfile.saved` | Saved | সংরক্ষিত |
-| `buyerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `buyerProfile.cancel` | Cancel | বাতিল |
-| `buyerProfile.buyCoins` | Buy Coins | কয়েন কিনুন |
-| `buyerProfile.topUp` | Top up to post more tasks | আরও টাস্ক পোস্ট করতে কয়েন কিনুন |
-| `buyerProfile.postTask` | Post a Task | টাস্ক পোস্ট করুন |
-| `buyerProfile.postTaskBody` | Get work done fast | দ্রুত কাজ করিয়ে নিন |
-| `buyerProfile.notifications` | Notifications | নোটিফিকেশন |
 
 ## buyerTask
 
@@ -2027,6 +1981,33 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `withdrawalActions.cancelHint` | Cancel and get your coins back | বাতিল করে কয়েন ফেরত নিন |
 | `withdrawalActions.cancel` | Cancel | বাতিল |
 
+## workerProfile
+
+20 strings, 276 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
+| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
+| `workerProfile.totalEarned` | Total Earned | মোট আয় |
+| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
+| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
+| `workerProfile.viewAll` | View All | সব দেখুন |
+| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
+| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
+| `workerProfile.by` | by {name} | {name}-এর |
+| `workerProfile.approved` | Approved | অনুমোদিত |
+| `workerProfile.photoAlt` | Profile | প্রোফাইল |
+| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
+| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
+| `workerProfile.email` | Email | ইমেইল |
+| `workerProfile.photo` | Photo | ছবি |
+| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
+| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
+| `workerProfile.saved` | Saved | সংরক্ষিত |
+| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `workerProfile.cancel` | Cancel | বাতিল |
+
 ## footer
 
 14 strings, 254 characters of English.
@@ -2062,6 +2043,34 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `validation.needMethod` | Select a payment method | একটি পেমেন্ট পদ্ধতি বেছে নিন |
 | `validation.needAccount` | Account number is required | অ্যাকাউন্ট নম্বর দিতে হবে |
 | `validation.walletNumber` | Enter the 11-digit mobile number of the account | অ্যাকাউন্টের ১১ সংখ্যার মোবাইল নম্বরটি লিখুন |
+
+## buyerProfile
+
+21 strings, 240 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `buyerProfile.photoAlt` | Profile | প্রোফাইল |
+| `buyerProfile.buyer` | Buyer | ক্রেতা |
+| `buyerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
+| `buyerProfile.tasksPosted` | Tasks Posted | পোস্ট করা টাস্ক |
+| `buyerProfile.coinBalance` | Coin Balance | কয়েন ব্যালেন্স |
+| `buyerProfile.workersHired` | Workers Hired | নিয়োগ দেওয়া কর্মী |
+| `buyerProfile.fullName` | Full Name | পূর্ণ নাম |
+| `buyerProfile.email` | Email | ইমেইল |
+| `buyerProfile.photo` | Photo | ছবি |
+| `buyerProfile.upload` | Upload image | ছবি আপলোড করুন |
+| `buyerProfile.about` | About | পরিচিতি |
+| `buyerProfile.aboutPlaceholder` | Tell workers about your projects... | আপনার প্রকল্প সম্পর্কে কর্মীদের জানান... |
+| `buyerProfile.saving` | Saving... | সংরক্ষণ হচ্ছে... |
+| `buyerProfile.saved` | Saved | সংরক্ষিত |
+| `buyerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `buyerProfile.cancel` | Cancel | বাতিল |
+| `buyerProfile.buyCoins` | Buy Coins | কয়েন কিনুন |
+| `buyerProfile.topUp` | Top up to post more tasks | আরও টাস্ক পোস্ট করতে কয়েন কিনুন |
+| `buyerProfile.postTask` | Post a Task | টাস্ক পোস্ট করুন |
+| `buyerProfile.postTaskBody` | Get work done fast | দ্রুত কাজ করিয়ে নিন |
+| `buyerProfile.notifications` | Notifications | নোটিফিকেশন |
 
 ## emailBanner
 
@@ -2113,26 +2122,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notFound.home` | Go to the home page | হোম পেজে যান |
 | `notFound.tasks` | See the open tasks | খোলা টাস্ক দেখুন |
 | `notFound.support` | Write to support | সহায়তা চেয়ে লিখুন |
-
-## common
-
-13 strings, 152 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `common.language` | Language | ভাষা |
-| `common.loading` | Loading… | লোড হচ্ছে… |
-| `common.save` | Save | সংরক্ষণ |
-| `common.cancel` | Cancel | বাতিল |
-| `common.toggleTheme` | Switch between light and dark | লাইট বা ডার্ক মোড বদলান |
-| `common.accountMenu` | Account menu | অ্যাকাউন্ট মেনু |
-| `common.readOnlyDemo` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: কিছু বদলানো যায় না |
-| `common.openCalendar` | Open the calendar | ক্যালেন্ডার খুলুন |
-| `common.previousMonth` | Previous month | আগের মাস |
-| `common.nextMonth` | Next month | পরের মাস |
-| `common.datePart.day` | dd | দিন |
-| `common.datePart.month` | mm | মাস |
-| `common.datePart.year` | yyyy | বছর |
 
 ## errorPage
 
@@ -2930,7 +2919,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminProfile
 
-20 strings, 285 characters of English.
+18 strings, 244 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2952,8 +2941,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminProfile.saving` | Saving... | সংরক্ষণ হচ্ছে... |
 | `adminProfile.saved` | Saved | সংরক্ষিত হয়েছে |
 | `adminProfile.cancel` | Cancel | বাতিল |
-| `adminProfile.uploadFailed` | Image upload failed | ছবি আপলোড করা যায়নি |
-| `adminProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
 
 ## adminSubmissions
 

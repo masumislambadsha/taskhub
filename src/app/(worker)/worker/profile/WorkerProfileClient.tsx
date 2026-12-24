@@ -13,6 +13,9 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
+import { saveProfile } from "@/lib/save-profile";
+import { IMAGE_ACCEPT } from "@/lib/upload-limits";
+import { useApiError } from "@/lib/use-api-error";
 
 interface Props {
   name: string;
@@ -30,6 +33,7 @@ export default function WorkerProfileClient({
 }: Props) {
   const t = useTranslations("workerProfile");
   const te = useTranslations("errors");
+  const errorText = useApiError();
   const { update } = useSession();
   const router = useRouter();
 
@@ -60,36 +64,17 @@ export default function WorkerProfileClient({
     setError(null);
     setSaving(true);
     try {
-      let uploadedUrl: string | null = null;
-      if (selectedFile) {
-        const fd = new FormData();
-        fd.append("image", selectedFile);
-        const uploadRes = await fetch("/api/v1/uploads/imgbb", {
-          method: "POST",
-          body: fd,
-        });
-        if (!uploadRes.ok) throw new Error(t("uploadFailed"));
-        uploadedUrl = (await uploadRes.json()).url;
-      }
-      const newName = nameRef.current?.value ?? name;
-      const res = await fetch("/api/v1/user/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newName,
-          ...(uploadedUrl && { image: uploadedUrl }),
-        }),
-      });
-      if (!res.ok) throw new Error(t("saveFailed"));
-
-      await update({ name: newName, image: uploadedUrl ?? image });
+      await saveProfile({ name: nameRef.current?.value ?? name }, selectedFile);
+      // The name and the photo at the top of the page come from the session.
+      await update();
       router.refresh();
 
       setSaved(true);
       setEditing(false);
+      setSelectedFile(null);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("wrong"));
+      setError(errorText(err));
     } finally {
       setSaving(false);
     }
@@ -182,7 +167,7 @@ export default function WorkerProfileClient({
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT}
                   className="sr-only"
                   onChange={handleFileChange}
                 />

@@ -17,6 +17,8 @@
  * the limits here are tighter on purpose.
  */
 
+import { MAX_UPLOAD_BYTES } from "./upload-limits";
+
 const KIB = 1024;
 const MIB = 1024 * KIB;
 
@@ -24,10 +26,10 @@ const MIB = 1024 * KIB;
 export const DEFAULT_BODY_LIMIT = 1 * MIB;
 
 /**
- * Routes that take a file. The file itself is capped at 5 MiB (`MAX_IMAGE_BYTES`, `MAX_DOC_BYTES`);
- * the extra MiB is the multipart envelope.
+ * Routes that take a file: the file itself (`MAX_UPLOAD_BYTES`) and a little for the multipart envelope around it.
+ * Together they stay under the 4.5 MB at which Vercel refuses a request before our code runs.
  */
-export const UPLOAD_BODY_LIMIT = 6 * MIB;
+export const UPLOAD_BODY_LIMIT = MAX_UPLOAD_BYTES + 256 * KIB;
 
 /** The bulk task CSV is at most 2,000,000 characters (see the route's schema); allow for JSON escaping and UTF-8. */
 export const BULK_BODY_LIMIT = 4 * MIB;

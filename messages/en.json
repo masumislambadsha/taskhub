@@ -14,6 +14,15 @@
       "day": "dd",
       "month": "mm",
       "year": "yyyy"
+    },
+    "picture": {
+      "choose": "Choose a picture",
+      "help": "JPEG, PNG, WebP or GIF. Hidden data, such as where a photo was taken, is removed.",
+      "uploading": "Uploading…",
+      "uploaded": "Picture uploaded",
+      "wait": "Waiting for the picture…",
+      "change": "Change",
+      "remove": "Remove"
     }
   },
   "nav": {
@@ -230,8 +239,9 @@
     "APPLICATION_NOT_SUBMITTABLE": "Your application cannot be submitted right now.",
     "APPLICATION_NOT_EDITABLE": "Your application cannot be edited right now.",
     "FILE_REQUIRED": "Please attach a file.",
-    "IMAGE_TOO_LARGE": "The image must be under 5 MB.",
+    "IMAGE_TOO_LARGE": "The picture is too big. It can have up to 4 MB and 50 megapixels.",
     "IMAGE_TYPE_NOT_ALLOWED": "Only JPEG, PNG, GIF or WebP images are allowed.",
+    "IMAGE_UNREADABLE": "This picture cannot be opened. It may be damaged. Please choose another one.",
     "UPLOAD_FAILED": "The upload failed. Please try again.",
     "DEMO_READ_ONLY": "The demo admin account is read-only.",
     "DEMO_ACCOUNT_SHARED": "This is a shared demo account, so its name, photo and password cannot be changed.",
@@ -283,7 +293,7 @@
     "WITHDRAWAL_ALREADY_CONFIRMED": "Not found, or already confirmed",
     "CONFIRM_LINK_INVALID": "This confirmation link is not valid",
     "CONFIRM_LINK_EXPIRED": "This link has expired. Ask for a new one.",
-    "FILE_TOO_LARGE": "The file is larger than 5 MB.",
+    "FILE_TOO_LARGE": "The file is larger than 4 MB.",
     "DOCUMENT_TYPE_NOT_ALLOWED": "Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document).",
     "PAYMENT_START_FAILED": "The payment could not be started. Try again, or choose another way to pay.",
     "IDEA_TOO_SHORT": "Describe the idea in a few words",
@@ -776,9 +786,6 @@
     }
   },
   "workerTask": {
-    "uploading": "Uploading image…",
-    "uploaded": "Image uploaded",
-    "uploadFailed": "Image upload failed",
     "sent": "Submission sent! Waiting for buyer review.",
     "failed": "Submission failed",
     "notFound": "Task not found",
@@ -795,21 +802,18 @@
     "submitTitle": "Submit Your Work",
     "details": "Submission Details",
     "detailsPlaceholder": "Describe what you did and provide any relevant details…",
+    "proofHelp": "Add a picture, a link, or both.",
     "proofLinks": "Proof Links",
     "addLink": "Add another link",
+    "removeLink": "Remove this link",
     "badLinks": "Invalid or missing links",
     "proofImage": "Proof Image",
-    "optional": "(optional)",
     "previewAlt": "Proof preview",
-    "change": "Change",
-    "remove": "Remove",
-    "uploadingShort": "Uploading…",
-    "clickUpload": "Click to upload proof image",
     "submitting": "Submitting…",
     "submit": "Submit Work",
     "validation": {
       "needDetails": "Please provide submission details",
-      "needLink": "At least one proof link is required",
+      "needProof": "Add a picture or a link as proof.",
       "badUrl": "Invalid URL"
     }
   },
@@ -933,7 +937,7 @@
     "fullName": "Full name, as on your ID",
     "country": "Country",
     "birthYear": "Birth year (optional)",
-    "idHelp": "A photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB).",
+    "idHelp": "A photo or scan of a government ID: JPG, PNG or WebP, or a PDF of up to 4 MB.",
     "accountNumber": "Account number",
     "skillsPlaceholder": "What kind of tasks are you good at?",
     "save": "Save",
@@ -990,9 +994,6 @@
     "noApproved": "No approved tasks yet",
     "by": "by {name}",
     "approved": "Approved",
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile",
-    "wrong": "Something went wrong",
     "photoAlt": "Profile",
     "edit": "Edit Profile",
     "fullName": "Full Name",
@@ -1257,9 +1258,6 @@
     }
   },
   "buyerProfile": {
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile",
-    "wrong": "Something went wrong",
     "photoAlt": "Profile",
     "buyer": "Buyer",
     "edit": "Edit Profile",
@@ -1380,9 +1378,6 @@
     "back": "Back to my tasks"
   },
   "newTask": {
-    "uploading": "Uploading image…",
-    "uploaded": "Image uploaded",
-    "uploadFailed": "Image upload failed",
     "notEnough": "Not enough coins. Please purchase more.",
     "postTitle": "Post this task?",
     "postText": "This will deduct {coins} coins from your balance.",
@@ -1437,10 +1432,6 @@
     "image": "Task Image",
     "optional": "(optional)",
     "previewAlt": "Task preview",
-    "change": "Change",
-    "remove": "Remove",
-    "uploadingShort": "Uploading…",
-    "clickUpload": "Click to upload image",
     "totalCost": "Total Cost",
     "insufficient": "Insufficient coins.",
     "purchase": "Purchase more",
@@ -2431,9 +2422,7 @@
     "save": "Save Changes",
     "saving": "Saving...",
     "saved": "Saved",
-    "cancel": "Cancel",
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile"
+    "cancel": "Cancel"
   },
   "adminCategories": {
     "title": "Category Management",

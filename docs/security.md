@@ -46,7 +46,7 @@ Built per request by `src/proxy.ts` (`contentSecurityPolicy()` in `src/lib/secur
 
 ```
 default-src 'self'; script-src 'self' 'nonce-<random>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' <realtime http+ws> https://api.imgbb.com https://*.ingest.sentry.io ...;
+img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' <realtime http+ws> https://*.ingest.sentry.io ...;
 media-src 'self' blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';
 report-uri /api/v1/csp-report; report-to csp-endpoint
 ```
@@ -87,12 +87,14 @@ If a browser-based client on another origin must call the private routes, add it
 | Layer | Limit | Applies to | What happens past it |
 |---|---|---|---|
 | Nginx (`deploy/nginx/taskhub.conf`) | `client_max_body_size 7m` (was 10m) | everything through the site | Nginx answers 413 before Node sees it |
-| Next.js proxy buffering (`experimental.proxyClientMaxBodySize`) | 8 MB (was the 10 MB default) | every request the proxy matches | the buffered copy is cut at the limit (the route would then see a partial body); never reached for a legitimate request, because the checks below refuse earlier |
+| Next.js proxy buffering (`experimental.proxyClientMaxBodySize`) | 5 MB (the default is 10 MB) | every request the proxy matches | the buffered copy is cut at the limit (the route would then see a partial body); never reached for a legitimate request, because the checks below refuse earlier |
 | `src/proxy.ts`, all `/api/` writes (`POST`, `PUT`, `PATCH`, `DELETE`) | **1 MiB** by `Content-Length` | all JSON routes (the largest legitimate JSON body is a few KiB) | 413 `PAYLOAD_TOO_LARGE`; a malformed length gets 400; a body with `Transfer-Encoding: chunked` and no length gets 411 |
-| same | **6 MiB** | `/api/v1/uploads/imgbb`, `/api/v1/worker/application/document` | as above. Inside the route the file is also capped at 5 MiB (`MAX_IMAGE_BYTES`, `MAX_DOC_BYTES`) and checked by its first bytes |
+| same | **4.25 MiB** | `/api/v1/uploads/imgbb`, `/api/v1/worker/application/document` | as above. Inside the route the file is also capped at 4 MiB (`MAX_UPLOAD_BYTES`, because Vercel refuses a request over 4.5 MB before our code runs) and checked by its first bytes; see "Pictures" below |
 | same | **4 MiB** | `/api/v1/tasks/bulk` (CSV in JSON; the schema allows 2,000,000 characters) | as above |
 | the six routes that read a raw body (`uploads/imgbb`, `worker/application/document`, `auth/login`, Stripe webhook, SSLCommerz `ipn` and `success`) | the same numbers, checked again with `rejectOversizedBody` before `formData()` or `text()` | public or pre-authentication endpoints | the same 413/411/400, even if the proxy is bypassed |
 | Realtime server | Socket.io `maxHttpBufferSize` **64 KB** (the library default is 1 MB); Express JSON **10 kb** (default 100 kb) | chat messages are at most 2,000 characters and call signaling a few KB; the only HTTP routes are GETs | a larger socket message closes the connection; a larger JSON body gets 413 (`server/test/limits.test.js`) |
+
+**Pictures** (`src/lib/clean-image.ts`, `src/lib/upload-image.ts`). Proof screenshots, task pictures and profile photos all take the same way: the browser sends them to `/api/v1/uploads/imgbb`, never to the picture host itself (the content security policy does not allow it). A photo of a phone is made smaller in the browser first (8 megapixels, 1 for a profile), because the live site takes 4 MB. The server then opens the picture and writes it again, so what becomes public is only the picture: no place, date or camera, nothing hidden behind it, and not the name of the person's file. A small file that would unpack to more than 50 megapixels is refused before it is unpacked. The ID documents of workers take another way, into private storage, with the same limits.
 
 Why `Content-Length` is enough: Node's HTTP parser delivers exactly the declared number of bytes, so a client cannot send more than it declared, and a request with no length is refused. The remaining weakness is slow clients (a client that declares 1 MiB and sends it very slowly, or never finishes its headers); that is Nginx's job, see "Slow clients" below.
 

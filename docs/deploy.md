@@ -187,7 +187,7 @@ set_var COMPOSE_FILE        compose.yml:compose.tls.yml
 | `RESEND_API_KEY` | Email (sign-up verification link, password reset, withdrawal confirmation, support replies). New accounts cannot earn, withdraw or top up until they open the verification link, so a sender that cannot reach them locks new sign-ups out. | resend.com API key and a verified sending domain. Without it, email sending fails. |
 | `EMAIL_FROM` | Sender of every email, e.g. `TaskHub <noreply@taskhub.masumislambadsha.com>`. Must be an address on a domain verified in Resend. | Unset = the shared `onboarding@resend.dev` test sender, which only reaches the Resend account owner. |
 | `SUPPORT_EMAIL_FROM` | A sender of its own for replies from support, e.g. `TaskHub Support <support@taskhub.masumislambadsha.com>`, on the same verified domain. | Unset = `EMAIL_FROM`. |
-| `IMGBB_API_KEY`, `NEXT_PUBLIC_IMGBB_API_KEY` | Image uploads (proof screenshots). | imgbb key. The `NEXT_PUBLIC_` one is public by design and baked in at build time. |
+| `IMGBB_API_KEY` | Pictures: proof screenshots, task pictures, profile photos. | imgbb key. Only the server uses it: every picture goes through `/api/v1/uploads/imgbb`. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push notifications. Off when empty. | `npx web-push generate-vapid-keys` (on any computer with Node); `VAPID_SUBJECT=mailto:you@example.com`. |
 | `AI_DAILY_BUDGET_USD`, `AI_PROVIDER`, `ANTHROPIC_API_KEY` or `GROQ_API_KEY`, `AI_MODEL` | AI checks. **Off while `AI_DAILY_BUDGET_USD` is 0 or unset** (the safe default). `AI_PROVIDER=groq` uses Groq and `GROQ_API_KEY`; anything else uses Anthropic and `ANTHROPIC_API_KEY`. | See `src/lib/ai/` and [ai-evaluation-groq.md](ai-evaluation-groq.md). |
 | `ATLAS_VECTOR_SEARCH`, `VOYAGE_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | Semantic search. | Section 8 and [vector-search.md](vector-search.md). |
@@ -485,7 +485,7 @@ Tick each one after your first deploy, from your own computer unless it says "se
 - [ ] Server: `sudo ss -tlnp | grep -E ':(80|443|27017|6379|3000|3001) '` shows only 80 and 443 on all addresses, and 27017 on `127.0.0.1`. From your computer `nc -zv YOUR_SERVER_IP 27017` must fail.
 - [ ] You can register a worker and a buyer, sign in and out, and your admin account gets the two-factor prompt.
 - [ ] Chat connects: in the browser developer tools, Network, WS, `/socket.io/` stays open while you send a message between two accounts.
-- [ ] A test image upload works (needs the imgbb keys), a password-reset email arrives (needs `RESEND_API_KEY`), and one test payment works with test keys (Stripe test mode first).
+- [ ] A test image upload works (needs the imgbb key), a password-reset email arrives (needs `RESEND_API_KEY`), and one test payment works with test keys (Stripe test mode first).
 - [ ] The Sentry project shows an event (trigger a harmless error) with environment `production`.
 - [ ] `deploy/tls.sh renew` works by hand, and the cron lines for renewal and backup are in `crontab -l`.
 - [ ] One backup is in the bucket, and you did the restore drill with it (section 11).

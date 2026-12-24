@@ -215,7 +215,7 @@ npm run demo:video
 ### For Workers:
 
 - 🔍 Browse and filter tasks by keyword, payout amount, category, and deadline
-- 📝 Submit proof with text details, multiple proof links, and optional image upload via imgBB
+- 📝 Submit proof: a description with a picture, links or both
 - 📊 Track all submissions by status — pending, approved, rejected — with paginated history
 - 💰 View available coin balance, pending clearance coins, and lifetime earnings in USD
 - 🏧 Request withdrawals once balance hits 200 coins minimum (≈ $10 USD)
@@ -319,7 +319,7 @@ The VPS setup runs from prebuilt Docker Hub images on a VPS with Nginx on the ho
 - **Session**: JWT sessions with custom callbacks to embed `id`, `role`, `coins` into session
 - **Payment**: Stripe Checkout Sessions + Stripe Webhooks, bKash and SSLCommerz. Every gateway credits coins through one function (see Payment Flow)
 - **Coin ledger**: double-entry journal in MongoDB transactions (see Coin Economy)
-- **File Upload**: imgBB API (proxied through Next.js route handler)
+- **File Upload**: imgBB API through our own server, which checks every picture and drops its hidden data (`sharp`)
 - **Email**: Resend
 - **Real-time server**: Separate Express + Socket.io server (deployed on Render), authenticated with short-lived signed tokens
 - **Logging and errors**: pino structured logs, Sentry
@@ -886,7 +886,7 @@ GET   /api/health/ready                      Readiness (MongoDB, and Redis when 
 ### Uploads
 
 ```
-POST  /api/v1/uploads/imgbb                  Proxy image upload to imgBB API
+POST  /api/v1/uploads/imgbb                  Upload a picture (checked and cleaned, then stored at imgBB)
 ```
 
 Other routes exist for categories, contact, the leaderboard, profile, password changes and auth (login, register, password reset, mobile sign-in). Each one is in `src/app/api`.

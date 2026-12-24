@@ -18,15 +18,19 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
+import { saveProfile } from "@/lib/save-profile";
+import { IMAGE_ACCEPT } from "@/lib/upload-limits";
+import { useApiError } from "@/lib/use-api-error";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 
 export default function BuyerProfilePage() {
   const t = useTranslations("buyerProfile");
   const te = useTranslations("errors");
+  const errorText = useApiError();
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const { data: session } = useSession();
+  const { data: session, update } = useSession();
   const sharedDemo = isSharedDemoEmail(session?.user?.email);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -65,35 +69,17 @@ export default function BuyerProfilePage() {
     setError(null);
     setSaving(true);
     try {
-      let uploadedUrl: string | null = null;
-      if (selectedFile) {
-        const fd = new FormData();
-        fd.append("image", selectedFile);
-        const uploadRes = await fetch("/api/v1/uploads/imgbb", {
-          method: "POST",
-          body: fd,
-        });
-        if (!uploadRes.ok) throw new Error(t("uploadFailed"));
-        uploadedUrl = (await uploadRes.json()).url;
-        setPreviewUrl(uploadedUrl);
-      }
-      const res = await fetch("/api/v1/user/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: nameRef.current?.value ?? session?.user?.name,
-          about: aboutRef.current?.value ?? about,
-          ...(uploadedUrl && { image: uploadedUrl }),
-        }),
-      });
-      if (!res.ok) throw new Error(t("saveFailed"));
+      const photo = await saveProfile({ name: nameRef.current?.value ?? session?.user?.name, about: aboutRef.current?.value ?? about }, selectedFile);
+      if (photo) setPreviewUrl(photo);
+      // The name and the photo at the top of the page come from the session.
+      await update();
       setAbout(aboutRef.current?.value ?? about);
       setSaved(true);
       setEditing(false);
       setSelectedFile(null);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("wrong"));
+      setError(errorText(err));
     } finally {
       setSaving(false);
     }
@@ -225,7 +211,7 @@ export default function BuyerProfilePage() {
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT}
                   className="sr-only"
                   onChange={handleFileChange}
                 />

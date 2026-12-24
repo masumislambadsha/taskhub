@@ -14,17 +14,19 @@ import { useState, useRef, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { isDemoAdmin } from "@/lib/roles";
 import { useLocale, useTranslations } from "next-intl";
-import { describeApiError } from "@/lib/error-codes";
+import { saveProfile } from "@/lib/save-profile";
+import { IMAGE_ACCEPT } from "@/lib/upload-limits";
+import { useApiError } from "@/lib/use-api-error";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 
 export default function AdminProfilePage() {
   const t = useTranslations("adminProfile");
   const tStatus = useTranslations("status");
-  const tErr = useTranslations("errors");
+  const errorText = useApiError();
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
-  const { data: session } = useSession();
+  const { data: session, update } = useSession();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -66,45 +68,21 @@ export default function AdminProfilePage() {
     setPreviewUrl(URL.createObjectURL(file));
   };
 
-  /** The API's error, through the error codes, else our own text for this step. */
-  const failure = async (res: Response, fallback: string) => {
-    const body = await res.json().catch(() => null);
-    return body?.error ? describeApiError(tErr, body.error, res.status) : fallback;
-  };
-
   const handleSave = async () => {
     setError(null);
     setSaving(true);
     try {
-      let uploadedUrl: string | null = null;
-      if (selectedFile) {
-        const fd = new FormData();
-        fd.append("image", selectedFile);
-        const uploadRes = await fetch("/api/v1/uploads/imgbb", {
-          method: "POST",
-          body: fd,
-        });
-        if (!uploadRes.ok) throw new Error(await failure(uploadRes, t("uploadFailed")));
-        uploadedUrl = (await uploadRes.json()).url;
-        setPreviewUrl(uploadedUrl);
-      }
-      const res = await fetch("/api/v1/user/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: nameRef.current?.value ?? session?.user?.name,
-          about: aboutRef.current?.value ?? about,
-          ...(uploadedUrl && { image: uploadedUrl }),
-        }),
-      });
-      if (!res.ok) throw new Error(await failure(res, t("saveFailed")));
+      const photo = await saveProfile({ name: nameRef.current?.value ?? session?.user?.name, about: aboutRef.current?.value ?? about }, selectedFile);
+      if (photo) setPreviewUrl(photo);
+      // The name and the photo at the top of the page come from the session.
+      await update();
       setAbout(aboutRef.current?.value ?? about);
       setSaved(true);
       setEditing(false);
       setSelectedFile(null);
       setTimeout(() => setSaved(false), 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : tErr("UNKNOWN"));
+      setError(errorText(err));
     } finally {
       setSaving(false);
     }
@@ -236,7 +214,7 @@ export default function AdminProfilePage() {
                 </span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT}
                   className="sr-only"
                   onChange={handleFileChange}
                 />
