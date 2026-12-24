@@ -30,7 +30,8 @@ function CountUp({
   );
 
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+  // No margin, see CountUp.tsx: it also counts at the left and right edge of a phone.
+  const inView = useInView(ref, { once: true });
 
   useEffect(() => {
     if (!inView) return;
