@@ -86,6 +86,7 @@ export async function createPayment(
     price?: number;
     coins?: number;
     stripeSessionId?: string;
+    bkashPaymentId?: string;
     gatewayTransactionId?: string;
   } = {},
 ) {
@@ -99,6 +100,7 @@ export async function createPayment(
     currency: gateway === "stripe" ? "usd" : "bdt",
     status: "pending",
     stripeSessionId: opts.stripeSessionId,
+    bkashPaymentId: opts.bkashPaymentId,
     gatewayTransactionId: opts.gatewayTransactionId,
   });
 }

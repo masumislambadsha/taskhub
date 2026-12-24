@@ -8,7 +8,7 @@
  *   - a fake Stripe API for buyer top-up (the app is pointed at it with E2E_STRIPE_API_URL),
  *   - a fake bKash API and a fake SSLCommerz API (the app already reads their base URLs from
  *     BKASH_BASE_URL and SSLCOMMERZ_BASE_URL, so the real payment code runs unchanged),
- * then runs Playwright against them. No real payment gateway, email or AI service is used.
+ * then runs Playwright against them. No real payment gateway, email or AI service is used by default.
  * With E2E_BUILD=1 (or E2E_AUTO_APPROVE=1, which needs the production build) it also starts a second
  * stack for e2e/auto-approve.spec.ts: a Redis server, the BullMQ worker (src/worker/index.ts) and a
  * second app instance with REDIS_URL and a short AUTO_APPROVE_AFTER_MS, all on the same database.
@@ -16,6 +16,8 @@
  * E2E_AUTO_APPROVE=0 turns the second stack off (the spec is then skipped).
  * E2E_REAL_STRIPE=1 with E2E_STRIPE_TEST_KEY=sk_test_... uses Stripe's real test mode instead of the fake API, for
  * e2e/stripe-real.spec.ts only (the nightly workflow does this; see e2e/stripe-mode.ts). Live keys are refused.
+ * E2E_REAL_BKASH=1 and E2E_REAL_SSLCOMMERZ=1 do the same with those gateways' real sandboxes, for e2e/bkash-real.spec.ts
+ * and e2e/sslcommerz-real.spec.ts (see e2e/payments-mode.ts). Only the sandbox hosts are accepted.
  * Admin two-factor stays ON (the production default): the tests enrol an admin for real.
  * Extra arguments go to `playwright test` (for example `-g chat`).
  */
@@ -24,6 +26,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { randomBytes } from "node:crypto";
 import { connect } from "node:net";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
+import { maskCommands, paymentsMode, type GatewayMode } from "./payments-mode";
 import { stripeMode } from "./stripe-mode";
 
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 3100);
@@ -39,6 +42,10 @@ const WORKER_PORT = Number(process.env.E2E_WORKER_PORT ?? WEB_PORT + 12);
 /** The review window of the second stack: long enough to see a countdown, short enough for a test. */
 const AUTO_APPROVE_AFTER_MS = process.env.E2E_AUTO_APPROVE_AFTER_MS ?? "90000";
 const STRIPE = stripeMode(process.env); // throws before anything starts when a real run has no test key
+const PAYMENTS = paymentsMode(process.env); // the same for bKash and SSLCommerz: only their sandboxes, never the live hosts
+// In a workflow log the sandbox values show as ***. The secret they came in is not passed on to anything started here.
+if (process.env.GITHUB_ACTIONS) for (const command of maskCommands(PAYMENTS.secrets)) console.log(command);
+delete process.env.PAYMENTS_SANDBOX_ENV;
 const secret = "e2e-secret-e2e-secret-e2e-secret-123456";
 const children: ChildProcess[] = [];
 
@@ -207,6 +214,8 @@ async function startFakeStripe(): Promise<void> {
  * A stand-in for the bKash tokenized-checkout API with what buyer top-up uses: grant a token, create a
  * payment (answers with a page where the "buyer" presses Pay or Cancel), and execute it. As with the real
  * one, execute answers Completed only after the buyer paid, and the app credits coins only on that answer.
+ * Also as with the real sandbox (seen on 24 December 2026): a payment can be executed once, a second try gets
+ * an error although the buyer has paid, and the Completed answer has the payer's phone number in it.
  * Payment pages and callbacks go through the app's own /api/bkash/callback.
  */
 interface FakeBkashPayment {
@@ -215,6 +224,7 @@ interface FakeBkashPayment {
   invoice: string;
   callbackURL: string;
   state: "initiated" | "paid" | "cancelled";
+  executed?: boolean;
   trxID?: string;
 }
 async function startFakeBkash(): Promise<void> {
@@ -233,9 +243,11 @@ async function startFakeBkash(): Promise<void> {
     if (req.method === "POST" && url.pathname === "/tokenized/checkout/execute") {
       const { paymentID } = JSON.parse(await readBody(req)) as { paymentID: string };
       const p = payments.get(paymentID);
-      if (!p) return json(res, 200, { statusCode: "2062", statusMessage: "The payment ID is not found" });
-      if (p.state !== "paid") return json(res, 200, { statusCode: "2056", statusMessage: "Payment not authorized", paymentID, transactionStatus: p.state === "cancelled" ? "Cancelled" : "Initiated" });
-      return json(res, 200, { statusCode: "0000", statusMessage: "Successful", paymentID, trxID: p.trxID, transactionStatus: "Completed", amount: p.amount, currency: "BDT", intent: "sale", merchantInvoiceNumber: p.invoice });
+      if (!p) return json(res, 200, { statusCode: "2002", statusMessage: "Invalid Payment ID" });
+      if (p.executed) return json(res, 200, p.trxID ? { statusCode: "2062", statusMessage: "The payment has already been completed" } : { statusCode: "2117", statusMessage: "Payment execution already been called before" });
+      p.executed = true;
+      if (p.state !== "paid") return json(res, 200, { statusCode: "2056", statusMessage: "Invalid Payment State" });
+      return json(res, 200, { statusCode: "0000", statusMessage: "Successful", paymentID, trxID: p.trxID, transactionStatus: "Completed", amount: p.amount, currency: "BDT", intent: "sale", merchantInvoiceNumber: p.invoice, customerMsisdn: "01000000000", payerAccount: "01000000000" });
     }
     const pay = /^\/pay\/([^/]+)$/.exec(url.pathname);
     if (pay) {
@@ -259,7 +271,9 @@ async function startFakeBkash(): Promise<void> {
  * A stand-in for SSLCommerz: session init (answers with a gateway page), the validation API, and the
  * browser and server-to-server notices a real payment produces: the success redirect (a form POST from the
  * buyer's browser) and the IPN (a POST from the gateway's server, sent when the buyer pays). The app credits
- * coins only after asking the validation API about the val_id, as it does with the real one.
+ * coins only after asking the validation API about the val_id, as it does with the real one. The page is on
+ * 127.0.0.1 while the app is on localhost: to a browser that is another site, as the real gateway is, so the
+ * return POST comes without the app's cookies.
  */
 interface FakeSslPayment {
   tranId: string;
@@ -280,7 +294,7 @@ async function startFakeSslCommerz(): Promise<void> {
       const f = new URLSearchParams(await readBody(req));
       const tranId = f.get("tran_id") ?? "";
       payments.set(tranId, { tranId, amount: f.get("total_amount") ?? "0", successUrl: f.get("success_url") ?? "", failUrl: f.get("fail_url") ?? "", cancelUrl: f.get("cancel_url") ?? "", ipnUrl: f.get("ipn_url") ?? "" });
-      return json(res, 200, { status: "SUCCESS", sessionkey: randomBytes(8).toString("hex"), GatewayPageURL: `http://localhost:${SSLCOMMERZ_PORT}/pay/${encodeURIComponent(tranId)}` });
+      return json(res, 200, { status: "SUCCESS", sessionkey: randomBytes(8).toString("hex"), GatewayPageURL: `http://127.0.0.1:${SSLCOMMERZ_PORT}/pay/${encodeURIComponent(tranId)}` });
     }
     if (req.method === "GET" && url.pathname === "/validator/api/validationserverAPI.php") {
       const p = byVal.get(url.searchParams.get("val_id") ?? "");
@@ -331,6 +345,14 @@ async function waitForPort(port: number, ms = 30_000): Promise<void> {
   throw new Error(`nothing is listening on port ${port}`);
 }
 
+/**
+ * What the specs are told about a gateway: whether it is the real sandbox and, if so, its settings and the test buyer's
+ * details. Then Playwright also must not save its own snapshot of a page that failed: that has the typed values in it.
+ */
+function gatewaySpecEnv(flag: string, mode: GatewayMode): Record<string, string> {
+  return mode.real ? { [flag]: "1", ...mode.app, ...mode.buyer, PLAYWRIGHT_NO_COPY_PROMPT: "1" } : { [flag]: "0" };
+}
+
 function stopAll() {
   for (const s of servers) s.close();
   for (const c of children) killTree(c, "SIGKILL");
@@ -359,14 +381,13 @@ async function main() {
     // The fake Stripe API by default; with E2E_REAL_STRIPE=1 the real test mode (see stripe-mode.ts), and no override address.
     STRIPE_SECRET_KEY: STRIPE.real ? STRIPE.key : "sk_test_e2e_fake_key",
     ...(STRIPE.real ? {} : { E2E_STRIPE_API_URL: `http://localhost:${STRIPE_PORT}` }),
-    BKASH_BASE_URL: `http://127.0.0.1:${BKASH_PORT}`,
-    BKASH_APP_KEY: "e2e-bkash-app-key",
-    BKASH_APP_SECRET: "e2e-bkash-app-secret",
-    BKASH_USERNAME: "e2e-bkash-user",
-    BKASH_PASSWORD: "e2e-bkash-pass",
-    SSLCOMMERZ_BASE_URL: `http://127.0.0.1:${SSLCOMMERZ_PORT}`,
-    SSLCOMMERZ_STORE_ID: "e2estore",
-    SSLCOMMERZ_STORE_PASSWORD: "e2estore@ssl",
+    // The fake bKash and SSLCommerz by default; with E2E_REAL_BKASH=1 or E2E_REAL_SSLCOMMERZ=1 that gateway's sandbox.
+    ...(PAYMENTS.bkash.real
+      ? PAYMENTS.bkash.app
+      : { BKASH_BASE_URL: `http://127.0.0.1:${BKASH_PORT}`, BKASH_APP_KEY: "e2e-bkash-app-key", BKASH_APP_SECRET: "e2e-bkash-app-secret", BKASH_USERNAME: "e2e-bkash-user", BKASH_PASSWORD: "e2e-bkash-pass" }),
+    ...(PAYMENTS.sslcommerz.real
+      ? PAYMENTS.sslcommerz.app
+      : { SSLCOMMERZ_BASE_URL: `http://127.0.0.1:${SSLCOMMERZ_PORT}`, SSLCOMMERZ_STORE_ID: "e2estore", SSLCOMMERZ_STORE_PASSWORD: "e2estore@ssl" }),
     LOG_LEVEL: process.env.E2E_VERBOSE ? "error" : "silent",
     REDIS_URL: "",
     NODE_ENV: process.env.E2E_BUILD === "1" ? "production" : "development",
@@ -403,7 +424,7 @@ async function main() {
 
   const code = await new Promise<number>((resolve) => {
     const pw = spawn("npx", ["playwright", "test", ...process.argv.slice(2)], {
-      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, E2E_REAL_STRIPE: STRIPE.real ? "1" : "0", ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
+      env: { ...process.env, E2E_BASE_URL: base, E2E_MONGODB_URI: mongoUri, E2E_SOCKET_URL: `http://localhost:${SOCKET_PORT}`, E2E_MAIL_URL: `http://127.0.0.1:${MAIL_PORT}`, E2E_STRIPE_URL: `http://127.0.0.1:${STRIPE_PORT}`, E2E_REAL_STRIPE: STRIPE.real ? "1" : "0", ...gatewaySpecEnv("E2E_REAL_BKASH", PAYMENTS.bkash), ...gatewaySpecEnv("E2E_REAL_SSLCOMMERZ", PAYMENTS.sslcommerz), ...(AUTO_APPROVE ? { E2E_AUTO_APPROVE_URL: autoApproveUrl, E2E_AUTO_APPROVE_AFTER_MS: AUTO_APPROVE_AFTER_MS } : {}) },
       stdio: "inherit",
     });
     pw.on("exit", (c) => resolve(c ?? 1));

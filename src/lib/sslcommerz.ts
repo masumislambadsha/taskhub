@@ -1,4 +1,18 @@
+import { NextResponse } from "next/server";
 
+/**
+ * Sends the buyer's browser on to the app after SSLCommerz made it post to one
+ * of our return routes. 303, so that the browser continues with GET: the default
+ * (307) repeats the POST, and on a POST that comes from another site browsers
+ * leave out our SameSite=Lax cookies, so the page would come up without the
+ * buyer's session and language.
+ */
+export function returnToApp(query: string): NextResponse {
+  return NextResponse.redirect(
+    `${process.env.NEXTAUTH_URL}/payment-return?${query}`,
+    303,
+  );
+}
 
 export async function initSSLCommerz(
   amountBDT: string,

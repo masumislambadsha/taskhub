@@ -21,6 +21,7 @@ async function eventOf(provider: string) {
 }
 
 test("a buyer pays with bKash: coins arrive once, a repeated callback adds nothing, and cancelling credits nothing", async ({ browser, request }) => {
+  test.skip(process.env.E2E_REAL_BKASH === "1", "this test pays on the fake bKash; bkash-real.spec.ts covers the real sandbox");
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
 
@@ -42,10 +43,11 @@ test("a buyer pays with bKash: coins arrive once, a repeated callback adds nothi
   expect(paid).toMatchObject({ coinsPurchased: 150, currency: "bdt" });
   expect(String(paid!.gatewayTransactionId)).toMatch(/^E2E/);
 
-  // Exactly once: the same callback delivered again (a refresh, a retry) adds nothing.
+  // Exactly once: the same callback delivered again (a refresh, a retry) adds nothing, and still tells the buyer that they
+  // paid, although bKash refuses to execute a payment twice.
   const event = await eventOf("bkash");
   const again = await b.page.request.get(`/api/bkash/callback?paymentID=${event!.eventId}&status=success`, { maxRedirects: 0 });
-  expect(again.status()).toBeLessThan(400);
+  expect(new URL(again.headers()["location"]).search).toBe(`?success=1&paymentId=${paid!._id}`);
   expect((await userDoc(buyer.email))?.coins).toBe(200);
   expect(await (await db()).collection("payments").countDocuments({ userEmail: buyer.email, status: "success" })).toBe(1);
 
@@ -53,6 +55,7 @@ test("a buyer pays with bKash: coins arrive once, a repeated callback adds nothi
 });
 
 test("a buyer pays with SSLCommerz: coins arrive once, a replayed IPN adds nothing, a forged one is refused, failing credits nothing", async ({ browser, request }) => {
+  test.skip(process.env.E2E_REAL_SSLCOMMERZ === "1", "this test pays on the fake SSLCommerz; sslcommerz-real.spec.ts covers the real sandbox");
   const buyer = await register(request, "buyer");
   const b = await signedIn(browser, buyer);
 
@@ -88,6 +91,27 @@ test("a buyer pays with SSLCommerz: coins arrive once, a replayed IPN adds nothi
   }
   expect((await userDoc(buyer.email))?.coins).toBe(200);
   expect(await (await db()).collection("payments").countDocuments({ userEmail: buyer.email, status: "success" })).toBe(1);
+
+  await b.context.close();
+});
+
+test("a buyer who uses Bangla comes back from SSLCommerz in Bangla and on the same device", async ({ browser, request }) => {
+  test.skip(process.env.E2E_REAL_SSLCOMMERZ === "1", "this test pays on the fake SSLCommerz; sslcommerz-real.spec.ts covers the real sandbox");
+  const buyer = await register(request, "buyer");
+  const b = await signedIn(browser, buyer);
+  const deviceCookie = async () => (await b.context.cookies()).find((c) => c.name === "th_device")?.value;
+  const device = await deviceCookie();
+  expect(device).toBeTruthy();
+  expect((await b.page.request.post("/api/v1/locale", { data: { locale: "bn" } })).ok()).toBe(true);
+
+  // SSLCommerz returns the buyer with a form post from its own site, and browsers leave our cookies out of that.
+  await b.page.goto("/buyer/coins");
+  await gatewayButton(b.page, "sslcommerz").click();
+  await b.page.getByRole("button", { name: "এখনই কিনুন" }).nth(1).click();
+  await b.page.getByRole("button", { name: "Pay now" }).click();
+  await expect(b.page.getByText("পেমেন্ট সফল হয়েছে! কয়েন যোগ হয়েছে।")).toBeVisible();
+  await expect(b.page.locator("html")).toHaveAttribute("lang", "bn");
+  expect(await deviceCookie()).toBe(device);
 
   await b.context.close();
 });
