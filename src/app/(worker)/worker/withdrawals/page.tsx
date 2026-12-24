@@ -1,6 +1,5 @@
 "use client";
 
-import "@/app/heroui-components.css";
 import { MdAccountBalanceWallet, MdPayments, MdToll } from "react-icons/md";
 
 import { useSession } from "next-auth/react";
@@ -20,28 +19,17 @@ import { IWithdrawal } from "@/types";
 import Badge from "@/components/ui/Badge";
 import WithdrawalActions from "@/components/withdrawals/WithdrawalActions";
 import { coinsToUsdWithdraw } from "@/lib/coins";
-import { MIN_WITHDRAWAL_COINS, PAYMENT_GATEWAYS } from "@/lib/constants";
+import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
+import { isMobileWallet, PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import Swal from "sweetalert2";
-import type { Selection } from "@heroui/react";
-import {
-  Dropdown,
-  DropdownMenu,
-  DropdownPopover,
-  DropdownSection,
-  DropdownItem,
-  DropdownItemIndicator,
-  Button,
-  Label,
-} from "@heroui/react";
-import BkashIcon from "@/components/icons/BkashIcon";
-import { SiStripe } from "react-icons/si";
 
 export default function WorkerWithdrawalsPage() {
   const t = useTranslations("workerWithdrawals");
+  const tm = useTranslations("payoutMethods");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
@@ -71,14 +59,15 @@ export default function WorkerWithdrawalsPage() {
     resolver: zodResolver(withdrawalSchema),
     defaultValues: {
       coinRequested: MIN_WITHDRAWAL_COINS,
-      paymentSystem: "stripe",
+      paymentSystem: "bkash",
     },
   });
 
   const validation = useValidationText();
 
   const coinRequested = watch("coinRequested") || 0;
-  const paymentSystem = watch("paymentSystem") || "stripe";
+  const mobile = isMobileWallet(watch("paymentSystem"));
+  const account = register("accountNumber");
 
   function onSubmit(d: WithdrawalFormData) {
     if (d.coinRequested > coins) {
@@ -87,7 +76,7 @@ export default function WorkerWithdrawalsPage() {
     }
     Swal.fire({
       title: t("confirmTitle"),
-      html: t("confirmBody", { coins: `<strong>${n(d.coinRequested)}</strong>`, usd: n(coinsToUsdWithdraw(d.coinRequested)), system: `<strong>${d.paymentSystem}</strong>` }),
+      html: t("confirmBody", { coins: `<strong>${n(d.coinRequested)}</strong>`, usd: n(coinsToUsdWithdraw(d.coinRequested)), system: `<strong>${payoutMethodName(tm, d.paymentSystem)}</strong>` }),
       icon: "question",
       showCancelButton: true,
       confirmButtonText: t("confirmYes"),
@@ -180,41 +169,20 @@ export default function WorkerWithdrawalsPage() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <span className="block text-sm font-medium text-primary mb-1.5">
+                <label htmlFor="withdraw-method" className="block text-sm font-medium text-primary mb-1.5">
                   {t("method")}
-                </span>
-                <Dropdown>
-                  <Button
-                    variant="secondary"
-                    className="w-full justify-between px-4 py-6 rounded-lg border border-primary/20 bg-background text-primary"
-                  >
-                    <GatewayOption gateway={paymentSystem} />
-                  </Button>
-                  <DropdownPopover className="min-w-[220px] bg-transparent backdrop-blur-sm">
-                    <DropdownMenu
-                      selectedKeys={new Set([paymentSystem])}
-                      selectionMode="single"
-                      onSelectionChange={(keys: Selection) => {
-                        const val = Array.from(keys)[0] as string;
-                        setValue(
-                          "paymentSystem",
-                          val as WithdrawalFormData["paymentSystem"],
-                        );
-                      }}
-                    >
-                      <DropdownSection>
-                        {PAYMENT_GATEWAYS.map((g) => (
-                          <DropdownItem key={g} id={g} textValue={g}>
-                            <DropdownItemIndicator />
-                            <Label>
-                              <GatewayOption gateway={g} />
-                            </Label>
-                          </DropdownItem>
-                        ))}
-                      </DropdownSection>
-                    </DropdownMenu>
-                  </DropdownPopover>
-                </Dropdown>
+                </label>
+                <select
+                  id="withdraw-method"
+                  {...register("paymentSystem")}
+                  className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
+                >
+                  {PAYOUT_METHODS.map((m) => (
+                    <option key={m} value={m}>
+                      {payoutMethodName(tm, m)}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label htmlFor="withdraw-account" className="block text-sm font-medium text-primary mb-1.5">
@@ -222,14 +190,14 @@ export default function WorkerWithdrawalsPage() {
                 </label>
                 <input
                   id="withdraw-account"
-                  {...register("accountNumber")}
+                  {...account}
+                  inputMode="numeric"
                   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary tracking-widest"
-                  placeholder="XXXX XXXX XXXX XXXX"
-                  maxLength={19}
+                  placeholder={mobile ? "01XX XXXX XXX" : "XXXX XXXX XXXX XXXX"}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, "").slice(0, 16);
-                    const formatted = raw.match(/.{1,4}/g)?.join(" ") ?? raw;
-                    e.target.value = formatted;
+                    const raw = e.target.value.replace(/\D/g, "").slice(0, 20);
+                    e.target.value = raw.match(/.{1,4}/g)?.join(" ") ?? raw;
+                    void account.onChange(e);
                   }}
                 />
                 {errors.accountNumber && (
@@ -288,8 +256,8 @@ export default function WorkerWithdrawalsPage() {
                   <MdPayments className="text-secondary text-lg" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-primary capitalize">
-                    {w.paymentSystem}
+                  <p className="text-sm font-semibold text-primary">
+                    {payoutMethodName(tm, w.paymentSystem)}
                   </p>
                   <p className="text-xs text-primary/70 mt-0.5">
                     {formatDate(w.createdAt, locale)}
@@ -320,31 +288,5 @@ export default function WorkerWithdrawalsPage() {
         )}
       </div>
     </div>
-  );
-}
-
-function GatewayOption({ gateway }: { gateway: string }) {
-  if (gateway === "stripe") {
-    return (
-      <span className="flex items-center gap-2 text-[#544CF0]">
-        <SiStripe aria-hidden="true" size={18} />
-        <span className="font-semibold text-sm">Stripe</span>
-      </span>
-    );
-  }
-  if (gateway === "bkash") {
-    return (
-      <span className="flex items-center justify-center bg-[#E2136E] rounded px-2 py-0.5">
-        <BkashIcon height={18} />
-      </span>
-    );
-  }
-  
-  return (
-    <img
-      src="/sslcommerz-logo.png"
-      alt="SSLCommerz"
-      style={{ height: 22, width: "auto" }}
-    />
   );
 }

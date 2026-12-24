@@ -3,6 +3,7 @@ import { MdChevronLeft, MdChevronRight, MdToll } from "react-icons/md";
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { payoutMethodName } from "@/lib/payout-methods";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import axios from "axios";
@@ -23,6 +24,7 @@ const MIN_REASON = 5;
 
 export default function AdminWithdrawalsPage() {
   const t = useTranslations("adminWithdrawals");
+  const tm = useTranslations("payoutMethods");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
@@ -106,7 +108,7 @@ export default function AdminWithdrawalsPage() {
     const { value, isConfirmed } = await Swal.fire({
       title: t("payTitle"),
       text: t("payText", {
-        system: w.paymentSystem,
+        system: payoutMethodName(tm, w.paymentSystem),
         account: w.accountNumber,
         amount: `$${formatNumber(w.amount, locale, { maximumFractionDigits: 2 })}`,
       }),
@@ -198,8 +200,8 @@ export default function AdminWithdrawalsPage() {
                       <td className="px-6 py-4 font-semibold text-secondary">
                         $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </td>
-                      <td className="px-6 py-4 text-primary/70 capitalize">
-                        {w.paymentSystem}
+                      <td className="px-6 py-4 text-primary/70">
+                        {payoutMethodName(tm, w.paymentSystem)}
                       </td>
                       <td className="px-6 py-4 text-primary/70 font-mono max-w-[120px] truncate">
                         {w.accountNumber}
@@ -292,8 +294,8 @@ export default function AdminWithdrawalsPage() {
                         $<CountUp value={w.amount} decimals={2} locale={locale} />
                       </span>
                     </div>
-                    <span className="text-xs text-primary/70 capitalize">
-                      {w.paymentSystem}
+                    <span className="text-xs text-primary/70">
+                      {payoutMethodName(tm, w.paymentSystem)}
                     </span>
                     <span className="text-xs text-primary/70">
                       {formatDate(w.createdAt, locale)}

@@ -2,6 +2,7 @@ import { createTranslator } from "next-intl";
 import en from "../../messages/en.json";
 import bn from "../../messages/bn.json";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
+import { payoutMethodName } from "@/lib/payout-methods";
 import User from "@/models/User";
 
 const MESSAGES = { en, bn } as const;
@@ -36,4 +37,10 @@ export async function localeOfEmail(email: string): Promise<Locale> {
 /** A translator for the `emails.*` messages in one language. */
 export function emailTranslator(locale: Locale) {
   return createTranslator({ locale, messages: MESSAGES[locale], namespace: "emails", timeZone: "Asia/Dhaka" }) as unknown as (key: string, params?: Record<string, string | number>) => string;
+}
+
+/** The name of a payout method ("bank" is "Bank transfer") in one language, for emails. */
+export function payoutMethodIn(locale: Locale, method: string): string {
+  const t = createTranslator({ locale, messages: MESSAGES[locale], namespace: "payoutMethods", timeZone: "Asia/Dhaka" });
+  return payoutMethodName(t as unknown as Parameters<typeof payoutMethodName>[0], method);
 }

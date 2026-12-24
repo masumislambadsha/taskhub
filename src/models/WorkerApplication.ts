@@ -1,4 +1,5 @@
 import mongoose, { Schema, Model } from "mongoose";
+import { PAYOUT_METHODS } from "@/lib/payout-methods";
 
 export const MAX_APPLICATION_ATTEMPTS = 3;
 
@@ -7,7 +8,7 @@ export interface IWorkerApplicationDoc {
   userId: mongoose.Types.ObjectId;
   /** Each step saves on its own, so a worker can come back later. */
   profile?: { fullName: string; country: string; birthYear?: number };
-  payout?: { paymentSystem: "bkash" | "nagad" | "bank"; accountNumber: string };
+  payout?: { paymentSystem: (typeof PAYOUT_METHODS)[number]; accountNumber: string };
   skillsNote?: string;
   /** GridFS file IDs in the private `worker_docs` bucket. Never public URLs. */
   idDocumentId?: mongoose.Types.ObjectId;
@@ -29,7 +30,7 @@ const WorkerApplicationSchema = new Schema<IWorkerApplicationDoc>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
     profile: { type: new Schema({ fullName: String, country: String, birthYear: Number }, { _id: false }) },
-    payout: { type: new Schema({ paymentSystem: { type: String, enum: ["bkash", "nagad", "bank"] }, accountNumber: String }, { _id: false }) },
+    payout: { type: new Schema({ paymentSystem: { type: String, enum: PAYOUT_METHODS }, accountNumber: String }, { _id: false }) },
     skillsNote: { type: String, maxlength: 1000 },
     idDocumentId: { type: Schema.Types.ObjectId },
     selfieId: { type: Schema.Types.ObjectId },

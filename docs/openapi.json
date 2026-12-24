@@ -9497,8 +9497,13 @@
                   },
                   "paymentSystem": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 50
+                    "enum": [
+                      "bkash",
+                      "nagad",
+                      "bank",
+                      "stripe",
+                      "sslcommerz"
+                    ]
                   },
                   "accountNumber": {
                     "type": "string",

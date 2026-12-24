@@ -79,3 +79,31 @@ test("worker requests a withdrawal, confirms by email, admin approves and pays i
   await w.context.close();
   await a.context.close();
 });
+
+test("the withdrawal form offers the real payout methods, checks a wallet number and sends on Enter", async ({ browser, request }) => {
+  const worker = await register(request, "worker");
+  await approveWorker(worker.email);
+  await grantCoins(worker.email, 300);
+  const { context, page } = await signedIn(browser, worker);
+  await page.goto("/worker/withdrawals");
+
+  const method = page.getByLabel("Payment Method");
+  await expect(method.locator("option")).toHaveText(["bKash", "Nagad", "Bank transfer"]);
+  await method.selectOption({ label: "Nagad" });
+
+  // Typing and pressing Enter, without leaving the field first. A number that is not a mobile number is refused.
+  const account = page.getByLabel("Account / Number");
+  await account.pressSequentially("0171234");
+  await account.press("Enter");
+  await expect(page.getByText("Enter the 11-digit mobile number of the account")).toBeVisible();
+
+  await account.pressSequentially("5678");
+  await expect(account).toHaveValue("0171 2345 678");
+  await account.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("via Nagad");
+  await page.getByRole("button", { name: "Yes, withdraw" }).click();
+  await expect(page.getByText("Withdrawal request submitted!")).toBeVisible();
+  const saved = await (await db()).collection("withdrawals").findOne({ workerEmail: worker.email });
+  expect(saved).toMatchObject({ paymentSystem: "nagad", accountNumber: "0171 2345 678", coinRequested: 200, status: "awaiting_confirmation" });
+  await context.close();
+});

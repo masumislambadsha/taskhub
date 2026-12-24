@@ -5,6 +5,7 @@ import Submission from "@/models/Submission";
 import Withdrawal from "@/models/Withdrawal";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
+import { payoutMethodName } from "@/lib/payout-methods";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
@@ -15,6 +16,7 @@ import RecentCoinActivity from "@/components/ui/RecentCoinActivity";
 export default async function WorkerEarningsPage() {
   const session = await auth();
   const t = await getTranslations("workerEarnings");
+  const tm = await getTranslations("payoutMethods");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   await connectDB();
@@ -75,7 +77,7 @@ export default async function WorkerEarningsPage() {
     ...withdrawals.map((w) => ({
       id: String(w._id),
       type: "withdrawal" as const,
-      title: t("withdrawalVia", { system: w.paymentSystem }),
+      title: t("withdrawalVia", { system: payoutMethodName(tm, w.paymentSystem) }),
       ref: `WDR-${String(w._id).slice(-6).toUpperCase()}`,
       amount: w.coinRequested,
       status: w.status,

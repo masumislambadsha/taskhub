@@ -255,7 +255,8 @@
     "passwordMismatch": "Passwords do not match",
     "minCoins": "Minimum 200 coins required",
     "needMethod": "Select a payment method",
-    "needAccount": "Account number is required"
+    "needAccount": "Account number is required",
+    "walletNumber": "Enter the 11-digit mobile number of the account"
   },
   "navigator": {
     "title": "Take me to…",
@@ -415,7 +416,7 @@
       },
       "2": {
         "title": "Withdraw Earnings",
-        "desc": "Cash out your coins via Stripe, bKash, or SSLCommerz whenever you want."
+        "desc": "Once you have 200 coins, ask for a withdrawal by bKash, Nagad or bank transfer."
       }
     },
     "howBuyers": {
@@ -435,7 +436,7 @@
     "faq": {
       "0": {
         "q": "How do I withdraw my earnings?",
-        "a": "You can withdraw your earnings as soon as your balance reaches the minimum threshold of 200 coins. We support bKash and SSLCommerz. Payments are processed within 24 hours."
+        "a": "Once you have 200 coins you can ask for a withdrawal. We email you a link to confirm it, an admin checks the request on business days, and then sends the money by bKash, Nagad or bank transfer."
       },
       "1": {
         "q": "What kind of tasks are available?",
@@ -797,6 +798,13 @@
     "cancelHint": "Cancel and get your coins back",
     "cancel": "Cancel"
   },
+  "payoutMethods": {
+    "bkash": "bKash",
+    "nagad": "Nagad",
+    "bank": "Bank transfer",
+    "stripe": "Stripe",
+    "sslcommerz": "SSLCommerz"
+  },
   "verification": {
     "saved": "Saved",
     "uploaded": "Uploaded",
@@ -818,7 +826,6 @@
     "country": "Country",
     "birthYear": "Birth year (optional)",
     "idHelp": "A photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB).",
-    "bank": "Bank",
     "accountNumber": "Account number",
     "skillsPlaceholder": "What kind of tasks are you good at?",
     "save": "Save",
@@ -1538,7 +1545,7 @@
       },
       "minimum": {
         "q": "Is there a minimum withdrawal amount?",
-        "a": "Yes, the minimum withdrawal is 200 coins ($10 USD). Withdrawals are reviewed by our team on business days and paid out through bKash or SSLCommerz."
+        "a": "Yes, the minimum withdrawal is 200 coins ($10 USD). Withdrawals are reviewed by our team on business days and paid by bKash, Nagad or bank transfer."
       },
       "contact": {
         "q": "How do I contact a buyer about a task?",
@@ -1654,7 +1661,7 @@
         },
         "withdraw": {
           "q": "How do I withdraw my earnings?",
-          "a": "You need at least {min} coins to request a withdrawal. Go to Worker → Withdrawals, enter the amount, choose your payment method (bKash or SSLCommerz), and submit. We email you a confirmation link that works for {minutes} minutes; once you confirm, our admin team reviews the request and pays it out."
+          "a": "You need at least {min} coins to request a withdrawal. Go to Worker → Withdrawals, enter the amount, choose how you want to be paid (bKash, Nagad or bank transfer), and submit. We email you a confirmation link that works for {minutes} minutes; once you confirm, our admin team reviews the request and pays it out."
         },
         "rate": {
           "q": "What is the coin withdrawal rate?",
@@ -1714,7 +1721,7 @@
         },
         "long": {
           "q": "How long do withdrawals take?",
-          "a": "After you confirm a withdrawal by email, our admin team reviews it on business days and pays it out through bKash or SSLCommerz. You will receive a notification when it has been approved and sent."
+          "a": "After you confirm a withdrawal by email, our admin team reviews it on business days and pays it by bKash, Nagad or bank transfer. You will receive a notification when it has been approved and sent."
         },
         "fees": {
           "q": "Are there any hidden fees?",
@@ -1805,7 +1812,7 @@
     "withdrawLine": "{withdrawRate} coins = $1",
     "example": "Example: A buyer funds a task with {example} coins (${exampleUsd}). A worker completes it and earns {example} coins — worth ${exampleWorth} on withdrawal. TaskHub keeps the ${exampleWorth} difference as its fee.",
     "methods": "Payment Methods",
-    "methodsTitle": "Pay and get paid your way",
+    "methodsTitle": "Buy coins your way",
     "payments": {
       "stripe": "International cards and wallets",
       "bkash": "Bangladesh mobile banking",
@@ -1867,7 +1874,7 @@
       },
       "earnings": {
         "title": "Real Earnings",
-        "desc": "No surveys, no points that expire. Workers earn coins that can be withdrawn as cash through bKash or SSLCommerz."
+        "desc": "No points that expire. Workers earn coins and can withdraw them as money by bKash, Nagad or bank transfer."
       }
     },
     "journey": "The Journey",

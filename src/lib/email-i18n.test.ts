@@ -46,9 +46,9 @@ describe("emails follow the account's language", () => {
     await sendWithdrawalConfirmationEmail(enMail, "https://x.test/confirm?t=1", { coins: 200, paymentSystem: "bkash" });
     expect(sent[2].subject).toBe("আপনার টাস্কহাব উত্তোলন নিশ্চিত করুন");
     expect(sent[2].html).toContain("<b>200 কয়েন</b>");
-    expect(sent[2].html).toContain("bkash");
+    expect(sent[2].html).toContain("বিকাশ");
     expect(sent[2].html).toContain("https://x.test/confirm?t=1");
-    expect(sent[3].html).toContain("<b>200 coins</b>");
+    expect(sent[3].html).toContain("<b>200 coins</b> to bKash");
     // No message key leaks into any email.
     for (const m of sent) expect(m.html + m.subject).not.toMatch(/emails\.|reset\.|withdrawal\.(title|body)/);
   });

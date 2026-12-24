@@ -9,6 +9,7 @@ import Task from "@/models/Task";
 import Submission from "@/models/Submission";
 import Withdrawal from "@/models/Withdrawal";
 import { getLocale, getTranslations } from "next-intl/server";
+import { payoutMethodName } from "@/lib/payout-methods";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import ActivityFilter from "@/components/admin/ActivityFilter";
@@ -34,6 +35,7 @@ export default async function AdminActivityPage({
   await connectDB();
   const filter = (await searchParams).filter || "all";
   const t = await getTranslations("adminActivity");
+  const tm = await getTranslations("payoutMethods");
   const tStatus = await getTranslations("status");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
@@ -109,7 +111,7 @@ export default async function AdminActivityPage({
       iconBg: "bg-primary/5",
       iconColor: "text-primary",
       title: t("withdrawalRequested"),
-      detail: t("withdrawalDetail", { name: w.workerName, coins: n(w.coinRequested), system: w.paymentSystem }),
+      detail: t("withdrawalDetail", { name: w.workerName, coins: n(w.coinRequested), system: payoutMethodName(tm, w.paymentSystem) }),
       time: new Date(w.createdAt as unknown as string),
       tag: statusText(w.status),
       type: "withdrawals",
