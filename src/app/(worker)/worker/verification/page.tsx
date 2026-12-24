@@ -118,15 +118,15 @@ export default function VerificationPage() {
 
           <Section saved={t("savedLabel")} title={t("s2")} done={data.steps.idDocument}>
             <p className="text-sm text-primary/70">{t("idHelp")}</p>
-            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => e.target.files?.[0] && upload.mutate({ kind: "id", file: e.target.files[0] })} />
+            <input aria-label={t("s2")} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => e.target.files?.[0] && upload.mutate({ kind: "id", file: e.target.files[0] })} />
           </Section>
 
           <Section saved={t("savedLabel")} title={t("s3")} done={data.steps.selfie}>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && upload.mutate({ kind: "selfie", file: e.target.files[0] })} />
+            <input aria-label={t("s3")} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && upload.mutate({ kind: "selfie", file: e.target.files[0] })} />
           </Section>
 
           <Section saved={t("savedLabel")} title={t("s4")} done={Boolean(data.steps.payout)}>
-            <select className={inputCls} defaultValue={data.steps.payout?.paymentSystem ?? "bkash"} onChange={(e) => setPayout({ ...payout, paymentSystem: e.target.value })}>
+            <select aria-label={t("s4")} className={inputCls} defaultValue={data.steps.payout?.paymentSystem ?? "bkash"} onChange={(e) => setPayout({ ...payout, paymentSystem: e.target.value })}>
               <option value="bkash">bKash</option>
               <option value="nagad">Nagad</option>
               <option value="bank">{t("bank")}</option>

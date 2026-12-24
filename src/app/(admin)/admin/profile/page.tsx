@@ -199,13 +199,14 @@ export default function AdminProfilePage() {
           <h2 className="font-headline text-lg font-extrabold text-primary mb-6">
             {t("editProfile")}
           </h2>
-          {error && <p className="text-red-500 text-xs mb-4">{error}</p>}
+          {error && <p className="text-red-700 text-xs mb-4">{error}</p>}
           <div className="grid sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="admin-profile-name" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("fullName")}
               </label>
               <input
+                id="admin-profile-name"
                 ref={nameRef}
                 type="text"
                 defaultValue={session?.user?.name ?? ""}
@@ -213,10 +214,11 @@ export default function AdminProfilePage() {
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="admin-profile-email" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("email")}
               </label>
               <input
+                id="admin-profile-email"
                 type="email"
                 defaultValue={session?.user?.email ?? ""}
                 disabled
@@ -224,10 +226,10 @@ export default function AdminProfilePage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <span className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("photo")}
-              </label>
-              <label className="flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
+              </span>
+              <label className="relative focus-within:ring-2 focus-within:ring-secondary flex items-center gap-2 border border-primary/15 rounded-xl px-4 py-3 text-sm bg-background cursor-pointer hover:bg-primary/5 transition-colors">
                 <MdUpload className="text-secondary shrink-0" />
                 <span className="text-primary/70 text-xs truncate">
                   {selectedFile ? selectedFile.name : t("uploadImage")}
@@ -235,16 +237,17 @@ export default function AdminProfilePage() {
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleFileChange}
                 />
               </label>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
+              <label htmlFor="admin-profile-about" className="block text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2">
                 {t("about")}
               </label>
               <textarea
+                id="admin-profile-about"
                 ref={aboutRef}
                 rows={4}
                 defaultValue={about}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "framer-motion";
 import Marquee from "react-fast-marquee";
 
 const BRANDS = [
@@ -13,13 +14,15 @@ const BRANDS = [
 ];
 
 export default function MarqueeBrands() {
+  const still = useReducedMotion();
   const items = [...BRANDS, ...BRANDS, ...BRANDS];
   return (
     <Marquee
+      play={!still}
       gradient={false}
       speed={50}
       pauseOnHover
-      className="grayscale opacity-40"
+      className="grayscale opacity-80"
     >
       {items.map((name, i) => (
         <span

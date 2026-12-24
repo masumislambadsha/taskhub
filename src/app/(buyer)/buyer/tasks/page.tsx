@@ -149,7 +149,7 @@ export default function BuyerTasksPage() {
                     {t.status === "open" && (
                       <button
                         onClick={() => handleDelete(t)}
-                        className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition-colors"
+                        className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-semibold hover:bg-red-100 transition-colors"
                       >
                         {tt("delete")}
                       </button>
@@ -216,7 +216,7 @@ export default function BuyerTasksPage() {
                           {t.status === "open" && (
                             <button
                               onClick={() => handleDelete(t)}
-                              className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 font-semibold hover:bg-red-100 transition-colors"
+                              className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-semibold hover:bg-red-100 transition-colors"
                             >
                               {tt("delete")}
                             </button>

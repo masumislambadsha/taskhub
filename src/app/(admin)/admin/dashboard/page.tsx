@@ -109,7 +109,7 @@ export default async function AdminDashboard() {
                 
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   <Badge status={u.role} />
-                  <span className="text-[10px] text-primary/30">
+                  <span className="text-[10px] text-primary/70">
                     {formatDate(u.createdAt, locale)}
                   </span>
                 </div>

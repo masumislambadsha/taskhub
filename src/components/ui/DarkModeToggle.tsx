@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 import { MdLightMode, MdDarkMode } from "react-icons/md";
 import {
@@ -14,6 +15,7 @@ interface DarkModeToggleProps {
 }
 
 export default function DarkModeToggle({ dark }: DarkModeToggleProps) {
+  const t = useTranslations("common");
   const isDark = useSyncExternalStore(
     subscribeTheme,
     getIsDarkSnapshot,
@@ -59,7 +61,7 @@ export default function DarkModeToggle({ dark }: DarkModeToggleProps) {
           ? "text-slate-300 hover:text-white hover:bg-white/10"
           : "text-primary/70 hover:text-primary hover:bg-primary/10"
       }`}
-      aria-label="Toggle dark mode"
+      aria-label={t("toggleTheme")}
     >
       {isDark ? <MdLightMode size={20} /> : <MdDarkMode size={20} />}
     </button>

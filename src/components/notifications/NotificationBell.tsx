@@ -67,12 +67,12 @@ export default function NotificationBell() {
     <div className="relative">
       <button
         onClick={handleToggle}
-        aria-label={t("title")}
+        aria-label={unread > 0 ? t("titleUnread", { n: formatNumber(unread, locale) }) : t("title")}
         className="bell-btn relative p-2 rounded-lg hover:bg-primary/5 text-primary transition-colors"
       >
         <MdNotifications className="text-2xl" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+          <span aria-hidden="true" className="absolute top-1 right-1 w-4 h-4 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
             {unread > 9 ? `${formatNumber(9, locale)}+` : formatNumber(unread, locale)}
           </span>
         )}

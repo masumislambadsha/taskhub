@@ -293,7 +293,7 @@ export default function BuyerSubmissionsPage() {
                   });
                 }}
                 disabled={actionMutation.isPending}
-                className="flex-1 bg-red-50 text-red-600 py-2.5 rounded-lg font-semibold hover:bg-red-100 disabled:opacity-60 transition-colors"
+                className="flex-1 bg-red-50 text-red-700 py-2.5 rounded-lg font-semibold hover:bg-red-100 disabled:opacity-60 transition-colors"
               >
                 {t("reject")}
               </button>

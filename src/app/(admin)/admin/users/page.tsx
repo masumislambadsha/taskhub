@@ -307,7 +307,7 @@ export default function AdminUsersPage() {
                     <p className="text-xs text-primary/70 truncate">
                       {u.email}
                     </p>
-                    <p className="text-[10px] text-primary/30 mt-0.5 sm:hidden">
+                    <p className="text-[10px] text-primary/70 mt-0.5 sm:hidden">
                       {t("joinedOn", { date: formatDate(u.createdAt, locale) })}
                     </p>
                   </div>
@@ -380,7 +380,7 @@ export default function AdminUsersPage() {
                             ? t("ownDelete")
                             : undefined
                       }
-                      className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
+                      className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 text-xs py-1.5 rounded-lg font-medium bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition-colors"
                     >
                       {t("delete")}
                     </button>

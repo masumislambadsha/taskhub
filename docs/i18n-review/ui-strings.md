@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2085 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2080 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -14,7 +14,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [howItWorks](#howitworks) — 53 strings
 - [auth](#auth) — 83 strings, 1 ⚠
 - [notifications](#notifications) — 25 strings
-- [newTask](#newtask) — 66 strings
+- [newTask](#newtask) — 67 strings
 - [contact](#contact) — 36 strings
 - [trustCard](#trustcard) — 24 strings
 - [buyerSubmissions](#buyersubmissions) — 34 strings
@@ -31,16 +31,16 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [push](#push) — 12 strings
 - [taskSuccess](#tasksuccess) — 20 strings
 - [workerTasks](#workertasks) — 23 strings
-- [workerProfile](#workerprofile) — 34 strings
 - [settings](#settings) — 22 strings
 - [rejection](#rejection) — 17 strings
 - [buyerDisputes](#buyerdisputes) — 22 strings
+- [editTask](#edittask) — 20 strings
 - [blog](#blog) — 20 strings
 - [leaderboard](#leaderboard) — 17 strings
-- [editTask](#edittask) — 19 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
-- [bulkTasks](#bulktasks) — 13 strings
+- [bulkTasks](#bulktasks) — 14 strings
+- [workerProfile](#workerprofile) — 23 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [coinActivity](#coinactivity) — 23 strings
 - [sidebar](#sidebar) — 30 strings
@@ -59,9 +59,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
 - [nav](#nav) — 13 strings
+- [bell](#bell) — 4 strings
+- [common](#common) — 6 strings
 - [recommended](#recommended) — 4 strings
-- [bell](#bell) — 3 strings
-- [common](#common) — 4 strings
 - [adminSettings](#adminsettings) — 36 strings
 - [adminStats](#adminstats) — 71 strings
 - [adminFraud](#adminfraud) — 40 strings
@@ -684,7 +684,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## newTask
 
-66 strings, 1715 characters of English.
+67 strings, 1731 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -754,6 +754,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `newTask.purchase` | Purchase more | আরও কিনুন |
 | `newTask.creating` | Creating… | তৈরি হচ্ছে… |
 | `newTask.post` | Post Task ({coins} coins) | টাস্ক পোস্ট করুন ({coins} কয়েন) |
+| `newTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
 
 ## contact
 
@@ -1316,47 +1317,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerTasks.smart.none` | No open tasks match "{q}". | "{q}"-এর সঙ্গে মেলে এমন কোনো খোলা টাস্ক নেই। |
 | `workerTasks.smart.coins` | {n} coins | {n} কয়েন |
 
-## workerProfile
-
-34 strings, 469 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerProfile.badges.rapid` | Rapid Response | দ্রুত সাড়া |
-| `workerProfile.badges.elite` | Elite Precision | সেরা নির্ভুলতা |
-| `workerProfile.badges.pillar` | Community Pillar | কমিউনিটির স্তম্ভ |
-| `workerProfile.badges.streak` | 100-Day Streak | ১০০ দিনের ধারা |
-| `workerProfile.badges.mentor` | Mentor Status | মেন্টর মর্যাদা |
-| `workerProfile.badges.guild` | Guild Leader | গিল্ড লিডার |
-| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
-| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
-| `workerProfile.totalEarned` | Total Earned | মোট আয় |
-| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
-| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
-| `workerProfile.viewAll` | View All | সব দেখুন |
-| `workerProfile.badgesTitle` | Mastery Badges | দক্ষতার ব্যাজ |
-| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
-| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
-| `workerProfile.by` | by {name} | {name}-এর |
-| `workerProfile.approved` | Approved | অনুমোদিত |
-| `workerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
-| `workerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
-| `workerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
-| `workerProfile.photoAlt` | Profile | প্রোফাইল |
-| `workerProfile.levels.master` | Master Level | মাস্টার স্তর |
-| `workerProfile.levels.pro` | Pro Level | প্রো স্তর |
-| `workerProfile.levels.starter` | Starter | নতুন |
-| `workerProfile.top` | Top 1% | সেরা ১% |
-| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
-| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
-| `workerProfile.email` | Email | ইমেইল |
-| `workerProfile.photo` | Photo | ছবি |
-| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
-| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
-| `workerProfile.saved` | Saved | সংরক্ষিত |
-| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `workerProfile.cancel` | Cancel | বাতিল |
-
 ## settings
 
 22 strings, 436 characters of English.
@@ -1439,6 +1399,33 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerDisputes.adminNote` | Admin note: | অ্যাডমিনের নোট: |
 | `buyerDisputes.add` | Add your side | আপনার পক্ষ যোগ করুন |
 
+## editTask
+
+20 strings, 409 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `editTask.saveTitle` | Save changes? | পরিবর্তন সংরক্ষণ করবেন? |
+| `editTask.saveText` | Your task will be updated with the new details. | আপনার টাস্ক নতুন বিবরণ দিয়ে হালনাগাদ হবে। |
+| `editTask.saveYes` | Yes, save | হ্যাঁ, সংরক্ষণ করুন |
+| `editTask.cancel` | Cancel | বাতিল |
+| `editTask.updated` | Task updated! | টাস্ক হালনাগাদ হয়েছে! |
+| `editTask.title` | Edit Task | টাস্ক সম্পাদনা |
+| `editTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
+| `editTask.description` | Description | বিবরণ |
+| `editTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
+| `editTask.category` | Category | ক্যাটেগরি |
+| `editTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
+| `editTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
+| `editTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
+| `editTask.payout` | Payout per Worker | প্রতি কর্মীর পাওনা |
+| `editTask.imageUrl` | Task Image URL | টাস্কের ছবির URL |
+| `editTask.saving` | Saving… | সংরক্ষণ হচ্ছে… |
+| `editTask.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `editTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
+| `editTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
+| `editTask.back` | Back to my tasks | আমার টাস্কে ফিরে যান |
+
 ## blog
 
 20 strings, 402 characters of English.
@@ -1490,32 +1477,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `leaderboard.join` | Join as Worker | কর্মী হিসেবে যোগ দিন |
 | `leaderboard.browse` | Browse Tasks | টাস্ক দেখুন |
 
-## editTask
-
-19 strings, 393 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `editTask.saveTitle` | Save changes? | পরিবর্তন সংরক্ষণ করবেন? |
-| `editTask.saveText` | Your task will be updated with the new details. | আপনার টাস্ক নতুন বিবরণ দিয়ে হালনাগাদ হবে। |
-| `editTask.saveYes` | Yes, save | হ্যাঁ, সংরক্ষণ করুন |
-| `editTask.cancel` | Cancel | বাতিল |
-| `editTask.updated` | Task updated! | টাস্ক হালনাগাদ হয়েছে! |
-| `editTask.title` | Edit Task | টাস্ক সম্পাদনা |
-| `editTask.taskTitle` | Task Title | টাস্কের শিরোনাম |
-| `editTask.description` | Description | বিবরণ |
-| `editTask.instructions` | Submission Instructions | জমা দেওয়ার নির্দেশনা |
-| `editTask.category` | Category | ক্যাটেগরি |
-| `editTask.selectCategory` | Select category | ক্যাটেগরি বেছে নিন |
-| `editTask.deadline` | Completion Deadline | সম্পন্ন করার শেষ তারিখ |
-| `editTask.workers` | Required Workers | প্রয়োজনীয় কর্মী |
-| `editTask.payout` | Payout per Worker | প্রতি কর্মীর পাওনা |
-| `editTask.imageUrl` | Task Image URL | টাস্কের ছবির URL |
-| `editTask.saving` | Saving… | সংরক্ষণ হচ্ছে… |
-| `editTask.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `editTask.minSeconds` | Minimum time on the task (seconds, optional) | টাস্কে ন্যূনতম সময় (সেকেন্ড, ঐচ্ছিক) |
-| `editTask.minSecondsHelp` | For example 120 for a 2-minute video. Workers cannot submit sooner than this after opening the task. | যেমন ২ মিনিটের ভিডিওর জন্য ১২০। টাস্ক খোলার পর এর আগে কর্মীরা জমা দিতে পারবেন না। |
-
 ## messages
 
 17 strings, 372 characters of English.
@@ -1566,7 +1527,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## bulkTasks
 
-13 strings, 341 characters of English.
+14 strings, 349 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1583,6 +1544,37 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `bulkTasks.working` | Working… | কাজ চলছে… |
 | `bulkTasks.post` | Post {count} tasks for {cost} coins | {cost} কয়েনে {count}টি টাস্ক পোস্ট করুন |
 | `bulkTasks.fix` | Fix the errors and upload again | ভুলগুলো ঠিক করে আবার আপলোড করুন |
+| `bulkTasks.file` | CSV file | CSV ফাইল |
+
+## workerProfile
+
+23 strings, 337 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerProfile.approvedTasks` | Approved Tasks | অনুমোদিত টাস্ক |
+| `workerProfile.currentCoins` | Current Coins | বর্তমান কয়েন |
+| `workerProfile.totalEarned` | Total Earned | মোট আয় |
+| `workerProfile.portfolio` | Worker Portfolio | কর্মীর পোর্টফোলিও |
+| `workerProfile.portfolioLine` | {total} total submissions · {approved} approved · {other} pending or rejected | মোট {total}টি সাবমিশন · {approved}টি অনুমোদিত · {other}টি অপেক্ষমাণ বা বাতিল |
+| `workerProfile.viewAll` | View All | সব দেখুন |
+| `workerProfile.recent` | Recent Commissions | সাম্প্রতিক কাজ |
+| `workerProfile.noApproved` | No approved tasks yet | এখনও কোনো অনুমোদিত টাস্ক নেই |
+| `workerProfile.by` | by {name} | {name}-এর |
+| `workerProfile.approved` | Approved | অনুমোদিত |
+| `workerProfile.uploadFailed` | Image upload failed | ছবি আপলোড ব্যর্থ হয়েছে |
+| `workerProfile.saveFailed` | Failed to save profile | প্রোফাইল সংরক্ষণ করা যায়নি |
+| `workerProfile.wrong` | Something went wrong | কিছু একটা ভুল হয়েছে |
+| `workerProfile.photoAlt` | Profile | প্রোফাইল |
+| `workerProfile.edit` | Edit Profile | প্রোফাইল সম্পাদনা |
+| `workerProfile.fullName` | Full Name | পূর্ণ নাম |
+| `workerProfile.email` | Email | ইমেইল |
+| `workerProfile.photo` | Photo | ছবি |
+| `workerProfile.upload` | Upload image | ছবি আপলোড করুন |
+| `workerProfile.saving` | Saving… | সংরক্ষণ হচ্ছে… |
+| `workerProfile.saved` | Saved | সংরক্ষিত |
+| `workerProfile.saveChanges` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `workerProfile.cancel` | Cancel | বাতিল |
 
 ## workerEarnings
 
@@ -1959,6 +1951,30 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `nav.logIn` | Log in | লগ ইন |
 | `nav.signUp` | Sign up | সাইন আপ |
 
+## bell
+
+4 strings, 67 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `bell.title` | Notifications | নোটিফিকেশন |
+| `bell.markAll` | Mark all read | সব পড়া হয়েছে চিহ্নিত করুন |
+| `bell.none` | No notifications | কোনো নোটিফিকেশন নেই |
+| `bell.titleUnread` | Notifications, {n} unread | নোটিফিকেশন, {n}টি পড়া হয়নি |
+
+## common
+
+6 strings, 67 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `common.language` | Language | ভাষা |
+| `common.loading` | Loading… | লোড হচ্ছে… |
+| `common.save` | Save | সংরক্ষণ |
+| `common.cancel` | Cancel | বাতিল |
+| `common.toggleTheme` | Switch between light and dark | লাইট বা ডার্ক মোড বদলান |
+| `common.accountMenu` | Account menu | অ্যাকাউন্ট মেনু |
+
 ## recommended
 
 4 strings, 59 characters of English.
@@ -1969,27 +1985,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `recommended.forYou` | Recommended for you | আপনার জন্য প্রস্তাবিত |
 | `recommended.newest` | Newest tasks | নতুন টাস্ক |
 | `recommended.coins` | {n} coins | {n} কয়েন |
-
-## bell
-
-3 strings, 42 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `bell.title` | Notifications | নোটিফিকেশন |
-| `bell.markAll` | Mark all read | সব পড়া হয়েছে চিহ্নিত করুন |
-| `bell.none` | No notifications | কোনো নোটিফিকেশন নেই |
-
-## common
-
-4 strings, 26 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `common.language` | Language | ভাষা |
-| `common.loading` | Loading… | লোড হচ্ছে… |
-| `common.save` | Save | সংরক্ষণ |
-| `common.cancel` | Cancel | বাতিল |
 
 ## adminSettings
 

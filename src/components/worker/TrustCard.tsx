@@ -45,9 +45,9 @@ export default async function TrustCard({ userId }: { userId: string }) {
       </ul>
       {limits && (
         <div>
-          <div className="flex justify-between text-sm text-primary/70">
+          <div className="flex justify-between gap-3 text-sm text-primary/70">
             <span>{t("limit")}</span>
-            <span>
+            <span className="shrink-0">
               {t("usage", { used: n(limits.used), cap: n(limits.cap) })}
             </span>
           </div>

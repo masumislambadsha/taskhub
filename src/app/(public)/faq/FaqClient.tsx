@@ -76,7 +76,7 @@ export default function FaqClient({ limits }: { limits: FaqLimits }) {
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
             {t("titleA")}
             <br />
-            <span className="text-secondary">{t("titleB")}</span>
+            <span className="text-mint">{t("titleB")}</span>
           </h1>
           <p className="text-white/70 text-sm mt-4 max-w-xl mx-auto leading-relaxed">
             {t("subtitle")}{" "}

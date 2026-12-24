@@ -12,6 +12,7 @@ import {
 } from "@/lib/constants";
 import iconMap from '@/lib/iconMap';
 import { MdArrowForward, MdBusinessCenter, MdCategory, MdEngineering, MdSavings, MdShoppingCart, MdSwapHoriz } from 'react-icons/md';
+import NamedIcon from "@/components/ui/NamedIcon";
 
 // The text comes from messages/*.json (howItWorks); numbers come from the constants the platform enforces.
 const BUYER_STEPS = [
@@ -29,10 +30,10 @@ const WORKER_STEPS = [
 ];
 
 const COIN_FACTS = [
-  { key: "buy", color: "bg-blue-50 text-blue-700" },
-  { key: "withdraw", color: "bg-green-50 text-green-700" },
-  { key: "min", color: "bg-amber-50 text-amber-700" },
-  { key: "confirm", color: "bg-purple-50 text-purple-700" },
+  { key: "buy", icon: "shopping_cart" },
+  { key: "withdraw", icon: "savings" },
+  { key: "min", icon: "account_balance_wallet" },
+  { key: "confirm", icon: "schedule" },
 ];
 
 const PAYMENT_METHODS = [
@@ -71,7 +72,7 @@ export default async function HowItWorksPage() {
           <h1 className="font-headline text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-none mb-6">
             {t("titleA")}
             <br />
-            <span className="text-secondary">{t("titleB")}</span>
+            <span className="text-mint">{t("titleB")}</span>
           </h1>
           <p className="text-white/70 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
@@ -101,7 +102,7 @@ export default async function HowItWorksPage() {
               key={f.key}
               className="bg-white rounded-2xl border border-primary/5 shadow-md p-4 sm:p-5 text-center"
             >
-              <MdCategory className="text-secondary text-xl" />
+              <NamedIcon name={f.icon} className="text-secondary text-xl mx-auto mb-1" />
               <p className="font-headline text-sm sm:text-base font-extrabold text-primary">
                 {t(`facts.${f.key}.label`, params)}
               </p>
@@ -134,9 +135,9 @@ export default async function HowItWorksPage() {
             >
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-primary group-hover:bg-secondary transition-colors flex items-center justify-center shrink-0">
-                  {(() => { const Icon = iconMap[s.icon] ?? MdCategory; return <Icon className="text-xl group-hover:text-white text-secondary" />; })()}
+                  <NamedIcon name={s.icon} className="text-xl text-mint group-hover:text-white" />
                 </div>
-                <span className="font-headline text-2xl font-extrabold text-primary/10">
+                <span className="font-headline text-2xl font-extrabold text-primary/70">
                   {formatNumber(i + 1, locale, { minimumIntegerDigits: 2 })}
                 </span>
               </div>
@@ -179,7 +180,7 @@ export default async function HowItWorksPage() {
                 <div className="w-10 h-10 rounded-xl bg-secondary/10 group-hover:bg-secondary transition-colors flex items-center justify-center shrink-0">
                   {(() => { const Icon = iconMap[s.icon] ?? MdCategory; return <Icon className="text-xl group-hover:text-white text-secondary" />; })()}
                 </div>
-                <span className="font-headline text-2xl font-extrabold text-primary/10">
+                <span className="font-headline text-2xl font-extrabold text-primary/70">
                   {formatNumber(i + 1, locale, { minimumIntegerDigits: 2 })}
                 </span>
               </div>

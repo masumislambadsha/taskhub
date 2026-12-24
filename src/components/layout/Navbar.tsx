@@ -309,7 +309,7 @@ export default function Navbar() {
                         setMobileOpen(false);
                         signOut({ callbackUrl: "/" });
                       }}
-                      className="mt-2 py-2 text-sm font-medium text-red-500 text-left"
+                      className="mt-2 py-2 text-sm font-medium text-red-700 text-left"
                     >
                       {t("signOut")}
                     </button>

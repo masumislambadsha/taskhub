@@ -66,7 +66,7 @@ export default function SupportTicketPage() {
       {state === "loading" && <p className="mt-8 text-sm text-primary/70">…</p>}
       {state === "notFound" && <p className="mt-8 text-sm text-primary">{t("notFound")}</p>}
       {state === "signIn" && <p className="mt-8 text-sm text-primary">{t("signIn")}</p>}
-      {state === "failed" && <p className="mt-8 text-sm text-red-500">{t("loadError")}</p>}
+      {state === "failed" && <p className="mt-8 text-sm text-red-700">{t("loadError")}</p>}
       {state === "ready" && ticket && (
         <section className="mt-6" data-testid="ticket-page">
           <div className="flex items-center justify-between gap-3 mb-4">
@@ -102,7 +102,7 @@ export default function SupportTicketPage() {
                 placeholder={t("replyPlaceholder")}
                 className="w-full border border-primary/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-secondary/30 resize-none"
               />
-              {error && <p className="text-red-500 text-xs">{error}</p>}
+              {error && <p className="text-red-700 text-xs">{error}</p>}
               <button type="submit" disabled={sending || text.trim().length < 2} className="bg-primary text-white px-6 py-3 rounded-xl font-bold text-sm disabled:opacity-60">
                 {sending ? t("sending") : t("send")}
               </button>

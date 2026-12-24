@@ -391,7 +391,7 @@ export default function MessagesUI({
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <MdChatBubbleOutline className="text-primary/20 text-4xl block mb-2" />
             <p className="text-sm text-primary/70">{t("none")}</p>
-            <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerEmptyHint")}</p>
+            <p className="text-xs text-primary/70 mt-1">{role === "buyer" ? t("buyerHint") : t("workerEmptyHint")}</p>
           </div>
         ) : (
           conversations.map((conv) => (
@@ -415,7 +415,7 @@ export default function MessagesUI({
                     <span className="font-semibold text-sm text-primary truncate">
                       {conv.otherUserName}
                     </span>
-                    <span className="text-[10px] text-primary/30 shrink-0">
+                    <span className="text-[10px] text-primary/70 shrink-0">
                       {conv.lastMessageAt
                         ? formatDistanceToNow(new Date(conv.lastMessageAt), {
                             addSuffix: true,
@@ -552,7 +552,7 @@ export default function MessagesUI({
                 >
                   {msg.content}
                 </div>
-                <span className="text-[10px] text-primary/30 px-1">
+                <span className="text-[10px] text-primary/70 px-1">
                   {formatTime(msg.createdAt, locale)}{" "}
                   {isMe && <Ticks state={tickState(msg)} />}
                 </span>
@@ -584,7 +584,7 @@ export default function MessagesUI({
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder={t("placeholder", { name: activeConv.otherUserName })}
-            className="flex-1 bg-transparent border-none focus:outline-none text-sm text-primary placeholder:text-primary/30 min-w-0"
+            className="flex-1 bg-transparent border-none focus:outline-none text-sm text-primary placeholder:text-primary/70 min-w-0"
           />
           <button
             onClick={handleSend}
@@ -594,7 +594,7 @@ export default function MessagesUI({
             <MdSend className="text-sm" />
           </button>
         </label>
-        <p className="text-[10px] text-primary/30 mt-2 text-center">
+        <p className="text-[10px] text-primary/70 mt-2 text-center">
           {t("enterToSend")}
         </p>
       </div>
@@ -604,7 +604,7 @@ export default function MessagesUI({
       <div className="text-center flex flex-col items-center justify-center">
         <MdForum className="text-primary/10 text-6xl block mb-3" />
         <p className="text-primary/70 font-medium">{t("select")}</p>
-        <p className="text-xs text-primary/30 mt-1">{role === "buyer" ? t("buyerHint") : t("workerSelectHint")}</p>
+        <p className="text-xs text-primary/70 mt-1">{role === "buyer" ? t("buyerHint") : t("workerSelectHint")}</p>
       </div>
     </div>
   );

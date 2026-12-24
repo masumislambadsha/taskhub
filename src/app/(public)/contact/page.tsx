@@ -109,7 +109,7 @@ function ContactForm() {
             placeholder={t("namePlaceholder")}
           />
           {errors.name && (
-            <p className="text-red-500 text-xs mt-1.5">{v(errors.name.message)}</p>
+            <p className="text-red-700 text-xs mt-1.5">{v(errors.name.message)}</p>
           )}
         </div>
         <div>
@@ -128,7 +128,7 @@ function ContactForm() {
             placeholder="jane@example.com"
           />
           {errors.email && (
-            <p className="text-red-500 text-xs mt-1.5">{v(errors.email.message)}</p>
+            <p className="text-red-700 text-xs mt-1.5">{v(errors.email.message)}</p>
           )}
         </div>
       </div>
@@ -148,7 +148,7 @@ function ContactForm() {
           placeholder={t("subjectPlaceholder")}
         />
         {errors.subject && (
-          <p className="text-red-500 text-xs mt-1.5">
+          <p className="text-red-700 text-xs mt-1.5">
             {v(errors.subject.message)}
           </p>
         )}
@@ -169,7 +169,7 @@ function ContactForm() {
           placeholder={t("messagePlaceholder")}
         />
         {errors.message && (
-          <p className="text-red-500 text-xs mt-1.5">
+          <p className="text-red-700 text-xs mt-1.5">
             {v(errors.message.message)}
           </p>
         )}

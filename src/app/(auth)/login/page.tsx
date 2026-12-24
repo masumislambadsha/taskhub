@@ -123,24 +123,25 @@ function LoginForm() {
 
         <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="login-email" className="block text-sm font-medium text-primary mb-1.5">
               {t("email")}
             </label>
             <input
+              id="login-email"
               {...register("email")}
               type="email"
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               placeholder={t("emailPlaceholder")}
             />
             {errors.email && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {v(errors.email.message)}
               </p>
             )}
           </div>
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="block text-sm font-medium text-primary">
+              <label htmlFor="login-password" className="block text-sm font-medium text-primary">
                 {t("password")}
               </label>
               <Link
@@ -152,6 +153,7 @@ function LoginForm() {
             </div>
             <div className="relative">
               <input
+                id="login-password"
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary pr-12"
@@ -171,7 +173,7 @@ function LoginForm() {
               </button>
             </div>
             {errors.password && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {v(errors.password.message)}
               </p>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollArea from "@/components/ui/ScrollArea";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -56,6 +57,7 @@ export default function AdminOutboxPage() {
 
       <div className="flex gap-3 flex-wrap items-center text-sm">
         <select
+          aria-label={t("colStatus")}
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           className="px-3 py-2 rounded-lg border border-primary/20 bg-white text-primary"
@@ -70,7 +72,7 @@ export default function AdminOutboxPage() {
         </span>
       </div>
 
-      <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
+      <ScrollArea label={t("title")} className="bg-white rounded-xl border border-primary/5 shadow-sm">
         {error ? (
           <p className="p-6 text-sm text-red-600">{errorText(error)}</p>
         ) : isLoading ? (
@@ -118,7 +120,7 @@ export default function AdminOutboxPage() {
             </tbody>
           </table>
         )}
-      </div>
+      </ScrollArea>
     </div>
   );
 }

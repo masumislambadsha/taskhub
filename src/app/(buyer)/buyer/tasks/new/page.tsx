@@ -227,6 +227,7 @@ export default function NewTaskPage() {
         <Link
           href="/buyer/tasks"
           className="p-2 pl-0 rounded-lg hover:bg-primary/5 text-primary"
+          aria-label={t("back")}
         > <MdArrowBack className="text-sm" />
         </Link>
         <div>
@@ -245,8 +246,9 @@ export default function NewTaskPage() {
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
         
         <section className="rounded-xl border border-secondary/30 bg-secondary/5 p-4 space-y-2 mb-5" aria-label={t("aiLabel")}>
-          <label className="block text-sm font-medium text-primary">{t("aiTitle")}</label>
+          <label htmlFor="new-task-idea" className="block text-sm font-medium text-primary">{t("aiTitle")}</label>
           <textarea
+            id="new-task-idea"
             value={idea}
             maxLength={500}
             onChange={(e) => setIdea(e.target.value)}
@@ -289,26 +291,28 @@ export default function NewTaskPage() {
 
       <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-title" className="block text-sm font-medium text-primary mb-1.5">
               {t("taskTitle")}
             </label>
             <input
+              id="new-task-title"
               {...register("title")}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               placeholder={t("titlePlaceholder")}
             />
             {errors.title && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.title.message)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-details" className="block text-sm font-medium text-primary mb-1.5">
               {t("description")}
             </label>
 <textarea
+  id="new-task-details"
   {...register("details")}
   rows={4}
   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary resize-none"
@@ -318,17 +322,18 @@ export default function NewTaskPage() {
   }}
 />
             {errors.details && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.details.message)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-submission-info" className="block text-sm font-medium text-primary mb-1.5">
               {t("instructions")}
             </label>
 <textarea
+  id="new-task-submission-info"
   {...register("submissionInfo")}
   rows={3}
   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary resize-none"
@@ -338,7 +343,7 @@ export default function NewTaskPage() {
   }}
 />
             {errors.submissionInfo && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.submissionInfo.message)}
               </p>
             )}
@@ -346,11 +351,12 @@ export default function NewTaskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("category")}
-              </label>
+              </span>
               <Dropdown>
                 <Button
+                  aria-label={`${t("category")}: ${category ? tx.category(category) : t("selectCategory")}`}
                   variant="secondary"
                   className="w-full h-11 px-4 py-3 rounded-lg border border-primary/20 bg-background text-sm text-primary justify-between font-normal"
                 >
@@ -383,16 +389,17 @@ export default function NewTaskPage() {
                 </DropdownPopover>
               </Dropdown>
               {errors.category && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {errors.category.message}
                 </p>
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("deadline")}
-              </label>
+              </span>
               <DatePicker
+                aria-label={t("deadline")}
                 className="w-full"
                 placeholderValue={parseDate(
                   new Date().toISOString().split("T")[0],
@@ -442,7 +449,7 @@ export default function NewTaskPage() {
                     <Calendar.Grid className="w-full border-separate border-spacing-y-1">
                       <Calendar.GridHeader>
                         {(day) => (
-                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/30 uppercase tracking-widest pb-4">
+                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/70 uppercase tracking-widest pb-4">
                             {day}
                           </Calendar.HeaderCell>
                         )}
@@ -470,7 +477,7 @@ export default function NewTaskPage() {
                 </DatePicker.Popover>
               </DatePicker>
               {errors.completionDate && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.completionDate.message)}
                 </p>
               )}
@@ -478,10 +485,11 @@ export default function NewTaskPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-min-level" className="block text-sm font-medium text-primary mb-1.5">
               {t("level")}
             </label>
             <select
+              id="new-task-min-level"
               {...register("minLevel", { valueAsNumber: true })}
               defaultValue={0}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
@@ -504,10 +512,11 @@ export default function NewTaskPage() {
           </fieldset>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-min-seconds" className="block text-sm font-medium text-primary mb-1.5">
               {t("minSeconds")}
             </label>
             <input
+              id="new-task-min-seconds"
               {...register("minSeconds", { setValueAs: (v) => (v === "" || v == null ? undefined : Number(v)) })}
               type="number"
               min={0}
@@ -520,33 +529,35 @@ export default function NewTaskPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="new-task-required-workers" className="block text-sm font-medium text-primary mb-1.5">
                 {t("workers")}
               </label>
               <input
+                id="new-task-required-workers"
                 {...register("requiredWorkers", { valueAsNumber: true })}
                 type="number"
                 min={1}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               />
               {errors.requiredWorkers && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.requiredWorkers.message)}
                 </p>
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="new-task-payable-amount" className="block text-sm font-medium text-primary mb-1.5">
                 {t("payout")}
               </label>
               <input
+                id="new-task-payable-amount"
                 {...register("payableAmount", { valueAsNumber: true })}
                 type="number"
                 min={1}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               />
               {errors.payableAmount && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.payableAmount.message)}
                 </p>
               )}
@@ -554,10 +565,11 @@ export default function NewTaskPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="new-task-image" className="block text-sm font-medium text-primary mb-1.5">
               {t("image")} <span className="text-primary/70">{t("optional")}</span>
             </label>
             <input
+              id="new-task-image"
               ref={fileInputRef}
               type="file"
               accept="image/*"

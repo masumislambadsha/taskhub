@@ -28,7 +28,7 @@ export default function MyTickets() {
     };
   }, []);
 
-  if (failed) return <p className="max-w-5xl mx-auto px-4 sm:px-8 mt-14 text-sm text-red-500">{t("loadError")}</p>;
+  if (failed) return <p className="max-w-5xl mx-auto px-4 sm:px-8 mt-14 text-sm text-red-700">{t("loadError")}</p>;
   if (!tickets) return null;
 
   return (

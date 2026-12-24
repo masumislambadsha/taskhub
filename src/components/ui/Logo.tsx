@@ -11,7 +11,7 @@ export default function Logo({
   variant = "full",
   light = false,
 }: LogoProps) {
-  const textColor = light ? "#FFF9E5" : "#004030";
+  const textColor = light ? "#FFF9E5" : "var(--color-primary)";
   const accentColor = "#4A9782";
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { MdAddAPhoto, MdArrowBack, MdCategory, MdVisibility, MdVisibilityOff } from 'react-icons/md';
+import { MdAddAPhoto, MdArrowBack, MdVisibility, MdVisibilityOff } from 'react-icons/md';
 import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -13,6 +13,7 @@ import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
 import { useValidationText } from "@/lib/use-validation-text";
 import { useTranslations } from "next-intl";
+import NamedIcon from "@/components/ui/NamedIcon";
 
 const GoogleIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -127,7 +128,7 @@ function RegisterForm() {
                 }}
                 className={`p-6 rounded-xl border-2 text-center transition-all flex items-center justify-center flex-col ${role === r ? "border-secondary bg-secondary/5" : "border-primary/10 hover:border-secondary/50"}`}
               >
-                <MdCategory className="text-secondary text-xl" />
+                <NamedIcon name={r === "worker" ? "engineering" : "business_center"} className="text-secondary text-xl" />
                 <div className="font-bold text-primary">{t(r)}</div>
                 <div className="text-xs text-primary/70 mt-1">
                   {r === "worker" ? t("workerDesc") : t("buyerDesc")}
@@ -194,7 +195,7 @@ function RegisterForm() {
 
         <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-primary mb-2">
+            <label htmlFor="register-photo-url" className="block text-sm font-medium text-primary mb-2">
               {t("photo")} <span className="text-primary/70">({t("optional")})</span>
             </label>
             <div className="flex items-center gap-4">
@@ -215,6 +216,7 @@ function RegisterForm() {
               </p>
             </div>
             <input
+              id="register-photo-url"
               {...register("photoUrl")}
               type="url"
               className="mt-2 w-full px-4 py-2.5 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary text-sm"
@@ -227,42 +229,45 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="register-name" className="block text-sm font-medium text-primary mb-1.5">
               {t("fullName")}
             </label>
             <input
+              id="register-name"
               {...register("name")}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               placeholder={t("namePlaceholder")}
             />
             {errors.name && (
-              <p className="text-red-500 text-xs mt-1">{v(errors.name.message)}</p>
+              <p className="text-red-700 text-xs mt-1">{v(errors.name.message)}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="register-email" className="block text-sm font-medium text-primary mb-1.5">
               {t("email")}
             </label>
             <input
+              id="register-email"
               {...register("email")}
               type="email"
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
               placeholder="you@example.com"
             />
             {errors.email && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {v(errors.email.message)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="register-password" className="block text-sm font-medium text-primary mb-1.5">
               {t("password")}
             </label>
             <div className="relative">
               <input
+                id="register-password"
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary pr-12"
@@ -281,18 +286,19 @@ function RegisterForm() {
               </button>
             </div>
             {errors.password && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {v(errors.password.message)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="register-confirm-password" className="block text-sm font-medium text-primary mb-1.5">
               {t("confirmPassword")}
             </label>
             <div className="relative">
               <input
+                id="register-confirm-password"
                 {...register("confirmPassword")}
                 type={showConfirmPassword ? "text" : "password"}
                 className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary pr-12"
@@ -311,7 +317,7 @@ function RegisterForm() {
               </button>
             </div>
             {errors.confirmPassword && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {v(errors.confirmPassword.message)}
               </p>
             )}

@@ -108,6 +108,7 @@ export default function EditTaskPage() {
         <Link
           href="/buyer/tasks"
           className="p-2 pl-0 rounded-lg hover:bg-primary/5 text-primary"
+          aria-label={t("back")}
         >
           {" "}
           <MdArrowBack className="text-sm" />
@@ -120,56 +121,60 @@ export default function EditTaskPage() {
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6">
         <form method="post" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="edit-task-title" className="block text-sm font-medium text-primary mb-1.5">
               {t("taskTitle")}
             </label>
             <input
+              id="edit-task-title"
               {...register("title")}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
             />
             {errors.title && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.title.message)}
               </p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="edit-task-details" className="block text-sm font-medium text-primary mb-1.5">
               {t("description")}
             </label>
             <textarea
+              id="edit-task-details"
               {...register("details")}
               rows={4}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary resize-none"
             />
             {errors.details && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.details.message)}
               </p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="edit-task-submission-info" className="block text-sm font-medium text-primary mb-1.5">
               {t("instructions")}
             </label>
             <textarea
+              id="edit-task-submission-info"
               {...register("submissionInfo")}
               rows={3}
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary resize-none"
             />
             {errors.submissionInfo && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-700 text-xs mt-1">
                 {tx.validation(errors.submissionInfo.message)}
               </p>
             )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("category")}
-              </label>
+              </span>
               <Dropdown>
                 <Button
+                  aria-label={`${t("category")}: ${category ? tx.category(category) : t("selectCategory")}`}
                   variant="secondary"
                   className="w-full h-11 px-4 py-3 rounded-lg border border-primary/20 bg-background text-sm text-primary justify-between font-normal"
                 >
@@ -203,10 +208,11 @@ export default function EditTaskPage() {
               </Dropdown>
             </div>
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("deadline")}
-              </label>
+              </span>
               <DatePicker
+                aria-label={t("deadline")}
                 className="w-full"
                 value={watch("completionDate") ? parseDate(watch("completionDate")) : null}
                 minValue={parseDate(new Date().toISOString().split("T")[0])}
@@ -254,7 +260,7 @@ export default function EditTaskPage() {
                     <Calendar.Grid className="w-full border-separate border-spacing-y-1">
                       <Calendar.GridHeader>
                         {(day) => (
-                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/30 uppercase tracking-widest pb-4">
+                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/70 uppercase tracking-widest pb-4">
                             {day}
                           </Calendar.HeaderCell>
                         )}
@@ -282,7 +288,7 @@ export default function EditTaskPage() {
                 </DatePicker.Popover>
               </DatePicker>
               {errors.completionDate && (
-                <p className="text-red-500 text-xs mt-1">
+                <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.completionDate.message)}
                 </p>
               )}
@@ -290,10 +296,11 @@ export default function EditTaskPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="edit-task-required-workers" className="block text-sm font-medium text-primary mb-1.5">
                 {t("workers")}
               </label>
               <input
+                id="edit-task-required-workers"
                 {...register("requiredWorkers", { valueAsNumber: true })}
                 type="number"
                 min={1}
@@ -301,10 +308,11 @@ export default function EditTaskPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-primary mb-1.5">
+              <label htmlFor="edit-task-payable-amount" className="block text-sm font-medium text-primary mb-1.5">
                 {t("payout")}
               </label>
               <input
+                id="edit-task-payable-amount"
                 {...register("payableAmount", { valueAsNumber: true })}
                 type="number"
                 min={1}
@@ -313,10 +321,11 @@ export default function EditTaskPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-primary mb-1.5">
+            <label htmlFor="edit-task-image-url" className="block text-sm font-medium text-primary mb-1.5">
               {t("imageUrl")}
             </label>
             <input
+              id="edit-task-image-url"
               {...register("imageUrl")}
               type="url"
               className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary"
@@ -339,7 +348,7 @@ export default function EditTaskPage() {
             />
             <p className="text-xs text-primary/70 mt-1">{t("minSecondsHelp")}</p>
             {errors.minSeconds && (
-              <p className="text-red-500 text-xs mt-1">{tx.validation(errors.minSeconds.message)}</p>
+              <p className="text-red-700 text-xs mt-1">{tx.validation(errors.minSeconds.message)}</p>
             )}
           </div>
           <button

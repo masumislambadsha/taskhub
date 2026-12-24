@@ -9,7 +9,7 @@ import {
 } from "react-icons/md";
 import { auth } from "@/lib/auth";
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatUsd } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
@@ -89,6 +89,7 @@ export default async function WorkerDashboard() {
   const totalEarnings = earningsAgg[0]?.total ?? 0;
   const pendingEarnings = pendingEarningsAgg[0]?.total ?? 0;
   const coins = session!.user.coins;
+  const usd = formatUsd(coinsToUsdWithdraw(coins), locale);
   const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
 
   
@@ -151,7 +152,7 @@ export default async function WorkerDashboard() {
           label={t("availableCoins")}
           value={coins}
           icon="toll"
-          sub={`≈ $${coinsToUsdWithdraw(coins)} USD`}
+          sub={`≈ ${usd} USD`}
           accent
         />
       </div>
@@ -255,9 +256,9 @@ export default async function WorkerDashboard() {
       </div>
 
       
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        <div className="lg:col-span-2 bg-white rounded-xl border border-primary/5 shadow-sm  max-w-[290px] md:max-w-full ">
+        <div className="lg:col-span-2 min-w-0 bg-white rounded-xl border border-primary/5 shadow-sm">
           <div className="px-4 sm:px-6 py-4 border-b border-primary/5 flex items-center justify-between">
             <h2 className="font-bold text-primary">{t("recentSubmissions")}</h2>
             <Link
@@ -283,7 +284,7 @@ export default async function WorkerDashboard() {
               {recentSubmissions.map((s) => (
                 <div
                   key={String(s._id)}
-                  className=" flex items-center justify-between px-4 sm:px-6 py-3.5 "
+                  className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-primary text-sm truncate">
@@ -296,7 +297,7 @@ export default async function WorkerDashboard() {
                   <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <span className="flex items-center gap-1 text-sm font-bold text-secondary">
                       <MdToll className="text-xs text-amber-500" />
-                      {s.payableAmount}
+                      {formatNumber(s.payableAmount, locale)}
                     </span>
                     <Badge status={s.status} />
                   </div>
@@ -311,14 +312,14 @@ export default async function WorkerDashboard() {
           
           {canWithdraw ? (
             <div className="bg-linear-to-br from-primary to-secondary text-white rounded-xl p-5">
-              <p className="text-xs text-white/70 uppercase tracking-wider font-bold">
+              <p className="text-xs text-white/90 uppercase tracking-wider font-bold">
                 {t("readyWithdraw")}
               </p>
               <p className="text-3xl font-headline font-bold mt-1">
                 {t("coinsCount", { n: formatNumber(coins, locale) })}
               </p>
-              <p className="text-white/70 text-xs mt-0.5">
-                ≈ ${coinsToUsdWithdraw(coins)} USD
+              <p className="text-white/90 text-xs mt-0.5">
+                ≈ {usd} USD
               </p>
               <Link
                 href="/worker/withdrawals"

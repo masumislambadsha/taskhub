@@ -4,6 +4,7 @@ import iconMap from '@/lib/iconMap';
 import { MdCategory, MdInfo, MdPrivacyTip, MdSupportAgent } from 'react-icons/md';
 import type { Locale } from "@/i18n/config";
 import { getTermsContent } from "@/lib/legal/terms-content";
+import NamedIcon from "@/components/ui/NamedIcon";
 
 export default async function TermsPage() {
   const c = getTermsContent((await getLocale()) as Locale);
@@ -25,12 +26,12 @@ export default async function TermsPage() {
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-none mb-4">
             {c.titleTop}
             <br />
-            <span className="text-secondary">{c.titleBottom}</span>
+            <span className="text-mint">{c.titleBottom}</span>
           </h1>
           <p className="text-white/70 text-sm mt-4 max-w-xl leading-relaxed">
             {c.intro}
           </p>
-          <p className="text-white/30 text-xs mt-4">
+          <p className="text-white/70 text-xs mt-4">
             {c.lastUpdated}
           </p>
         </div>
@@ -44,7 +45,7 @@ export default async function TermsPage() {
               key={h.label}
               className="bg-white rounded-2xl border border-primary/5 shadow-md p-5 text-center"
             >
-              <MdCategory className="text-secondary text-xl" />
+              <NamedIcon name={h.icon} className="text-secondary text-xl mx-auto mb-1" />
               <p className="font-headline text-base font-extrabold text-primary">
                 {h.label}
               </p>
@@ -81,11 +82,11 @@ export default async function TermsPage() {
             >
               <div className="flex gap-4 sm:gap-5 items-start">
                 <div className="shrink-0 w-12 h-12 rounded-xl bg-primary flex items-center justify-center group-hover:bg-secondary transition-colors">
-                  {(() => { const Icon = iconMap[s.icon] ?? MdCategory; return <Icon className="text-xl group-hover:text-white text-secondary" />; })()}
+                  <NamedIcon name={s.icon} className="text-xl text-mint group-hover:text-white" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-[10px] font-extrabold text-primary/20 font-headline">
+                    <span className="text-[10px] font-extrabold text-primary/70 font-headline">
                       {s.number}
                     </span>
                     <h2 className="font-headline font-bold text-primary text-base">

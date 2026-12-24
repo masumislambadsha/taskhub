@@ -2,7 +2,8 @@
 
 import "@/app/heroui-components.css";
 import {
-  MdCategory,
+  MdExpandLess,
+  MdExpandMore,
   MdChevronLeft,
   MdChevronRight,
   MdClose,
@@ -264,7 +265,7 @@ export default function AdminTasksPage() {
                           }
                           className="flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium bg-primary/5 text-primary hover:bg-primary/10 border border-primary/10 transition-colors flex items-center justify-center gap-1"
                         >
-                          <MdCategory className="text-secondary text-xl" />
+                          {isExpanded ? <MdExpandLess className="text-secondary text-xl" /> : <MdExpandMore className="text-secondary text-xl" />}
                           {isExpanded ? tr("hide") : tr("details")}
                         </button>
                         <button
@@ -274,7 +275,7 @@ export default function AdminTasksPage() {
                                                     className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
                             t.status === "blocked"
                               ? "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
-                              : "bg-red-50 text-red-600 hover:bg-red-100 border-red-200"
+                              : "bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
                           }`}
                         >
                           {t.status === "blocked" ? tr("unblock") : tr("block")}

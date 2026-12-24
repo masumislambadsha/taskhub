@@ -1,7 +1,6 @@
 import {
   MdArrowForward,
   MdAssignmentTurnedIn,
-  MdLock,
   MdMonetizationOn,
   MdPayments,
   MdTaskAlt,
@@ -15,30 +14,17 @@ import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
+import { levelName } from "@/lib/trust";
+import { ensureTrustLevel } from "@/lib/trust-data";
 import Link from "next/link";
 import WorkerProfileClient from "./WorkerProfileClient";
-import {
-  MdStar,
-  MdDiamond,
-  MdLocalFireDepartment,
-  MdMilitaryTech,
-  MdWorkspacePremium,
-  MdEco,
-} from "react-icons/md";
-import { IconType } from "react-icons";
-
-const BADGE_ICON_MAP: Record<string, IconType> = {
-  award_star: MdStar,
-  diamond: MdDiamond,
-  potted_plant: MdEco,
-  local_fire_department: MdLocalFireDepartment,
-  military_tech: MdMilitaryTech,
-  workspace_premium: MdWorkspacePremium,
-};
+import { Suspense } from "react";
+import BadgesCard, { BadgesCardFallback } from "@/components/worker/BadgesCard";
 
 export default async function WorkerProfilePage() {
   const session = await auth();
   const t = await getTranslations("workerProfile");
+  const tl = await getTranslations("trustCard");
   const locale = (await getLocale()) as Locale;
   const n = (v: number) => formatNumber(v, locale);
   await connectDB();
@@ -70,30 +56,7 @@ export default async function WorkerProfilePage() {
     .limit(5)
     .lean();
 
-  const badges = [
-    {
-      icon: "award_star",
-      label: t("badges.rapid"),
-      earned: totalSubmissions >= 5,
-    },
-    { icon: "diamond", label: t("badges.elite"), earned: totalApproved >= 10 },
-    {
-      icon: "potted_plant",
-      label: t("badges.pillar"),
-      earned: totalApproved >= 50,
-    },
-    { icon: "local_fire_department", label: t("badges.streak"), earned: false },
-    { icon: "military_tech", label: t("badges.mentor"), earned: false },
-    { icon: "workspace_premium", label: t("badges.guild"), earned: false },
-  ];
-
-  const level =
-    totalApproved >= 100
-      ? "master"
-      : totalApproved >= 10
-        ? "pro"
-        : "starter";
-  const isTop = totalApproved >= 50;
+  const level = tl(`levels.${levelName(await ensureTrustLevel(session!.user.id))}`);
 
   return (
     <div className="space-y-16">
@@ -104,13 +67,12 @@ export default async function WorkerProfilePage() {
           email={session!.user.email ?? ""}
           image={session!.user.image ?? null}
           level={level}
-          isTop={isTop}
         />
 
         <div className="lg:col-span-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div className="col-span-2 sm:col-span-1 bg-primary p-8 rounded-xl flex flex-col justify-between hover:bg-surface-container-lowest transition-all shadow-[0_24px_40px_-15px_rgba(11,30,38,0.06)] group">
-              <MdTaskAlt className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
+              <MdTaskAlt className="text-mint text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(totalApproved)}
@@ -122,7 +84,7 @@ export default async function WorkerProfilePage() {
             </div>
 
             <div className="bg-primary p-8 rounded-xl flex flex-col justify-between shadow-[0_24px_40px_-15px_rgba(11,30,38,0.06)] group">
-              <MdMonetizationOn className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
+              <MdMonetizationOn className="text-mint text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(session!.user.coins)}
@@ -134,7 +96,7 @@ export default async function WorkerProfilePage() {
             </div>
 
             <div className="bg-primary p-8 rounded-xl flex flex-col justify-between hover:bg-surface-container-lowest transition-all shadow-[0_24px_40px_-15px_rgba(11,30,38,0.06)] group">
-              <MdPayments className="text-secondary text-3xl mb-4 group-hover:scale-110 transition-transform" />
+              <MdPayments className="text-mint text-3xl mb-4 group-hover:scale-110 transition-transform" />
               <div>
                 <h3 className="font-headline text-3xl font-extrabold text-white">
                   {n(coinsToUsdWithdraw(totalCoins))}
@@ -170,35 +132,9 @@ export default async function WorkerProfilePage() {
       </section>
 
       
-      <section>
-        <h2 className="font-headline text-2xl font-extrabold text-primary tracking-tight mb-8">
-          {t("badgesTitle")}
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
-          {badges.map((b) => (
-            <div
-              key={b.label}
-              className={`bg-primary p-6 rounded-2xl flex flex-col items-center text-center group hover:bg-surface-container-high transition-colors ${!b.earned ? "opacity-50" : ""}`}
-            >
-              <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-[0_24px_40px_-15px_rgba(11,30,38,0.06)] group-hover:-translate-y-1 transition-transform">
-                {(() => {
-                  const Icon = b.earned
-                    ? (BADGE_ICON_MAP[b.icon] ?? MdTaskAlt)
-                    : MdLock;
-                  return (
-                    <Icon
-                      className={`text-3xl ${b.earned ? "text-secondary" : "text-on-surface-variant"}`}
-                    />
-                  );
-                })()}
-              </div>
-              <span className="font-label text-[9px] uppercase tracking-tighter text-white">
-                {b.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Suspense fallback={<BadgesCardFallback />}>
+        <BadgesCard userId={session!.user.id} />
+      </Suspense>
 
       
       <section>

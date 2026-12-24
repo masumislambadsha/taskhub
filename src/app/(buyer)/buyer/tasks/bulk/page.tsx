@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollArea from "@/components/ui/ScrollArea";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
@@ -70,7 +71,7 @@ export default function BulkTasksPage() {
 
       <div className="rounded-xl border border-primary/10 bg-white p-5 space-y-3">
         <a href="/api/v1/tasks/bulk" download="taskhub-bulk-template.csv" className="text-sm font-semibold text-secondary hover:underline">{t("template")}</a>
-        <input ref={fileRef} type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="block text-sm" />
+        <input ref={fileRef} aria-label={t("file")} type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="block text-sm" />
       </div>
 
       {preview && (
@@ -85,7 +86,7 @@ export default function BulkTasksPage() {
               <p className="text-sm text-primary">
                 {t.rich("summary", { rows: preview.rows.length, bad: bad.length, cost: preview.totalCost, b: (c) => <strong>{c}</strong> })}
               </p>
-              <div className="overflow-x-auto max-h-96 overflow-y-auto border border-primary/10 rounded-lg">
+              <ScrollArea label={t("title")} className="max-h-96 overflow-y-auto border border-primary/10 rounded-lg">
                 <table className="w-full text-sm">
                   <thead className="bg-primary/5 text-left sticky top-0">
                     <tr><th className="p-2">{t("line")}</th><th className="p-2">{t("rowTitle")}</th><th className="p-2">{t("reward")}</th><th className="p-2">{t("problems")}</th></tr>
@@ -101,7 +102,7 @@ export default function BulkTasksPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollArea>
             </>
           )}
           <button
