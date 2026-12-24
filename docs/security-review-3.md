@@ -51,7 +51,7 @@ Each of these was read in full and reasoned about against a concrete attack; the
 
 ## Not covered
 
-- The deployed system: the VPS, Nginx and TLS, Atlas access rules, Redis, backups, secrets, CI/CD. The sending domain for e-mail (`onboarding@resend.dev` only delivers to the Resend account's owner, so on a real deployment no new user gets the verification link until a domain is verified; unchanged from review 2).
+- The deployed system: the VPS, Nginx and TLS, Atlas access rules, Redis, backups, secrets, CI/CD. The sending domain for e-mail (`onboarding@resend.dev` only delivers to the Resend account's owner, so on a real deployment no new user gets the verification link until a domain is verified; unchanged from review 2). Update, 24 December 2026: the hosted demo now sends from a verified domain, and the verification link was tested there.
 - Real Google, Resend, Voyage, Sentry, OpenTelemetry collector and payment-provider behaviour. All were stood in for by the project's fakes or by an in-process HTTP listener.
 - Rendering of the new pages (settings, ticket, verification banner, smart search) in a browser beyond the project's own browser tests, and the Bangla text.
 - Load, fuzzing, timing side channels (the sign-up answer is the same, its timing was not measured), and a Redis outage (limits marked `closed` refuse, `open` allow).

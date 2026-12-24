@@ -26,7 +26,7 @@ Unlike a basic CRUD app, TaskHub is designed as a SaaS-style platform:
 - **Live notifications** — bell icon with unread badge, action routing, and server-side triggers on key events
 - **Coin economy with monetization logic** — buy rate vs withdrawal rate spread is the platform's revenue
 - **Secure auth** with Google OAuth and email/password via NextAuth v5
-- **Payment integration** via Stripe Checkout with webhook verification, plus bKash and SSLCommerz (run with test keys)
+- **Payment integration** via Stripe Checkout with webhook verification, plus bKash and SSLCommerz. All three have been tested end to end on the gateways' own test systems, where no real money moves ([docs/e2e.md](docs/e2e.md))
 - **Admin panel** with advanced analytics, charts, and full platform management
 - **Public leaderboard** showing top earners ranked by approved coins
 - **Fully responsive** — mobile, tablet, and desktop layouts throughout
@@ -105,7 +105,7 @@ flowchart LR
 
 ### Testing
 
-- **Count:** the last full web run on one machine found 954 tests in 90 files (`npm test`; 23 of them need Redis and are skipped without `TEST_REDIS_URL`, and run in CI), plus the realtime server's own tests (`cd server && npm test`, 44 when last counted) and the browser tests (`npm run test:e2e`; not re-counted here). In that full run, 4 slow tests in `ratelimit.test.ts` and `referrals.test.ts` timed out at the 5 second default while the machine was busy; `ratelimit.test.ts` passed when run alone, and `referrals.test.ts` was not re-run alone.
+- **Count:** on 24 December 2026 CI ran 1,744 tests of the web app and the worker in 151 files (`npm test`), 65 tests of the realtime server (`cd server && npm test`) and 68 browser tests (`npm run test:e2e`), and all passed. 5 more browser tests pay on the gateways' own test systems and are not part of that run: Stripe's runs every day on GitHub, those of bKash and SSLCommerz have run from a development machine. Tests that need Redis are skipped without `TEST_REDIS_URL`; CI sets it.
 - **Real database:** integration tests run against a real MongoDB replica set started by `mongodb-memory-server`, shared by all test files in a run, so transactions behave as they do on Atlas. Set `MONGODB_TEST_URI` to use an existing database. Redis-backed tests use `TEST_REDIS_URL`.
 - **Concurrency tests:** the money flows are tested with parallel calls: credits, task creation, approvals, withdrawals, deletes, sign-ups, submissions, two submissions racing a daily cap, two admins deciding one application, two requests using one reset token. The tests check how many succeed and that the totals still add up.
 - **Randomized ledger test:** `src/lib/ledger/invariants.test.ts` runs seeded random sequences of coin operations, appeals and decisions and checks after each step that balances match the journal. A failing run prints its seed.

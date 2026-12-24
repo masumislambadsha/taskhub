@@ -16,6 +16,14 @@ export function emailFrom(): string {
   return process.env.EMAIL_FROM?.trim() || "TaskHub <onboarding@resend.dev>";
 }
 
+/**
+ * The sender of replies from support: SUPPORT_EMAIL_FROM, on the same verified domain, so people can tell them from the
+ * automatic emails and filter them. Without it they come from the sender of every other email.
+ */
+export function supportEmailFrom(): string {
+  return process.env.SUPPORT_EMAIL_FROM?.trim() || emailFrom();
+}
+
 export async function sendPasswordResetEmail(
   email: string,
   resetUrl: string,
@@ -146,13 +154,14 @@ export async function sendWithdrawalConfirmationEmail(
 /**
  * Sends an already-built email. Used by the outbox, so `idempotencyKey` goes to
  * Resend, which then ignores a repeat of the same key within 24 hours.
+ * `sender` names who it is from; the address is looked up when the email is sent, not when it was queued.
  */
 export async function sendRawEmail(
-  mail: { to: string; subject: string; html: string },
+  { sender, ...mail }: { to: string; subject: string; html: string; sender?: "support" },
   idempotencyKey?: string,
 ): Promise<void> {
   const { error } = await getResend().emails.send(
-    { from: emailFrom(), ...mail },
+    { from: sender === "support" ? supportEmailFrom() : emailFrom(), ...mail },
     idempotencyKey ? { idempotencyKey } : undefined,
   );
   if (error) throw new Error(error.message);
