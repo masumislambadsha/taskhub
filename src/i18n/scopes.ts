@@ -29,7 +29,7 @@ export const MESSAGE_SCOPES = {
     folders: ["src/app/(buyer)/"],
     namespaces: [
       "buyerTasks", "buyerTask", "countdown", "buyerSubmissions", "buyerCoins", "buyerPayments", "buyerDisputes",
-      "buyerProfile", "taskSuccess", "bulkTasks", "editTask", "newTask",
+      "buyerProfile", "buyerDeveloper", "taskSuccess", "bulkTasks", "editTask", "newTask",
     ],
   },
 } as const;

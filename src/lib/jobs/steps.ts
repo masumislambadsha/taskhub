@@ -19,6 +19,7 @@ import { recomputeStaleTrust } from "@/lib/trust-data";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { sweepAi } from "./ai";
 import { autoApproveAndNotify, settleAndNotify } from "./decisions";
+import { clearDemoKeys } from "./demo-keys";
 import { keepDemoTasks } from "./demo-tasks";
 
 /**
@@ -129,6 +130,15 @@ const demoTasks: JobStep = {
   },
 };
 
+const demoKeys: JobStep = {
+  name: "demo-keys",
+  async run() {
+    const deleted = await clearDemoKeys();
+    if (deleted.keys || deleted.webhooks) log.info(deleted, "API keys and webhooks of the demo accounts deleted");
+    return deleted;
+  },
+};
+
 const reconcile: JobStep = {
   name: "reconcile",
   // The ledger check runs about once a day; a failure here must not stop the rest of the sweep.
@@ -212,6 +222,7 @@ export const SWEEP_STEPS: readonly JobStep[] = [
   gamification,
   referrals,
   rejectedDocuments,
+  demoKeys,
   proofHashes,
   rejectionHolds,
   expiredTasks,

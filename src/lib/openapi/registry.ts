@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { API_SCOPES, WEBHOOK_EVENTS } from "@/lib/developer-options";
 import { contactSchema } from "@/lib/validators/contact";
 import { loginSchema, registerSchema } from "@/lib/validators/auth";
 import { submissionSchema } from "@/lib/validators/submission";
@@ -41,8 +42,8 @@ const confirmPayment = z.object({ paymentId: z.string() });
 const dispute = z.object({ submissionId: z.string(), statement: z.string().min(30), evidence: z.array(z.string().url()).max(5).optional() });
 const createSession = z.object({ packageId: z.string(), gateway: z.enum(["stripe", "bkash", "sslcommerz"]) });
 const changePassword = z.object({ currentPassword: z.string(), newPassword: z.string().min(6) });
-const createKeyBody = z.object({ name: z.string().min(1).max(60), scopes: z.array(z.enum(["tasks:read", "tasks:write", "submissions:read", "submissions:review"])).min(1) });
-const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(["submission.created", "submission.approved", "submission.rejected", "task.completed"])).min(1) });
+const createKeyBody = z.object({ name: z.string().min(1).max(60), scopes: z.array(z.enum(API_SCOPES)).min(1) });
+const createHookBody = z.object({ url: z.string().url().describe("A public https URL"), events: z.array(z.enum(WEBHOOK_EVENTS)).min(1) });
 const rejectBody = z.object({ reason: z.string().max(500).optional() });
 const profilePatch = z.object({ name: z.string(), image: z.string().optional(), about: z.string().optional() });
 
@@ -138,10 +139,11 @@ export const OPERATIONS: Record<string, Operation> = {
   "POST /api/v1/api-keys": { tag: "Developers", summary: "Create an API key", auth: "buyer", body: createKeyBody, notes: "The key (th_live_ and 64 hex characters) is in this answer only; only its hash is stored. At most 5 active keys." },
   "DELETE /api/v1/api-keys/{id}": { tag: "Developers", summary: "Revoke an API key at once", auth: "buyer" },
   "GET /api/v1/webhooks": { tag: "Developers", summary: "Your webhook endpoints", auth: "buyer" },
-  "POST /api/v1/webhooks": { tag: "Developers", summary: "Add a webhook endpoint", auth: "buyer", body: createHookBody, notes: "Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints." },
+  "POST /api/v1/webhooks": { tag: "Developers", summary: "Add a webhook endpoint", auth: "buyer", body: createHookBody, notes: "Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 8 times at most." },
   "DELETE /api/v1/webhooks/{id}": { tag: "Developers", summary: "Remove a webhook endpoint", auth: "buyer" },
+  "POST /api/v1/webhooks/{id}/test": { tag: "Developers", summary: "Send a test event (ping) to a webhook endpoint", auth: "buyer", notes: "Sent at once and only once. The answer says how your server answered." },
   "GET /api/v1/webhook-deliveries": { tag: "Developers", summary: "The delivery log (30 days)", auth: "buyer", query: { limit: "Up to 100" } },
-  "POST /api/v1/webhook-deliveries/{id}/redeliver": { tag: "Developers", summary: "Send a delivery again", auth: "buyer" },
+  "POST /api/v1/webhook-deliveries/{id}/redeliver": { tag: "Developers", summary: "Send a delivery again", auth: "buyer", notes: "Tried at once; when that fails, again later like a new one. The answer says how the first try ended." },
   "GET /api/v1/external/tasks": { tag: "External API", summary: "List your tasks (newest first, cursor pagination)", auth: "apiKey", query: { status: "open, closed, blocked or archived", limit: "1 to 100, default 20", cursor: "nextCursor from the previous page" }, notes: "Scope tasks:read." },
   "POST /api/v1/external/tasks": { tag: "External API", summary: "Post a task and fund it", auth: "apiKey", body: taskSchema, idempotent: true, notes: "Scope tasks:write. The reward for every slot is held in escrow. Answers 402 when you cannot afford it and 422 with the invalid fields." },
   "GET /api/v1/external/tasks/{id}": { tag: "External API", summary: "One of your tasks", auth: "apiKey", notes: "Scope tasks:read. Someone else's task is a 404." },

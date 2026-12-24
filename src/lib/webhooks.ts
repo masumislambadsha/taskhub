@@ -1,12 +1,14 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { decryptSecret, encryptSecret } from "@/lib/mfa-crypto";
-import { checkWebhookUrl, safePost, safeLookup } from "@/lib/net-safety";
-import { queueOutbox } from "@/lib/outbox";
+import mongoose from "mongoose";
+import { WEBHOOK_EVENTS, type WebhookEvent } from "@/lib/developer-options";
+import { checkWebhookUrl, safePost, safeLookup, type WebhookUrlProblem } from "@/lib/net-safety";
+import { drainOutbox, queueOutbox } from "@/lib/outbox";
 import { logger } from "@/lib/logger";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
-import WebhookDelivery from "@/models/WebhookDelivery";
-import WebhookEndpoint, { WEBHOOK_EVENTS, type WebhookEvent } from "@/models/WebhookEndpoint";
+import WebhookDelivery, { type IWebhookDeliveryDoc } from "@/models/WebhookDelivery";
+import WebhookEndpoint, { type IWebhookEndpointDoc } from "@/models/WebhookEndpoint";
 
 const log = logger.child({ module: "webhooks" });
 
@@ -37,17 +39,18 @@ export function verifyWebhookSignature(secret: string, header: string, body: str
 
 export type CreateEndpointResult =
   | { ok: true; id: string; secret: string }
-  | { ok: false; reason: "bad_url" | "bad_events" | "too_many"; message?: string };
+  | { ok: false; code: WebhookUrlProblem | "WEBHOOK_EVENTS" | "WEBHOOK_LIMIT" };
 
 /** Registers an endpoint. The signing secret is returned here, once, and stored encrypted. */
 export async function createEndpoint(userId: string, url: string, events: string[]): Promise<CreateEndpointResult> {
   const checked = checkWebhookUrl(url);
-  if (!checked.ok) return { ok: false, reason: "bad_url", message: checked.reason };
+  if (!checked.ok) return checked;
   const uniq = [...new Set(events)];
-  if (uniq.length === 0 || !uniq.every((e): e is WebhookEvent => (WEBHOOK_EVENTS as readonly string[]).includes(e))) return { ok: false, reason: "bad_events" };
-  if ((await WebhookEndpoint.countDocuments({ userId })) >= MAX_ENDPOINTS) return { ok: false, reason: "too_many" };
+  if (uniq.length === 0 || !uniq.every((e): e is WebhookEvent => (WEBHOOK_EVENTS as readonly string[]).includes(e))) return { ok: false, code: "WEBHOOK_EVENTS" };
+  if ((await WebhookEndpoint.countDocuments({ userId })) >= MAX_ENDPOINTS) return { ok: false, code: "WEBHOOK_LIMIT" };
   // The address is checked again on every delivery, at the moment of connecting; this early check just gives a clear error.
-  if (!(await resolvesPublic(checked.url.hostname))) return { ok: false, reason: "bad_url", message: "That address is not allowed." };
+  // A name that does not exist and one of our own network get the same answer, so nobody can look for our servers here.
+  if (!(await resolvesPublic(checked.url.hostname))) return { ok: false, code: "WEBHOOK_URL_NOT_ALLOWED" };
   const secret = `whsec_${randomBytes(24).toString("hex")}`;
   const doc = await WebhookEndpoint.create({ userId, url: checked.url.toString(), secret: encryptSecret(secret), events: uniq });
   return { ok: true, id: String(doc._id), secret };
@@ -116,6 +119,15 @@ export async function emitTaskCompletedIfDone(taskId: string): Promise<boolean> 
   }
 }
 
+function readSecret(secret: IWebhookEndpointDoc["secret"]): string {
+  try {
+    return decryptSecret(secret);
+  } catch (err) {
+    log.error({ err }, "a webhook's signing secret could not be read (was MFA_ENCRYPTION_KEY changed?)");
+    throw new Error("the signing secret could not be read: remove this webhook and add it again");
+  }
+}
+
 /**
  * Sends one delivery. Called by the outbox, so a thrown error means "try again later". The body is
  * `{ id, type, created, data }`; headers carry the event, the delivery ID and the signature.
@@ -130,17 +142,17 @@ export async function deliverWebhook(deliveryId: string): Promise<void> {
     return; // nothing to retry
   }
   const body = JSON.stringify({ id: String(delivery._id), type: delivery.event, created: delivery.createdAt.toISOString(), data: delivery.payload });
-  const headers = {
-    "content-type": "application/json",
-    "user-agent": "TaskHub-Webhooks/1.0",
-    "taskhub-event": delivery.event,
-    "taskhub-delivery": String(delivery._id),
-    "taskhub-signature": signatureHeader(decryptSecret(endpoint.secret), body),
-  };
   // One attempt is recorded once, whatever happens, and only then is a failure thrown so the queue retries.
   let status: number | undefined;
   let failure: string | undefined;
   try {
+    const headers = {
+      "content-type": "application/json",
+      "user-agent": "TaskHub-Webhooks/1.0",
+      "taskhub-event": delivery.event,
+      "taskhub-delivery": String(delivery._id),
+      "taskhub-signature": signatureHeader(readSecret(endpoint.secret), body),
+    };
     const res = await safePost(endpoint.url, body, headers, { timeoutMs: 10_000 });
     status = res.status;
     if (res.status < 200 || res.status >= 300) failure = `the endpoint answered ${res.status}`;
@@ -152,14 +164,40 @@ export async function deliverWebhook(deliveryId: string): Promise<void> {
     await WebhookDelivery.updateOne({ _id: delivery._id }, { $inc: { attempts: 1 }, $set: { status: "delivered", lastStatus: status, lastAttemptAt: now, deliveredAt: now }, $unset: { lastError: "" } });
     return;
   }
-  await WebhookDelivery.updateOne({ _id: delivery._id }, { $inc: { attempts: 1 }, $set: { status: "failed", lastAttemptAt: now, lastError: failure, ...(status !== undefined ? { lastStatus: status } : {}) } });
+  const failed = { status: "failed", lastAttemptAt: now, lastError: failure } as const;
+  // `lastStatus` is the answer to this attempt: without an answer, the one of an earlier attempt goes.
+  await WebhookDelivery.updateOne({ _id: delivery._id }, { $inc: { attempts: 1 }, ...(status === undefined ? { $set: failed, $unset: { lastStatus: "" } } : { $set: { ...failed, lastStatus: status } }) });
   throw new Error(failure);
 }
 
-/** "Redeliver": queues the same delivery again with a fresh set of attempts. */
-export async function redeliver(userId: string, deliveryId: string): Promise<boolean> {
-  const delivery = await WebhookDelivery.findOneAndUpdate({ _id: deliveryId, userId }, { $inc: { redeliveries: 1 }, $set: { status: "pending" } }, { returnDocument: "after" });
-  if (!delivery) return false;
-  await queueOutbox({ type: "webhook", payload: { deliveryId }, idempotencyKey: `webhook:${deliveryId}:${delivery.redeliveries}` });
-  return true;
+/** How a delivery ended, for the person who asked for it and waits. */
+export type DeliveryOutcome = Pick<IWebhookDeliveryDoc, "status" | "lastStatus">;
+
+const outcome = (deliveryId: string) => WebhookDelivery.findById(deliveryId).select("-_id status lastStatus").lean<DeliveryOutcome>();
+
+/**
+ * "Send again": queues the same delivery with a fresh set of attempts and makes the first one now, because a person
+ * waits for the answer. When it fails, the queue goes on with the others. Null when the buyer has no such delivery.
+ */
+export async function redeliver(userId: string, deliveryId: string): Promise<DeliveryOutcome | null> {
+  const delivery = await WebhookDelivery.findOneAndUpdate({ _id: deliveryId, userId }, { $inc: { redeliveries: 1 }, $set: { status: "pending" }, $unset: { lastStatus: "", lastError: "" } }, { returnDocument: "after" });
+  if (!delivery) return null;
+  const idempotencyKey = `webhook:${deliveryId}:${delivery.redeliveries}`;
+  await queueOutbox({ type: "webhook", payload: { deliveryId }, idempotencyKey });
+  await drainOutbox({ types: ["webhook"], idempotencyKey, limit: 1 });
+  return outcome(deliveryId);
+}
+
+/**
+ * "Send a test": one signed `ping` to an endpoint, now and only once, so its owner sees at once whether messages
+ * arrive. It is in the delivery log like every other. Null when the buyer has no such endpoint.
+ */
+export async function sendTest(userId: string, endpointId: string): Promise<DeliveryOutcome | null> {
+  const endpoint = await WebhookEndpoint.exists({ _id: endpointId, userId, active: true });
+  if (!endpoint) return null;
+  const _id = new mongoose.Types.ObjectId();
+  await WebhookDelivery.create({ _id, endpointId, userId, event: "ping", eventKey: `${_id}:ping`, payload: { message: "This is a test from TaskHub." } });
+  // A failure is written down in the delivery.
+  await deliverWebhook(String(_id)).catch(() => undefined);
+  return outcome(String(_id));
 }

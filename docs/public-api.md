@@ -4,7 +4,7 @@ Post tasks and review submissions from your own systems. The full reference is a
 
 ## API keys
 
-Make a key with `POST /api/v1/api-keys` (signed in as a buyer) with a name and the scopes it needs:
+Sign in as a buyer and make a key on the page **API and webhooks** (`/buyer/developer`), or with `POST /api/v1/api-keys`. It has a name and the scopes it needs:
 
 | Scope | Allows |
 |---|---|
@@ -13,7 +13,7 @@ Make a key with `POST /api/v1/api-keys` (signed in as a buyer) with a name and t
 | `submissions:read` | list and read submissions on your tasks |
 | `submissions:review` | approve and reject submissions |
 
-The key looks like `th_live_` plus 64 hex characters and is shown **once**. Only its SHA-256 hash is stored, so a lost key cannot be recovered: revoke it (`DELETE /api/v1/api-keys/{id}`, effective at once) and make another. A buyer can have 5 active keys. Send it as `Authorization: Bearer th_live_...`. Each key is limited to 60 requests a minute (`429` with `Retry-After`).
+The key looks like `th_live_` plus 64 hex characters and is shown **once**. Only its SHA-256 hash is stored, so a lost key cannot be recovered: revoke it (on the same page, or `DELETE /api/v1/api-keys/{id}`; effective at once) and make another. A buyer can have 5 active keys. Send it as `Authorization: Bearer th_live_...`. Each key is limited to 60 requests a minute (`429` with `Retry-After`).
 
 ## Endpoints (`/api/v1/external`)
 
@@ -30,7 +30,7 @@ Every one of these operations has a field-by-field response schema in `docs/open
 
 ## Webhooks
 
-Add an endpoint with `POST /api/v1/webhooks` (`url`, `events`). The URL must be a public `https://` address: `localhost`, private and internal addresses (10.x, 172.16-31.x, 192.168.x, 169.254.x, local IPv6) are refused when you add it **and again each time we connect**, we do not follow redirects, and a delivery times out after 10 seconds. You get a signing secret (`whsec_...`) once.
+Add an endpoint on the page **API and webhooks**, or with `POST /api/v1/webhooks` (`url`, `events`). The URL must be a public `https://` address: `localhost`, private and internal addresses (10.x, 172.16-31.x, 192.168.x, 169.254.x, local IPv6) are refused when you add it **and again each time we connect**, we do not follow redirects, and a delivery times out after 10 seconds. You get a signing secret (`whsec_...`) once.
 
 Events: `submission.created`, `submission.approved`, `submission.rejected`, `task.completed`. The body is `{ "id", "type", "created", "data" }`; for `submission.*` events `data` describes the submission (worker name and ID, task, status, reward; never an email address).
 
@@ -42,7 +42,9 @@ Every request has the headers `TaskHub-Event`, `TaskHub-Delivery` and
 TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with your secret>
 ```
 
-Verify it with a constant-time compare and **reject a timestamp older than 5 minutes**, which stops a captured request from being replayed: [`docs/examples/verify-signature.mjs`](examples/verify-signature.mjs). Answer with any `2xx`. Anything else (or no answer) is retried with exponential backoff, up to 8 attempts. Deliveries are at least once, so use the `TaskHub-Delivery` ID to ignore a repeat. The delivery log (30 days) is `GET /api/v1/webhook-deliveries`, and `POST /api/v1/webhook-deliveries/{id}/redeliver` sends one again.
+Verify it with a constant-time compare and **reject a timestamp older than 5 minutes**, which stops a captured request from being replayed: [`docs/examples/verify-signature.mjs`](examples/verify-signature.mjs). Answer with any `2xx`. Anything else (or no answer) is retried with exponential backoff, up to 8 attempts. Deliveries are at least once, so use the `TaskHub-Delivery` ID to ignore a repeat. The delivery log (30 days) is `GET /api/v1/webhook-deliveries`, and `POST /api/v1/webhook-deliveries/{id}/redeliver` sends one again: once at once, and later like a new one when that fails. The page shows the last 20 with a **Send again** button.
+
+**Send a test** on the page (`POST /api/v1/webhooks/{id}/test`) sends one signed `ping` event with `data: { message }`, at once and only once, and says how your server answered. Both send at most 10 messages a minute per buyer.
 
 ## Try it
 
@@ -52,4 +54,5 @@ Verify it with a constant-time compare and **reject a timestamp older than 5 min
 
 - The signing secret is encrypted with `MFA_ENCRYPTION_KEY`, the same key as admin two-factor secrets; losing that key loses the ability to sign.
 - Retries stop after 8 attempts (about 4 hours with the current backoff, not the 24 hours the roadmap suggested); use "redeliver" after that.
-- There is no screen for keys and webhooks yet, only the API.
+- A buyer can make 20 new keys and endpoints an hour (`developer_create`).
+- On the public demo everybody shares the demo buyer. Its keys and webhooks are deleted a day after they were made (`src/lib/jobs/demo-keys.ts`).

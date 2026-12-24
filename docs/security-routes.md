@@ -55,10 +55,11 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/worker-applications` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/worker-documents/[fileId]` | GET | admin (read-only demo admin refused) |  |
 | `/api/openapi` | GET | public by design | The API description (OpenAPI 3.1), generated from the code. Describes public operations only; no data. |
-| `/api/v1/api-keys` | GET,POST | buyer session | Lists the buyer's own keys without the key or its hash; creating returns the full key once (only a SHA-256 hash is stored), at most 5 active keys. Tests: `public-api.test.ts`. |
+| `/api/v1/api-keys` | GET,POST | buyer session | Lists the buyer's own keys without the key or its hash; creating returns the full key once (only a SHA-256 hash is stored), at most 5 active keys and 20 new ones an hour (`developer_create`, shared with webhooks). Tests: `public-api.test.ts`. |
 | `/api/v1/api-keys/[id]` | DELETE | buyer session (owner) | Revokes the buyer's own key; someone else's key is a 404. A revoked key stops working at once. |
 | `/api/v1/webhooks` | GET,POST | buyer session | Lists the buyer's own endpoints without secrets. Creating refuses non-https and private or internal addresses (checked again when connecting) and returns the signing secret once, stored encrypted. |
 | `/api/v1/webhooks/[id]` | DELETE | buyer session (owner) | Removes the buyer's own endpoint; queued deliveries for it are dropped. |
+| `/api/v1/webhooks/[id]/test` | POST | buyer session (owner) | Sends one signed `ping` to the buyer's own endpoint, with the same address checks as every delivery; counts towards the 10 a minute of `webhook_redeliver`. |
 | `/api/v1/webhook-deliveries` | GET | buyer session | The buyer's own delivery log. |
 | `/api/v1/webhook-deliveries/[id]/redeliver` | POST | buyer session (owner) | Re-sends the buyer's own delivery; 10 a minute per buyer (`webhook_redeliver`, fails closed) so it cannot be looped against a third party's endpoint. |
 | `/api/v1/external/tasks` | GET,POST | API key (tasks:read / tasks:write) | Own tasks only. POST funds the task through the ledger, idempotent. Per-key rate limit of 60 a minute. Errors are RFC 9457 problems. |

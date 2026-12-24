@@ -9,7 +9,7 @@ import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { decideSubmission } from "@/lib/submission-actions";
 import { taskSchema } from "@/lib/validators/task";
-import type { ApiScope } from "@/models/ApiKey";
+import type { ApiScope } from "@/lib/developer-options";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import TaskTemplate from "@/models/TaskTemplate";

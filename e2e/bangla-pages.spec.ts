@@ -85,6 +85,16 @@ test("every page is Bangla in Bangla, with Bangla digits", async ({ browser, req
     taskId: new mongoose.Types.ObjectId(taskId), senderId: workerId, receiverId: buyerId, senderName: "রহিম উদ্দিন", receiverName: "সালমা আক্তার",
     content: "আসসালামু আলাইকুম, একটি প্রশ্ন ছিল।", isRead: false, createdAt: longAgo, updatedAt: longAgo,
   });
+  // A key, a webhook and one message of each kind. The address is one of our own machine, so nothing can leave it.
+  await post(b.page, "/api/v1/api-keys", { name: "আমার ওয়েবসাইট", scopes: ["tasks:read", "submissions:review"] });
+  const endpointId = new mongoose.Types.ObjectId();
+  await (await db()).collection("webhook_endpoints").insertOne({ _id: endpointId, userId: buyerId, url: "https://127.0.0.1/hook", secret: { iv: "", tag: "", data: "" }, events: ["submission.created", "task.completed"], active: true, createdAt: now });
+  await (await db()).collection("webhook_deliveries").insertMany([
+    { event: "submission.created", status: "delivered", attempts: 1, lastStatus: 200 },
+    { event: "submission.rejected", status: "failed", attempts: 8, lastStatus: 503, lastError: "the endpoint answered 503" },
+    { event: "ping", status: "failed", attempts: 1, lastError: "timeout after 10 s" },
+    { event: "task.completed", status: "pending", attempts: 0, endpointId: new mongoose.Types.ObjectId() },
+  ].map((d, i) => ({ endpointId, userId: buyerId, eventKey: `bn:${i}`, payload: {}, redeliveries: 0, createdAt: now, ...d })));
   await (await db()).collection("fraud_flags").insertMany([
     { userId: workerId, submissionId: new mongoose.Types.ObjectId(submissions[2]), type: "duplicate_proof", severity: "high", evidence: { distance: 3, role: "copy", sameWorker: true, usernamesDiffer: true }, status: "open", createdAt: now },
     { userId: workerId, accountLevel: true, type: "shared_device", severity: "medium", evidence: { accounts: 3 }, status: "open", createdAt: now },

@@ -46,7 +46,9 @@ export const LIMITS = {
   support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
   /** 20 follow-up messages on support tickets per hour per user. */
   support_follow_up: { points: 20, windowSec: 60 * 60, failMode: "closed" },
-  /** 10 webhook redeliveries per minute per buyer. Each one is a POST from our servers to the buyer's endpoint, so the route cannot be looped against a third party. */
+  /** 20 new API keys and webhook endpoints per hour per buyer. A new endpoint makes our server look up a name. */
+  developer_create: { points: 20, windowSec: 60 * 60, failMode: "closed" },
+  /** 10 webhook redeliveries and tests per minute per buyer. Each one is a POST from our servers to the buyer's endpoint, so the routes cannot be looped against a third party. */
   webhook_redeliver: { points: 10, windowSec: 60, failMode: "closed" },
   /** 30 smart searches per minute per worker. A new query is one paid embeddings call when a real model is configured. */
   search: { points: 30, windowSec: 60, failMode: "closed" },

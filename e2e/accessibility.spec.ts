@@ -44,10 +44,11 @@ async function problemsOn(page: Page, path: string): Promise<string[]> {
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
   const landed = new URL(page.url()).pathname;
   if (landed !== path.split("?")[0]) found.push(`${path}: the page is ${landed}`);
+  // What stands in <code> or <pre> is a name on purpose, like the event `submission.approved`.
   const words = await page.evaluate(() => {
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const found: string[] = [];
-    while (texts.nextNode()) if (!texts.currentNode.parentElement?.closest("script, style, noscript")) found.push(texts.currentNode.textContent?.trim() ?? "");
+    while (texts.nextNode()) if (!texts.currentNode.parentElement?.closest("script, style, noscript, code, pre")) found.push(texts.currentNode.textContent?.trim() ?? "");
     return found;
   });
   found.push(...words.filter(isName).map((name) => `${path}: shows the name of a text and not the text: ${name}`));
