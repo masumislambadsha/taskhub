@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { MdPublic } from "react-icons/md";
+import { SiGithub } from "react-icons/si";
 import Logo from "@/components/ui/Logo";
 import { formatNumber } from "@/lib/format";
+import { paymentsAreTest } from "@/lib/payments/test-mode";
+import { SOURCE_URL } from "@/lib/project-facts";
 import type { Locale } from "@/i18n/config";
 
 const COLUMNS = [
@@ -42,7 +44,7 @@ export default async function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
           <div className="space-y-4">
             <Logo size={32} />
-            <p className="text-sm font-light text-primary/70 leading-relaxed">{t("tagline")}</p>
+            <p className="text-sm font-light text-primary/70 leading-relaxed">{t("tagline")}{paymentsAreTest() && <> {t("testMode")}</>}</p>
           </div>
           {COLUMNS.map((column) => (
             <div key={column.title}>
@@ -62,12 +64,16 @@ export default async function Footer() {
         <div className="border-t border-primary/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-primary/70">{t("rights", { year })}</p>
           <div className="flex gap-4">
-            <span
-              aria-hidden="true"
-              className="w-9 h-9 rounded-full border border-primary/10 flex items-center justify-center text-primary"
+            <a
+              href={SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("source")}
+              title={t("source")}
+              className="w-10 h-10 rounded-full border border-primary/10 flex items-center justify-center text-primary hover:bg-primary/5 transition-colors"
             >
-              <MdPublic className="text-base text-secondary" />
-            </span>
+              <SiGithub aria-hidden className="text-lg" />
+            </a>
           </div>
         </div>
       </div>

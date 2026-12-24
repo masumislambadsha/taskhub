@@ -395,16 +395,16 @@
     },
     "buyerFeatures": {
       "0": {
-        "title": "Unmatched Speed",
-        "desc": "Tasks are picked up in seconds. Reach 10,000 completions per day with our distributed workforce."
+        "title": "Quick to Post",
+        "desc": "Fill in one form and pay for the task with coins. Workers see it in the list within a minute."
       },
       "1": {
         "title": "Quality Assurance",
         "desc": "You approve or reject every submission yourself. The review page warns you when a proof looks the same as an earlier one."
       },
       "2": {
-        "title": "Full API Access",
-        "desc": "Automate task creation and result ingestion. Integrate TaskHub directly into your existing data pipelines."
+        "title": "API Access",
+        "desc": "Create tasks and read the results with an API key. A signed webhook tells your server when work arrives."
       }
     },
     "howWorkers": {
@@ -431,8 +431,8 @@
         "desc": "Approve or reject worker submissions with one click. Full control over quality."
       },
       "2": {
-        "title": "Scale Operations",
-        "desc": "Reach thousands of completions per day with our distributed workforce."
+        "title": "Post Many at Once",
+        "desc": "Upload a CSV file with up to {n} tasks, or create them from your own program with the API."
       }
     },
     "faq": {
@@ -471,10 +471,9 @@
     },
     "hero1": "Earn from micro tasks or",
     "hero2": "get work done faster",
-    "heroSub": "The premium marketplace for precise execution. Join thousands of workers and buyers in a curated ecosystem built for efficiency.",
+    "heroSub": "Buyers post small online tasks and set the reward. Workers send proof that the work is done, and get paid when it is approved.",
     "startEarning": "Start earning",
     "postTask": "Post a task",
-    "trustedBy": "Trusted by:",
     "sec1Title": "Precision Engineering for Every Workflow",
     "sec1Sub": "Whether you're looking to complete micro-tasks or scale your operations, TaskHub provides the infrastructure.",
     "forWorkers": "For Workers",
@@ -483,11 +482,8 @@
     "empowerTitle": "Work on your terms, get paid for your precision",
     "earnWeek": "Earnings this week",
     "withdrawFunds": "Withdraw Funds",
-    "bizScale": "For Business Scale",
-    "bizTitle": "Deploy micro-tasks at global scale with zero friction",
-    "realtime": "Real-time Operations",
-    "activeWorkers": "Active Workers",
-    "costPerTask": "Cost Per Task",
+    "bizScale": "For Bigger Jobs",
+    "bizTitle": "Get hundreds of small tasks done",
     "coinEconomy": "Coin Economy",
     "pricing": "Simple, transparent pricing",
     "buyersRule": "<b>Buyers</b> purchase 10 coins for $1 USD.",
@@ -497,24 +493,24 @@
     "eliteSub": "The workers who have earned the most from approved tasks.",
     "viewLeaderboard": "View leaderboard",
     "coinsEarned": "Coins Earned",
-    "impactTitle": "Global Impact, Local Empowerment",
+    "impactTitle": "A portfolio project, built like a real product",
     "gotQuestions": "Got Questions?",
     "faqTitle": "Everything you need to know.",
     "faqSub": "Can't find the answer you're looking for? Reach out to our support team.",
     "supportHub": "Visit Support Hub",
     "ctaTitle": "Ready to redefine how you work?",
-    "ctaSub": "Join the most efficient micro-tasking network today. Signing up takes less than 2 minutes.",
+    "ctaSub": "Look around with a demo account, or sign up for free.",
     "getStarted": "Get Started Now",
     "learnMore": "Learn more about TaskHub",
     "stats": {
-      "countries": "Countries",
-      "latency": "Task Latency",
-      "fees": "Payment Fees"
+      "tests": "Automated tests",
+      "routes": "API routes",
+      "gateways": "Payment gateways"
     },
     "perks": {
       "instant": "Instant answers",
-      "trusted": "Trusted platform",
-      "fast": "Fast payouts",
+      "held": "Rewards set aside first",
+      "methods": "bKash, Nagad or bank transfer",
       "support": "Support on business days"
     },
     "demo": {
@@ -535,20 +531,48 @@
         "label": "Image labeling, batch 48",
         "sentiment": "Sentiment analysis, 20 items",
         "audio": "Audio transcription"
-      },
-      "live": "Live"
+      }
     },
     "numbers": {
-      "workers": "Workers registered",
-      "tasks": "Tasks completed",
-      "paid": "USD paid out",
-      "success": "Success rate"
+      "hours": " hours",
+      "days": " days",
+      "setAside": "of the reward is set aside before the work starts",
+      "review": "is the longest wait for a review",
+      "dispute": "to dispute a rejection",
+      "languages": "languages: English and Bangla"
     },
-    "voices": "Community Voice",
-    "verifiedWorker": "Verified by an admin"
+    "verifiedWorker": "Verified by an admin",
+    "builtWith": "Built with:",
+    "impactText": "TaskHub shows how a complete marketplace works: payments, held rewards, disputes, chat, fraud checks and two languages. You can look around with the demo accounts on the login page.",
+    "testMode": "Payments run in test mode, so no real money moves.",
+    "seeCode": "See the code on GitHub",
+    "coins": {
+      "title": "What happens to the coins",
+      "sub": "Three rules that the system keeps by itself.",
+      "held": {
+        "title": "Set aside first",
+        "desc": "When a buyer posts a task, the coins for every place are taken from the buyer's balance and held. The reward is there before anyone starts."
+      },
+      "paid": {
+        "title": "Paid on approval",
+        "desc": "The worker gets the coins the moment the work is approved. If nobody reviews it within {hours} hours, it is approved automatically."
+      },
+      "ledger": {
+        "title": "Every coin written down",
+        "desc": "Each movement is an entry in a double-entry ledger, as in a bank. About once a day, a check compares every balance with it."
+      }
+    },
+    "openPanel": {
+      "title": "Open tasks right now",
+      "rewards": "Rewards of the newest tasks, in coins",
+      "rewardsList": "Rewards of the newest tasks in coins: {list}",
+      "none": "No task is open at the moment.",
+      "open": "Open tasks",
+      "places": "Places left"
+    }
   },
   "footer": {
-    "tagline": "Connecting global talent with digital precision. Redefining how the world gets micro-tasks done.",
+    "tagline": "A marketplace for small online tasks, made as a portfolio project.",
     "platform": "Platform",
     "company": "Company",
     "contact": "Contact",
@@ -563,7 +587,9 @@
       "form": "Write to us",
       "support": "Support center"
     },
-    "rights": "© {year} TaskHub. All rights reserved."
+    "rights": "© {year} TaskHub. All rights reserved.",
+    "testMode": "Payments run in test mode, so no real money moves.",
+    "source": "Source code on GitHub"
   },
   "notifications": {
     "newSubmission": "New submission on \"{task}\" from {worker}",
@@ -1507,10 +1533,10 @@
         "value": "Within 24 hours",
         "hint": "On business days, usually much faster"
       },
-      "office": {
-        "label": "Office",
-        "value": "Dhaka, Bangladesh",
-        "hint": "Fully remote team worldwide"
+      "project": {
+        "label": "About TaskHub",
+        "value": "A portfolio project",
+        "hint": "There is no office to visit"
       }
     },
     "formTitle": "Send us a message",

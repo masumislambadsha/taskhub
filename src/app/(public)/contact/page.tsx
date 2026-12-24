@@ -9,7 +9,7 @@ import {
   MdCheckCircle,
   MdEmail,
   MdForum,
-  MdLocationOn,
+  MdInfo,
   MdSend,
   MdSchedule,
 } from "react-icons/md";
@@ -22,7 +22,7 @@ const CONTACT_CARDS = [
   { icon: MdEmail, key: "email", href: "#write" },
   { icon: MdForum, key: "support", href: "/support" },
   { icon: MdSchedule, key: "response" },
-  { icon: MdLocationOn, key: "office" },
+  { icon: MdInfo, key: "project" },
 ];
 
 // The shared Zod schema carries English sentences; these are the ones this form can show.
