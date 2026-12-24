@@ -195,6 +195,7 @@
     "ESCROW_OUT_OF_BALANCE": "This task's escrow does not add up. Please contact support.",
     "REWARD_LOCKED": "A worker has already opened this task, so you can no longer lower its reward.",
     "TASK_NOT_DELETABLE": "This task cannot be deleted, or it no longer exists.",
+    "TASK_FINISHED": "This task has ended and its coins went back, so it can no longer be changed.",
     "SEARCH_TOO_SHORT": "Type at least 2 characters to search.",
     "AI_UNAVAILABLE": "The AI assistant is not available right now. Please try again later.",
     "AI_FAILED": "The AI could not answer this time. Please try again.",
@@ -623,6 +624,9 @@
     "disputeDecided_buyer_won": "An admin decided the dispute in your favour. Note: {note}",
     "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}",
     "taskClosed": "Your task \"{task}\" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance.",
+    "taskBlocked": "An admin blocked your task \"{task}\", so workers cannot see it. Reason: {reason} You can edit it and write to support, or delete it to get the coins for unfilled slots back.",
+    "taskRemoved": "An admin removed your task \"{task}\". Reason: {reason} {coins} coins for unfilled slots were returned to your balance.",
+    "taskRestored": "An admin restored your task \"{task}\".",
     "workerApproved": "Your worker application was approved. You can start earning now.",
     "weeklyPrize": "You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins.",
     "workerRejected": "Your worker application was not approved: {reason}. You can fix it and apply again.",
@@ -1216,7 +1220,14 @@
     "working": "Working…",
     "post": "Post {count} tasks for {cost} coins",
     "fix": "Fix the errors and upload again",
-    "file": "CSV file"
+    "file": "CSV file",
+    "fileProblems": {
+      "empty": "The file is empty.",
+      "noRows": "The file has a header but no rows.",
+      "missingColumns": "Missing columns: <c>{columns}</c>",
+      "unknownColumns": "Unknown columns: <c>{columns}</c>",
+      "tooManyRows": "Too many rows: {rows}. The limit is {max}."
+    }
   },
   "taskForm": {
     "validation": {
@@ -1226,6 +1237,16 @@
       "wholeCoins": "Payout must be a whole number of coins",
       "minPayout": "Minimum payout is 1 coin",
       "date": "Completion date is required",
+      "datePassed": "This day has passed. Choose today or a later day.",
+      "dateFar": "The deadline can be at most one year away.",
+      "dateFormat": "Write the deadline as year-month-day: YYYY-MM-DD",
+      "workersNumber": "Enter the number of workers",
+      "wholeWorkers": "The number of workers must be a whole number",
+      "payoutNumber": "Enter the payout in coins",
+      "level": "The level must be 0, 1, 2 or 3",
+      "devices": "Write mobile, desktop or both (mobile|desktop) as the devices",
+      "seconds": "The minimum time must be 0 to 3600 seconds",
+      "link": "This link is not valid",
       "instructions": "Submission instructions required"
     },
     "categories": {
@@ -1833,7 +1854,7 @@
         },
         "edit": {
           "q": "Can I edit or close a task after posting?",
-          "a": "Yes. Go to Buyer → My Tasks and click Edit on any active task. You can update the description, deadline, or status. Set the status to Closed to stop accepting new submissions while keeping existing ones for review. A task also closes by itself after its deadline, and the coins for slots nobody took return to your balance."
+          "a": "Yes. Go to Buyer → My Tasks and click Edit. You can change the title, the description, the reward, the number of workers and the deadline. The reward cannot go down once a worker has opened the task. To stop a task early, click Delete: the coins for slots nobody took return at once, and work that was already sent is still reviewed and paid. A task also closes by itself after its deadline."
         }
       },
       "payments": {
@@ -2113,7 +2134,7 @@
   },
   "adminTasks": {
     "title": "Manage Tasks",
-    "subtitle": "Review every task on the platform, and block, archive or restore them.",
+    "subtitle": "Review every task on the platform, and block or end the ones that break the rules.",
     "allStatus": "All Status",
     "clear": "Clear",
     "empty": "No tasks found",
@@ -2123,19 +2144,18 @@
     "block": "Block",
     "unblock": "Unblock",
     "archive": "Archive",
-    "unarchive": "Unarchive",
     "blockTitle": "Block task?",
     "unblockTitle": "Unblock task?",
-    "blockText": "Workers won't be able to see this task.",
-    "unblockText": "This will restore the task to open.",
+    "blockText": "Workers will no longer see this task until you unblock it. The buyer can still edit or delete it.",
+    "unblockText": "Workers will see this task again.",
     "archiveTitle": "Archive task?",
-    "unarchiveTitle": "Unarchive task?",
-    "archiveText": "This will archive the task.",
-    "unarchiveText": "This will restore the task to open.",
+    "archiveText": "This ends the task for good. The coins for unfilled slots go back to the buyer.",
+    "reason": "Reason (the buyer will see it)",
+    "reasonExample": "For example: it asks workers for a password",
+    "reasonShort": "Write at least {min} characters",
     "yesBlock": "Yes, block",
     "yesUnblock": "Yes, unblock",
     "yesArchive": "Yes, archive",
-    "yesUnarchive": "Yes, unarchive",
     "cancel": "Cancel",
     "buyer": "Buyer",
     "reward": "Reward",

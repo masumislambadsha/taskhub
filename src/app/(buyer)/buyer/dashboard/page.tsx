@@ -13,7 +13,7 @@ import Link from "next/link";
 import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
 import { Suspense } from "react";
 import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
-import { format, subDays, startOfDay } from "date-fns";
+import { dayStart, lastDhakaDays } from "@/lib/dhaka-day";
 import NamedIcon from "@/components/ui/NamedIcon";
 
 export default async function BuyerDashboard() {
@@ -27,7 +27,7 @@ export default async function BuyerDashboard() {
   const buyerId = new mongoose.Types.ObjectId(session!.user.id);
 
   // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const days = lastDhakaDays(7);
   const stage1 = Promise.all([
       Task.countDocuments({ buyerId: session!.user.id }),
       Task.countDocuments({ buyerId: session!.user.id, status: "open" }),
@@ -67,10 +67,10 @@ export default async function BuyerDashboard() {
 
 
   const stage3 = Promise.resolve(Task.aggregate([
-    { $match: { buyerId, createdAt: { $gte: sevenDaysAgo } } },
+    { $match: { buyerId, createdAt: { $gte: dayStart(days[0]) } } },
     {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+        _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Dhaka" } },
         count: { $sum: 1 },
       },
     },
@@ -85,16 +85,9 @@ export default async function BuyerDashboard() {
       ? Math.round((approvedCount / totalSubmissions) * 100)
       : 0;
 
-  const taskMap: Record<string, number> = {};
-  for (let i = 6; i >= 0; i--) {
-    taskMap[format(subDays(new Date(), i), "yyyy-MM-dd")] = 0;
-  }
-  dailyTasks.forEach((d) => {
-    taskMap[d._id] = d.count;
-  });
-  const chartData = Object.entries(taskMap).map(([date, count]) => ({
-    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
-    count,
+  const chartData = days.map((day) => ({
+    label: formatDate(dayStart(day), locale, { dateStyle: undefined, weekday: "short" }),
+    count: (dailyTasks.find((d) => d._id === day)?.count as number | undefined) ?? 0,
   }));
   const maxCount = Math.max(...chartData.map((d) => d.count), 1);
 

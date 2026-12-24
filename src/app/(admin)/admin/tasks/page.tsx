@@ -22,6 +22,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import { ITask } from "@/types";
+import { isFinished } from "@/lib/task-state";
 import Badge from "@/components/ui/Badge";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
@@ -37,6 +38,9 @@ import {
   Button,
   Label,
 } from "@heroui/react";
+
+/** The shortest reason the server takes. */
+const MIN_REASON = 5;
 
 const swalTheme = {
   confirmButtonColor: "#4a9782",
@@ -75,58 +79,42 @@ export default function AdminTasksPage() {
   const tasks: ITask[] = data?.tasks ?? [];
   const pages: number = data?.pages ?? 1;
 
-  const blockMutation = useMutation({
-    mutationFn: ({ id, newStatus }: { id: string; newStatus: string }) =>
-      axios.patch("/api/v1/admin/tasks", { id, status: newStatus }),
+  const statusMutation = useMutation({
+    mutationFn: (body: { id: string; status: "open" | "blocked" | "archived"; reason?: string }) => axios.patch("/api/v1/admin/tasks", body),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-tasks"] }),
     onError: (err) => toast.error(errorText(err)),
   });
 
-  const handleBlockToggle = (t: ITask) => {
-    const isBlocked = t.status === "blocked";
-    Swal.fire({
-      title: isBlocked ? tr("unblockTitle") : tr("blockTitle"),
-      text: isBlocked
-        ? tr("unblockText")
-        : tr("blockText"),
+  const unblock = async (t: ITask) => {
+    const { isConfirmed } = await Swal.fire({
+      title: tr("unblockTitle"),
+      text: tr("unblockText"),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: isBlocked ? tr("yesUnblock") : tr("yesBlock"),
-      cancelButtonText: tr("cancel"),
-      ...(isBlocked ? swalTheme : dangerTheme),
-    }).then((r) => {
-      if (r.isConfirmed)
-        blockMutation.mutate(
-          { id: t._id, newStatus: isBlocked ? "open" : "blocked" },
-          {
-            onSuccess: () =>
-              qc.invalidateQueries({ queryKey: ["admin-tasks"] }),
-          },
-        );
-    });
-  };
-
-  const handleArchiveToggle = (t: ITask) => {
-    const isArchived = t.status === "archived";
-    Swal.fire({
-      title: isArchived ? tr("unarchiveTitle") : tr("archiveTitle"),
-      text: isArchived
-        ? tr("unarchiveText")
-        : tr("archiveText"),
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: isArchived ? tr("yesUnarchive") : tr("yesArchive"),
+      confirmButtonText: tr("yesUnblock"),
       cancelButtonText: tr("cancel"),
       ...swalTheme,
-    }).then((r) => {
-      if (r.isConfirmed)
-        blockMutation.mutate(
-          { id: t._id, newStatus: isArchived ? "open" : "archived" },
-          {
-            onSuccess: () =>
-              qc.invalidateQueries({ queryKey: ["admin-tasks"] }),
-          },
-        );
     });
+    if (isConfirmed) statusMutation.mutate({ id: t._id, status: "open" });
+  };
+
+  /** Both take a task away from its buyer, who is told why. */
+  const takeDown = async (t: ITask, status: "blocked" | "archived") => {
+    const { isConfirmed, value } = await Swal.fire({
+      title: status === "blocked" ? tr("blockTitle") : tr("archiveTitle"),
+      text: status === "blocked" ? tr("blockText") : tr("archiveText"),
+      icon: "warning",
+      input: "textarea",
+      inputLabel: tr("reason"),
+      inputPlaceholder: tr("reasonExample"),
+      inputAttributes: { rows: "3", maxlength: "500" },
+      inputValidator: (v) => ((v ?? "").trim().length < MIN_REASON ? tr("reasonShort", { min: n(MIN_REASON) }) : undefined),
+      showCancelButton: true,
+      confirmButtonText: status === "blocked" ? tr("yesBlock") : tr("yesArchive"),
+      cancelButtonText: tr("cancel"),
+      ...dangerTheme,
+    });
+    if (isConfirmed) statusMutation.mutate({ id: t._id, status, reason: String(value).trim() });
   };
 
   return (
@@ -268,30 +256,30 @@ export default function AdminTasksPage() {
                           {isExpanded ? <MdExpandLess className="text-secondary text-xl" /> : <MdExpandMore className="text-secondary text-xl" />}
                           {isExpanded ? tr("hide") : tr("details")}
                         </button>
-                        <button
-                          onClick={() => handleBlockToggle(t)}
- disabled={readOnly}
- title={readOnly ? tr("readOnly") : undefined}
-                                                    className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
-                            t.status === "blocked"
-                              ? "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
-                              : "bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
-                          }`}
-                        >
-                          {t.status === "blocked" ? tr("unblock") : tr("block")}
-                        </button>
-                        <button
-                          onClick={() => handleArchiveToggle(t)}
- disabled={readOnly}
- title={readOnly ? tr("readOnly") : undefined}
-                                                    className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
-                            t.status === "archived"
-                              ? "bg-secondary/10 text-secondary hover:bg-secondary/20 border-secondary/20"
-                              : "bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border-yellow-200"
-                          }`}
-                        >
-                          {t.status === "archived" ? tr("unarchive") : tr("archive")}
-                        </button>
+                        {!isFinished(t) && (
+                          <>
+                            <button
+                              onClick={() => (t.status === "blocked" ? unblock(t) : takeDown(t, "blocked"))}
+                              disabled={readOnly}
+                              title={readOnly ? tr("readOnly") : undefined}
+                              className={`disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border ${
+                                t.status === "blocked"
+                                  ? "bg-green-50 text-green-700 hover:bg-green-100 border-green-200"
+                                  : "bg-red-50 text-red-700 hover:bg-red-100 border-red-200"
+                              }`}
+                            >
+                              {t.status === "blocked" ? tr("unblock") : tr("block")}
+                            </button>
+                            <button
+                              onClick={() => takeDown(t, "archived")}
+                              disabled={readOnly}
+                              title={readOnly ? tr("readOnly") : undefined}
+                              className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-none text-xs px-3 py-1.5 rounded-lg font-medium transition-colors border bg-yellow-50 text-yellow-700 hover:bg-yellow-100 border-yellow-200"
+                            >
+                              {tr("archive")}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

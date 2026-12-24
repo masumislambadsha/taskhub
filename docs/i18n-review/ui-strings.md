@@ -2,19 +2,19 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2234 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2252 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
 - [faqPage](#faqpage) — 66 strings
-- [errors](#errors) — 117 strings
+- [errors](#errors) — 118 strings
 - [landing](#landing) — 108 strings
 - [newTask](#newtask) — 87 strings
 - [support](#support) — 82 strings
 - [about](#about) — 54 strings
 - [howItWorks](#howitworks) — 53 strings
+- [notifications](#notifications) — 28 strings
 - [auth](#auth) — 88 strings, 1 ⚠
-- [notifications](#notifications) — 25 strings
 - [contact](#contact) — 37 strings
 - [dashboard](#dashboard) — 60 strings
 - [trustCard](#trustcard) — 24 strings
@@ -23,12 +23,14 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [help](#help) — 29 strings
 - [publicTask](#publictask) — 36 strings
 - [verification](#verification) — 24 strings
+- [taskForm](#taskform) — 24 strings
 - [navigator](#navigator) — 17 strings
 - [publicTasks](#publictasks) — 27 strings
 - [badgesCard](#badgescard) — 18 strings
 - [workerTask](#workertask) — 34 strings
 - [workerWithdrawals](#workerwithdrawals) — 25 strings
 - [push](#push) — 12 strings
+- [bulkTasks](#bulktasks) — 19 strings
 - [taskSuccess](#tasksuccess) — 20 strings
 - [workerTasks](#workertasks) — 23 strings
 - [settings](#settings) — 22 strings
@@ -39,7 +41,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [leaderboard](#leaderboard) — 17 strings
 - [messages](#messages) — 17 strings
 - [buyerCoins](#buyercoins) — 17 strings
-- [bulkTasks](#bulktasks) — 14 strings
 - [workerProfile](#workerprofile) — 23 strings
 - [sidebar](#sidebar) — 32 strings
 - [workerEarnings](#workerearnings) — 15 strings
@@ -49,7 +50,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerTasks](#buyertasks) — 23 strings
 - [withdrawalConfirm](#withdrawalconfirm) — 7 strings
 - [buyerProfile](#buyerprofile) — 24 strings
-- [taskForm](#taskform) — 14 strings
 - [buyerTask](#buyertask) — 20 strings
 - [withdrawalActions](#withdrawalactions) — 11 strings
 - [footer](#footer) — 14 strings
@@ -76,8 +76,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminUsers](#adminusers) — 42 strings
 - [adminDisputes](#admindisputes) — 47 strings
 - [adminAiSpend](#adminaispend) — 26 strings
+- [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
-- [adminTasks](#admintasks) — 37 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
 - [adminActivity](#adminactivity) — 22 strings
@@ -92,7 +92,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## faqPage
 
-66 strings, 6531 characters of English.
+66 strings, 6599 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `faqPage.items.buyers.reject.q` | What happens to my coins if I reject a submission? | সাবমিশন বাতিল করলে আমার কয়েনের কী হয়? |
 | `faqPage.items.buyers.reject.a` | Your budget is held aside when you post a task, and approving a submission pays the worker from that hold. A rejected submission pays nothing: the reward stays held while the worker can appeal, and then either the slot opens again for another worker or the coins come back to your balance. | টাস্ক পোস্ট করার সময় আপনার বাজেট আলাদা করে রাখা হয়, আর সাবমিশন অনুমোদন করলে সেই জমা থেকে কর্মীকে পরিশোধ করা হয়। বাতিল সাবমিশনে কিছুই পরিশোধ হয় না: কর্মী আপিল করতে পারেন ততক্ষণ পুরস্কার আটকে থাকে, তারপর হয় অন্য কর্মীর জন্য জায়গাটি আবার খুলে যায়, নয়তো কয়েন আপনার ব্যালেন্সে ফিরে আসে। |
 | `faqPage.items.buyers.edit.q` | Can I edit or close a task after posting? | পোস্ট করার পর কি টাস্ক সম্পাদনা বা বন্ধ করা যায়? |
-| `faqPage.items.buyers.edit.a` | Yes. Go to Buyer → My Tasks and click Edit on any active task. You can update the description, deadline, or status. Set the status to Closed to stop accepting new submissions while keeping existing ones for review. A task also closes by itself after its deadline, and the coins for slots nobody took return to your balance. | হ্যাঁ। ক্রেতা → আমার টাস্ক-এ গিয়ে যেকোনো সক্রিয় টাস্কে "সম্পাদনা" চাপুন। বিবরণ, শেষ তারিখ বা অবস্থা বদলাতে পারবেন। অবস্থা "বন্ধ" করলে নতুন সাবমিশন নেওয়া বন্ধ হয়, কিন্তু আগেরগুলো রিভিউয়ের জন্য থাকে। শেষ তারিখের পর টাস্ক নিজে থেকেও বন্ধ হয়ে যায়, আর যে জায়গাগুলো কেউ নেয়নি তার কয়েন আপনার ব্যালেন্সে ফিরে আসে। |
+| `faqPage.items.buyers.edit.a` | Yes. Go to Buyer → My Tasks and click Edit. You can change the title, the description, the reward, the number of workers and the deadline. The reward cannot go down once a worker has opened the task. To stop a task early, click Delete: the coins for slots nobody took return at once, and work that was already sent is still reviewed and paid. A task also closes by itself after its deadline. | হ্যাঁ। ক্রেতা → আমার টাস্ক-এ গিয়ে "সম্পাদনা" চাপুন। শিরোনাম, বিবরণ, পুরস্কার, কর্মীর সংখ্যা ও শেষ তারিখ বদলাতে পারবেন। কোনো কর্মী টাস্কটি খোলার পর পুরস্কার আর কমানো যায় না। আগেই থামাতে চাইলে "মুছুন" চাপুন: যে জায়গাগুলো কেউ নেয়নি তার কয়েন সঙ্গে সঙ্গে ফিরে আসে, আর আগে জমা দেওয়া কাজ রিভিউ ও পরিশোধ করা হয়। শেষ তারিখ পার হলে টাস্ক নিজে থেকেও বন্ধ হয়ে যায়। |
 | `faqPage.items.payments.secure.q` | Is my payment information secure? | আমার পেমেন্টের তথ্য কি নিরাপদ? |
 | `faqPage.items.payments.secure.a` | Payments are processed through established gateways (Stripe, bKash, SSLCommerz), and we do not handle your card details ourselves. Data between your browser and TaskHub is sent over HTTPS/TLS. | পেমেন্ট প্রক্রিয়া হয় প্রতিষ্ঠিত গেটওয়ের (Stripe, বিকাশ, SSLCommerz) মাধ্যমে, আর আমরা নিজেরা আপনার কার্ডের তথ্য নিয়ে কাজ করি না। আপনার ব্রাউজার ও TaskHub-এর মধ্যে তথ্য HTTPS/TLS-এর মাধ্যমে পাঠানো হয়। |
 | `faqPage.items.payments.long.q` | How long do withdrawals take? | উত্তোলনে কত সময় লাগে? |
@@ -165,7 +165,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-117 strings, 5544 characters of English.
+118 strings, 5620 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -196,6 +196,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.ESCROW_OUT_OF_BALANCE` | This task's escrow does not add up. Please contact support. | এই টাস্কের এসক্রো হিসাব মিলছে না। অনুগ্রহ করে সাপোর্টের সাথে যোগাযোগ করুন। |
 | `errors.REWARD_LOCKED` | A worker has already opened this task, so you can no longer lower its reward. | একজন কর্মী ইতিমধ্যে এই টাস্কটি খুলেছেন, তাই আপনি আর এর পুরস্কার কমাতে পারবেন না। |
 | `errors.TASK_NOT_DELETABLE` | This task cannot be deleted, or it no longer exists. | এই টাস্কটি মুছে ফেলা যাবে না, অথবা এটি আর নেই। |
+| `errors.TASK_FINISHED` | This task has ended and its coins went back, so it can no longer be changed. | এই টাস্ক শেষ হয়ে গেছে এবং এর কয়েন ফেরত গেছে, তাই এটি আর বদলানো যাবে না। |
 | `errors.SEARCH_TOO_SHORT` | Type at least 2 characters to search. | খুঁজতে অন্তত ২টি অক্ষর লিখুন। |
 | `errors.AI_UNAVAILABLE` | The AI assistant is not available right now. Please try again later. | এআই সহকারী এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে চেষ্টা করুন। |
 | `errors.AI_FAILED` | The AI could not answer this time. Please try again. | এআই এবার উত্তর দিতে পারেনি। অনুগ্রহ করে আবার চেষ্টা করুন। |
@@ -706,6 +707,41 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `howItWorks.needBody` | Post a task in minutes, set your budget, and get results from real workers — you only pay for work you approve. | কয়েক মিনিটে টাস্ক পোস্ট করুন, বাজেট ঠিক করুন এবং আসল কর্মীদের কাছ থেকে ফল পান — শুধু অনুমোদন করা কাজের জন্যই পরিশোধ করতে হয়। |
 | `howItWorks.post` | Post a Task | টাস্ক পোস্ট করুন |
 
+## notifications
+
+28 strings, 2303 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `notifications.newSubmission` | New submission on "{task}" from {worker} | "{task}" টাস্কে {worker}-এর নতুন সাবমিশন |
+| `notifications.approved` | Your submission for "{task}" was approved! +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন অনুমোদিত হয়েছে! +{coins} কয়েন |
+| `notifications.approvedAuto` | Your submission for "{task}" was approved automatically. +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। +{coins} কয়েন |
+| `notifications.approvedAutoBuyer` | A submission for "{task}" was approved automatically because it was not reviewed in time. | "{task}"-এর একটি সাবমিশন সময়মতো রিভিউ না হওয়ায় স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। |
+| `notifications.rejected` | Your submission for "{task}" was rejected. You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
+| `notifications.rejectedWithReason` | Your submission for "{task}" was rejected. Reason: {reason} You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। কারণ: {reason} আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
+| `notifications.rejectionFinal` | The rejection of your submission for "{task}" is now final. | "{task}"-এর জন্য আপনার সাবমিশনের বাতিল এখন চূড়ান্ত। |
+| `notifications.disputeSla` | A dispute has waited more than 48 hours for a decision. | একটি বিরোধ সিদ্ধান্তের জন্য ৪৮ ঘণ্টার বেশি অপেক্ষা করছে। |
+| `notifications.appealed` | A worker appealed one of your rejections. You have 48 hours to add your side. | একজন কর্মী আপনার একটি বাতিলের বিরুদ্ধে আপিল করেছেন। নিজের কথা জানাতে আপনার হাতে ৪৮ ঘণ্টা আছে। |
+| `notifications.withdrawalConfirmed` | Your withdrawal of {coins} coins is confirmed and waiting for review. | আপনার {coins} কয়েন উত্তোলনের অনুরোধ নিশ্চিত হয়েছে এবং রিভিউয়ের অপেক্ষায় আছে। |
+| `notifications.withdrawalApproved` | Your withdrawal of {coins} coins (${usd}) has been approved. It will be paid shortly. | আপনার {coins} কয়েন (${usd}) উত্তোলন অনুমোদিত হয়েছে। শীঘ্রই পরিশোধ করা হবে। |
+| `notifications.withdrawalPaid` | Your withdrawal of {coins} coins (${usd}) was paid. Reference: {reference}. | আপনার {coins} কয়েন (${usd}) উত্তোলনের টাকা পরিশোধ করা হয়েছে। রেফারেন্স: {reference}। |
+| `notifications.disputeDecided_worker_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_worker_lost` | An admin decided the dispute in the buyer's favour. Note: {note} | অ্যাডমিন বিরোধটি ক্রেতার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_buyer_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.disputeDecided_buyer_lost` | An admin decided the dispute in the worker's favour. Note: {note} | অ্যাডমিন বিরোধটি কর্মীর পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
+| `notifications.taskClosed` | Your task "{task}" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance. | "{task}" টাস্কের সময়সীমা শেষ হওয়ায় এটি বন্ধ করা হয়েছে। অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
+| `notifications.taskBlocked` | An admin blocked your task "{task}", so workers cannot see it. Reason: {reason} You can edit it and write to support, or delete it to get the coins for unfilled slots back. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি ব্লক করেছেন, তাই কর্মীরা এটি দেখতে পাচ্ছেন না। কারণ: {reason} আপনি টাস্কটি সম্পাদনা করে সাপোর্টে লিখতে পারেন, অথবা মুছে দিয়ে অপূর্ণ স্লটের কয়েন ফেরত নিতে পারেন। |
+| `notifications.taskRemoved` | An admin removed your task "{task}". Reason: {reason} {coins} coins for unfilled slots were returned to your balance. | একজন অ্যাডমিন আপনার "{task}" টাস্কটি সরিয়ে দিয়েছেন। কারণ: {reason} অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
+| `notifications.taskRestored` | An admin restored your task "{task}". | একজন অ্যাডমিন আপনার "{task}" টাস্কটি আবার চালু করেছেন। |
+| `notifications.workerApproved` | Your worker application was approved. You can start earning now. | আপনার কর্মী আবেদন অনুমোদিত হয়েছে। এখন আপনি আয় শুরু করতে পারেন। |
+| `notifications.weeklyPrize` | You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins. | গত সপ্তাহের লিডারবোর্ডে ({week}) আপনি {rank} নম্বরে ছিলেন এবং {coins} কয়েন পুরস্কার জিতেছেন। |
+| `notifications.workerRejected` | Your worker application was not approved: {reason}. You can fix it and apply again. | আপনার কর্মী আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন। |
+| `notifications.withdrawalRejected` | Your withdrawal request was rejected and the coins were returned. Reason: {reason} | আপনার উত্তোলনের অনুরোধ বাতিল হয়েছে এবং কয়েন ফেরত দেওয়া হয়েছে। কারণ: {reason} |
+| `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
+| `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
+| `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
+| `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
+
 ## auth
 
 88 strings, 2083 characters of English, 1 ⚠ untranslated.
@@ -800,38 +836,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `auth.mobile.redirecting` | Going back to the TaskHub app… | TaskHub অ্যাপে ফিরে যাচ্ছে… |
 | `auth.mobile.failed` | Sign-in did not work | সাইন ইন করা যায়নি |
 | `auth.mobile.again` | Try again | আবার চেষ্টা করুন |
-
-## notifications
-
-25 strings, 1977 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `notifications.newSubmission` | New submission on "{task}" from {worker} | "{task}" টাস্কে {worker}-এর নতুন সাবমিশন |
-| `notifications.approved` | Your submission for "{task}" was approved! +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন অনুমোদিত হয়েছে! +{coins} কয়েন |
-| `notifications.approvedAuto` | Your submission for "{task}" was approved automatically. +{coins} coins | "{task}"-এর জন্য আপনার সাবমিশন স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। +{coins} কয়েন |
-| `notifications.approvedAutoBuyer` | A submission for "{task}" was approved automatically because it was not reviewed in time. | "{task}"-এর একটি সাবমিশন সময়মতো রিভিউ না হওয়ায় স্বয়ংক্রিয়ভাবে অনুমোদিত হয়েছে। |
-| `notifications.rejected` | Your submission for "{task}" was rejected. You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
-| `notifications.rejectedWithReason` | Your submission for "{task}" was rejected. Reason: {reason} You can accept the rejection now, appeal it, or it becomes final after the review window. | "{task}"-এর জন্য আপনার সাবমিশন বাতিল হয়েছে। কারণ: {reason} আপনি এখনই বাতিল মেনে নিতে পারেন, আপিল করতে পারেন, নইলে রিভিউয়ের সময় শেষে এটি চূড়ান্ত হবে। |
-| `notifications.rejectionFinal` | The rejection of your submission for "{task}" is now final. | "{task}"-এর জন্য আপনার সাবমিশনের বাতিল এখন চূড়ান্ত। |
-| `notifications.disputeSla` | A dispute has waited more than 48 hours for a decision. | একটি বিরোধ সিদ্ধান্তের জন্য ৪৮ ঘণ্টার বেশি অপেক্ষা করছে। |
-| `notifications.appealed` | A worker appealed one of your rejections. You have 48 hours to add your side. | একজন কর্মী আপনার একটি বাতিলের বিরুদ্ধে আপিল করেছেন। নিজের কথা জানাতে আপনার হাতে ৪৮ ঘণ্টা আছে। |
-| `notifications.withdrawalConfirmed` | Your withdrawal of {coins} coins is confirmed and waiting for review. | আপনার {coins} কয়েন উত্তোলনের অনুরোধ নিশ্চিত হয়েছে এবং রিভিউয়ের অপেক্ষায় আছে। |
-| `notifications.withdrawalApproved` | Your withdrawal of {coins} coins (${usd}) has been approved. It will be paid shortly. | আপনার {coins} কয়েন (${usd}) উত্তোলন অনুমোদিত হয়েছে। শীঘ্রই পরিশোধ করা হবে। |
-| `notifications.withdrawalPaid` | Your withdrawal of {coins} coins (${usd}) was paid. Reference: {reference}. | আপনার {coins} কয়েন (${usd}) উত্তোলনের টাকা পরিশোধ করা হয়েছে। রেফারেন্স: {reference}। |
-| `notifications.disputeDecided_worker_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_worker_lost` | An admin decided the dispute in the buyer's favour. Note: {note} | অ্যাডমিন বিরোধটি ক্রেতার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_buyer_won` | An admin decided the dispute in your favour. Note: {note} | অ্যাডমিন বিরোধটি আপনার পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.disputeDecided_buyer_lost` | An admin decided the dispute in the worker's favour. Note: {note} | অ্যাডমিন বিরোধটি কর্মীর পক্ষে নিষ্পত্তি করেছেন। নোট: {note} |
-| `notifications.taskClosed` | Your task "{task}" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance. | "{task}" টাস্কের সময়সীমা শেষ হওয়ায় এটি বন্ধ করা হয়েছে। অপূর্ণ স্লটের {coins}টি কয়েন আপনার ব্যালেন্সে ফেরত দেওয়া হয়েছে। |
-| `notifications.workerApproved` | Your worker application was approved. You can start earning now. | আপনার কর্মী আবেদন অনুমোদিত হয়েছে। এখন আপনি আয় শুরু করতে পারেন। |
-| `notifications.weeklyPrize` | You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins. | গত সপ্তাহের লিডারবোর্ডে ({week}) আপনি {rank} নম্বরে ছিলেন এবং {coins} কয়েন পুরস্কার জিতেছেন। |
-| `notifications.workerRejected` | Your worker application was not approved: {reason}. You can fix it and apply again. | আপনার কর্মী আবেদন অনুমোদিত হয়নি: {reason}। ঠিক করে আবার আবেদন করুন। |
-| `notifications.withdrawalRejected` | Your withdrawal request was rejected and the coins were returned. Reason: {reason} | আপনার উত্তোলনের অনুরোধ বাতিল হয়েছে এবং কয়েন ফেরত দেওয়া হয়েছে। কারণ: {reason} |
-| `notifications.withdrawalExpired` | Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned. | ২৪ ঘণ্টার মধ্যে নিশ্চিত না করায় আপনার উত্তোলন বাতিল হয়েছে। কয়েন ফেরত দেওয়া হয়েছে। |
-| `notifications.taskPolicyConfirmed` | Your task "{task}" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support. | আপনার "{task}" টাস্কটি স্বয়ংক্রিয় পরীক্ষায় চিহ্নিত হয়েছিল এবং একজন অ্যাডমিন নিশ্চিত করেছেন যে এটি পোস্টিংয়ের নিয়ম ভাঙছে। অনুগ্রহ করে এটি সম্পাদনা করুন বা সাপোর্টের সঙ্গে যোগাযোগ করুন। |
-| `notifications.supportReply` | An admin replied to your support request: {reply} | একজন অ্যাডমিন আপনার সাপোর্ট অনুরোধের উত্তর দিয়েছেন: {reply} |
-| `notifications.supportFollowUp` | A user added a follow-up to a support ticket: {message} | একজন ব্যবহারকারী সাপোর্ট টিকিটে ফলো-আপ বার্তা পাঠিয়েছেন: {message} |
 
 ## contact
 
@@ -1167,6 +1171,37 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `verification.save` | Save | সংরক্ষণ করুন |
 | `verification.send` | Send for review | রিভিউয়ের জন্য পাঠান |
 
+## taskForm
+
+24 strings, 686 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `taskForm.validation.title` | Title must be at least 5 characters | শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে |
+| `taskForm.validation.details` | Details must be at least 20 characters | বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে |
+| `taskForm.validation.workers` | At least 1 worker required | কমপক্ষে ১ জন কর্মী দরকার |
+| `taskForm.validation.wholeCoins` | Payout must be a whole number of coins | পাওনা পূর্ণসংখ্যার কয়েন হতে হবে |
+| `taskForm.validation.minPayout` | Minimum payout is 1 coin | সর্বনিম্ন পাওনা ১ কয়েন |
+| `taskForm.validation.date` | Completion date is required | শেষ তারিখ দিতে হবে |
+| `taskForm.validation.datePassed` | This day has passed. Choose today or a later day. | এই দিনটি চলে গেছে। আজকের বা পরের কোনো দিন বেছে নিন। |
+| `taskForm.validation.dateFar` | The deadline can be at most one year away. | শেষ তারিখ আজ থেকে সর্বোচ্চ এক বছর পরে হতে পারে। |
+| `taskForm.validation.dateFormat` | Write the deadline as year-month-day: YYYY-MM-DD | শেষ তারিখ বছর-মাস-দিন হিসেবে লিখুন: YYYY-MM-DD |
+| `taskForm.validation.workersNumber` | Enter the number of workers | কতজন কর্মী লাগবে তা সংখ্যায় লিখুন |
+| `taskForm.validation.wholeWorkers` | The number of workers must be a whole number | কর্মীর সংখ্যা পূর্ণসংখ্যা হতে হবে |
+| `taskForm.validation.payoutNumber` | Enter the payout in coins | কত কয়েন দেবেন তা সংখ্যায় লিখুন |
+| `taskForm.validation.level` | The level must be 0, 1, 2 or 3 | লেভেল ০, ১, ২ বা ৩ হতে হবে |
+| `taskForm.validation.devices` | Write mobile, desktop or both (mobile\|desktop) as the devices | ডিভাইসের ঘরে mobile, desktop অথবা দুটোই (mobile\|desktop) লিখুন |
+| `taskForm.validation.seconds` | The minimum time must be 0 to 3600 seconds | সর্বনিম্ন সময় ০ থেকে ৩৬০০ সেকেন্ডের মধ্যে হতে হবে |
+| `taskForm.validation.link` | This link is not valid | লিংকটি সঠিক নয় |
+| `taskForm.validation.instructions` | Submission instructions required | জমা দেওয়ার নির্দেশনা দিতে হবে |
+| `taskForm.categories.social` | Social Media | সোশ্যাল মিডিয়া |
+| `taskForm.categories.video` | Video & Audio | ভিডিও ও অডিও |
+| `taskForm.categories.writing` | Writing & Reviews | লেখা ও রিভিউ |
+| `taskForm.categories.app` | App Testing | অ্যাপ টেস্টিং |
+| `taskForm.categories.research` | Research | গবেষণা |
+| `taskForm.categories.data` | Data Entry | ডেটা এন্ট্রি |
+| `taskForm.categories.other` | Other | অন্যান্য |
+
 ## navigator
 
 17 strings, 657 characters of English.
@@ -1341,6 +1376,32 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `push.kinds.approvals` | Approvals and task updates | অনুমোদন ও টাস্কের খবর |
 | `push.kinds.payouts` | Payments and withdrawals | পেমেন্ট ও উত্তোলন |
 | `push.kinds.promotions` | Offers and news | অফার ও খবর |
+
+## bulkTasks
+
+19 strings, 509 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `bulkTasks.posted` | {created} tasks posted for {cost} coins | {cost} কয়েনে {created}টি টাস্ক পোস্ট হয়েছে |
+| `bulkTasks.back` | Back | পেছনে |
+| `bulkTasks.title` | Post many tasks | একসাথে অনেক টাস্ক পোস্ট করুন |
+| `bulkTasks.subtitle` | Up to 500 rows. Every row is checked first. If one row has an error, nothing is posted. | সর্বোচ্চ ৫০০ সারি। আগে প্রতিটি সারি যাচাই করা হয়। একটি সারিতে ভুল থাকলে কিছুই পোস্ট হবে না। |
+| `bulkTasks.template` | Download the CSV template | CSV টেমপ্লেট ডাউনলোড করুন |
+| `bulkTasks.summary` | {rows} rows, {bad} with errors. Total cost: <b>{cost} coins</b>. | {rows}টি সারি, {bad}টিতে ভুল আছে। মোট খরচ: <b>{cost} কয়েন</b>। |
+| `bulkTasks.line` | Line | লাইন |
+| `bulkTasks.rowTitle` | Title | শিরোনাম |
+| `bulkTasks.reward` | Reward × workers | পুরস্কার × কর্মী |
+| `bulkTasks.problems` | Problems | সমস্যা |
+| `bulkTasks.working` | Working… | কাজ চলছে… |
+| `bulkTasks.post` | Post {count} tasks for {cost} coins | {cost} কয়েনে {count}টি টাস্ক পোস্ট করুন |
+| `bulkTasks.fix` | Fix the errors and upload again | ভুলগুলো ঠিক করে আবার আপলোড করুন |
+| `bulkTasks.file` | CSV file | CSV ফাইল |
+| `bulkTasks.fileProblems.empty` | The file is empty. | ফাইলটি খালি। |
+| `bulkTasks.fileProblems.noRows` | The file has a header but no rows. | ফাইলে শুধু কলামের নাম আছে, কোনো সারি নেই। |
+| `bulkTasks.fileProblems.missingColumns` | Missing columns: <c>{columns}</c> | এই কলামগুলো নেই: <c>{columns}</c> |
+| `bulkTasks.fileProblems.unknownColumns` | Unknown columns: <c>{columns}</c> | এই কলামগুলো অচেনা: <c>{columns}</c> |
+| `bulkTasks.fileProblems.tooManyRows` | Too many rows: {rows}. The limit is {max}. | সারি বেশি হয়ে গেছে: {rows}টি। সর্বোচ্চ সীমা {max}টি। |
 
 ## taskSuccess
 
@@ -1607,27 +1668,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerCoins.noteLabel` | Note: | নোট: |
 | `buyerCoins.note` | 10 coins = $1 USD. Coins are non-refundable once used to post tasks. | ১০ কয়েন = ১ মার্কিন ডলার। টাস্ক পোস্টে খরচ হয়ে গেলে কয়েন ফেরতযোগ্য নয়। |
 
-## bulkTasks
-
-14 strings, 349 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `bulkTasks.posted` | {created} tasks posted for {cost} coins | {cost} কয়েনে {created}টি টাস্ক পোস্ট হয়েছে |
-| `bulkTasks.back` | Back | পেছনে |
-| `bulkTasks.title` | Post many tasks | একসাথে অনেক টাস্ক পোস্ট করুন |
-| `bulkTasks.subtitle` | Up to 500 rows. Every row is checked first. If one row has an error, nothing is posted. | সর্বোচ্চ ৫০০ সারি। আগে প্রতিটি সারি যাচাই করা হয়। একটি সারিতে ভুল থাকলে কিছুই পোস্ট হবে না। |
-| `bulkTasks.template` | Download the CSV template | CSV টেমপ্লেট ডাউনলোড করুন |
-| `bulkTasks.summary` | {rows} rows, {bad} with errors. Total cost: <b>{cost} coins</b>. | {rows}টি সারি, {bad}টিতে ভুল আছে। মোট খরচ: <b>{cost} কয়েন</b>। |
-| `bulkTasks.line` | Line | লাইন |
-| `bulkTasks.rowTitle` | Title | শিরোনাম |
-| `bulkTasks.reward` | Reward × workers | পুরস্কার × কর্মী |
-| `bulkTasks.problems` | Problems | সমস্যা |
-| `bulkTasks.working` | Working… | কাজ চলছে… |
-| `bulkTasks.post` | Post {count} tasks for {cost} coins | {cost} কয়েনে {count}টি টাস্ক পোস্ট করুন |
-| `bulkTasks.fix` | Fix the errors and upload again | ভুলগুলো ঠিক করে আবার আপলোড করুন |
-| `bulkTasks.file` | CSV file | CSV ফাইল |
-
 ## workerProfile
 
 23 strings, 337 characters of English.
@@ -1851,27 +1891,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `buyerProfile.postTask` | Post a Task | টাস্ক পোস্ট করুন |
 | `buyerProfile.postTaskBody` | Get work done fast | দ্রুত কাজ করিয়ে নিন |
 | `buyerProfile.notifications` | Notifications | নোটিফিকেশন |
-
-## taskForm
-
-14 strings, 296 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `taskForm.validation.title` | Title must be at least 5 characters | শিরোনাম কমপক্ষে ৫ অক্ষরের হতে হবে |
-| `taskForm.validation.details` | Details must be at least 20 characters | বিবরণ কমপক্ষে ২০ অক্ষরের হতে হবে |
-| `taskForm.validation.workers` | At least 1 worker required | কমপক্ষে ১ জন কর্মী দরকার |
-| `taskForm.validation.wholeCoins` | Payout must be a whole number of coins | পাওনা পূর্ণসংখ্যার কয়েন হতে হবে |
-| `taskForm.validation.minPayout` | Minimum payout is 1 coin | সর্বনিম্ন পাওনা ১ কয়েন |
-| `taskForm.validation.date` | Completion date is required | শেষ তারিখ দিতে হবে |
-| `taskForm.validation.instructions` | Submission instructions required | জমা দেওয়ার নির্দেশনা দিতে হবে |
-| `taskForm.categories.social` | Social Media | সোশ্যাল মিডিয়া |
-| `taskForm.categories.video` | Video & Audio | ভিডিও ও অডিও |
-| `taskForm.categories.writing` | Writing & Reviews | লেখা ও রিভিউ |
-| `taskForm.categories.app` | App Testing | অ্যাপ টেস্টিং |
-| `taskForm.categories.research` | Research | গবেষণা |
-| `taskForm.categories.data` | Data Entry | ডেটা এন্ট্রি |
-| `taskForm.categories.other` | Other | অন্যান্য |
 
 ## buyerTask
 
@@ -2538,6 +2557,49 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAiSpend.feature.navigator` | Navigator | নেভিগেটর |
 | `adminAiSpend.feature.task-policy` | Task policy check | টাস্ক নীতি যাচাই |
 
+## adminTasks
+
+36 strings, 706 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminTasks.title` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
+| `adminTasks.subtitle` | Review every task on the platform, and block or end the ones that break the rules. | প্ল্যাটফর্মের সব টাস্ক দেখুন, আর নিয়ম ভাঙলে ব্লক বা আর্কাইভ করুন। |
+| `adminTasks.allStatus` | All Status | সব অবস্থা |
+| `adminTasks.clear` | Clear | মুছুন |
+| `adminTasks.empty` | No tasks found | কোনো টাস্ক পাওয়া যায়নি |
+| `adminTasks.by` | by {name} · {date} | ক্রেতা: {name} · {date} |
+| `adminTasks.details` | Details | বিস্তারিত |
+| `adminTasks.hide` | Hide | লুকান |
+| `adminTasks.block` | Block | ব্লক |
+| `adminTasks.unblock` | Unblock | আনব্লক |
+| `adminTasks.archive` | Archive | আর্কাইভ |
+| `adminTasks.blockTitle` | Block task? | টাস্ক ব্লক করবেন? |
+| `adminTasks.unblockTitle` | Unblock task? | টাস্ক আনব্লক করবেন? |
+| `adminTasks.blockText` | Workers will no longer see this task until you unblock it. The buyer can still edit or delete it. | আনব্লক না করা পর্যন্ত কর্মীরা এই টাস্ক দেখতে পাবেন না। ক্রেতা এটি সম্পাদনা করতে বা মুছতে পারবেন। |
+| `adminTasks.unblockText` | Workers will see this task again. | কর্মীরা আবার এই টাস্ক দেখতে পাবেন। |
+| `adminTasks.archiveTitle` | Archive task? | টাস্ক আর্কাইভ করবেন? |
+| `adminTasks.archiveText` | This ends the task for good. The coins for unfilled slots go back to the buyer. | টাস্কটি স্থায়ীভাবে শেষ হয়ে যাবে। অপূর্ণ স্লটের কয়েন ক্রেতার কাছে ফেরত যাবে। |
+| `adminTasks.reason` | Reason (the buyer will see it) | কারণ (ক্রেতা এটি দেখবেন) |
+| `adminTasks.reasonExample` | For example: it asks workers for a password | যেমন: কর্মীদের কাছে পাসওয়ার্ড চাওয়া হয়েছে |
+| `adminTasks.reasonShort` | Write at least {min} characters | অন্তত {min}টি অক্ষর লিখুন |
+| `adminTasks.yesBlock` | Yes, block | হ্যাঁ, ব্লক করুন |
+| `adminTasks.yesUnblock` | Yes, unblock | হ্যাঁ, আনব্লক করুন |
+| `adminTasks.yesArchive` | Yes, archive | হ্যাঁ, আর্কাইভ করুন |
+| `adminTasks.cancel` | Cancel | বাতিল |
+| `adminTasks.buyer` | Buyer | ক্রেতা |
+| `adminTasks.reward` | Reward | পুরস্কার |
+| `adminTasks.rewardValue` | {count} coins per worker | প্রতি কর্মীর জন্য {count}টি কয়েন |
+| `adminTasks.workers` | Workers | কর্মী |
+| `adminTasks.deadline` | Deadline | শেষ তারিখ |
+| `adminTasks.category` | Category | বিভাগ |
+| `adminTasks.created` | Created | তৈরি হয়েছে |
+| `adminTasks.detailsLabel` | Details | বিবরণ |
+| `adminTasks.submissionInfo` | Submission Info | জমা দেওয়ার নির্দেশনা |
+| `adminTasks.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
+| `adminTasks.previous` | Previous page | আগের পৃষ্ঠা |
+| `adminTasks.next` | Next page | পরের পৃষ্ঠা |
+
 ## adminSupport
 
 46 strings, 667 characters of English.
@@ -2590,50 +2652,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSupport.colBot` | Bot | বট |
 | `adminSupport.userFollowUps` | Messages from the user | ব্যবহারকারীর বার্তা |
 | `adminSupport.userReplied` | User replied | ব্যবহারকারী উত্তর দিয়েছেন |
-
-## adminTasks
-
-37 strings, 555 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminTasks.title` | Manage Tasks | টাস্ক ব্যবস্থাপনা |
-| `adminTasks.subtitle` | Review every task on the platform, and block, archive or restore them. | প্ল্যাটফর্মের সব টাস্ক দেখুন, আর প্রয়োজনে ব্লক, আর্কাইভ বা ফিরিয়ে আনুন। |
-| `adminTasks.allStatus` | All Status | সব অবস্থা |
-| `adminTasks.clear` | Clear | মুছুন |
-| `adminTasks.empty` | No tasks found | কোনো টাস্ক পাওয়া যায়নি |
-| `adminTasks.by` | by {name} · {date} | ক্রেতা: {name} · {date} |
-| `adminTasks.details` | Details | বিস্তারিত |
-| `adminTasks.hide` | Hide | লুকান |
-| `adminTasks.block` | Block | ব্লক |
-| `adminTasks.unblock` | Unblock | আনব্লক |
-| `adminTasks.archive` | Archive | আর্কাইভ |
-| `adminTasks.unarchive` | Unarchive | আর্কাইভ থেকে ফেরান |
-| `adminTasks.blockTitle` | Block task? | টাস্ক ব্লক করবেন? |
-| `adminTasks.unblockTitle` | Unblock task? | টাস্ক আনব্লক করবেন? |
-| `adminTasks.blockText` | Workers won't be able to see this task. | কর্মীরা এই টাস্ক দেখতে পাবেন না। |
-| `adminTasks.unblockText` | This will restore the task to open. | এতে টাস্কটি আবার ওপেন অবস্থায় ফিরবে। |
-| `adminTasks.archiveTitle` | Archive task? | টাস্ক আর্কাইভ করবেন? |
-| `adminTasks.unarchiveTitle` | Unarchive task? | টাস্ক আর্কাইভ থেকে ফেরাবেন? |
-| `adminTasks.archiveText` | This will archive the task. | এতে টাস্কটি আর্কাইভ হয়ে যাবে। |
-| `adminTasks.unarchiveText` | This will restore the task to open. | এতে টাস্কটি আবার ওপেন অবস্থায় ফিরবে। |
-| `adminTasks.yesBlock` | Yes, block | হ্যাঁ, ব্লক করুন |
-| `adminTasks.yesUnblock` | Yes, unblock | হ্যাঁ, আনব্লক করুন |
-| `adminTasks.yesArchive` | Yes, archive | হ্যাঁ, আর্কাইভ করুন |
-| `adminTasks.yesUnarchive` | Yes, unarchive | হ্যাঁ, ফিরিয়ে আনুন |
-| `adminTasks.cancel` | Cancel | বাতিল |
-| `adminTasks.buyer` | Buyer | ক্রেতা |
-| `adminTasks.reward` | Reward | পুরস্কার |
-| `adminTasks.rewardValue` | {count} coins per worker | প্রতি কর্মীর জন্য {count}টি কয়েন |
-| `adminTasks.workers` | Workers | কর্মী |
-| `adminTasks.deadline` | Deadline | শেষ তারিখ |
-| `adminTasks.category` | Category | বিভাগ |
-| `adminTasks.created` | Created | তৈরি হয়েছে |
-| `adminTasks.detailsLabel` | Details | বিবরণ |
-| `adminTasks.submissionInfo` | Submission Info | জমা দেওয়ার নির্দেশনা |
-| `adminTasks.readOnly` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
-| `adminTasks.previous` | Previous page | আগের পৃষ্ঠা |
-| `adminTasks.next` | Next page | পরের পৃষ্ঠা |
 
 ## adminWorkerApplications
 

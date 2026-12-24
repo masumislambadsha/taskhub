@@ -14,7 +14,9 @@ import {
 import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
 import LedgerTransaction from "@/models/LedgerTransaction";
-import { queueNotification } from "@/lib/outbox";
+import { queueNotification, type QueuedNotification } from "@/lib/outbox";
+import { recordAudit, type AuditContext } from "@/lib/audit";
+import { isFinished } from "@/lib/task-state";
 
 export type CreateTaskResult =
   | { ok: true; task: ITaskDoc }
@@ -67,7 +69,7 @@ export async function createFundedTask(args: {
 
 export type UpdateTaskResult =
   | { ok: true; task: ITaskDoc }
-  | { ok: false; reason: "not_found" | "insufficient_coins" | "escrow_insufficient" | "reward_locked" };
+  | { ok: false; reason: "not_found" | "finished" | "insufficient_coins" | "escrow_insufficient" | "reward_locked" };
 
 /**
  * Edits a task. The reward per worker cannot be lowered once a worker has opened the task
@@ -75,8 +77,8 @@ export type UpdateTaskResult =
  * (requiredWorkers x payableAmount), the difference is moved between the
  * buyer and the escrow in the same transaction (key
  * `task-adjust:<id>:<n>`): raising it charges the buyer, lowering it refunds
- * them. A task whose open slots were already refunded (deleted by the buyer)
- * has nothing to adjust.
+ * them. A task that was full opens again when the edit adds slots, and an open one closes when no slot is left.
+ * A finished task (deleted, or past its deadline) gave its coins back, so it cannot be edited.
  */
 export async function updateFundedTask(args: {
   taskId: string;
@@ -93,6 +95,7 @@ export async function updateFundedTask(args: {
 
       const task = await Task.findOne({ _id: taskId, buyerId }).session(session);
       if (!task) return { ok: false, reason: "not_found" };
+      if (isFinished(task)) return { ok: false, reason: "finished" };
 
       if (data.payableAmount < task.payableAmount) {
         // A worker who opened it may be working on it for the price they saw. (Work already submitted keeps the
@@ -103,6 +106,7 @@ export async function updateFundedTask(args: {
       const before = openSlotValue(task);
       Object.assign(task, data);
       const delta = openSlotValue(task) - before;
+      if (task.status !== "blocked") task.status = task.filledWorkers < task.requiredWorkers ? "open" : "closed";
 
       if (delta !== 0) {
         const n =
@@ -183,7 +187,7 @@ export type DeleteTaskResult =
   | { ok: false; reason: "not_found" };
 
 /**
- * Deletes (archives) an open task and refunds its open slots from the escrow
+ * Deletes (archives) an open or blocked task and refunds its open slots from the escrow
  * to the buyer (key `task-refund:<id>`). The refund never exceeds what the
  * escrow holds beyond the rewards owed to pending submissions, which stay in
  * escrow until the buyer approves or rejects them.
@@ -194,11 +198,12 @@ export async function deleteFundedTask(args: {
 }): Promise<DeleteTaskResult> {
   const { taskId, buyerId } = args;
   return inLedgerTransaction(async (session): Promise<DeleteTaskResult> => {
-    const exists = await Task.exists({ _id: taskId, buyerId, status: "open" }).session(session);
+    const mine = { _id: taskId, buyerId, status: { $in: ["open", "blocked"] as ITaskDoc["status"][] } };
+    const exists = await Task.exists(mine).session(session);
     if (!exists) return { ok: false, reason: "not_found" };
     await ensureEscrowOpen(taskId, session);
 
-    const task = await Task.findOne({ _id: taskId, buyerId, status: "open" }).session(session);
+    const task = await Task.findOne(mine).session(session);
     if (!task) return { ok: false, reason: "not_found" };
 
     const refunded = await refundOpenSlots(task, buyerId, session);
@@ -208,21 +213,98 @@ export async function deleteFundedTask(args: {
   });
 }
 
+export type AdminTaskResult =
+  | { ok: true; task: ITaskDoc }
+  | { ok: false; reason: "not_found" | "finished" };
+
 /**
- * Closes open tasks whose deadline (`completionDate`) has passed: no new submissions, the coins for unfilled slots go
- * back to the buyer, and the buyer is told. Pending and held submissions still finish and are paid from the escrow
- * that was kept for them. Safe to run again: a closed task is no longer open, and the refund key is unique.
+ * An admin's decision about a task. The audit entry and the notice to the buyer are written with it.
+ * - `blocked` hides the task until an admin opens it again. Its coins stay in escrow; the buyer may still delete it.
+ * - `archived` ends it: the coins for its unfilled slots go back to the buyer, as when the buyer deletes it.
+ * - `open` brings it back, or closes it when every slot is taken. A task whose coins went back cannot return: a
+ *   worker would then do work that nothing pays for.
+ */
+export async function setTaskStatusAsAdmin(args: {
+  taskId: string;
+  status: "open" | "blocked" | "archived";
+  /** Kept in the audit log, and shown to the buyer when the task is blocked or archived. */
+  reason?: string;
+  audit: AuditContext;
+}): Promise<AdminTaskResult> {
+  const { taskId, status, reason = "", audit } = args;
+  return inLedgerTransaction(async (session): Promise<AdminTaskResult> => {
+    if (!(await Task.exists({ _id: taskId }).session(session))) return { ok: false, reason: "not_found" };
+    await ensureEscrowOpen(taskId, session);
+    const task = await Task.findById(taskId).session(session);
+    if (!task) return { ok: false, reason: "not_found" };
+    if (task.escrowReleasedAt) return { ok: false, reason: "finished" };
+
+    const before = task.status;
+    const refunded = status === "archived" ? await refundOpenSlots(task, "system", session) : 0;
+    task.status = status === "open" && task.filledWorkers >= task.requiredWorkers ? "closed" : status;
+    await task.save({ session });
+    if (task.status === before) return { ok: true, task };
+
+    await recordAudit(
+      audit,
+      {
+        action: "task.status_change",
+        targetType: "task",
+        targetId: String(task._id),
+        before: { status: before },
+        after: { status: task.status, ...(status === "archived" ? { refunded } : {}) },
+        ...(reason ? { reason } : {}),
+      },
+      session,
+    );
+    // The reason stands in the middle of the notice, so it ends like a sentence.
+    const why = /[.!?।]$/.test(reason) ? reason : `${reason}.`;
+    const notices: Record<typeof status, Pick<QueuedNotification, "key" | "params" | "message">> = {
+      open: { key: "taskRestored", params: { task: task.title }, message: `An admin restored your task "${task.title}".` },
+      blocked: {
+        key: "taskBlocked",
+        params: { task: task.title, reason: why },
+        message: `An admin blocked your task "${task.title}", so workers cannot see it. Reason: ${why} You can edit it and write to support, or delete it to get the coins for unfilled slots back.`,
+      },
+      archived: {
+        key: "taskRemoved",
+        params: { task: task.title, reason: why, coins: refunded },
+        message: `An admin removed your task "${task.title}". Reason: ${why} ${refunded} coins for unfilled slots were returned to your balance.`,
+      },
+    };
+    await queueNotification(
+      { toUserId: String(task.buyerId), toEmail: task.buyerEmail, ...notices[status], actionRoute: "/buyer/tasks", type: status === "open" ? "success" : "warning" },
+      `task-status:${task._id}:${new mongoose.Types.ObjectId()}`,
+      session,
+    );
+    return { ok: true, task };
+  });
+}
+
+/** Tasks that can still hold coins for open slots: a full one closes itself, unless a slot was given back. */
+const UNFINISHED = {
+  $or: [
+    { status: { $in: ["open", "blocked"] as ITaskDoc["status"][] } },
+    { status: "closed" as const, escrowReleasedAt: { $exists: false }, $expr: { $lt: ["$filledWorkers", "$requiredWorkers"] } },
+  ],
+};
+
+/**
+ * Closes tasks whose deadline (`completionDate`) has passed: no new submissions, the coins for unfilled slots go
+ * back to the buyer, and the buyer is told. A blocked task ends the same way: its coins are the buyer's. Pending and
+ * held submissions still finish and are paid from the escrow that was kept for them. Safe to run again: a closed task
+ * is no longer unfinished, and the refund key is unique.
  * `outOfTime` is asked before each task; the rest wait for the next sweep.
  */
 export async function closeExpiredTasks(opts: { now?: Date; limit?: number; outOfTime?: () => boolean } = {}): Promise<{ closed: number; refunded: number }> {
   const now = opts.now ?? new Date();
-  const due = await Task.find({ status: "open", completionDate: { $lte: now } }).select("_id").limit(opts.limit ?? 100).lean();
+  const due = await Task.find({ ...UNFINISHED, completionDate: { $lte: now } }).select("_id").limit(opts.limit ?? 100).lean();
   let closed = 0;
   let refundedTotal = 0;
   for (const { _id } of due) {
     if (opts.outOfTime?.()) break;
     const done = await inLedgerTransaction(async (session): Promise<number | null> => {
-      const task = await Task.findOne({ _id, status: "open", completionDate: { $lte: now } }).session(session);
+      const task = await Task.findOne({ _id, ...UNFINISHED, completionDate: { $lte: now } }).session(session);
       if (!task) return null;
       await ensureEscrowOpen(String(task._id), session);
       const refunded = await refundOpenSlots(task, "system", session);

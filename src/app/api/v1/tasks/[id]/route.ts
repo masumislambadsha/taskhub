@@ -53,6 +53,7 @@ async function handlePUT(
     if (result.reason === "escrow_insufficient")
       return apiError("ESCROW_OUT_OF_BALANCE", 409);
     if (result.reason === "reward_locked") return apiError("REWARD_LOCKED", 409);
+    if (result.reason === "finished") return apiError("TASK_FINISHED", 409);
     return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json(result.task);

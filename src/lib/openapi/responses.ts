@@ -90,7 +90,7 @@ const taskDoc = z.looseObject({
   submissionInfo: z.string(),
   imageUrl: z.string().optional(),
   status: z.enum(["open", "closed", "blocked", "archived"]),
-  escrowReleasedAt: date.optional(),
+  escrowReleasedAt: date.optional().describe("Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited."),
   createdAt: date,
   updatedAt: date,
 });
@@ -255,7 +255,7 @@ const sessionUser = z.strictObject({ id: z.string(), name: z.string(), email: z.
 const tokenAnswer = z.strictObject({ token: z.string().describe("A bearer token for `Authorization: Bearer ...`."), user: sessionUser });
 const prefs = z.strictObject({ chat: z.boolean(), approvals: z.boolean(), payouts: z.boolean(), promotions: z.boolean() });
 const bulkRow = z.looseObject({ line: int, ok: z.boolean(), errors: z.array(z.string()), task: z.looseObject({}).optional() });
-const bulkPreview = z.looseObject({ rows: z.array(bulkRow), valid: z.boolean(), totalCost: z.number(), fileErrors: z.array(z.string()) });
+const bulkPreview = z.looseObject({ rows: z.array(bulkRow), valid: z.boolean(), totalCost: z.number(), fileErrors: z.array(z.string()), fileProblems: z.array(z.looseObject({ code: z.enum(["empty", "noRows", "missingColumns", "unknownColumns", "tooManyRows"]) })).describe("`fileErrors` as codes, with the `columns` or the number of `rows`.") });
 const compactTask = z.looseObject({ _id: oid, title: z.string(), category: z.string().optional(), payableAmount: z.number(), requiredWorkers: int, filledWorkers: int, completionDate: date, imageUrl: z.string().optional(), minLevel: z.number().optional(), createdAt: date, score: z.number() });
 const walletItem = z.strictObject({
   id: oid,

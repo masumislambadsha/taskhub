@@ -659,7 +659,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Delete your task and get back the coins of unfilled slots",
+        "summary": "Delete your open or blocked task and get back the coins of unfilled slots",
         "description": "A signed-in buyer.",
         "operationId": "deleteV1TasksId",
         "parameters": [
@@ -844,6 +844,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -934,7 +935,7 @@
           "Tasks"
         ],
         "summary": "Edit your task",
-        "description": "A signed-in buyer.",
+        "description": "A signed-in buyer. A higher cost is charged, a lower one refunded. A full task opens again when slots are added. A finished task (deleted, or past its deadline) is a 409.",
         "operationId": "putV1TasksId",
         "parameters": [
           {
@@ -997,7 +998,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -1126,6 +1128,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -3478,7 +3481,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -6820,6 +6824,7 @@
                             ]
                           },
                           "escrowReleasedAt": {
+                            "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                             "type": "string",
                             "format": "date-time"
                           },
@@ -6948,7 +6953,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -7077,6 +7083,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -7349,6 +7356,29 @@
                         "type": "string"
                       }
                     },
+                    "fileProblems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "empty",
+                              "noRows",
+                              "missingColumns",
+                              "unknownColumns",
+                              "tooManyRows"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "description": "`fileErrors` as codes, with the `columns` or the number of `rows`."
+                    },
                     "maxRows": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -7360,6 +7390,7 @@
                     "valid",
                     "totalCost",
                     "fileErrors",
+                    "fileProblems",
                     "maxRows"
                   ],
                   "additionalProperties": true
@@ -7499,13 +7530,37 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "fileProblems": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "empty",
+                                  "noRows",
+                                  "missingColumns",
+                                  "unknownColumns",
+                                  "tooManyRows"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "description": "`fileErrors` as codes, with the `columns` or the number of `rows`."
                         }
                       },
                       "required": [
                         "rows",
                         "valid",
                         "totalCost",
-                        "fileErrors"
+                        "fileErrors",
+                        "fileProblems"
                       ],
                       "additionalProperties": true
                     }
@@ -12296,7 +12351,7 @@
         "tags": [
           "External API"
         ],
-        "summary": "Close an open task and get back the coins of unfilled slots",
+        "summary": "Close an open or blocked task and get back the coins of unfilled slots",
         "description": "An API key as `Authorization: Bearer th_live_...`, with the scope named in the notes. Errors use the RFC 9457 `application/problem+json` format. Scope tasks:write.",
         "operationId": "postV1ExternalTasksIdClose",
         "parameters": [

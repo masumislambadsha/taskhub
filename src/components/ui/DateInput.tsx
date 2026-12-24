@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import "@/app/heroui-components.css";
 import { Calendar, DateField, DatePicker, I18nProvider } from "@heroui/react";
 import { parseDate } from "@internationalized/date";
@@ -15,27 +16,41 @@ const TAG: Record<Locale, string> = { en: "en-IN", bn: "bn-BD" };
 const PARTS = ["day", "month", "year"];
 const NAV = "w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5";
 
+/** Nothing for a date the calendar cannot show. An old task can have one: the year 12222 was accepted once. */
+function toDate(value: string | undefined) {
+  try {
+    return value ? parseDate(value) : null;
+  } catch {
+    return null;
+  }
+}
+
 interface Props {
   /** Read out for the field and its calendar; the visible label is up to the page. */
   label: string;
   /** `YYYY-MM-DD`, or empty. */
   value: string | undefined;
   onChange: (value: string) => void;
-  /** The first day that can be chosen, `YYYY-MM-DD`. */
+  /** The first and the last day that can be chosen, `YYYY-MM-DD`. */
   min?: string;
+  max?: string;
 }
 
 /** A date to type or to pick from a calendar, in the reader's language. */
-export default function DateInput({ label, value, onChange, min }: Props) {
+export default function DateInput({ label, value, onChange, min, max }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
+  // Given to the field and to its calendar: a calendar without limits sets its own (1900 to 2099) and ignores the field's.
+  const minValue = useMemo(() => toDate(min) ?? undefined, [min]);
+  const maxValue = useMemo(() => toDate(max) ?? undefined, [max]);
   return (
     <I18nProvider locale={TAG[locale]}>
       <DatePicker
         aria-label={label}
         className="w-full"
-        value={value ? parseDate(value) : null}
-        minValue={min ? parseDate(min) : undefined}
+        value={toDate(value)}
+        minValue={minValue}
+        maxValue={maxValue}
         onChange={(date) => date && onChange(date.toString())}
       >
         <DateField.Group className="h-11 border border-primary/20 bg-background rounded-lg flex items-center gap-2 focus-within:ring-2 focus-within:ring-secondary transition-all">
@@ -54,7 +69,7 @@ export default function DateInput({ label, value, onChange, min }: Props) {
           </DateField.Suffix>
         </DateField.Group>
         <DatePicker.Popover className="bg-white border border-primary/10 shadow-2xl rounded-2xl p-6 min-w-[290px] md:min-w-[320px]">
-          <Calendar aria-label={label} className="w-full">
+          <Calendar aria-label={label} className="w-full" minValue={minValue} maxValue={maxValue}>
             <Calendar.Header className="flex items-center justify-between gap-2 mb-2">
               <Calendar.YearPickerTrigger className="flex-1 flex justify-start text-base font-extrabold text-primary px-3 py-2 rounded-xl hover:bg-primary/5 transition-colors group">
                 <Calendar.YearPickerTriggerHeading />

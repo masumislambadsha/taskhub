@@ -11,7 +11,8 @@ import { disputeWindowMs } from "@/lib/dispute-window";
 import User from "@/models/User";
 import TaskView from "@/models/TaskView";
 import { getEconomySettings } from "@/lib/app-settings";
-import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "@/lib/earning-limits";
+import { dhakaDayStart, dhakaNextMidnight } from "@/lib/dhaka-day";
+import { dailyCapFor } from "@/lib/earning-limits";
 import { recordAudit, SYSTEM_AUDIT } from "@/lib/audit";
 import { queueNotification } from "@/lib/outbox";
 
@@ -436,6 +437,8 @@ export async function settleRejectionInSession(
   const buyer = userAccount(buyerId);
 
   const refundReward = (outcome: "refunded" | "shrunk") => ({ outcome });
+  // A full task opens again. One that an admin blocked keeps its status: only an admin can make it visible.
+  const reopenSlot = { $inc: { filledWorkers: -1 }, ...(task.status === "closed" ? { $set: { status: "open" } } : {}) };
   let outcome: "reopened" | "refunded" | "shrunk";
 
   if (released || overSubscribed) {
@@ -454,7 +457,7 @@ export async function settleRejectionInSession(
     } else {
       await Task.updateOne(
         { _id: task._id },
-        { $inc: { filledWorkers: -1 }, $set: { status: "open" } },
+        reopenSlot,
         { session },
       );
       await postTransaction(
@@ -475,7 +478,7 @@ export async function settleRejectionInSession(
   } else {
     await Task.updateOne(
       { _id: task._id },
-      { $inc: { filledWorkers: -1 }, $set: { status: "open" } },
+      reopenSlot,
       { session },
     );
     if (priceDelta < 0) {
