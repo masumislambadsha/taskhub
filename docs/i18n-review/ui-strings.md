@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2125 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2138 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -56,6 +56,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [validation](#validation) — 8 strings
 - [emailBanner](#emailbanner) — 4 strings
 - [workerSubmissions](#workersubmissions) — 12 strings
+- [offline](#offline) — 2 strings
+- [notFound](#notfound) — 5 strings
+- [errorPage](#errorpage) — 5 strings
 - [status](#status) — 19 strings
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
@@ -63,6 +66,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [bell](#bell) — 4 strings
 - [common](#common) — 6 strings
 - [recommended](#recommended) — 4 strings
+- [paymentReturn](#paymentreturn) — 1 strings
 - [payoutMethods](#payoutmethods) — 5 strings
 - [adminSettings](#adminsettings) — 36 strings
 - [adminStats](#adminstats) — 71 strings
@@ -1927,6 +1931,39 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerSubmissions.approvedAuto` | Approved automatically | স্বয়ংক্রিয়ভাবে অনুমোদিত |
 | `workerSubmissions.coins` | coins | কয়েন |
 
+## offline
+
+2 strings, 162 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `offline.title` | You are offline | আপনি অফলাইনে আছেন |
+| `offline.body` | TaskHub needs a connection to show your tasks and balance. For your safety, money information is never kept on the device. Reconnect and try again. | আপনার টাস্ক আর ব্যালেন্স দেখাতে TaskHub-এর ইন্টারনেট সংযোগ লাগে। আপনার নিরাপত্তার জন্য টাকাপয়সার তথ্য কখনো ডিভাইসে রাখা হয় না। সংযোগ ফিরে এলে আবার চেষ্টা করুন। |
+
+## notFound
+
+5 strings, 161 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `notFound.title` | This page does not exist | এই পেজটি নেই |
+| `notFound.body` | There may be a typing mistake in the address, or the page has been moved or deleted. | ঠিকানায় হয়তো টাইপের ভুল আছে, অথবা পেজটি সরানো বা মুছে ফেলা হয়েছে। |
+| `notFound.home` | Go to the home page | হোম পেজে যান |
+| `notFound.tasks` | See the open tasks | খোলা টাস্ক দেখুন |
+| `notFound.support` | Write to support | সহায়তা চেয়ে লিখুন |
+
+## errorPage
+
+5 strings, 142 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `errorPage.title` | Something went wrong | কিছু একটা সমস্যা হয়েছে |
+| `errorPage.body` | The page could not be shown. Please try again. | পেজটি দেখানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errorPage.retry` | Try again | আবার চেষ্টা করুন |
+| `errorPage.home` | Go to the home page | হোম পেজে যান |
+| `errorPage.reference` | If it keeps happening, send us this number: {id} | বারবার এমন হলে এই নম্বরটি আমাদের পাঠান: {id} |
+
 ## status
 
 19 strings, 139 characters of English.
@@ -2034,6 +2071,14 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `recommended.forYou` | Recommended for you | আপনার জন্য প্রস্তাবিত |
 | `recommended.newest` | Newest tasks | নতুন টাস্ক |
 | `recommended.coins` | {n} coins | {n} কয়েন |
+
+## paymentReturn
+
+1 strings, 41 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `paymentReturn.wait` | One moment, we are checking your payment… | একটু অপেক্ষা করুন, আপনার পেমেন্ট যাচাই করা হচ্ছে… |
 
 ## payoutMethods
 
