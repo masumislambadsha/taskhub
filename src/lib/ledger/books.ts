@@ -113,7 +113,8 @@ export async function searchJournal(search: JournalSearch): Promise<{ items: Jou
       ...(row.meta?.paymentId && { paymentId: row.meta.paymentId }),
       ...(row.meta?.withdrawalId && { withdrawalId: row.meta.withdrawalId }),
       ...(row.reversalOf && { reversalOf: String(row.reversalOf) }),
-      ...(row.meta?.note && { note: row.meta.note }),
+      // An admin writes the reason of a correction for people. The other notes are the system's own, always in English.
+      ...(row.type === "admin_adjustment" && row.meta?.note && { note: row.meta.note }),
     })),
     nextCursor: rows.length > limit && last ? encodeCursor(last.createdAt, last._id) : null,
   };

@@ -93,6 +93,14 @@ describe("searchJournal", () => {
     expect(items[2].entries.map((e) => e.name)).toContain(null); // a system account has no name of its own
   });
 
+  it("shows the reason an admin wrote, and not the notes the system keeps for itself", async () => {
+    const user = await createUser(0);
+    await adjustUserCoins({ userId: String(user._id), delta: 5, adminId: "adm", requestId: "n1", reason: "Paid twice by mistake" });
+    await LedgerTransaction.collection.insertOne({ type: "weekly_prize", idempotencyKey: "n2", entries: [], meta: { note: "2026-W01 place 1" }, createdBy: "system", createdAt: new Date() });
+    const { items } = await searchJournal({});
+    expect(items.map((i) => [i.type, i.note])).toEqual([["weekly_prize", undefined], ["admin_adjustment", "Paid twice by mistake"]]);
+  });
+
   it("finds the movements of one account, of some kinds and of some days", async () => {
     const { buyer, worker, task } = await story();
     const types = async (search: Parameters<typeof searchJournal>[0]) => (await searchJournal(search)).items.map((i) => i.type);

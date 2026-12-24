@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { apiError } from "@/lib/api-errors";
 import { addFollowUp } from "@/lib/support-tickets";
+import { drainOutboxQuietly } from "@/lib/outbox";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -25,6 +26,7 @@ async function handlePOST(req: NextRequest, { params }: Ctx) {
     if (result.reason === "not_found") return apiError("NOT_FOUND", 404);
     return result.reason === "closed" ? apiError("TICKET_CLOSED_FOR_USER", 409) : apiError("TICKET_FOLLOW_UP_LIMIT", 409);
   }
+  await drainOutboxQuietly();
   return NextResponse.json({ ok: true }, { status: 201 });
 }
 

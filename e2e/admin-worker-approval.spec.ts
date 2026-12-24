@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { expect, test } from "./fixtures";
-import { adminSignedIn, createTask, db, register, signedIn, unique, userDoc } from "./helpers";
+import { adminSignedIn, createTask, db, notificationsOf, register, signedIn, unique, userDoc } from "./helpers";
 
 /**
  * An admin approves a pending worker application through the admin screen (not by writing the worker's status in the
@@ -70,15 +70,12 @@ test("an admin approves a pending worker in the admin page and the worker can th
   const audit = await (await a.page.request.get("/api/v1/admin/audit?action=worker_application.approved")).json();
   expect(JSON.stringify(audit)).toContain(String(applicationId));
 
+  // The worker is told at once.
+  await expect.poll(async () => (await notificationsOf(w.page)).map((n) => n.message).join("\n")).toContain("worker application was approved");
+
   // The worker's access follows: the same submission is now accepted.
   const allowed = await submit();
   expect(allowed.status(), await allowed.text()).toBe(201);
-
-  // The worker is told. The notice is queued with the decision and sent by the outbox drain; the main e2e stack has no
-  // worker process, so the submission above (which drains the outbox) is what delivers it. Poll rather than assume.
-  await expect
-    .poll(async () => JSON.stringify(await (await w.page.request.get("/api/v1/notifications")).json()), { timeout: 30_000 })
-    .toContain("worker application was approved");
 
   // A decided application cannot be decided again.
   const again = await a.page.request.post(`/api/v1/admin/worker-applications/${applicationId}/decide`, { data: { decision: "rejected", reason: "Changed my mind" } });
