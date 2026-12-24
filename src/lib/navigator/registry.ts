@@ -162,6 +162,24 @@ export function validatePlan(raw: unknown[], role: NavRole): { actions: NavActio
 }
 
 /**
+ * Adds the step that opens a page where a plan needs one. scroll_to_section, focus_field and set_filter name their page,
+ * so a plan is complete without it. Some models give only one step per answer, and the browser cannot scroll to a section
+ * of a page that is not open. Takes validated steps, so it only opens pages the role may use.
+ */
+export function openPages(actions: NavAction[], currentRoute: string): NavAction[] {
+  const plan: NavAction[] = [];
+  let page = currentRoute;
+  for (const a of actions) {
+    const steps: NavAction[] = "route" in a && a.type !== "navigate" && a.route !== page ? [{ type: "navigate", route: a.route }, a] : [a];
+    // Never the page alone: a step that no longer fits is left out together with the page it needs.
+    if (plan.length + steps.length > MAX_PLAN_STEPS) break;
+    plan.push(...steps);
+    if ("route" in a) page = a.route;
+  }
+  return plan;
+}
+
+/**
  * The offline fallback: pages whose keywords appear in the text, best first. Used when the model is
  * unavailable or unsure, so the box still gets someone to the right page.
  */

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
 import { modalStore } from "./modal-store";
-import { FILTER_EVENT } from "./use-filters";
+import { openFilter } from "./use-filters";
 import { runPlan, type Executors, type RunOptions } from "./run-plan";
 import type { ModalId, NavAction } from "./registry";
 
@@ -29,7 +29,7 @@ export function useNavigator() {
     async navigate(route) {
       if (window.location.pathname !== route) router.push(route);
       await waitFor(() => window.location.pathname === route, "the page", 8000);
-      await sleep(300); // let the page mount and register its listeners
+      await sleep(300); // let the page mount
     },
     async scrollToSection(sectionId) {
       const el = await waitFor(() => document.getElementById(sectionId), "the section", 5000);
@@ -41,8 +41,9 @@ export function useNavigator() {
       const el = await waitFor(() => document.getElementById(`nav-field-${field}`), "the field", 5000);
       (el as HTMLElement).focus();
     },
-    setFilter(name, value) {
-      window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: { name, value } }));
+    async setFilter(name, value) {
+      const set = await waitFor(() => openFilter(name), "the filter", 8000);
+      set(value);
     },
   };
 
