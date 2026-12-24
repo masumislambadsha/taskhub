@@ -41,7 +41,11 @@ export async function autoApproveAndNotify(
   return res;
 }
 
-/** Settles one rejection hold and tells the worker. Notification failures never undo the settlement. */
+/**
+ * Settles one rejection hold and tells the worker. When no place opens again (the task was shortened or is
+ * over-subscribed), this can be the last decision of the task, so the buyer's webhooks hear about its end.
+ * Notification failures never undo the settlement.
+ */
 export async function settleAndNotify(
   submissionId: string,
   via: "accepted" | "window" | "buyer_won",
@@ -56,5 +60,6 @@ export async function settleAndNotify(
   log.info({ submissionId, outcome: res.outcome, via }, "rejection settled");
   // The worker's "now final" notice was queued with the settlement.
   await drainOutboxQuietly();
+  await emitTaskCompletedIfDone(String(res.submission.taskId));
   return res;
 }

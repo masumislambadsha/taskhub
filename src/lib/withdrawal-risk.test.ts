@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import Dispute from "@/models/Dispute";
+import FraudFlag, { type IFraudFlagDoc } from "@/models/FraudFlag";
 import PayoutAccount from "@/models/PayoutAccount";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
@@ -26,7 +27,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.reset();
-  await Promise.all([PayoutAccount.deleteMany({}), Dispute.deleteMany({})]);
+  await Promise.all([PayoutAccount.deleteMany({}), Dispute.deleteMany({}), FraudFlag.deleteMany({})]);
 });
 
 const DAY = 24 * 3600_000;
@@ -176,6 +177,28 @@ describe("assessWithdrawalRisk", () => {
     const res = await assess(id);
     expect(codes(res)).toEqual(["lost_disputes"]);
     expect(res.flags[0].message).toContain("2 disputes");
+  });
+
+  it("fraud flags that are open or confirmed count; dismissed ones and the original of a copied screenshot do not", async () => {
+    const id = await worker();
+    const flag = (over: Partial<Pick<IFraudFlagDoc, "severity" | "status">> & { userId?: string; role?: "copy" | "original" }) =>
+      FraudFlag.create({
+        userId: over.userId ?? id, type: "duplicate_proof", severity: over.severity ?? "medium", status: over.status ?? "open",
+        submissionId: new mongoose.Types.ObjectId(), evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), role: over.role ?? "copy" },
+      });
+    await flag({ status: "dismissed", severity: "high" });
+    await flag({ role: "original", severity: "high" });
+    await flag({ userId: await worker() });
+    expect(await assess(id)).toEqual({ score: 0, flags: [] });
+
+    await flag({});
+    const one = await assess(id);
+    expect(codes(one)).toEqual(["fraud_flags"]);
+    expect(one.score).toBe(LEVEL_POINTS.review);
+    await flag({ status: "confirmed", severity: "high" });
+    const two = await assess(id);
+    expect(codes(two)).toEqual(["fraud_flags"]);
+    expect(two.flags[0]).toMatchObject({ level: "hold", message: "Fraud flags on this account, open or confirmed: 2." });
   });
 
   it("adds the points of every flag, so the riskiest requests sort first", async () => {

@@ -223,6 +223,7 @@
     "CANNOT_CANCEL": "This request can no longer be cancelled.",
     "WORKER_INSUFFICIENT_COINS": "The worker no longer has enough coins for this.",
     "REASON_REQUIRED": "A reason of at least 5 characters is required.",
+    "REJECT_REASON_REQUIRED": "Tell the worker why: write a reason of at least 10 characters.",
     "ALREADY_DECIDED": "A decision has already been made.",
     "APPLICATION_INCOMPLETE": "Your application is missing some details.",
     "TOO_MANY_ATTEMPTS": "You have used all 3 attempts. Please contact support.",
@@ -295,7 +296,10 @@
     "WEBHOOK_URL_CREDENTIALS": "The address must not contain a username or password.",
     "WEBHOOK_URL_NOT_ALLOWED": "That address cannot be used. It must be one that can be reached from the internet.",
     "WEBHOOK_EVENTS": "Choose at least one event.",
-    "WEBHOOK_LIMIT": "You already have 5 webhooks. Remove one first."
+    "WEBHOOK_LIMIT": "You already have 5 webhooks. Remove one first.",
+    "REQUEST_IN_PROGRESS": "We are still working on your first click. Wait a moment, then look again.",
+    "IDEMPOTENCY_KEY_REUSED": "The page still remembers an earlier request. Reload the page and try again.",
+    "IDEMPOTENCY_KEY_INVALID": "The page sent a wrong request. Reload the page and try again."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",
@@ -1103,8 +1107,8 @@
     "proofAlt": "proof",
     "approve": "Approve",
     "rejectTitle": "Reject Submission",
-    "reasonLabel": "Reason for rejection (optional)",
-    "reasonPlaceholder": "Tell the worker why their submission was rejected…",
+    "reasonLabel": "Reason (the worker reads it)",
+    "reasonPlaceholder": "What is missing or wrong? For example: the screenshot does not show your username.",
     "reject": "Reject",
     "cancel": "Cancel",
     "aiUsername": "Username differs",
@@ -1235,7 +1239,7 @@
     },
     "log": {
       "title": "Sent messages",
-      "body": "The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to 8 times (a test only once).",
+      "body": "The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to {tries, number} times within a day (a test only once).",
       "none": "Nothing has been sent yet.",
       "status": {
         "pending": "Waiting",
@@ -1778,7 +1782,7 @@
       },
       "rejected": {
         "q": "What happens if my submission is rejected?",
-        "a": "You will not earn coins for rejected submissions. The buyer may leave feedback — read it carefully and apply those learnings to future tasks."
+        "a": "You will not earn coins for rejected submissions. The buyer has to tell you why: read the reason carefully and use it for your next tasks."
       },
       "minimum": {
         "q": "Is there a minimum withdrawal amount?",
@@ -1910,7 +1914,7 @@
         },
         "rejected": {
           "q": "What happens if my submission is rejected?",
-          "a": "You will not earn coins for rejected submissions. The buyer may leave feedback explaining why. Review it carefully and apply those learnings to future tasks. Repeated rejections lower your approval rate, which is part of your level."
+          "a": "You will not earn coins for rejected submissions. The buyer has to tell you why, and you can appeal when the reason is unfair. Read the reason carefully and use it for your next tasks. Repeated rejections lower your approval rate, which is part of your level."
         },
         "earn": {
           "q": "Is there a limit to how much I can earn?",
@@ -1940,7 +1944,7 @@
         },
         "review": {
           "q": "How do I review and approve submissions?",
-          "a": "Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve or reject it with optional feedback. By default you have {days} days to respond before the coins are released automatically."
+          "a": "Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve it, or reject it with a reason. The worker reads the reason. By default you have {days} days to respond before the coins are released automatically."
         },
         "reject": {
           "q": "What happens to my coins if I reject a submission?",
@@ -2164,7 +2168,7 @@
   "adminOutbox": {
     "queued": "Queued again",
     "title": "Outbox",
-    "subtitle": "Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A row that fails 8 times stops here until you retry it.",
+    "subtitle": "Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A notification or an email that fails {tries, number} times stops here until you retry it, a webhook after {webhookTries, number} times.",
     "filterAll": "Failed and waiting",
     "state": {
       "failed": "Failed",
@@ -2223,7 +2227,8 @@
       "number_changed": "The payout number was first used in the last {a} hours, and the worker used a different one before.",
       "number_shared": "The same payout number is used by other accounts too ({a}).",
       "earnings_spike": "Earned {a} coins in the last {b} hours, more than {c} times the daily average of {d} over the past month.",
-      "lost_disputes": "Lost {a} disputes in the last {b} days."
+      "lost_disputes": "Lost {a} disputes in the last {b} days.",
+      "fraud_flags": "Fraud flags on this account, open or confirmed: {a}."
     }
   },
   "adminTasks": {
@@ -2690,7 +2695,21 @@
     "noteTooShort": "Write at least {min} characters",
     "saveDecision": "Save decision",
     "cancel": "Cancel",
-    "decided": "Decision saved"
+    "decided": "Decision saved",
+    "flags": "Fraud flags: {open, number} open, {confirmed, number} confirmed",
+    "copied": "Possible copy of another screenshot",
+    "copiedLink": "See the fraud flags",
+    "ai": {
+      "title": "AI check:",
+      "pass": "looks good ({sure} sure)",
+      "fail": "possible problem ({sure} sure)",
+      "unsure": "could not decide",
+      "none": "The AI did not check this proof.",
+      "met": "Met:",
+      "notMet": "Not met:",
+      "username": "The screenshot seems to show “{visible}”, but the worker wrote “{stated}”.",
+      "note": "An AI read the screenshot and can be wrong. You decide."
+    }
   },
   "help": {
     "title": "Help",

@@ -17,7 +17,7 @@ The key's scopes decide which tools the server lists, and a call to any other to
 | `list_pending_submissions` | `submissions:read` | Submissions waiting for you, with the AI check |
 | `get_submission` | `submissions:read` | One submission, with the AI check (verdict, confidence, what was checked, problems) |
 | `approve_submission` | `submissions:review` | Approves and pays the worker from escrow, once |
-| `reject_submission` | `submissions:review` | Rejects with a reason (5 to 500 characters); the worker can dispute |
+| `reject_submission` | `submissions:review` | Rejects with a reason (10 to 500 characters); the worker can dispute |
 
 The tools call the same functions as the website and the REST API (`createFundedTask`,
 `decideSubmission`), so escrow, the ledger, notices and webhooks behave the same. Each key is

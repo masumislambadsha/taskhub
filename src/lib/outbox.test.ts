@@ -18,14 +18,13 @@ import { approveWithdrawal, confirmWithdrawal, rejectWithdrawal, requestWithdraw
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import {
   CLAIM_LOCK_MS,
-  MAX_ATTEMPTS,
-  backoffMs,
   drainOutbox,
   queueNotification,
   queueOutbox,
   retryOutboxRow,
   defaultHandlers,
 } from "@/lib/outbox";
+import { RETRIES, backoffMs, retryWindowMs } from "@/lib/outbox-retries";
 
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
 
@@ -49,9 +48,17 @@ const note = (message = "hello") => ({ toUserId: USER, toEmail: "u@example.test"
 const rows = (filter = {}) => Outbox.find(filter).sort("createdAt").lean();
 
 describe("backoff", () => {
-  it("doubles from 30 seconds and stops at an hour", () => {
-    expect([1, 2, 3, 4].map(backoffMs)).toEqual([30_000, 60_000, 120_000, 240_000]);
-    expect(backoffMs(20)).toBe(3_600_000);
+  it("doubles from 30 seconds and stops at an hour, for a webhook at six hours", () => {
+    expect([1, 2, 3, 4].map((n) => backoffMs("email", n))).toEqual([30_000, 60_000, 120_000, 240_000]);
+    expect(backoffMs("email", 20)).toBe(3_600_000);
+    expect(backoffMs("webhook", 20)).toBe(6 * 3_600_000);
+  });
+
+  it("gives a notice about an hour, and the server behind a webhook most of a day but less than the day the page promises", () => {
+    expect(retryWindowMs("notification") / 60_000).toBeCloseTo(63.5);
+    const hours = retryWindowMs("webhook") / 3_600_000;
+    expect(hours).toBeGreaterThan(20);
+    expect(hours).toBeLessThan(24);
   });
 });
 
@@ -109,13 +116,13 @@ describe("draining", () => {
     const after = (await rows())[0];
     expect(after).toMatchObject({ status: "pending", attempts: 1, lastError: "resend is down" });
     expect(after.claimedAt).toBeUndefined();
-    expect(after.nextAttemptAt.getTime()).toBe(now.getTime() + backoffMs(1));
+    expect(after.nextAttemptAt.getTime()).toBe(now.getTime() + backoffMs("notification", 1));
 
     // Not due yet: nothing happens.
     expect(await drainOutbox({ now: new Date(now.getTime() + 10_000), handlers: { notification: send } })).toEqual({ sent: 0, retried: 0, failed: 0 });
     expect(send).toHaveBeenCalledTimes(1);
     // Due: it goes out.
-    const later = new Date(now.getTime() + backoffMs(1) + 1000);
+    const later = new Date(now.getTime() + backoffMs("notification", 1) + 1000);
     expect(await drainOutbox({ now: later, handlers: { notification: send } })).toEqual({ sent: 1, retried: 0, failed: 0 });
     expect((await rows())[0]).toMatchObject({ status: "sent", attempts: 2 });
     expect((await rows())[0].lastError).toBeUndefined();
@@ -126,18 +133,33 @@ describe("draining", () => {
     const send = vi.fn().mockRejectedValue(new Error("nope"));
     let now = new Date();
     let last = { sent: 0, retried: 0, failed: 0 };
-    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+    for (let i = 0; i < RETRIES.notification.attempts; i++) {
       last = await drainOutbox({ now, handlers: { notification: send } });
       now = new Date(now.getTime() + 2 * 3_600_000);
     }
     expect(last).toEqual({ sent: 0, retried: 0, failed: 1 });
-    expect((await rows())[0]).toMatchObject({ status: "failed", attempts: MAX_ATTEMPTS, lastError: "nope" });
+    expect((await rows())[0]).toMatchObject({ status: "failed", attempts: RETRIES.notification.attempts, lastError: "nope" });
     expect(await drainOutbox({ now, handlers: { notification: send } })).toEqual({ sent: 0, retried: 0, failed: 0 });
 
     expect(await retryOutboxRow(String((await rows())[0]._id))).toBe(true);
     expect(await retryOutboxRow(String((await rows())[0]._id))).toBe(false); // already pending
     send.mockResolvedValue(undefined);
     expect(await drainOutbox({ now, handlers: { notification: send } })).toEqual({ sent: 1, retried: 0, failed: 0 });
+  });
+
+  it("a webhook is tried longer than a notice, then it stops too", async () => {
+    await queueOutbox({ type: "webhook", payload: { deliveryId: "x" }, idempotencyKey: "down" });
+    const send = vi.fn().mockRejectedValue(new Error("the endpoint answered 503"));
+    let now = new Date();
+    const results = [];
+    for (let i = 0; i < RETRIES.webhook.attempts; i++) {
+      results.push(await drainOutbox({ now, handlers: { webhook: send } }));
+      now = new Date(now.getTime() + 7 * 3_600_000);
+    }
+    expect(results.slice(0, -1).every((r) => r.retried === 1)).toBe(true);
+    expect(results.at(-1)).toEqual({ sent: 0, retried: 0, failed: 1 });
+    expect(await drainOutbox({ now, handlers: { webhook: send } })).toEqual({ sent: 0, retried: 0, failed: 0 });
+    expect(send).toHaveBeenCalledTimes(RETRIES.webhook.attempts);
   });
 
   it("a worker that crashed after claiming a row does not lose it: it is picked up again", async () => {
@@ -184,7 +206,7 @@ describe("draining", () => {
     const now = new Date();
     expect((await drainOutbox({ now, handlers: { webhook } })).retried).toBe(1);
     expect((await rows())[0].lastError).toContain("503");
-    expect((await drainOutbox({ now: new Date(now.getTime() + backoffMs(1) + 1000), handlers: { webhook } })).sent).toBe(1);
+    expect((await drainOutbox({ now: new Date(now.getTime() + backoffMs("webhook", 1) + 1000), handlers: { webhook } })).sent).toBe(1);
     expect(calls).toBe(2);
   });
 });

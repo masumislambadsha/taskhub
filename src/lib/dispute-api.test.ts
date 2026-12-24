@@ -3,14 +3,18 @@ import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import AuditLog from "@/models/AuditLog";
 import Dispute from "@/models/Dispute";
+import FraudFlag from "@/models/FraudFlag";
 import MfaCredential from "@/models/MfaCredential";
 import MfaSession from "@/models/MfaSession";
 import Notification from "@/models/Notification";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
+import WebhookDelivery from "@/models/WebhookDelivery";
+import WebhookEndpoint from "@/models/WebhookEndpoint";
 import { coinsOf, createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
-import { createFundedTask } from "@/lib/ledger/flows/tasks";
-import { rejectSubmission } from "@/lib/ledger/flows/submissions";
+import { settleAndNotify } from "@/lib/jobs/decisions";
+import { createFundedTask, updateFundedTask } from "@/lib/ledger/flows/tasks";
+import { approveSubmission, rejectSubmission } from "@/lib/ledger/flows/submissions";
 import { beginEnrollment, confirmEnrollment } from "@/lib/mfa";
 import { currentStep, totpForStep } from "@/lib/totp";
 
@@ -27,6 +31,7 @@ vi.mock("@/lib/queue/auto-approve-queue", () => ({
 import { GET as disputesGet, POST as disputesPost } from "@/app/api/v1/disputes/route";
 import { POST as replyPost } from "@/app/api/v1/disputes/[id]/buyer-statement/route";
 import { POST as withdrawPost } from "@/app/api/v1/disputes/[id]/withdraw/route";
+import { POST as acceptPost } from "@/app/api/v1/submissions/[id]/accept-rejection/route";
 import { GET as adminList } from "@/app/api/v1/admin/disputes/route";
 import { GET as adminDetail } from "@/app/api/v1/admin/disputes/[id]/route";
 import { POST as claimPost } from "@/app/api/v1/admin/disputes/[id]/claim/route";
@@ -43,7 +48,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.reset();
-  await Promise.all([Dispute.deleteMany({}), Notification.deleteMany({}), MfaCredential.deleteMany({}), MfaSession.deleteMany({})]);
+  await Promise.all([Dispute.deleteMany({}), Notification.deleteMany({}), FraudFlag.deleteMany({}), MfaCredential.deleteMany({}), MfaSession.deleteMany({}), WebhookEndpoint.deleteMany({}), WebhookDelivery.deleteMany({})]);
   vi.clearAllMocks();
   process.env.DISPUTE_WINDOW_MS = String(3 * 24 * 3600 * 1000);
 });
@@ -121,6 +126,35 @@ describe("worker appeals", () => {
     const results = await Promise.all([make(), make(), make()]);
     expect(await Dispute.countDocuments()).toBe(1);
     expect(results.filter((r) => r.status === 201).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows the admin the AI check, a possible copy and the fraud flags of both sides", async () => {
+    const { worker, buyer, sub } = await world();
+    as(worker, "worker");
+    const d = await (await appealReq(sub._id)).json();
+    const detail = async () => (await adminDetail(req(`/api/v1/admin/disputes/${d._id}`), ctx(d._id))).json();
+    as({ _id: "6b0000000000000000000a01" }, "demo_admin");
+    const before = await detail();
+    expect(before.submission).toMatchObject({ aiCheck: null, possibleDuplicateProof: false });
+    expect([before.worker.fraudFlags, before.buyer.fraudFlags]).toEqual([{ open: 0, confirmed: 0 }, { open: 0, confirmed: 0 }]);
+
+    await Submission.updateOne({ _id: sub._id }, { $set: { aiCheck: {
+      verdict: "fail", confidence: 0.86, badge: null, problems: ["The button says Subscribe"], requirements: [{ requirement: "Subscribed button", met: false, evidence: "It says Subscribe" }],
+      detectedUsername: "@rahim", statedUsername: "@karim", usernameCheck: "mismatch", model: "a-model", checkedAt: new Date(),
+    } } });
+    const flag = (userId: unknown, over: object = {}) => FraudFlag.create({ userId, submissionId: sub._id, type: "duplicate_proof", severity: "high", evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), role: "copy" }, ...over } as never);
+    await flag(worker._id);
+    await flag(worker._id, { status: "confirmed" });
+    await flag(worker._id, { status: "dismissed" });
+    await flag(worker._id, { evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), role: "original" } });
+    await flag(buyer._id, { submissionId: undefined, type: "shared_device", accountLevel: true, evidence: { otherUserId: new mongoose.Types.ObjectId() } });
+    const after = await detail();
+    expect(after.submission.possibleDuplicateProof).toBe(true);
+    expect(after.submission.aiCheck).toEqual({
+      verdict: "fail", confidence: 0.86, problems: ["The button says Subscribe"], requirements: [{ requirement: "Subscribed button", met: false, evidence: "It says Subscribe" }],
+      username: { visible: "@rahim", stated: "@karim" },
+    });
+    expect([after.worker.fraudFlags, after.buyer.fraudFlags]).toEqual([{ open: 1, confirmed: 1 }, { open: 1, confirmed: 0 }]);
   });
 
   it("the worker can withdraw it", async () => {
@@ -257,5 +291,82 @@ describe("the admin side", () => {
 
     await MfaSession.updateOne({ userId: String(admin._id), sid: "S1" }, { $set: { stepUpAt: new Date() } });
     expect((await decide(dispute._id, { winner: "buyer", note: "A fine long note here" })).status).toBe(200);
+  });
+});
+
+describe("what the buyer's webhooks hear", () => {
+  const ADMIN = { _id: "6b0000000000000000000a01" };
+  const decide = (id: unknown, winner: "worker" | "buyer") => {
+    as(ADMIN, "admin");
+    return decidePost(req(`/api/v1/admin/disputes/${id}/decide`, { winner, note: "Looked at it carefully" }), ctx(id));
+  };
+  /** Every event of the buyer's one endpoint, oldest first. */
+  const heard = async () => (await WebhookDelivery.find({}).sort("_id").lean()).map((d) => ({ event: d.event, data: d.payload }));
+
+  /** A buyer with a webhook and a task with two places: one is approved, the other rejected. */
+  async function lastDecisionPending() {
+    const buyer = await User.create({ name: "Buyer", email: "buyer@example.test", role: "buyer", coins: 200 });
+    await WebhookEndpoint.create({
+      userId: buyer._id, url: "https://hooks.example.com/x", secret: { iv: "iv", tag: "tag", data: "data" },
+      events: ["submission.approved", "submission.rejected", "task.completed"],
+    });
+    const two = taskInput({ requiredWorkers: 2, payableAmount: 10 });
+    const created = await createFundedTask({ buyerId: String(buyer._id), buyerName: "Buyer", buyerEmail: buyer.email, data: two });
+    if (!created.ok) throw new Error("setup");
+    const [done, worker] = [await createUser(0), await createUser(0)];
+    const good = await createPendingSubmission(created.task, done._id);
+    await approveSubmission({ submissionId: String(good._id), buyerId: String(buyer._id) });
+    const sub = await createPendingSubmission(created.task, worker._id);
+    await rejectSubmission({ submissionId: String(sub._id), buyerId: String(buyer._id), reason: "Not right" });
+    return { buyer, worker, taskId: String(created.task._id), sub };
+  }
+  const appeal = async (worker: { _id: unknown }, sub: { _id: unknown }) => {
+    as(worker, "worker");
+    return String((await (await appealReq(sub._id)).json())._id);
+  };
+  /** The buyer needs one place less, so the rejected one does not open again. */
+  async function shorten(w: { buyer: { _id: unknown }; taskId: string }) {
+    const res = await updateFundedTask({ taskId: w.taskId, buyerId: String(w.buyer._id), data: taskInput({ requiredWorkers: 1, payableAmount: 10 }) });
+    expect(res.ok).toBe(true);
+  }
+
+  it("the worker wins an appeal: the submission is approved after all, and the task is done", async () => {
+    const { worker, sub, taskId } = await lastDecisionPending();
+    expect((await decide(await appeal(worker, sub), "worker")).status).toBe(200);
+    const events = await heard();
+    expect(events.map((e) => e.event)).toEqual(["submission.approved", "task.completed"]);
+    expect(events[0].data).toMatchObject({ submissionId: String(sub._id), status: "approved", decidedBy: "admin" });
+    expect(events[0].data).not.toHaveProperty("rejectionReason");
+    expect(events[1].data).toMatchObject({ taskId, approvedSubmissions: 2 });
+  });
+
+  it("the buyer wins and the place opens again: nothing is done yet", async () => {
+    const { worker, sub } = await lastDecisionPending();
+    expect((await decide(await appeal(worker, sub), "buyer")).status).toBe(200);
+    expect(await heard()).toEqual([]);
+  });
+
+  it("whoever ends the last rejection of a shortened task, the task is done", async () => {
+    const ends: Record<string, (w: Awaited<ReturnType<typeof lastDecisionPending>>) => Promise<unknown>> = {
+      "an admin": async (w) => decide(await appeal(w.worker, w.sub), "buyer"),
+      "the clock": (w) => settleAndNotify(String(w.sub._id), "window"),
+      "the worker, who accepts": (w) => {
+        as(w.worker, "worker");
+        return acceptPost(req(`/api/v1/submissions/${w.sub._id}/accept-rejection`, {}), ctx(w.sub._id));
+      },
+      "the worker, who drops the appeal": async (w) => {
+        const id = await appeal(w.worker, w.sub);
+        return withdrawPost(req(`/api/v1/disputes/${id}/withdraw`, {}), ctx(id));
+      },
+    };
+    for (const [who, end] of Object.entries(ends)) {
+      await db.reset();
+      await Promise.all([Dispute.deleteMany({}), WebhookEndpoint.deleteMany({}), WebhookDelivery.deleteMany({})]);
+      const w = await lastDecisionPending();
+      await shorten(w);
+      expect(await heard(), who).toEqual([]);
+      await end(w);
+      expect((await heard()).map((e) => e.event), who).toEqual(["task.completed"]);
+    }
   });
 });

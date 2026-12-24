@@ -58,6 +58,7 @@ export const ERROR_CODES = [
   "CANNOT_CANCEL",
   "WORKER_INSUFFICIENT_COINS",
   "REASON_REQUIRED",
+  "REJECT_REASON_REQUIRED",
   "ALREADY_DECIDED",
   "APPLICATION_INCOMPLETE",
   "TOO_MANY_ATTEMPTS",
@@ -131,6 +132,9 @@ export const ERROR_CODES = [
   "WEBHOOK_URL_NOT_ALLOWED",
   "WEBHOOK_EVENTS",
   "WEBHOOK_LIMIT",
+  "REQUEST_IN_PROGRESS",
+  "IDEMPOTENCY_KEY_REUSED",
+  "IDEMPOTENCY_KEY_INVALID",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -193,6 +197,7 @@ export const ERROR_SENTENCES: Record<ErrorCode, string> = {
   CANNOT_CANCEL: "This request can no longer be cancelled",
   WORKER_INSUFFICIENT_COINS: "Worker has insufficient coins",
   REASON_REQUIRED: "A reason of at least 5 characters is required",
+  REJECT_REASON_REQUIRED: "Tell the worker why: a reason of at least 10 characters is required",
   ALREADY_DECIDED: "Already decided.",
   APPLICATION_INCOMPLETE: "Your application is missing some details.",
   TOO_MANY_ATTEMPTS: "You have used all 3 attempts. Contact support.",
@@ -266,6 +271,9 @@ export const ERROR_SENTENCES: Record<ErrorCode, string> = {
   WEBHOOK_URL_NOT_ALLOWED: "That address is not allowed.",
   WEBHOOK_EVENTS: "Choose at least one valid event.",
   WEBHOOK_LIMIT: "You already have 5 endpoints.",
+  REQUEST_IN_PROGRESS: "This request is already being processed",
+  IDEMPOTENCY_KEY_REUSED: "This Idempotency-Key was already used for a different request",
+  IDEMPOTENCY_KEY_INVALID: "Invalid Idempotency-Key header",
 };
 
 export function isErrorCode(v: unknown): v is ErrorCode {

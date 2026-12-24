@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
-import { settleRejection } from "@/lib/ledger/flows/submissions";
+import { settleAndNotify } from "@/lib/jobs/decisions";
 import { cancelDisputeWindow } from "@/lib/queue/auto-approve-queue";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
@@ -34,7 +34,7 @@ export const POST = withRequestLogging(
     const own = await Submission.exists({ _id: id, workerId: session.user.id, status: "rejected" });
     if (!own) return apiError("NOT_FOUND", 404);
 
-    const res = await settleRejection({ submissionId: id, via: "accepted" });
+    const res = await settleAndNotify(id, "accepted");
     if (!res.ok) {
       return apiError(res.reason === "buyer_missing" ? "BUYER_MISSING" : "REJECTION_FINAL", res.reason === "buyer_missing" ? 409 : 404);
     }

@@ -79,12 +79,12 @@ describe("vector helpers", () => {
 async function seed() {
   const buyer = await createUser(1_000_000);
   const other = await createUser(1_000_000);
-  const make = async (title: string, category: string, details: string, opts: { minLevel?: number; buyer?: typeof buyer; reward?: number } = {}) => {
+  const make = async (title: string, category: string, details: string, opts: { minLevel?: number; buyer?: typeof buyer; reward?: number; devices?: Array<"mobile" | "desktop"> } = {}) => {
     const res = await createFundedTask({
       buyerId: String((opts.buyer ?? buyer)._id),
       buyerName: "B",
       buyerEmail: "b@x.test",
-      data: { ...taskInput({ requiredWorkers: 5, payableAmount: opts.reward ?? 10 }), title, details, category, minLevel: opts.minLevel ?? 0 },
+      data: { ...taskInput({ requiredWorkers: 5, payableAmount: opts.reward ?? 10 }), title, details, category, minLevel: opts.minLevel ?? 0, ...(opts.devices ? { devices: opts.devices } : {}) },
     });
     if (!res.ok) throw new Error("setup failed");
     await embedTask(String(res.task._id), hashEmbedder);
@@ -129,6 +129,44 @@ describe("search and recommendations", () => {
     expect(await ids({ maxMinLevel: 0, excludeTaskIds: [String(ok._id)] })).not.toContain(String(ok._id));
     expect(await ids({ maxMinLevel: 0, category: "Design" })).toEqual([]);
     expect(buyer).toBeTruthy();
+  });
+
+  it("search and recommendations leave out tasks made for another device, as the task list does", async () => {
+    const { make } = await seed();
+    const w = await worker();
+    const anywhere = await make("Review our mobile app", "Testing", "Install the app and review it.");
+    const phone = await make("Review our mobile app on a phone", "Testing", "Install the app and review it.", { devices: ["mobile"] });
+    const laptop = await make("Review our mobile app on a laptop", "Testing", "Install the app and review it.", { devices: ["desktop"] });
+    // Tasks from before the two fields existed are for everybody.
+    const old = await make("Review our old mobile app", "Testing", "Install the app and review it.");
+    await Task.collection.updateOne({ _id: old._id as never }, { $unset: { minLevel: "", devices: "" } });
+    const titles = (rows: Array<{ title: string }>) => rows.map((r) => r.title).sort();
+    const onPhone = titles([anywhere, phone, old]);
+    const onLaptop = titles([anywhere, laptop, old]);
+
+    const who = (device?: "mobile" | "desktop") => ({ userId: String(w._id), level: 0, device });
+    for (const keywordOnly of [true, false]) {
+      expect(titles(await hybridSearch("review mobile app", who("mobile"), { embedder: hashEmbedder, keywordOnly }))).toEqual(onPhone);
+      expect(titles(await hybridSearch("review mobile app", who("desktop"), { embedder: hashEmbedder, keywordOnly }))).toEqual(onLaptop);
+      expect(await hybridSearch("review mobile app", who(), { embedder: hashEmbedder, keywordOnly })).toHaveLength(4);
+    }
+    const cold = await recommend(who("mobile"), { embedder: hashEmbedder });
+    expect([cold.source, titles(cold.tasks)]).toEqual(["newest", onPhone]);
+
+    const done = await make("Review a mobile app", "Testing", "Install the app and review it.");
+    const sub = await createPendingSubmission(done, w._id);
+    await Submission.updateOne({ _id: sub._id }, { $set: { status: "approved", decidedAt: new Date() } });
+    await computeProfileVector(String(w._id), hashEmbedder);
+    const warm = await recommend(who("desktop"), { embedder: hashEmbedder });
+    expect([warm.source, titles(warm.tasks)]).toEqual(["profile", onLaptop]);
+
+    // The routes read the device from the request.
+    authMock.mockResolvedValue({ user: { id: String(w._id), role: "worker" } });
+    const from = (path: string, ua: string) => new NextRequest(`https://app.test/api/v1/tasks/${path}`, { headers: { "user-agent": ua } });
+    const android = "Mozilla/5.0 (Linux; Android 15) Mobile";
+    const found = await (await searchGet(from("search?q=review+mobile+app", android))).json();
+    expect(titles(found.results)).toEqual(titles([...[anywhere, phone, old], done]));
+    expect(titles((await (await recoGet(from("recommended", android))).json()).tasks)).toEqual(onPhone);
   });
 
   it("hybrid search finds exact names by keyword and related tasks by vector", async () => {
@@ -248,7 +286,7 @@ describe("routes", () => {
     const body = await res.json();
     expect(body.results.length).toBeGreaterThan(0);
     expect(body.mode).toBe("keywords"); // the default local setup has no embeddings key: plain keyword search, said so
-    expect((await recoGet()).status).toBe(200);
+    expect((await recoGet(new NextRequest("https://app.test/api/v1/tasks/recommended"))).status).toBe(200);
   });
 
   it("smart search without embeddings is keyword search: it never calls an embeddings service and finds nothing for words that are not there", async () => {
