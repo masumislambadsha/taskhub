@@ -49,6 +49,7 @@ export default function Logo({
 
       {variant === "full" && (
         <span
+          lang="en"
           style={{ color: textColor, fontFamily: "var(--font-headline)" }}
           className="text-2xl font-black tracking-tight leading-none"
         >

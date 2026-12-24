@@ -2687,5 +2687,26 @@
       "navigator": "Navigator",
       "task-policy": "Task policy check"
     }
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "body": "There may be a typing mistake in the address, or the page has been moved or deleted.",
+    "home": "Go to the home page",
+    "tasks": "See the open tasks",
+    "support": "Write to support"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "The page could not be shown. Please try again.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "reference": "If it keeps happening, send us this number: {id}"
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "TaskHub needs a connection to show your tasks and balance. For your safety, money information is never kept on the device. Reconnect and try again."
+  },
+  "paymentReturn": {
+    "wait": "One moment, we are checking your payment…"
   }
 }

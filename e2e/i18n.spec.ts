@@ -546,10 +546,13 @@ test("no English sentence is left on the public pages in Bangla", async ({ page,
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   // Not the task list: buyers write their tasks in the language they like.
   const left: Record<string, string[]> = {};
-  for (const path of ["/", "/about", "/how-it-works", "/faq", "/contact", "/support", "/leaderboard", "/terms", "/privacy", "/login", "/register", "/forgot-password"]) {
+  for (const path of ["/", "/about", "/how-it-works", "/faq", "/contact", "/support", "/leaderboard", "/terms", "/privacy", "/login", "/register", "/forgot-password", "/offline", "/no-such-page"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     left[path] = await englishSentences(page);
+    // Bangla letters are joined by a line, so the letter spacing of the English design must not reach them.
+    const spaced = await page.evaluate(() => [...document.querySelectorAll('[class*="tracking-"]')].filter((el) => !el.closest("[lang=en]") && getComputedStyle(el).letterSpacing !== "normal").length);
+    expect(spaced, `${path}: elements with letter spacing`).toBe(0);
   }
   expect(Object.fromEntries(Object.entries(left).filter(([, found]) => found.length > 0))).toEqual({});
 });
@@ -570,4 +573,19 @@ test("the footer leads to the contact form and follows the chosen language", asy
   await page.getByRole("link", { name: /নিচের ফর্মটি ব্যবহার করুন/ }).click();
   await expect(page).toHaveURL(/\/contact#write$/);
   await expect(page.locator("#write").getByRole("textbox").first()).toBeInViewport();
+});
+
+test("an address that does not exist answers 404 with a page in the chosen language that leads on", async ({ page, context }) => {
+  expect((await page.goto("/no-such-page"))?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+  await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "এই পেজটি নেই" })).toBeVisible();
+  await page.getByRole("link", { name: "খোলা টাস্ক দেখুন" }).click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  // Inside a section of the site: the same message below the site's own header, not a second header with it.
+  await page.goto("/blog/no-such-post");
+  await expect(page.getByRole("heading", { name: "এই পেজটি নেই" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "TaskHub" })).toHaveCount(0);
 });
