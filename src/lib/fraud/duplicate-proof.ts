@@ -175,8 +175,8 @@ export async function checkSubmissionProof(
   return { status: "checked", hashes, matches, flagsCreated };
 }
 
-/** Submissions from the last day that have a screenshot but no fingerprints yet (the job was lost). */
-export async function sweepUnhashedProofs(limit = 50): Promise<{ checked: number; failed: number }> {
+/** Submissions from the last day that have a screenshot but no fingerprints yet (the job was lost). `outOfTime` ends it early. */
+export async function sweepUnhashedProofs(limit = 50, outOfTime?: () => boolean): Promise<{ checked: number; failed: number }> {
   const rows = await Submission.find({
     proofImageUrl: { $exists: true, $ne: "" },
     proofHashes: { $exists: false },
@@ -186,10 +186,13 @@ export async function sweepUnhashedProofs(limit = 50): Promise<{ checked: number
     .select("_id")
     .limit(limit)
     .lean();
+  let checked = 0;
   let failed = 0;
   for (const r of rows) {
+    if (outOfTime?.()) break;
     const res = await checkSubmissionProof(String(r._id));
+    checked++;
     if (res.status === "failed") failed++;
   }
-  return { checked: rows.length, failed };
+  return { checked, failed };
 }

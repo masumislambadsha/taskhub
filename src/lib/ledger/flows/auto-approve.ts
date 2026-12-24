@@ -73,8 +73,10 @@ export async function sweepDueSubmissions(
   opts: {
     now?: Date;
     limit?: number;
-    /** What approves one submission; defaults to `autoApproveSubmission`. The worker passes one that also notifies. */
+    /** What approves one submission; defaults to `autoApproveSubmission`. The sweep passes one that also notifies. */
     approve?: (submissionId: string, opts: { now: Date }) => Promise<AutoApproveResult>;
+    /** Asked before each submission; the rest wait for the next sweep. */
+    outOfTime?: () => boolean;
   } = {},
 ): Promise<SweepResult> {
   const now = opts.now ?? new Date();
@@ -98,6 +100,7 @@ export async function sweepDueSubmissions(
     .lean();
 
   for (const { _id } of due) {
+    if (opts.outOfTime?.()) break;
     const id = String(_id);
     try {
       const res = await (opts.approve ?? autoApproveSubmission)(id, { now });

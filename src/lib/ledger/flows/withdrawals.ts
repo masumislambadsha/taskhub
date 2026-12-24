@@ -338,9 +338,9 @@ export async function rejectWithdrawal(args: {
 /**
  * Cancels every request the worker never confirmed within 24 hours and gives
  * the coins back. Safe to run alongside a worker confirming, because both are
- * conditional on the status.
+ * conditional on the status. `outOfTime` ends it early.
  */
-export async function expireUnconfirmedWithdrawals(now: Date = new Date()): Promise<string[]> {
+export async function expireUnconfirmedWithdrawals(now: Date = new Date(), outOfTime?: () => boolean): Promise<string[]> {
   // A frozen withdrawal (linked-account ban, 3.2) keeps its coins reserved until an admin decides.
   const stale = await Withdrawal.find({
     status: "awaiting_confirmation",
@@ -351,6 +351,7 @@ export async function expireUnconfirmedWithdrawals(now: Date = new Date()): Prom
     .lean();
   const cancelled: string[] = [];
   for (const { _id } of stale) {
+    if (outOfTime?.()) break;
     const res = await endAndReturn({
       withdrawalId: String(_id),
       from: ["awaiting_confirmation"],

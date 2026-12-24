@@ -138,10 +138,10 @@ export interface DrainResult {
  * workers never send the same row at once), sent, then marked `sent`. A failure
  * schedules a retry with exponential backoff, and after 8 attempts the row is
  * `failed` and shows up on the admin page. A row whose claimant crashed is
- * taken over once the claim is older than 5 minutes.
+ * taken over once the claim is older than 5 minutes. `outOfTime` is asked before each row.
  */
 export async function drainOutbox(
-  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[] } = {},
+  opts: { now?: Date; limit?: number; handlers?: Partial<OutboxHandlers>; types?: OutboxType[]; outOfTime?: () => boolean } = {},
 ): Promise<DrainResult> {
   const now = opts.now ?? new Date();
   const limit = opts.limit ?? 100;
@@ -149,6 +149,7 @@ export async function drainOutbox(
   const result: DrainResult = { sent: 0, retried: 0, failed: 0 };
 
   for (let i = 0; i < limit; i++) {
+    if (opts.outOfTime?.()) break;
     const row = await Outbox.findOneAndUpdate(
       {
         status: "pending",

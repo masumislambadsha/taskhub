@@ -85,9 +85,14 @@ export async function badgesOf(workerId: string) {
   return BADGES.map((b) => ({ id: b.id, name: b.name, description: b.description, earned: when.has(b.id), awardedAt: when.get(b.id) ?? null }));
 }
 
-/** Run by the worker's sweep: re-evaluates workers with an approval in the last day. */
-export async function refreshGamification(limit = 200, now = new Date()): Promise<number> {
+/** Run by the sweep: re-evaluates workers with an approval in the last day. `outOfTime` ends it early. */
+export async function refreshGamification(limit = 200, now = new Date(), outOfTime?: () => boolean): Promise<number> {
   const ids = (await Submission.find({ status: "approved", decidedAt: { $gte: new Date(now.getTime() - 86_400_000) } }).distinct("workerId")).slice(0, limit);
-  for (const id of ids) await evaluateBadges(String(id), now);
-  return ids.length;
+  let done = 0;
+  for (const id of ids) {
+    if (outOfTime?.()) break;
+    await evaluateBadges(String(id), now);
+    done++;
+  }
+  return done;
 }

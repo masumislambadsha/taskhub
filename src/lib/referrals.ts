@@ -114,17 +114,18 @@ export interface ProcessResult {
 }
 
 /**
- * One pass, run by the worker's sweep (and safe to run twice at once):
+ * One pass, run by the sweep (safe to run twice at once, and to end early with `outOfTime`):
  * 1. a pending referral that now has a block reason is blocked for good;
  * 2. a pending referral that qualifies starts a 7-day hold;
  * 3. a held referral whose hold is over is checked again, and if still clean and under the monthly cap
  *    both sides get coins from system:promotions through the ledger, exactly once.
  */
-export async function processReferrals(now = new Date()): Promise<ProcessResult> {
+export async function processReferrals(now = new Date(), outOfTime?: () => boolean): Promise<ProcessResult> {
   const result: ProcessResult = { qualified: 0, paid: 0, blocked: 0 };
 
   const pending = await Referral.find({ status: "pending" }).sort({ createdAt: 1 }).limit(500);
   for (const r of pending) {
+    if (outOfTime?.()) return result;
     const reason = await blockReason(r);
     if (reason) {
       if ((await Referral.updateOne({ _id: r._id, status: "pending" }, { $set: { status: "blocked", blockReason: reason } })).modifiedCount) result.blocked++;
@@ -138,6 +139,7 @@ export async function processReferrals(now = new Date()): Promise<ProcessResult>
 
   const due = await Referral.find({ status: "qualified", payableAt: { $lte: now } }).sort({ payableAt: 1 }).limit(200);
   for (const r of due) {
+    if (outOfTime?.()) return result;
     // A reward waits (it is not refused) until both people have confirmed their address.
     const unverified = await User.find({ _id: { $in: [r.referrerId, r.referredId] } }).select("emailVerifiedAt emailVerificationRequired").lean();
     if (unverified.some((u) => !isEmailVerified(u))) continue;

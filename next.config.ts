@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Docker builds set BUILD_STANDALONE=1; Vercel builds leave it unset.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
+  // The help articles are read from disk at runtime: by their own pages, and by whatever loads them into the database
+  // in an app without a worker process (any page can start that run, see src/lib/jobs/). `/*` matches every route.
+  outputFileTracingIncludes: { "/*": ["./content/help/**/*.md"] },
   // pino and web-push are loaded from node_modules at runtime instead of being bundled.
   serverExternalPackages: ["pino", "web-push"],
   // Hand the browser bundle the Sentry settings it cannot read from the server

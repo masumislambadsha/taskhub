@@ -62,6 +62,8 @@ RUN apt-get update \
               /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist/worker ./dist/worker
+# The worker loads the help articles into the database when it starts.
+COPY --from=build --chown=node:node /app/content/help ./content/help
 USER node
 EXPOSE 4100
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=5 \

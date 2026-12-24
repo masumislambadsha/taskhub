@@ -9,9 +9,9 @@ import { ADMIN_SLA_MS } from "@/lib/ledger/flows/disputes";
  * hours. For each dispute, flagging it and queueing the reminders happen in one
  * transaction, and the flip of `slaNotifiedAt` is conditional, so two sweeps
  * running at the same time still produce one reminder per admin. Returns the
- * dispute IDs reminded about.
+ * dispute IDs reminded about. `outOfTime` ends it early.
  */
-export async function notifyOverdueDisputes(now: Date = new Date()): Promise<string[]> {
+export async function notifyOverdueDisputes(now: Date = new Date(), outOfTime?: () => boolean): Promise<string[]> {
   const overdue = await Dispute.find({
     status: { $in: ACTIVE_DISPUTE_STATUSES },
     createdAt: { $lte: new Date(now.getTime() - ADMIN_SLA_MS) },
@@ -24,6 +24,7 @@ export async function notifyOverdueDisputes(now: Date = new Date()): Promise<str
   const admins = await User.find({ role: "admin", status: { $ne: "suspended" } }).select("email").lean();
   const reminded: string[] = [];
   for (const { _id } of overdue) {
+    if (outOfTime?.()) break;
     const claimed = await inLedgerTransaction(async (session) => {
       const flip = await Dispute.updateOne(
         { _id, slaNotifiedAt: { $exists: false }, status: { $in: ACTIVE_DISPUTE_STATUSES } },

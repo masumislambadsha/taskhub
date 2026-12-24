@@ -189,6 +189,7 @@ export const EXCLUDED: Record<string, string> = {
   "/api/sslcommerz/ipn": "Payment provider notification, not for clients",
   "/api/sslcommerz/success": "Payment provider redirect, not for clients",
   "/api/metrics": "Internal Prometheus endpoint, token-protected and not served through Nginx",
+  "/api/cron/jobs": "Internal, called by the hosting platform's scheduler with CRON_SECRET, not for clients",
 };
 /** Everything under these prefixes is internal (admin screens) and not part of the public API. */
 export const INTERNAL_PREFIXES = ["/api/v1/admin/"];

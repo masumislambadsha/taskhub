@@ -47,6 +47,8 @@ Security and privacy rules:
 export interface PrereviewDeps {
   client?: Pick<Anthropic, "messages">;
   now?: Date;
+  /** Give up on the model after this long, with no retry. Without it the client's own limits apply. */
+  timeoutMs?: number;
 }
 
 export type PrereviewOutcome =
@@ -104,13 +106,14 @@ export async function runWorkerPrereview(applicationId: string, deps: PrereviewD
   let review: Prereview | null = null;
   let usage = { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 };
   try {
+    const limits = deps.timeoutMs ? [{ timeout: deps.timeoutMs, maxRetries: 0 }] : [];
     const response = await client.messages.create({
       model,
       max_tokens: 1000,
       output_config: { effort: "low", format: { type: "json_schema", schema: PREREVIEW_JSON_SCHEMA } },
       system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content }],
-    } as never);
+    } as never, ...limits);
     usage = {
       inputTokens: response.usage?.input_tokens ?? 0,
       outputTokens: response.usage?.output_tokens ?? 0,

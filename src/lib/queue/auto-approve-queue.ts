@@ -1,5 +1,6 @@
 import { withTraceContext } from "@/lib/tracing";
 import { aiEnabled } from "@/lib/ai/client";
+import { runAfterResponse } from "@/lib/jobs/after-response";
 import { Queue } from "bullmq";
 import Redis from "ioredis";
 import { logger } from "@/lib/logger";
@@ -131,10 +132,13 @@ export function proofHashJobId(submissionId: string): string {
   return `proof-hash-${submissionId}`;
 }
 
+// The jobs below follow an event and have no date to wait for. In an app without Redis they run right after the response
+// instead (`runAfterResponse`), and its own background run finds what that missed (src/lib/jobs/).
+
 /** Schedules the screenshot fingerprint check. One job per submission; never throws (the sweep covers a miss). */
 export async function scheduleProofHash(submissionId: string): Promise<boolean> {
   const queue = getProducer();
-  if (!queue) return false;
+  if (!queue) return runAfterResponse(PROOF_HASH_JOB, submissionId, PROOF_HASH_DELAY_MS);
   try {
     await withTimeout(
       queue.add(PROOF_HASH_JOB, { submissionId }, { jobId: proofHashJobId(submissionId), delay: PROOF_HASH_DELAY_MS }),
@@ -149,7 +153,7 @@ export async function scheduleProofHash(submissionId: string): Promise<boolean> 
 /** Schedules the embedding of a new or edited task (semantic search). Never throws; the sweep backfills a miss. */
 export async function scheduleEmbedTask(taskId: string): Promise<boolean> {
   const queue = getProducer();
-  if (!queue) return false;
+  if (!queue) return runAfterResponse(EMBED_TASK_JOB, taskId);
   try {
     // A new job ID per call, so an edit after an earlier embed is embedded again.
     await withTimeout(queue.add(EMBED_TASK_JOB, { taskId }, { jobId: `embed-task-${taskId}-${Date.now()}`, delay: 1000 }));
@@ -164,7 +168,7 @@ export async function scheduleEmbedTask(taskId: string): Promise<boolean> {
 export async function scheduleAiProofCheck(submissionId: string): Promise<boolean> {
   if (!aiEnabled()) return false;
   const queue = getProducer();
-  if (!queue) return false;
+  if (!queue) return runAfterResponse(AI_PROOF_CHECK_JOB, submissionId, PROOF_HASH_DELAY_MS);
   try {
     await withTimeout(
       queue.add(AI_PROOF_CHECK_JOB, { submissionId }, { jobId: `ai-proof-check-${submissionId}`, delay: PROOF_HASH_DELAY_MS, attempts: 2, backoff: { type: "exponential", delay: 60_000 } }),
@@ -180,7 +184,7 @@ export async function scheduleAiProofCheck(submissionId: string): Promise<boolea
 export async function scheduleAiTaskPolicy(taskId: string): Promise<boolean> {
   if (!aiEnabled()) return false;
   const queue = getProducer();
-  if (!queue) return false;
+  if (!queue) return runAfterResponse(AI_TASK_POLICY_JOB, taskId);
   try {
     await withTimeout(queue.add(AI_TASK_POLICY_JOB, { taskId }, { jobId: `ai-task-policy-${taskId}`, delay: 1000, attempts: 2, backoff: { type: "exponential", delay: 60_000 } }));
     return true;
@@ -194,7 +198,7 @@ export async function scheduleAiTaskPolicy(taskId: string): Promise<boolean> {
 export async function scheduleWorkerPrereview(applicationId: string): Promise<boolean> {
   if (!aiEnabled()) return false;
   const queue = getProducer();
-  if (!queue) return false;
+  if (!queue) return runAfterResponse(AI_WORKER_PREREVIEW_JOB, applicationId);
   try {
     await withTimeout(
       queue.add(AI_WORKER_PREREVIEW_JOB, { applicationId }, { jobId: `ai-worker-prereview-${applicationId}-${Date.now()}`, attempts: 2, backoff: { type: "exponential", delay: 60_000 } }),

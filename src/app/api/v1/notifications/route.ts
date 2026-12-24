@@ -4,8 +4,11 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import Notification from "@/models/Notification";
 import { apiError } from "@/lib/api-errors";
+import { startDueJobs } from "@/lib/jobs/after-response";
 
 async function handleGET() {
+  // Every signed-in page asks for this again each 30 seconds, also when nobody loads a new page.
+  startDueJobs();
   const session = await auth();
   if (!session)
     return apiError("UNAUTHORIZED", 401);

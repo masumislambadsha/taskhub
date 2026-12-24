@@ -94,8 +94,8 @@ export async function embedTask(taskId: string, embedder: Embedder = getEmbedder
   return true;
 }
 
-/** Tasks with no vector, or a vector from another model (it must be re-embedded). Run by the worker's sweep. */
-export async function backfillEmbeddings(limit = 50, embedder: Embedder = getEmbedder()): Promise<{ embedded: number; failed: number }> {
+/** Tasks with no vector, or a vector from another model (it must be re-embedded). Run by the sweep; `outOfTime` ends it early. */
+export async function backfillEmbeddings(limit = 50, embedder: Embedder = getEmbedder(), outOfTime?: () => boolean): Promise<{ embedded: number; failed: number }> {
   const stale = await Task.find({ status: "open", $or: [{ embeddingModel: { $exists: false } }, { embeddingModel: { $ne: embedder.model } }] })
     .sort({ createdAt: -1 })
     .select("_id")
@@ -104,6 +104,7 @@ export async function backfillEmbeddings(limit = 50, embedder: Embedder = getEmb
   let embedded = 0;
   let failed = 0;
   for (const t of stale) {
+    if (outOfTime?.()) break;
     try {
       if (await embedTask(String(t._id), embedder)) embedded++;
     } catch {
