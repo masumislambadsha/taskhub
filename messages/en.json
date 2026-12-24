@@ -1291,6 +1291,16 @@
       "verified": "Verified email and phone",
       "disputes": "No lost disputes (90 days)",
       "fraud": "No confirmed fraud flags"
+    },
+    "explain": {
+      "next": "Your level: {level} ({score}). {points} more points to reach {next}.",
+      "top": "Your level: {level} ({score}). This is the top level.",
+      "rateLater": "Your approval rate counts after {need} reviewed submissions in 90 days (you have {have}). It is worth up to 40 points.",
+      "rate": "Approval rate: {rate}% over the last 90 days (up to 40 points).",
+      "email": "Confirm your email address to get 5 points.",
+      "phone": "Phone verification is worth 5 points, but it is not available yet.",
+      "disputes": "Lost disputes in the last 90 days: {n}. They cost you {points} points and stop counting after 90 days.",
+      "fraud": "A confirmed fraud flag caps your score at 20. Contact support if you think this is a mistake."
     }
   },
   "badgesCard": {

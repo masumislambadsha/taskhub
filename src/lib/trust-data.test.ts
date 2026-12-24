@@ -113,6 +113,22 @@ describe("gatherTrustInput and recomputeTrust", () => {
   });
 });
 
+describe("a verified email", () => {
+  it("earns 5 points, and an address that still has to be confirmed earns none", async () => {
+    const waiting = await worker();
+    await User.updateOne({ _id: waiting._id }, { $set: { emailVerificationRequired: true } });
+    const before = await recomputeTrust(String(waiting._id));
+    expect(before?.input.emailVerified).toBe(false);
+    expect(before?.result.components.verified).toBe(0);
+
+    await User.updateOne({ _id: waiting._id }, { $set: { emailVerifiedAt: new Date() } });
+    const after = await recomputeTrust(String(waiting._id));
+    expect(after?.result.components.verified).toBe(5);
+    expect(after?.result.score).toBe(before!.result.score + 5);
+    expect(after?.input.phoneVerified).toBe(false);
+  });
+});
+
 describe("ensureTrustLevel and the nightly pass", () => {
   it("uses the stored level while fresh and recomputes when stale", async () => {
     const buyer = await createUser(1000);

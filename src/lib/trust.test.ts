@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTrust, explainTrust, levelForScore, MIN_DECIDED_FOR_RATE, type TrustInput } from "./trust";
+import { trustLines } from "./trust-text";
 
 const base: TrustInput = {
   approved90: 0,
@@ -67,8 +68,13 @@ describe("trust components", () => {
 });
 
 describe("levels", () => {
-  it("L0 below 30, L1 30-59, L2 60-79, L3 80+", () => {
-    expect([0, 29, 30, 59, 60, 79, 80, 100].map((s) => levelForScore(s))).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  it("L0 below 35, L1 35-59, L2 60-79, L3 80+", () => {
+    expect([0, 34, 35, 59, 60, 79, 80, 100].map((s) => levelForScore(s))).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  });
+
+  it("a verified email alone does not lift a new worker out of the New level; the first approvals do", () => {
+    expect(score({ emailVerified: true })).toMatchObject({ score: 30, level: 0 });
+    expect(score({ emailVerified: true, approvedTotal: 5, approved90: 5 })).toMatchObject({ level: 1 });
   });
 
   it("an active, reliable worker reaches Trusted without verification", () => {
@@ -79,19 +85,38 @@ describe("levels", () => {
 });
 
 describe("explainTrust", () => {
+  const hints = (input: TrustInput) => explainTrust(computeTrust(input), input);
+  const words = (input: TrustInput, locale: "en" | "bn" = "en") => trustLines(hints(input), locale);
+
   it("says what the worker needs for the next level, and why the rate is not counted yet", () => {
-    const input = { ...base, approved90: 3, rejected90: 1 };
-    const lines = explainTrust(computeTrust(input), input);
-    expect(lines[0]).toMatch(/Your level: New \(25\)\. 5 more points to reach Regular\./);
-    expect(lines.join(" ")).toMatch(/after 10 reviewed submissions.*you have 4/);
+    const lines = words({ ...base, approved90: 3, rejected90: 1 });
+    expect(lines[0]).toBe("Your level: New (25). 10 more points to reach Regular.");
+    expect(lines[1]).toBe("Your approval rate counts after 10 reviewed submissions in 90 days (you have 4). It is worth up to 40 points.");
+  });
+
+  it("asks for the email only while it is not confirmed; the phone points are not available yet", () => {
+    expect(words(base)).toContain("Confirm your email address to get 5 points.");
+    expect(hints({ ...base, emailVerified: true }).map((h) => h.key)).toEqual(["next", "rateLater", "phone"]);
+    expect(words({ ...base, emailVerified: true }).at(-1)).toBe("Phone verification is worth 5 points, but it is not available yet.");
   });
 
   it("mentions lost disputes and a fraud cap, and the top level", () => {
-    const input = { ...base, approved90: 100, approvedTotal: 300, accountAgeDays: 300, lostDisputes90: 1, confirmedFlags: 1 };
-    const text = explainTrust(computeTrust(input), input).join(" ");
-    expect(text).toMatch(/1 lost dispute/);
-    expect(text).toMatch(/caps your score at 20/);
+    const input = { ...base, approved90: 100, approvedTotal: 300, accountAgeDays: 300, confirmedFlags: 1 };
+    expect(words({ ...input, lostDisputes90: 1 })).toContain("Lost disputes in the last 90 days: 1. They cost you 5 points and stop counting after 90 days.");
+    expect(words(input).at(-1)).toMatch(/caps your score at 20/);
     const top = { ...base, approved90: 100, approvedTotal: 300, accountAgeDays: 300, emailVerified: true, phoneVerified: true };
-    expect(explainTrust(computeTrust(top), top)[0]).toMatch(/top level/);
+    expect(words(top)).toEqual(["Your level: Trusted (100). This is the top level.", "Approval rate: 100% over the last 90 days (up to 40 points)."]);
+  });
+
+  it("two lost disputes cost all 10 points, and more do not cost more than that", () => {
+    expect(hints({ ...base, lostDisputes90: 5 })).toContainEqual({ key: "disputes", count: 5, points: 10 });
+  });
+
+  it("speaks Bangla to a worker who reads Bangla, with Bangla digits and level names", () => {
+    const lines = words({ ...base, approved90: 8, rejected90: 4, lostDisputes90: 1, confirmedFlags: 1 }, "bn");
+    expect(lines).toHaveLength(6);
+    for (const line of lines) expect(line).not.toMatch(/[A-Za-z]/);
+    expect(lines[0]).toContain("নতুন (২০)");
+    expect(lines[1]).toContain("৬৭%");
   });
 });
