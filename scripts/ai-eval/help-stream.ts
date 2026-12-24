@@ -126,6 +126,7 @@ async function main() {
     SOCKET_JWT_SECRET: secret,
     MFA_ENCRYPTION_KEY: randomBytes(32).toString("hex"),
     REDIS_URL: "",
+    INLINE_JOBS: "0",
     LOG_LEVEL: "silent",
     NODE_ENV: "development",
     AI_PROVIDER: "groq",

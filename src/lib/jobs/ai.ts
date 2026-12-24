@@ -63,10 +63,10 @@ export async function runAiJob(job: AiJobName, id: string, now = new Date()): Pr
 /** Items of the last two days that should have a result and have none, oldest first. */
 const MISSING: Record<AiJobName, (since: Date) => Promise<string[]>> = {
   async [AI_TASK_POLICY_JOB](since) {
-    const tasks = await Task.find({ status: "open", createdAt: { $gte: since } }).sort({ createdAt: 1 }).limit(200).select("_id").lean();
-    const ids = tasks.map((t) => t._id);
-    const checked = new Set((await AiUsage.find({ feature: "task-policy", taskId: { $in: ids } }).distinct("taskId")).map(String));
-    return ids.map(String).filter((id) => !checked.has(id));
+    // A check is recorded in ai_usage, not on the task, and always later than the task was posted.
+    const checked = await AiUsage.find({ feature: "task-policy", createdAt: { $gte: since } }).distinct("taskId");
+    const rows = await Task.find({ status: "open", createdAt: { $gte: since }, _id: { $nin: checked } }).sort({ createdAt: 1 }).limit(200).select("_id").lean();
+    return rows.map((r) => String(r._id));
   },
   async [AI_PROOF_CHECK_JOB](since) {
     const rows = await Submission.find({ status: "pending", proofImageUrl: { $exists: true, $ne: "" }, aiCheck: { $exists: false }, createdAt: { $gte: since } })

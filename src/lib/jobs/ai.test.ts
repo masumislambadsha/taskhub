@@ -89,6 +89,16 @@ describe("AI checks without a queue", () => {
     expect(create).toHaveBeenCalledTimes(AI_BATCH + 2);
   });
 
+  it("reach the last task of a large bulk post too", async () => {
+    create.mockResolvedValue(POLICY_OK);
+    const posted = Date.now() - HOUR;
+    const rows = Array.from({ length: 230 }, (_, i) => ({ _id: new mongoose.Types.ObjectId(), title: `Bulk task ${i}`, status: "open", createdAt: new Date(posted + i) }));
+    await Task.collection.insertMany(rows as never);
+    await AiUsage.insertMany(rows.slice(0, 229).map((r) => ({ feature: "task-policy", model: "m", taskId: r._id })));
+    expect(await sweepAi("ai-task-policy")).toEqual({ tried: 1, failed: 0 });
+    expect(await AiUsage.countDocuments({ taskId: rows[229]._id })).toBe(1);
+  });
+
   it("stop between two calls when the run is out of time", async () => {
     create.mockResolvedValue(POLICY_OK);
     await postTasks(3);

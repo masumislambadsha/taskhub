@@ -48,6 +48,16 @@ Two more things differ from the Docker stack, and did before this: without Redis
 | `CRON_SECRET` | Needed for the daily call. Vercel sends it as `Authorization: Bearer <value>` when a variable of this name exists. Without it `/api/cron/jobs` refuses everybody and only visitors start runs. Make one with `openssl rand -hex 32`. On Vercel a new value takes effect with the next deployment. |
 | `INLINE_JOBS` | Usually empty. `0` stops the web app from doing the work, `1` makes it do so in development and in previews too. |
 
+## How long a run takes
+
+Measured on one machine with the in-memory database and an artificial delay on every reply, on a copy of the live site's nine expired tasks plus ten workers. Vercel and Atlas themselves were not measured.
+
+| Delay per database call | First run (450 calls) | A run with nothing to do (61 calls) |
+|---|---|---|
+| none | 1.3 s | 0.2 s |
+| 20 ms | 9.3 s | 1.4 s |
+| 100 ms | out of time after 30 s; the next run did the rest | not measured on its own |
+
 ## Is it working?
 
 ```bash

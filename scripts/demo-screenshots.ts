@@ -92,6 +92,7 @@ async function main() {
     MFA_ENFORCED: "false",
     LOG_LEVEL: "silent",
     REDIS_URL: "",
+    INLINE_JOBS: "0", // the pictures show the seeded data
     NODE_ENV: "production",
   };
   start("socket", "node", ["server/index.js"], { ...env, PORT: String(SOCKET_PORT), ALLOWED_ORIGINS: base });
