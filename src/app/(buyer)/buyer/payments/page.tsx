@@ -13,6 +13,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTable } from "@/components/ui/Skeleton";
+import { gatewayName } from "@/lib/gateway-names";
 
 export default function BuyerPaymentsPage() {
   const t = useTranslations("buyerPayments");
@@ -94,8 +95,8 @@ export default function BuyerPaymentsPage() {
                     <td className="px-6 py-4 font-semibold text-secondary">
                       $<CountUp value={p.amount} decimals={2} />
                     </td>
-                    <td className="px-6 py-4 text-primary/70 capitalize">
-                      {p.gateway}
+                    <td className="px-6 py-4 text-primary/70">
+                      {gatewayName(p.gateway)}
                     </td>
                     <td className="px-6 py-4">
                       <Badge status={p.status} />

@@ -25,7 +25,7 @@ function fixedTexts(file: string, code: string): string[] {
   const found: string[] = [];
   const add = (node: ts.Node, raw: string) => {
     const text = raw.replace(/&\w+;/g, " ").replace(/\s+/g, " ").trim();
-    if (/[A-Za-z]{3,}/.test(text) && !NAMES.has(text)) found.push(`${file}:${src.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${text.slice(0, 80)}`);
+    if (/[A-Za-z]{2,}/.test(text) && !NAMES.has(text)) found.push(`${file}:${src.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${text.slice(0, 80)}`);
   };
   /** A word like `pending` is a value; a text starts with a capital letter or has a space. */
   const strings = (e: ts.Expression): void => {

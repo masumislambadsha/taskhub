@@ -5,9 +5,8 @@ import CardPlaceholder from "@/components/shared/CardPlaceholder";
 import { badgesFor, weeklyFor } from "@/lib/dashboard-cards";
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
-export async function BadgesCardFallback() {
-  const t = await getTranslations("badgesCard");
-  return <CardPlaceholder label={t("label")} className="min-h-[524px] sm:min-h-[368px]" />;
+export function BadgesCardFallback({ label }: { label: string }) {
+  return <CardPlaceholder label={label} className="min-h-[524px] sm:min-h-[368px]" />;
 }
 
 /** The worker's badges and longest streak, and this week's top earners with their own rank. Rendered on the server. */

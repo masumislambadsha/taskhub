@@ -40,7 +40,15 @@ function settlePage(page: Page): Page {
   return page;
 }
 
+/**
+ * Script errors that nobody caught, in any page of the running test. A page can look right and still throw: when the
+ * browser builds something else than the server sent, React throws the server's page away and builds it again. Nobody
+ * sees that in a picture, so every test fails on it.
+ */
+const pageErrors: string[] = [];
+
 function settleContext<T extends BrowserContext>(context: T): T {
+  context.on("weberror", (e) => pageErrors.push(`${e.page()?.url() ?? "?"}: ${e.error().message.slice(0, 300)}`));
   const newPage = context.newPage.bind(context);
   context.newPage = async () => settlePage(await newPage());
   return context;
@@ -54,7 +62,15 @@ function settleBrowser(browser: Browser): Browser {
   return browser;
 }
 
-export const test = base.extend<object, object>({
+export const test = base.extend<{ noPageErrors: void }, object>({
+  noPageErrors: [
+    async ({}, provide) => {
+      pageErrors.length = 0;
+      await provide();
+      expect(pageErrors, "a page threw a script error").toEqual([]);
+    },
+    { auto: true },
+  ],
   browser: [async ({ browser }, provide) => provide(settleBrowser(browser)), { scope: "worker" }],
   context: async ({ context }, provide) => provide(settleContext(context)),
   page: async ({ page }, provide) => provide(settlePage(page)),

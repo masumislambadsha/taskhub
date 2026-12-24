@@ -20,6 +20,7 @@ export default async function BuyerDashboard() {
   const session = await auth();
   const t = await getTranslations("dashboard.buyer");
   const tc = await getTranslations("countdown");
+  const referral = await getTranslations("referral");
   const locale = (await getLocale()) as Locale;
   await connectDB();
 
@@ -119,7 +120,7 @@ export default async function BuyerDashboard() {
       </div>
 
       
-      <Suspense fallback={<ReferralCardFallback />}>
+      <Suspense fallback={<ReferralCardFallback label={referral("label")} />}>
         <ReferralCard userId={session!.user.id} />
       </Suspense>
 

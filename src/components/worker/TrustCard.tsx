@@ -15,9 +15,8 @@ const PARTS: Array<[keyof TrustComponents, number]> = [
 ];
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
-export async function TrustCardFallback() {
-  const t = await getTranslations("trustCard");
-  return <CardPlaceholder label={t("label")} className="min-h-[584px] sm:min-h-[342px]" />;
+export function TrustCardFallback({ label }: { label: string }) {
+  return <CardPlaceholder label={label} className="min-h-[584px] sm:min-h-[342px]" />;
 }
 
 /** The worker's level and score, with every component, and what would move them up. Rendered on the server. */

@@ -88,7 +88,8 @@
       "signUp": "Sign up",
       "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "invalid": "Invalid credentials or account suspended",
-      "generic": "Something went wrong"
+      "generic": "Something went wrong",
+      "or": "or"
     },
     "register": {
       "welcome": "Welcome to TaskHub!",
@@ -547,7 +548,8 @@
     "stats": {
       "countries": "Countries",
       "latency": "Task Latency",
-      "fees": "Payment Fees"
+      "fees": "Payment Fees",
+      "ms": "ms"
     },
     "perks": {
       "instant": "Instant answers",
@@ -766,6 +768,7 @@
     "slotsLeft": "Slots Left",
     "deadline": "Deadline",
     "timeLeft": "Time Left",
+    "ended": "Ended",
     "description": "Description",
     "instructions": "Submission Instructions",
     "postedBy": "Posted by {name}",
@@ -1495,6 +1498,7 @@
     "slotsLeft": "Slots Left",
     "deadline": "Deadline",
     "timeLeft": "Time Left",
+    "ended": "Ended",
     "description": "Description / Overview",
     "instructions": "Submission Instructions",
     "question": "Have a question about this task?",

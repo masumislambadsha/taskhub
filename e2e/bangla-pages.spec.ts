@@ -17,11 +17,11 @@ function pagesOf(group: string): string[] {
 }
 
 /**
- * One worker, one buyer and one admin with real data open every signed-in page in Bangla. Anything still in English
+ * One worker, one buyer, one admin with real data and one visitor open every page in Bangla. Anything still in English
  * fails here. `src/i18n/fixed-text.test.ts` finds sentences typed into the code; this finds what only shows with
  * data: a category, a status, a number, a sentence the server wrote.
  */
-test("every signed-in page is Bangla in Bangla, with Bangla digits", async ({ browser, request }) => {
+test("every page is Bangla in Bangla, with Bangla digits", async ({ browser, request }) => {
   test.setTimeout(300_000);
   const buyer = await register(request, "buyer");
   const worker = await register(request, "worker");
@@ -75,7 +75,16 @@ test("every signed-in page is Bangla in Bangla, with Bangla digits", async ({ br
   const now = new Date();
   const buyerId = (await userDoc(buyer.email))!._id;
   const workerId = (await userDoc(worker.email))!._id;
-  await (await db()).collection("payments").insertOne({ buyerId, buyerEmail: buyer.email, userEmail: buyer.email, coinsPurchased: 150, amount: 10, currency: "USD", gateway: "sslcommerz", status: "success", transactionId: unique("txn"), createdAt: now, updatedAt: now });
+  await (await db()).collection("payments").insertMany(
+    ["stripe", "bkash", "sslcommerz"].map((gateway) => ({ userId: buyerId, userEmail: buyer.email, coinsPurchased: 150, amount: 10, currency: "usd", gateway, status: "success", gatewayTransactionId: unique("txn"), createdAt: now, updatedAt: now })),
+  );
+  // A message from months ago, not read yet: "7 months ago" is a sentence too, and the number of unread ones.
+  const longAgo = new Date(Date.now() - 217 * 86400000);
+  await (await db()).collection("messages").insertOne({
+    conversationId: `${taskId}_${[String(buyerId), String(workerId)].sort().join("_")}`,
+    taskId: new mongoose.Types.ObjectId(taskId), senderId: workerId, receiverId: buyerId, senderName: "রহিম উদ্দিন", receiverName: "সালমা আক্তার",
+    content: "আসসালামু আলাইকুম, একটি প্রশ্ন ছিল।", isRead: false, createdAt: longAgo, updatedAt: longAgo,
+  });
   await (await db()).collection("fraud_flags").insertMany([
     { userId: workerId, submissionId: new mongoose.Types.ObjectId(submissions[2]), type: "duplicate_proof", severity: "high", evidence: { distance: 3, role: "copy", sameWorker: true, usernamesDiffer: true }, status: "open", createdAt: now },
     { userId: workerId, accountLevel: true, type: "shared_device", severity: "medium", evidence: { accounts: 3 }, status: "open", createdAt: now },
@@ -83,6 +92,10 @@ test("every signed-in page is Bangla in Bangla, with Bangla digits", async ({ br
 
   const a = await adminSignedIn(browser, request);
   await a.context.addCookies(bangla);
+  const visitor = await browser.newContext({ baseURL: BASE_URL });
+  await visitor.addCookies(bangla);
+  const ticket = `/support/tickets/${(await (await db()).collection("support_tickets").findOne({ userId: buyerId }))!._id}`;
+  const real = (path: string) => path.replace("/support/tickets/[id]", ticket).replace("/help/[slug]", "/help/coins").replace("/blog/[slug]", "/blog/micro-task-economy-2026").replace("[id]", taskId);
 
   const written = await writtenByPeople();
   const found: string[] = [];
@@ -90,14 +103,21 @@ test("every signed-in page is Bangla in Bangla, with Bangla digits", async ({ br
     const pages = pagesOf(group);
     expect(pages.length, `no pages found in ${group}`).toBeGreaterThan(0);
     for (const path of pages) {
-      await page.goto(path.replace("[id]", taskId));
+      await page.goto(real(path));
       await page.waitForLoadState("networkidle").catch(() => undefined);
-      await expect(page.locator(".animate-pulse")).toHaveCount(0, { timeout: 15_000 });
+      // Still loading; the green dot on the home page pulses for good.
+      await expect(page.locator(".animate-pulse:not(.bg-emerald-500)")).toHaveCount(0, { timeout: 15_000 });
       for (const text of await notBangla(page, written)) found.push(`${path}: ${text}`);
     }
   };
-  await Promise.all([visit(w.page, "(worker)"), visit(b.page, "(buyer)"), visit(a.page, "(admin)").then(() => visit(a.page, "(admin-mfa)"))]);
+  const v = await visitor.newPage();
+  await Promise.all([
+    visit(w.page, "(worker)"),
+    visit(b.page, "(buyer)").then(() => visit(b.page, "(public)")),
+    visit(a.page, "(admin)").then(() => visit(a.page, "(admin-mfa)")),
+    visit(v, "(public)").then(() => visit(v, "(auth)")),
+  ]);
   expect(found).toEqual([]);
 
-  await Promise.all([a.context.close(), b.context.close(), w.context.close()]);
+  await Promise.all([a.context.close(), b.context.close(), w.context.close(), visitor.close()]);
 });
