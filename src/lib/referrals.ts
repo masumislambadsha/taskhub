@@ -103,7 +103,8 @@ export async function hasQualified(referral: Pick<IReferralDoc, "referredId" | "
   return (input?.approvedTotal ?? 0) >= WORKER_QUALIFY_APPROVALS;
 }
 
-function monthStart(now: Date): Date {
+/** The first moment of the calendar month (UTC), as the monthly cap counts it. */
+export function monthStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 

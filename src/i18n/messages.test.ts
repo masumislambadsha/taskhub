@@ -28,7 +28,7 @@ describe("message files", () => {
   it("have no empty text, and Bangla is not a copy of English", () => {
     for (const [k, v] of Object.entries(b)) {
       expect(v.trim(), k).not.toBe("");
-      if (/[A-Za-z]{4,}/.test(e[k]) && !/^(you@example\.com)$/.test(e[k]) && !/TaskHub/.test(e[k])) expect(v, `${k} is not translated`).not.toBe(e[k]);
+      if (/[A-Za-z]{4,}/.test(e[k].replace(/\{\w+\}/g, "")) && !/^(you@example\.com)$/.test(e[k]) && !/TaskHub/.test(e[k])) expect(v, `${k} is not translated`).not.toBe(e[k]);
     }
   });
   it("use the same placeholders in both languages", () => {

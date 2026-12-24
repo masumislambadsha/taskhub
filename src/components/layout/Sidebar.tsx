@@ -12,6 +12,7 @@ import { MdSupportAgent,
   MdCategory,
   MdDashboard,
   MdGroup,
+  MdGroupAdd,
   MdHome,
   MdLogout,
   MdMail,
@@ -92,6 +93,7 @@ const adminNav: NavItem[] = [
   { href: "/admin/audit", label: "auditLog", icon: MdReceiptLong },
   { href: "/admin/outbox", label: "outbox", icon: MdReceiptLong },
   { href: "/admin/support", label: "support", icon: MdSupportAgent },
+  { href: "/admin/referrals", label: "referrals", icon: MdGroupAdd },
   { href: "/admin/ai-spend", label: "aiSpend", icon: MdAnalytics },
   { href: "/admin/stats", label: "analytics", icon: MdAnalytics },
   { href: "/admin/categories", label: "categories", icon: MdCategory },
@@ -140,43 +142,22 @@ export default function Sidebar({ role }: SidebarProps) {
             }}
           >
             <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-              {navItems.map((item, i) => {
-                let active = pathname === item.href;
-                if (!active && item.href === "/buyer/tasks") {
-                  active =
-                    pathname.startsWith("/buyer/tasks/") &&
-                    !pathname.startsWith("/buyer/tasks/new");
-                } else if (!active) {
-                  active = pathname.startsWith(item.href + "/");
-                }
-                const Icon = item.icon;
-                return (
-                  <m.div
-                    key={item.href}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 28,
-                      delay: 0.06 + i * 0.06,
-                    }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={close}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                        active
-                          ? "bg-white/15 text-white"
-                          : "text-white/70 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <Icon className="text-xl" />
-                      {t(item.label)}
-                    </Link>
-                  </m.div>
-                );
-              })}
+              {navItems.map((item, i) => (
+                <m.div
+                  key={item.href}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 380,
+                    damping: 28,
+                    // The entries further down come together, so nobody waits for the end of a long menu.
+                    delay: 0.06 + Math.min(i, 8) * 0.06,
+                  }}
+                >
+                  <MenuLink item={item} pathname={pathname} onClick={close} />
+                </m.div>
+              ))}
             </nav>
 
             <m.div
@@ -213,16 +194,48 @@ export default function Sidebar({ role }: SidebarProps) {
   );
 }
 
+/** A page below an entry belongs to it, except the form for a new task, which has an entry of its own. */
+function isCurrent(href: string, pathname: string): boolean {
+  if (pathname === href) return true;
+  return pathname.startsWith(`${href}/`) && !(href === "/buyer/tasks" && pathname.startsWith("/buyer/tasks/new"));
+}
+
+/** The admin's menu is longer than most screens: moves it (and nothing else) so that the entry of this page shows. */
+function showInMenu(entry: HTMLAnchorElement | null) {
+  const menu = entry?.closest("nav");
+  if (!entry || !menu) return;
+  const [e, box] = [entry.getBoundingClientRect(), menu.getBoundingClientRect()];
+  if (e.top < box.top || e.bottom > box.bottom) menu.scrollTop += e.top - box.top - (box.height - e.height) / 2;
+}
+
+function MenuLink({ item, pathname, onClick }: { item: NavItem; pathname: string; onClick: () => void }) {
+  const t = useTranslations("sidebar");
+  const current = isCurrent(item.href, pathname);
+  const Icon = item.icon;
+  return (
+    <Link
+      ref={current ? showInMenu : undefined}
+      href={item.href}
+      onClick={onClick}
+      aria-current={current ? "page" : undefined}
+      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+        current ? "bg-white/15 text-white" : "text-white/70 hover:bg-white/10 hover:text-white"
+      }`}
+    >
+      <Icon className="text-xl" />
+      {t(item.label)}
+    </Link>
+  );
+}
+
 function SidebarContent({
   navItems,
   pathname,
   close,
-  animated = false,
 }: {
   navItems: NavItem[];
   pathname: string;
   close: () => void;
-  animated?: boolean;
 }) {
   const t = useTranslations("sidebar");
   return (
@@ -234,51 +247,9 @@ function SidebarContent({
       </div>
 
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-        {navItems.map((item, i) => {
-          let active = pathname === item.href;
-          if (!active && item.href === "/buyer/tasks") {
-            active =
-              pathname.startsWith("/buyer/tasks/") &&
-              !pathname.startsWith("/buyer/tasks/new");
-          } else if (!active) {
-            active = pathname.startsWith(item.href + "/");
-          }
-          const Icon = item.icon;
-
-          const linkEl = (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={close}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                active
-                  ? "bg-white/15 text-white"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Icon className="text-xl" />
-              {t(item.label)}
-            </Link>
-          );
-
-          if (!animated) return linkEl;
-
-          return (
-            <m.div
-              key={item.href}
-              initial={{ opacity: 0, x: -18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 400,
-                damping: 30,
-                delay: 0.04 + i * 0.045,
-              }}
-            >
-              {linkEl}
-            </m.div>
-          );
-        })}
+        {navItems.map((item) => (
+          <MenuLink key={item.href} item={item} pathname={pathname} onClick={close} />
+        ))}
       </nav>
 
       <div className="px-4 py-4 border-t border-white/10 shrink-0 flex flex-col gap-1">

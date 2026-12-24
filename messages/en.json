@@ -74,7 +74,8 @@
     "economySettings": "Limits and levels",
     "home": "Home",
     "signOut": "Sign out",
-    "developer": "API and Webhooks"
+    "developer": "API and Webhooks",
+    "referrals": "Referrals"
   },
   "auth": {
     "login": {
@@ -726,7 +727,8 @@
     "worker": "Worker",
     "buyer": "Buyer",
     "admin": "Admin",
-    "demo_admin": "Demo Admin"
+    "demo_admin": "Demo Admin",
+    "qualified": "On hold"
   },
   "workerSubmissions": {
     "title": "My Submissions",
@@ -3036,5 +3038,44 @@
     "stepUpTitle": "Confirm it's you",
     "stepUpText": "Enter the 6-digit code from your authenticator app, or a recovery code.",
     "stepUpConfirm": "Confirm"
+  },
+  "adminReferrals": {
+    "title": "Referrals",
+    "subtitle": "People who signed up with a friend's link, and what the programme costs.",
+    "loading": "Loading…",
+    "rules": "Both people get {coins} coins once the invited one has {approvals} approved submissions (a worker) or a first paid top-up (a buyer). The coins are on hold for {days} days first. At most {cap} rewards per inviter and month.",
+    "tiles": {
+      "invited": "People invited",
+      "paid": "Coins paid in all",
+      "month": "Coins paid this month",
+      "onHold": "Coins on hold"
+    },
+    "reasons": {
+      "title": "Why rewards were blocked",
+      "none": "No reward was blocked",
+      "account_missing": "One of the accounts was deleted",
+      "account_suspended": "One of the accounts is suspended",
+      "fraud_flag": "Open or confirmed fraud flag",
+      "linked_accounts": "A flag links the two accounts",
+      "shared_device": "Both accounts used the same device",
+      "shared_payout": "Both accounts use the same payout number",
+      "monthly_cap": "The inviter reached the monthly limit",
+      "unknown": "No reason stored"
+    },
+    "list": {
+      "title": "Invitations",
+      "filter": "Show",
+      "option": "{status} ({count})",
+      "empty": "No invitations found",
+      "invited": "<from>{referrer}</from> invited <to>{referred}</to>",
+      "removed": "Removed user",
+      "pendingWorker": "Waits for {approvals} approved submissions",
+      "pendingBuyer": "Waits for a first paid top-up",
+      "qualified": "Coins on {date}, if nothing speaks against it",
+      "paid": "Coins paid on {date}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}"
+    }
   }
 }
