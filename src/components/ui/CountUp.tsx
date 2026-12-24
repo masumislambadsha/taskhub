@@ -42,7 +42,8 @@ export default function CountUp({
       suffix,
   );
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  // No margin: it would shrink the screen on all four sides, and on a phone a number near the left edge would stay at 0.
+  const inView = useInView(ref, { once: true });
 
   useEffect(() => {
     if (!inView) return;
