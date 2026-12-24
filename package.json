@@ -51,7 +51,7 @@
     "@bull-board/express": "^9.15.0",
     "@fontsource-variable/noto-sans-bengali": "^5.3.1",
     "@heroui/react": "^3.2.9",
-    "@hookform/resolvers": "^5.2.2",
+    "@hookform/resolvers": "^7.0.24",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/context-async-hooks": "^3.2.0",
