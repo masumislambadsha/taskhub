@@ -349,6 +349,7 @@ async function main() {
     NEXT_PUBLIC_APP_URL: base,
     AUTH_TRUST_HOST: "true",
     SOCKET_JWT_SECRET: secret,
+    CRON_SECRET: "e2e-cron-secret", // inline-jobs.spec.ts calls the scheduler's route with it
     NEXT_PUBLIC_SOCKET_URL: `http://localhost:${SOCKET_PORT}`,
     // Admin two-factor stays on, as in production; the tests enrol admins through the real endpoints.
     MFA_ENCRYPTION_KEY: randomBytes(32).toString("hex"),

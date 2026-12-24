@@ -39,7 +39,7 @@ TaskHub sells coins through Stripe, bKash and SSLCommerz and keeps a coin balanc
 
 ### Architecture
 
-TaskHub runs two ways. The hosted setup (Vercel for the web app, Render for chat, MongoDB Atlas) is what the live demo uses. The Docker stack in `compose.yml` and `compose.prod.yml` runs the same code as a small production-like system with two copies of each web service behind Nginx:
+TaskHub runs two ways. The hosted setup (Vercel for the web app, Render for chat, MongoDB Atlas, all on free plans) is what the live demo uses. It has no Redis and no worker process, so there the web app does the worker's jobs itself (see "Background jobs on the hosted demo" below). The Docker stack in `compose.yml` and `compose.prod.yml` runs the same code as a small production-like system with two copies of each web service behind Nginx:
 
 ```mermaid
 flowchart LR
@@ -77,6 +77,7 @@ flowchart LR
 - **Web (two instances):** Next.js pages and `/api/v1` routes. Stateless: sessions are signed cookies, uploads go to an image host, rate limits and queues are in Redis. Money moves only through the **coin ledger** (double-entry journal in MongoDB transactions with idempotency keys).
 - **Realtime (two instances):** Socket.io for chat, typing, read receipts and online status. A Redis adapter makes the two behave as one, so a message sent on one instance reaches a user on the other, and stopping one instance only makes its clients reconnect to the other.
 - **Worker:** BullMQ jobs: auto-approving submissions after 72 hours, closing dispute windows, the notification outbox, screenshot fingerprinting for duplicate detection, AI proof checks, task embeddings, trust scores and a 15-minute safety sweep.
+- **Background jobs on the hosted demo:** without `REDIS_URL` the web app runs the same steps as the worker (`src/lib/jobs/`), after the response of ordinary page views and once a day from a cron call. A lease in MongoDB allows one run at a time and at most one per 15 minutes. **What differs:** approvals, refunds, webhooks and retries can be up to 15 minutes late, later when nobody visits, and up to a day when nobody comes at all. [docs/background-jobs.md](docs/background-jobs.md) has the list, the limits and the settings.
 - **AI is advisory only.** The proof check, task writer and help bot never move money or approve anything; every AI call is budgeted and logged.
 - **Not shown:** the mobile app lives in a separate repository.
 
@@ -192,6 +193,7 @@ npm run demo:video
 - [ADR 0004: Rate limits](docs/adr/0004-rate-limits.md)
 - [ADR 0005: Two realtime instances joined by Redis](docs/adr/0005-realtime-instances.md)
 - [ADR 0006: The trust score is rules, not a model](docs/adr/0006-trust-score-rules.md)
+- [Background jobs, with and without a worker process](docs/background-jobs.md)
 - [Semantic search and the help bot](docs/vector-search.md)
 - [Streaming the help answer](docs/help-streaming.md)
 - [End-to-end tests](docs/e2e.md)

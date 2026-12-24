@@ -43,16 +43,35 @@ export function startDueJobs(now = Date.now()): void {
   });
 }
 
-/** Does one event's work after the response, when there is no queue to put it in. What fails or is lost, the next run finds. */
+/** Pieces of event work that may wait in one process. A bulk post makes 500 at once; the next run does what is over. */
+export const MAX_WAITING = 10;
+let waiting = 0;
+let line: Promise<unknown> = Promise.resolve();
+
+/**
+ * Does one event's work after the response, when there is no queue to put it in: one piece at a time in each process, not
+ * before `delayMs` has passed. False when it was not taken. What fails, is lost or was not taken, the next run finds.
+ */
 export function runAfterResponse(job: EventJobName, id: string, delayMs = 0): boolean {
-  return later({ job, id }, async () => {
-    if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
-    const { runEventJob } = await import("./ai");
-    await runEventJob(job, id);
+  if (waiting >= MAX_WAITING) return false;
+  const notBefore = Date.now() + delayMs;
+  const taken = later({ job, id }, () => {
+    const work = line.then(async () => {
+      const wait = notBefore - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      const { runEventJob } = await import("./ai");
+      await runEventJob(job, id);
+    });
+    line = work.catch(() => undefined).finally(() => waiting--);
+    return work;
   });
+  if (taken) waiting++;
+  return taken;
 }
 
-/** For tests: forget when this process last looked. */
-export function resetLookTimer(): void {
+/** For tests: forget when this process last looked, and what was waiting. */
+export function resetAfterResponse(): void {
   nextLookAt = 0;
+  waiting = 0;
+  line = Promise.resolve();
 }
