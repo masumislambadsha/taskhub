@@ -33,10 +33,10 @@ const queued = () => Outbox.create({ type: "webhook", payload: { deliveryId: Str
 
 /** The worker behaves as it did before the steps were shared with the web app. */
 describe("the worker's sweep job", () => {
-  it("runs the same steps in the same order as before, and returns what the approvals did", async () => {
+  it("runs the same steps in the same order as before (and demo-tasks, off by default), and returns what the approvals did", async () => {
     expect(SWEEP_STEPS.map((s) => s.name)).toEqual([
       "trust", "embeddings", "profiles", "gamification", "referrals", "rejected-documents", "proof-hashes",
-      "rejection-holds", "expired-tasks", "reconcile", "unconfirmed-withdrawals", "overdue-disputes", "due-submissions", "outbox",
+      "rejection-holds", "expired-tasks", "demo-tasks", "reconcile", "unconfirmed-withdrawals", "overdue-disputes", "due-submissions", "outbox",
     ]);
     expect(await processAutoApproveJob(job("sweep"))).toEqual({ backfilled: 0, approved: [], blocked: [], failed: [] });
   });

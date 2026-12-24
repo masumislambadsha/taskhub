@@ -19,6 +19,7 @@ import { recomputeStaleTrust } from "@/lib/trust-data";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { sweepAi } from "./ai";
 import { autoApproveAndNotify, settleAndNotify } from "./decisions";
+import { keepDemoTasks } from "./demo-tasks";
 
 /**
  * The background work, one step each. The BullMQ worker and the web app (when there is no worker, see runner.ts) run
@@ -118,6 +119,16 @@ const expiredTasks: JobStep = {
   },
 };
 
+/** Optional, off unless DEMO_KEEP_TASKS is set. After `expired-tasks`, whose refunds pay for the new ones. */
+const demoTasks: JobStep = {
+  name: "demo-tasks",
+  async run({ outOfTime }) {
+    const res = await keepDemoTasks({ outOfTime });
+    if ("posted" in res && res.posted) log.info(res, "demo tasks posted");
+    return res;
+  },
+};
+
 const reconcile: JobStep = {
   name: "reconcile",
   // The ledger check runs about once a day; a failure here must not stop the rest of the sweep.
@@ -204,6 +215,7 @@ export const SWEEP_STEPS: readonly JobStep[] = [
   proofHashes,
   rejectionHolds,
   expiredTasks,
+  demoTasks,
   reconcile,
   unconfirmedWithdrawals,
   overdueDisputes,
@@ -239,7 +251,7 @@ const aiSteps: readonly JobStep[] = ([AI_TASK_POLICY_JOB, AI_PROOF_CHECK_JOB, AI
 }));
 
 /** What people wait for comes first (coins, deadlines, then the notices about them), in case the time runs out. */
-const URGENT: readonly JobStep[] = [dueSubmissions, rejectionHolds, expiredTasks, unconfirmedWithdrawals, overdueDisputes, referrals, weeklyPrizes, outbox];
+const URGENT: readonly JobStep[] = [dueSubmissions, rejectionHolds, expiredTasks, demoTasks, unconfirmedWithdrawals, overdueDisputes, referrals, weeklyPrizes, outbox];
 
 /**
  * Everything the worker process does, for an app that has none: the whole sweep (built from `SWEEP_STEPS`, so a step

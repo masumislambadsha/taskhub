@@ -1,8 +1,9 @@
 import mongoose, { Schema, Model } from "mongoose";
 
 /**
- * What the web app remembers between two runs of the background jobs when there is no worker process
- * (src/lib/jobs/runner.ts). One document per runner; the only one is `sweep`.
+ * What background work remembers between two runs, one document each (src/lib/jobs/lease.ts):
+ * - `sweep`: the run of the web app when there is no worker process (src/lib/jobs/runner.ts).
+ * - `demo-tasks`: the optional job that keeps the public demo supplied with tasks (src/lib/jobs/demo-tasks.ts).
  */
 export interface IJobStateDoc {
   _id: string;

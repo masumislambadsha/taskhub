@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { connectDB } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { SWEEP_EVERY_MS } from "@/lib/queue/auto-approve-queue";
-import JobState, { type IJobStateDoc } from "@/models/JobState";
+import JobState from "@/models/JobState";
 import { inlineJobsEnabled } from "./enabled";
+import { takeLease } from "./lease";
 import { WEB_STEPS, type JobStep } from "./steps";
 
 /**
@@ -40,26 +41,6 @@ export type RunReport =
   | { status: "not_due"; nextRunAt?: Date }
   | { status: "ran"; ms: number; steps: StepReport[]; notReached: string[] };
 
-/** Takes the lease when a run is due, or returns null. The update is conditional, so of two instances one gets it. */
-async function claim(owner: string, now: Date): Promise<{ state: IJobStateDoc } | { nextRunAt?: Date }> {
-  const free = { nextRunAt: { $lte: now }, leaseUntil: { $lte: now } };
-  // The usual answer is "not yet", and a read is enough for that.
-  const current = await JobState.findById(STATE_ID).lean();
-  if (current && (current.nextRunAt > now || current.leaseUntil > now)) return { nextRunAt: current.nextRunAt };
-  try {
-    const state = await JobState.findOneAndUpdate(
-      { _id: STATE_ID, ...free },
-      { $set: { leaseOwner: owner, leaseUntil: new Date(now.getTime() + LEASE_MS), nextRunAt: new Date(now.getTime() + RUN_EVERY_MS), lastStartedAt: now } },
-      { upsert: true, returnDocument: "after" },
-    ).lean<IJobStateDoc>();
-    return state ? { state } : {};
-  } catch (err) {
-    // Another instance took it in this moment: the filter no longer matches, and the upsert ran into the document's ID.
-    if ((err as { code?: number }).code === 11000) return {};
-    throw err;
-  }
-}
-
 /** The step's result, or `HUNG` when it takes longer than `ms`. What it started goes on; every step is safe to repeat. */
 async function within<T>(ms: number, work: Promise<T>): Promise<T | typeof HUNG> {
   let timer: NodeJS.Timeout | undefined;
@@ -86,12 +67,12 @@ export async function runDueJobs(opts: { trigger: "request" | "cron"; steps?: re
 
   const owner = randomUUID();
   const startedAt = clock();
-  const claimed = await claim(owner, new Date(startedAt));
-  if (!("state" in claimed)) return { status: "not_due", nextRunAt: claimed.nextRunAt };
+  const lease = await takeLease(STATE_ID, owner, new Date(startedAt), { leaseMs: LEASE_MS, everyMs: RUN_EVERY_MS });
+  if (!("state" in lease)) return { status: "not_due", nextRunAt: lease.nextRunAt };
 
   const mine = { _id: STATE_ID, leaseOwner: owner };
   const outOfTime = () => clock() - startedAt >= BUDGET_MS;
-  const first = Math.max(0, steps.findIndex((s) => s.name === claimed.state.nextStep));
+  const first = Math.max(0, steps.findIndex((s) => s.name === lease.state.nextStep));
   const ring = [...steps.slice(first), ...steps.slice(0, first)];
   const reports: StepReport[] = [];
   let hung = false;

@@ -40,6 +40,15 @@ Two more things differ from the Docker stack, and did before this: without Redis
 
 **Where it does not run.** Only in production (`NODE_ENV=production`), and on Vercel only in the production deployment. Vercel builds a preview of every pushed branch, and a preview may have the production database: unmerged code must not close tasks or move coins there. Nor does it run while the site is being built, when Next.js renders pages with the production settings already in place.
 
+## Keeping the public demo supplied with tasks (optional)
+
+The login page has a button for a demo worker (`worker@taskhub.com`) and a demo buyer (`buyer@taskhub.com`). Tasks end at their deadline, and the demo worker can only submit to a task that is open, so after a while there is nothing left to try. With `DEMO_KEEP_TASKS=6` the step `demo-tasks` (`src/lib/jobs/demo-tasks.ts`) keeps 6 open tasks that the demo worker has not submitted to yet, and replaces the used ones at the next run.
+
+- **They are ordinary tasks.** They are posted as the demo buyer through the same function as the form: the coins leave the demo buyer's balance and sit in escrow, and the deadline (13 to 15 days ahead) returns what was not used. The texts come from a fixed list of 24 (`demo-task-list.ts`), the least recently used first.
+- **Limits.** At most 12 tasks are kept, whatever the variable says, and at most 12 are posted per day (Dhaka time). Nothing is posted that would leave the demo buyer with fewer than 100 coins: then it stops and logs a warning. Coins the demo buyer spends on approved work do not come back by themselves, so it can stop for good until somebody gives that account coins.
+- **Only the demo buyer spends and posts.** The job looks up the two addresses exactly, does nothing when one of them is missing, suspended or has another role, and writes to no other account. Anybody can take the tasks, though, not only the demo worker, and is paid from the demo buyer's coins like for any other task. The daily limit is what bounds that: 12 tasks that cost 14 to 36 coins each.
+- **Off by default**, also in the Docker stack, where the worker would do it.
+
 ## Settings
 
 | Variable | Meaning |
@@ -47,6 +56,7 @@ Two more things differ from the Docker stack, and did before this: without Redis
 | `REDIS_URL` | Set: the worker does everything and the web app does nothing. Empty: the web app does it. |
 | `CRON_SECRET` | Needed for the daily call. Vercel sends it as `Authorization: Bearer <value>` when a variable of this name exists. Without it `/api/cron/jobs` refuses everybody and only visitors start runs. Make one with `openssl rand -hex 32`. On Vercel a new value takes effect with the next deployment. |
 | `INLINE_JOBS` | Usually empty. `0` stops the web app from doing the work, `1` makes it do so in development and in previews too. |
+| `DEMO_KEEP_TASKS` | For a public demo only: how many open tasks to keep for the demo worker (see above). Empty or `0`: off. |
 
 ## How long a run takes
 
