@@ -2,11 +2,11 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2501 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2508 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
-- [errors](#errors) — 136 strings
+- [errors](#errors) — 137 strings
 - [faqPage](#faqpage) — 66 strings
 - [landing](#landing) — 108 strings
 - [notifications](#notifications) — 34 strings
@@ -62,6 +62,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [notFound](#notfound) — 5 strings
 - [status](#status) — 20 strings
 - [errorPage](#errorpage) — 5 strings
+- [translate](#translate) — 5 strings
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
 - [nav](#nav) — 13 strings
@@ -78,7 +79,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminWithdrawals](#adminwithdrawals) — 40 strings
 - [adminUsers](#adminusers) — 43 strings
 - [adminReferrals](#adminreferrals) — 31 strings, 1 ⚠
-- [adminAiSpend](#adminaispend) — 26 strings
+- [adminAiSpend](#adminaispend) — 27 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
@@ -95,7 +96,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-136 strings, 6700 characters of English.
+137 strings, 6735 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -235,6 +236,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.REQUEST_IN_PROGRESS` | We are still working on your first click. Wait a moment, then look again. | আপনার প্রথম ক্লিকের কাজ এখনো চলছে। একটু অপেক্ষা করে আবার দেখুন। |
 | `errors.IDEMPOTENCY_KEY_REUSED` | The page still remembers an earlier request. Reload the page and try again. | পেজটি আগের একটি অনুরোধ মনে রেখেছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
 | `errors.IDEMPOTENCY_KEY_INVALID` | The page sent a wrong request. Reload the page and try again. | পেজটি ভুল অনুরোধ পাঠিয়েছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
+| `errors.TRANSLATE_TOO_LONG` | This task is too long to translate. | এই টাস্কটি অনুবাদ করার পক্ষে খুব বড়। |
 
 ## faqPage
 
@@ -2201,6 +2203,18 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errorPage.home` | Go to the home page | হোম পেজে যান |
 | `errorPage.reference` | If it keeps happening, send us this number: {id} | বারবার এমন হলে এই নম্বরটি আমাদের পাঠান: {id} |
 
+## translate
+
+5 strings, 125 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `translate.button` | Translate | অনুবাদ করুন |
+| `translate.busy` | Translating… | অনুবাদ হচ্ছে… |
+| `translate.original` | Show the original | মূল লেখা দেখুন |
+| `translate.note` | Translated by AI. The buyer's own words are what counts. | AI-এর করা অনুবাদ। ক্রেতার নিজের লেখাটিই গ্রহণযোগ্য। |
+| `translate.failed` | Could not translate. Try again. | অনুবাদ করা যায়নি। আবার চেষ্টা করুন। |
+
 ## buyerPayments
 
 9 strings, 123 characters of English.
@@ -2799,7 +2813,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminAiSpend
 
-26 strings, 806 characters of English.
+27 strings, 817 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2829,6 +2843,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAiSpend.feature.help-bot` | Help bot | হেল্প বট |
 | `adminAiSpend.feature.navigator` | Navigator | নেভিগেটর |
 | `adminAiSpend.feature.task-policy` | Task policy check | টাস্ক নীতি যাচাই |
+| `adminAiSpend.feature.translate` | Translation | অনুবাদ |
 
 ## adminTasks
 
