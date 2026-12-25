@@ -269,6 +269,9 @@ export default function WorkerWithdrawalsPage() {
                   <p className="text-xs text-primary/70 mt-0.5">
                     {formatDate(w.createdAt, locale)}
                   </p>
+                  {w.status === "rejected" && w.rejectionReason && (
+                    <p className="text-xs text-red-700 mt-0.5 wrap-break-word">{t("rejectedReason", { reason: w.rejectionReason })}</p>
+                  )}
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">
                   <p className="text-xs text-primary/70 mb-0.5">{t("coinsLabel")}</p>

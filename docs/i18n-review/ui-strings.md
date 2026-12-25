@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2508 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2510 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -30,7 +30,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [badgesCard](#badgescard) — 18 strings
 - [buyerDisputes](#buyerdisputes) — 26 strings
 - [rejection](#rejection) — 23 strings
-- [workerWithdrawals](#workerwithdrawals) — 25 strings
+- [workerWithdrawals](#workerwithdrawals) — 26 strings
 - [push](#push) — 12 strings
 - [workerTask](#workertask) — 28 strings
 - [bulkTasks](#bulktasks) — 19 strings
@@ -77,7 +77,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminStats](#adminstats) — 71 strings
 - [adminSecurity](#adminsecurity) — 29 strings
 - [adminWithdrawals](#adminwithdrawals) — 40 strings
-- [adminUsers](#adminusers) — 43 strings
+- [adminUsers](#adminusers) — 44 strings
 - [adminReferrals](#adminreferrals) — 31 strings, 1 ⚠
 - [adminAiSpend](#adminaispend) — 27 strings
 - [adminTasks](#admintasks) — 36 strings
@@ -1454,7 +1454,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## workerWithdrawals
 
-25 strings, 558 characters of English.
+26 strings, 574 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1483,6 +1483,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `workerWithdrawals.none` | No withdrawal requests yet | এখনও কোনো উত্তোলনের অনুরোধ নেই |
 | `workerWithdrawals.coinsLabel` | Coins | কয়েন |
 | `workerWithdrawals.amount` | Amount | পরিমাণ |
+| `workerWithdrawals.rejectedReason` | Reason: {reason} | কারণ: {reason} |
 
 ## push
 
@@ -2725,7 +2726,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminUsers
 
-43 strings, 1025 characters of English.
+44 strings, 1048 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2772,6 +2773,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
 | `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
 | `adminUsers.movements` | {coins} coins, show the movements of {name} | {coins}টি কয়েন, {name}-এর লেনদেন দেখুন |
+| `adminUsers.search` | Search by name or email | নাম বা ইমেইল দিয়ে খুঁজুন |
 
 ## adminReferrals
 

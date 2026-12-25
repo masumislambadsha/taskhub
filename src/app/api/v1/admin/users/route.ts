@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import MfaCredential from "@/models/MfaCredential";
-import { maskEmailFields } from "@/lib/privacy";
+import { maskEmailFields, shouldMaskEmails } from "@/lib/privacy";
 
 async function handleGET(req: NextRequest) {
   const session = await auth();
@@ -22,6 +22,13 @@ async function handleGET(req: NextRequest) {
   const query: Record<string, unknown> = {};
   if (role) query.role = role;
   if (status) query.status = status;
+  // Part of a name or an email address, taken as plain text. Who sees masked addresses searches names only:
+  // otherwise the matches would spell out the hidden part.
+  const q = (searchParams.get("q") ?? "").trim().slice(0, 100);
+  if (q) {
+    const match = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    query.$or = shouldMaskEmails(guard.viewer) ? [{ name: match }] : [{ name: match }, { email: match }];
+  }
 
   const [users, total] = await Promise.all([
     User.find(query)

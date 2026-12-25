@@ -9,7 +9,7 @@ import {
   MdToll,
 } from "react-icons/md";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -53,6 +53,8 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const q = useDeferredValue(search.trim());
   const qc = useQueryClient();
   const t = useTranslations("adminUsers");
   const ts = useTranslations("status");
@@ -64,10 +66,10 @@ export default function AdminUsersPage() {
   const roleName = (r: string) => (ts.has(r) ? ts(r) : r);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-users", page, role, status],
+    queryKey: ["admin-users", page, role, status, q],
     queryFn: () =>
       axios
-        .get("/api/v1/admin/users", { params: { page, role, status } })
+        .get("/api/v1/admin/users", { params: { page, role, status, q: q || undefined } })
         .then((r) => r.data),
   });
 
@@ -189,6 +191,18 @@ export default function AdminUsersPage() {
 
       
       <div className="flex gap-3 flex-wrap">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          maxLength={100}
+          aria-label={t("search")}
+          placeholder={t("search")}
+          className="h-10 w-full sm:w-64 rounded-lg border border-primary/10 bg-white px-3 text-sm text-primary shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+        />
         <Dropdown>
            <Button
           variant="outline"
@@ -253,11 +267,12 @@ export default function AdminUsersPage() {
             </DropdownMenu>
           </DropdownPopover>
         </Dropdown>
-        {(role || status) && (
+        {(role || status || search) && (
           <button
             onClick={() => {
               setRole("");
               setStatus("");
+              setSearch("");
               setPage(1);
             }}
             className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/70 hover:text-primary transition-colors flex items-center gap-1.5"
