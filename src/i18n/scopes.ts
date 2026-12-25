@@ -11,7 +11,7 @@ export const MESSAGE_SCOPES = {
     namespaces: [
       "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit", "adminLedger",
       "adminSubmissions", "adminActivity", "adminProfile", "adminCategories", "adminUsers", "adminStats",
-      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend", "adminLayout",
+      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend", "adminReferrals", "adminLayout",
     ],
   },
   adminMfa: {

@@ -880,6 +880,7 @@ GET    /api/v1/admin/ledger/reconcile        Check every balance against the jou
 POST   /api/v1/admin/ledger/reconcile        The same check, stored for the dashboard's warning
 GET    /api/v1/admin/ledger/overview         Balance of every kind of account and the last check
 GET    /api/v1/admin/ledger/transactions     The journal, by account, kind and day
+GET    /api/v1/admin/referrals               The referral programme: its cost, and who invited whom
 ```
 
 ### Health
@@ -992,6 +993,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/admin/support`     | Support tickets and the feedback on the help bot's answers                                                                                     |
 | `/admin/settings`    | Earning caps, withdrawal limits and trust levels                                                                                               |
 | `/admin/ledger`      | Whether the coin ledger balances, every coin movement to search, and corrections of a balance                                                  |
+| `/admin/referrals`   | What the referral programme costs, why rewards were blocked, and who invited whom                                                              |
 | `/admin/ai-spend`    | What the AI features cost, per feature and per day                                                                                             |
 | `/admin/outbox`      | Queued notices, emails and webhooks, with a retry for failed ones                                                                              |
 | `/admin/audit`       | Who did what, when and why, with a CSV export                                                                                                  |

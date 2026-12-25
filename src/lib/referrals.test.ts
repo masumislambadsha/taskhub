@@ -16,6 +16,7 @@ import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { reconcile } from "@/lib/ledger/reconcile";
 import { createPayment, createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
+import { referralReport } from "./referral-report";
 import { attachReferral, blockReason, ensureReferralCode, HOLD_MS, MONTHLY_CAP, processReferrals, REFERRAL_REWARD_COINS, summaryOf, WORKER_QUALIFY_APPROVALS } from "./referrals";
 
 const authMock = vi.hoisted(() => vi.fn());
@@ -300,16 +301,61 @@ describe("what users and admins see", () => {
     expect((await referralsGet()).status).toBe(401);
   });
 
-  it("gives admins the total cost of the programme and why referrals were blocked", async () => {
+});
+
+describe("the admin's report", () => {
+  const id = () => new mongoose.Types.ObjectId();
+  const row = (fields: object) => Referral.create({ referrerId: id(), referredId: id(), referredRole: "worker", ...fields });
+  const get = (query = "") => adminReferralsGet(new NextRequest(`https://app.test/api/v1/admin/referrals${query}`), undefined);
+  const signedInAs = (role: string) => authMock.mockResolvedValue({ user: { id: String(id()), role } });
+
+  it("counts what the programme costs in all, this month and on hold, and why rewards were blocked", async () => {
     const { referred } = await pair("worker");
-    await approvals(referred._id, 5);
+    await approvals(referred._id, WORKER_QUALIFY_APPROVALS);
     await processReferrals(NOW);
+    expect((await referralReport(NOW)).coins).toEqual({ paid: 0, paidThisMonth: 0, onHold: 2 * REFERRAL_REWARD_COINS });
     await processReferrals(later(HOLD_MS));
-    await Referral.create({ referrerId: new mongoose.Types.ObjectId(), referredId: new mongoose.Types.ObjectId(), referredRole: "worker", status: "blocked", blockReason: "shared_device" });
-    authMock.mockResolvedValue({ user: { id: "a", role: "buyer" } });
-    expect((await adminReferralsGet()).status).toBe(401);
-    authMock.mockResolvedValue({ user: { id: new mongoose.Types.ObjectId().toString(), role: "admin" } });
-    const body = await (await adminReferralsGet()).json();
-    expect(body).toEqual({ byStatus: { paid: 1, blocked: 1 }, blockedReasons: { shared_device: 1 }, totalCostCoins: 2 * REFERRAL_REWARD_COINS });
+    await row({ status: "paid", paidAt: new Date("2026-11-30T23:59:59Z"), rewardCoins: 15 }); // the reward of that time counts, not today's
+    await row({ status: "blocked", blockReason: "shared_device" });
+    await row({ status: "blocked", blockReason: "monthly_cap" });
+    await row({ status: "blocked", blockReason: "shared_device" });
+
+    const report = await referralReport(later(HOLD_MS));
+    expect(report.byStatus).toEqual({ paid: 2, blocked: 3 });
+    expect(report.blocked).toEqual([{ reason: "shared_device", count: 2 }, { reason: "monthly_cap", count: 1 }]);
+    expect(report.coins).toEqual({ paid: 2 * REFERRAL_REWARD_COINS + 30, paidThisMonth: 2 * REFERRAL_REWARD_COINS, onHold: 0 });
+    // What it says was paid is what the ledger booked, apart from the row made by hand.
+    expect(-(await promotions())).toBe(report.coins.paid - 30);
+    expect((await referralReport(new Date("2027-01-01T00:00:00Z"))).coins.paidThisMonth).toBe(0);
+  });
+
+  it("lists who invited whom, newest first, by status and page, with names but no email addresses", async () => {
+    const { referrer, referred } = await pair("buyer");
+    const gone = await row({ status: "blocked", blockReason: "account_missing" });
+    for (let i = 0; i < 25; i++) await row({ status: "qualified", qualifiedAt: NOW, payableAt: later(HOLD_MS) });
+    signedInAs("demo_admin");
+
+    const first = await (await get()).json();
+    expect(first).toMatchObject({ page: 1, pages: 2, rules: { rewardCoins: REFERRAL_REWARD_COINS, workerApprovals: 5, holdDays: 7, monthlyCap: MONTHLY_CAP } });
+    expect(first.items).toHaveLength(25);
+    expect(first.items[0]).toMatchObject({ status: "qualified", payableAt: later(HOLD_MS).toISOString() });
+
+    const second = (await (await get("?page=2")).json()).items;
+    expect(second).toEqual([
+      { id: String(gone._id), referrer: { id: String(gone.referrerId), name: null }, referred: { id: String(gone.referredId), name: null }, referredRole: "worker", status: "blocked", blockReason: "account_missing", invitedAt: expect.any(String) },
+      { id: expect.any(String), referrer: { id: String(referrer._id), name: "Referrer" }, referred: { id: String(referred._id), name: "Referred" }, referredRole: "buyer", status: "pending", invitedAt: expect.any(String) },
+    ]);
+    const pending = await (await get("?status=pending")).json();
+    expect(pending).toMatchObject({ pages: 1, byStatus: { pending: 1, qualified: 25, blocked: 1 } });
+    expect(pending.items).toHaveLength(1);
+    expect(JSON.stringify([first, second])).not.toContain("@");
+  });
+
+  it("answers admins only, and refuses an unknown status or page", async () => {
+    signedInAs("buyer");
+    expect((await get()).status).toBe(401);
+    signedInAs("admin");
+    expect(await (await get()).json()).toMatchObject({ byStatus: {}, blocked: [], coins: { paid: 0, paidThisMonth: 0, onHold: 0 }, items: [], pages: 0 });
+    for (const query of ["?status=reversed", "?page=0", "?page=x", "?page=1.5"]) expect((await get(query)).status, query).toBe(400);
   });
 });

@@ -2926,9 +2926,29 @@
         "tags": [
           "Overview"
         ],
-        "summary": "Referral counts by status, block reasons and the total cost in coins",
-        "description": "Admin role. The read-only demo admin may call it. No personal data.",
+        "summary": "The referral programme: counts by status, block reasons, cost in coins, and the invited people, 25 per page",
+        "description": "Admin role. The read-only demo admin may call it. Newest first. Names, but no email addresses. `coins` counts both people of an invitation; `paidThisMonth` is the calendar month in UTC, like the monthly cap.",
         "operationId": "adminGetReferrals",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "One of pending, qualified, paid, blocked.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number from 1.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "security": [
           {
             "sessionCookie": []
@@ -2937,6 +2957,19 @@
         "responses": {
           "200": {
             "description": "Success."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",

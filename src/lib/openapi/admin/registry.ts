@@ -3,6 +3,7 @@ import { economySchema } from "@/lib/app-settings";
 import { prizeSchema } from "@/lib/gamification/prizes";
 import { USER_ROLES } from "@/lib/roles";
 import { coinAdjustmentSchema } from "@/lib/validators/coin-adjustment";
+import { REFERRAL_STATUSES } from "@/models/Referral";
 
 /**
  * The admin API (`/api/v1/admin/*`), described for the people who run the platform. It is deliberately NOT part of the
@@ -74,7 +75,7 @@ export const ADMIN_OPERATIONS: Record<string, AdminOperation> = {
   // ---- overview and reports
   "GET /api/v1/admin/stats": { tag: "Overview", summary: "Platform totals for the dashboard", access: "read" },
   "GET /api/v1/admin/ai-spend": { tag: "Overview", summary: "AI usage and recorded cost for the last 30 days, per feature and per day", access: "read", notes: "Holds no personal data." },
-  "GET /api/v1/admin/referrals": { tag: "Overview", summary: "Referral counts by status, block reasons and the total cost in coins", access: "read", notes: "No personal data." },
+  "GET /api/v1/admin/referrals": { tag: "Overview", summary: "The referral programme: counts by status, block reasons, cost in coins, and the invited people, 25 per page", access: "read", query: { status: `One of ${REFERRAL_STATUSES.join(", ")}.`, page: "Page number from 1." }, errors: { 400: ["VALIDATION_FAILED"] }, notes: "Newest first. Names, but no email addresses. `coins` counts both people of an invitation; `paidThisMonth` is the calendar month in UTC, like the monthly cap." },
   "GET /api/v1/admin/ledger/overview": { tag: "Ledger", summary: "The balance of every kind of account and the last check of the books", access: "read", notes: "Answer: `{ balance: { rows, total, waiting }, lastCheck }`. `total` is 0 while the books balance; `waiting` counts coins of accounts from before the ledger. `lastCheck` is null until a check ran." },
   "GET /api/v1/admin/ledger/transactions": { tag: "Ledger", summary: "The journal, newest first, 25 per page", access: "read", query: { account: "Only movements of this account: `user:<id>`, `escrow:task:<id>` or a system account such as `system:promotions`.", type: "One or more kinds of movement, separated by commas.", from: "First day in Dhaka (`YYYY-MM-DD`).", to: "Last day in Dhaka, included.", cursor: "`nextCursor` of the page before." }, errors: { 400: ["VALIDATION_FAILED"] }, notes: "Answer: `{ items, nextCursor, account, user }`. `user` is filled when `account` is a user's. The demo admin gets the email masked and no remarks of admins." },
   "GET /api/v1/admin/ledger/reconcile": { tag: "Ledger", summary: "Recompute every ledger balance from the journal and report differences", access: "read", notes: "Read only." },

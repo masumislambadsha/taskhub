@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2410 strings, 1 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2443 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -42,8 +42,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [blog](#blog) — 20 strings
 - [leaderboard](#leaderboard) — 17 strings
 - [messages](#messages) — 17 strings
+- [sidebar](#sidebar) — 35 strings
 - [buyerCoins](#buyercoins) — 17 strings
-- [sidebar](#sidebar) — 34 strings
 - [workerEarnings](#workerearnings) — 15 strings
 - [referral](#referral) — 10 strings
 - [verifyBanner](#verifybanner) — 4 strings
@@ -60,8 +60,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [workerSubmissions](#workersubmissions) — 12 strings
 - [offline](#offline) — 2 strings
 - [notFound](#notfound) — 5 strings
+- [status](#status) — 20 strings
 - [errorPage](#errorpage) — 5 strings
-- [status](#status) — 19 strings
 - [buyerPayments](#buyerpayments) — 9 strings
 - [countdown](#countdown) — 4 strings
 - [nav](#nav) — 13 strings
@@ -77,6 +77,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminFraud](#adminfraud) — 40 strings
 - [adminWithdrawals](#adminwithdrawals) — 40 strings
 - [adminUsers](#adminusers) — 43 strings
+- [adminReferrals](#adminreferrals) — 31 strings, 1 ⚠
 - [adminAiSpend](#adminaispend) — 26 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
@@ -1763,33 +1764,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `messages.enterToSend` | Press Enter to send | পাঠাতে Enter চাপুন |
 | `messages.select` | Select a conversation | একটি কথোপকথন বেছে নিন |
 
-## buyerCoins
-
-17 strings, 368 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `buyerCoins.paid` | Payment successful! Coins added. | পেমেন্ট সফল হয়েছে! কয়েন যোগ হয়েছে। |
-| `buyerCoins.added` | {coins} coins added to your account! | আপনার অ্যাকাউন্টে {coins} কয়েন যোগ হয়েছে! |
-| `buyerCoins.confirming` | Payment is still being confirmed. Your coins will appear shortly. | পেমেন্ট এখনও নিশ্চিত করা হচ্ছে। আপনার কয়েন শিগগিরই দেখা যাবে। |
-| `buyerCoins.confirmFailed` | Could not confirm your payment. Check your payment history. | আপনার পেমেন্ট নিশ্চিত করা যায়নি। পেমেন্টের ইতিহাস দেখুন। |
-| `buyerCoins.cancelled` | Payment cancelled. | পেমেন্ট বাতিল হয়েছে। |
-| `buyerCoins.title` | Purchase Coins | কয়েন কিনুন |
-| `buyerCoins.balance` | Current balance: | বর্তমান ব্যালেন্স: |
-| `buyerCoins.coinsValue` | {n} coins | {n} কয়েন |
-| `buyerCoins.method` | Payment Method | পেমেন্ট পদ্ধতি |
-| `buyerCoins.packages.pkg_10` | Starter | স্টার্টার |
-| `buyerCoins.packages.pkg_150` | Basic | বেসিক |
-| `buyerCoins.packages.pkg_500` | Pro | প্রো |
-| `buyerCoins.packages.pkg_1000` | Elite | এলিট |
-| `buyerCoins.coins` | coins | কয়েন |
-| `buyerCoins.buy` | Buy Now | এখনই কিনুন |
-| `buyerCoins.noteLabel` | Note: | নোট: |
-| `buyerCoins.note` | 10 coins = $1 USD. Coins are non-refundable once used to post tasks. | ১০ কয়েন = ১ মার্কিন ডলার। টাস্ক পোস্টে খরচ হয়ে গেলে কয়েন ফেরতযোগ্য নয়। |
-
 ## sidebar
 
-34 strings, 363 characters of English.
+35 strings, 372 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -1827,6 +1804,31 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `sidebar.home` | Home | হোম |
 | `sidebar.signOut` | Sign out | সাইন আউট |
 | `sidebar.developer` | API and Webhooks | এপিআই ও ওয়েবহুক |
+| `sidebar.referrals` | Referrals | রেফারেল |
+
+## buyerCoins
+
+17 strings, 368 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `buyerCoins.paid` | Payment successful! Coins added. | পেমেন্ট সফল হয়েছে! কয়েন যোগ হয়েছে। |
+| `buyerCoins.added` | {coins} coins added to your account! | আপনার অ্যাকাউন্টে {coins} কয়েন যোগ হয়েছে! |
+| `buyerCoins.confirming` | Payment is still being confirmed. Your coins will appear shortly. | পেমেন্ট এখনও নিশ্চিত করা হচ্ছে। আপনার কয়েন শিগগিরই দেখা যাবে। |
+| `buyerCoins.confirmFailed` | Could not confirm your payment. Check your payment history. | আপনার পেমেন্ট নিশ্চিত করা যায়নি। পেমেন্টের ইতিহাস দেখুন। |
+| `buyerCoins.cancelled` | Payment cancelled. | পেমেন্ট বাতিল হয়েছে। |
+| `buyerCoins.title` | Purchase Coins | কয়েন কিনুন |
+| `buyerCoins.balance` | Current balance: | বর্তমান ব্যালেন্স: |
+| `buyerCoins.coinsValue` | {n} coins | {n} কয়েন |
+| `buyerCoins.method` | Payment Method | পেমেন্ট পদ্ধতি |
+| `buyerCoins.packages.pkg_10` | Starter | স্টার্টার |
+| `buyerCoins.packages.pkg_150` | Basic | বেসিক |
+| `buyerCoins.packages.pkg_500` | Pro | প্রো |
+| `buyerCoins.packages.pkg_1000` | Elite | এলিট |
+| `buyerCoins.coins` | coins | কয়েন |
+| `buyerCoins.buy` | Buy Now | এখনই কিনুন |
+| `buyerCoins.noteLabel` | Note: | নোট: |
+| `buyerCoins.note` | 10 coins = $1 USD. Coins are non-refundable once used to post tasks. | ১০ কয়েন = ১ মার্কিন ডলার। টাস্ক পোস্টে খরচ হয়ে গেলে কয়েন ফেরতযোগ্য নয়। |
 
 ## workerEarnings
 
@@ -2136,21 +2138,9 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `notFound.tasks` | See the open tasks | খোলা টাস্ক দেখুন |
 | `notFound.support` | Write to support | সহায়তা চেয়ে লিখুন |
 
-## errorPage
-
-5 strings, 142 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `errorPage.title` | Something went wrong | কিছু একটা সমস্যা হয়েছে |
-| `errorPage.body` | The page could not be shown. Please try again. | পেজটি দেখানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
-| `errorPage.retry` | Try again | আবার চেষ্টা করুন |
-| `errorPage.home` | Go to the home page | হোম পেজে যান |
-| `errorPage.reference` | If it keeps happening, send us this number: {id} | বারবার এমন হলে এই নম্বরটি আমাদের পাঠান: {id} |
-
 ## status
 
-19 strings, 139 characters of English.
+20 strings, 146 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2173,6 +2163,19 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `status.buyer` | Buyer | ক্রেতা |
 | `status.admin` | Admin | অ্যাডমিন |
 | `status.demo_admin` | Demo Admin | ডেমো অ্যাডমিন |
+| `status.qualified` | On hold | হোল্ডে আছে |
+
+## errorPage
+
+5 strings, 142 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `errorPage.title` | Something went wrong | কিছু একটা সমস্যা হয়েছে |
+| `errorPage.body` | The page could not be shown. Please try again. | পেজটি দেখানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন। |
+| `errorPage.retry` | Try again | আবার চেষ্টা করুন |
+| `errorPage.home` | Go to the home page | হোম পেজে যান |
+| `errorPage.reference` | If it keeps happening, send us this number: {id} | বারবার এমন হলে এই নম্বরটি আমাদের পাঠান: {id} |
 
 ## buyerPayments
 
@@ -2697,6 +2700,44 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
 | `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
 | `adminUsers.movements` | {coins} coins, show the movements of {name} | {coins}টি কয়েন, {name}-এর লেনদেন দেখুন |
+
+## adminReferrals
+
+31 strings, 964 characters of English, 1 ⚠ untranslated.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminReferrals.title` | Referrals | রেফারেল |
+| `adminReferrals.subtitle` | People who signed up with a friend's link, and what the programme costs. | বন্ধুর লিংক দিয়ে যাঁরা সাইন আপ করেছেন, এবং এতে কত কয়েন খরচ হয়। |
+| `adminReferrals.loading` | Loading… | লোড হচ্ছে… |
+| `adminReferrals.rules` | Both people get {coins} coins once the invited one has {approvals} approved submissions (a worker) or a first paid top-up (a buyer). The coins are on hold for {days} days first. At most {cap} rewards per inviter and month. | আমন্ত্রিত ব্যক্তির {approvals}টি অনুমোদিত সাবমিশন (কর্মী হলে) অথবা প্রথম পেইড টপ-আপ (ক্রেতা হলে) হলে দুজনেই {coins}টি করে কয়েন পান। তার আগে কয়েন {days} দিন হোল্ডে থাকে। একজন আমন্ত্রণকারী মাসে সর্বোচ্চ {cap}টি পুরস্কার পেতে পারেন। |
+| `adminReferrals.tiles.invited` | People invited | আমন্ত্রিত ব্যক্তি |
+| `adminReferrals.tiles.paid` | Coins paid in all | মোট দেওয়া কয়েন |
+| `adminReferrals.tiles.month` | Coins paid this month | এই মাসে দেওয়া কয়েন |
+| `adminReferrals.tiles.onHold` | Coins on hold | হোল্ডে থাকা কয়েন |
+| `adminReferrals.reasons.title` | Why rewards were blocked | কেন পুরস্কার ব্লক করা হয়েছে |
+| `adminReferrals.reasons.none` | No reward was blocked | কোনো পুরস্কার ব্লক করা হয়নি |
+| `adminReferrals.reasons.account_missing` | One of the accounts was deleted | দুটির একটি অ্যাকাউন্ট মুছে ফেলা হয়েছে |
+| `adminReferrals.reasons.account_suspended` | One of the accounts is suspended | দুটির একটি অ্যাকাউন্ট স্থগিত |
+| `adminReferrals.reasons.fraud_flag` | Open or confirmed fraud flag | জালিয়াতির খোলা বা নিশ্চিত পতাকা আছে |
+| `adminReferrals.reasons.linked_accounts` | A flag links the two accounts | একটি পতাকা অনুযায়ী অ্যাকাউন্ট দুটি পরস্পর যুক্ত |
+| `adminReferrals.reasons.shared_device` | Both accounts used the same device | দুটি অ্যাকাউন্ট একই ডিভাইস ব্যবহার করেছে |
+| `adminReferrals.reasons.shared_payout` | Both accounts use the same payout number | দুটি অ্যাকাউন্টের টাকা তোলার নম্বর একই |
+| `adminReferrals.reasons.monthly_cap` | The inviter reached the monthly limit | আমন্ত্রণকারী মাসের সীমায় পৌঁছে গেছেন |
+| `adminReferrals.reasons.unknown` | No reason stored | কোনো কারণ লেখা নেই |
+| `adminReferrals.list.title` | Invitations | আমন্ত্রণ |
+| `adminReferrals.list.filter` | Show | দেখান |
+| `adminReferrals.list.option` | {status} ({count}) | ⚠ {status} ({count}) |
+| `adminReferrals.list.empty` | No invitations found | কোনো আমন্ত্রণ পাওয়া যায়নি |
+| `adminReferrals.list.invited` | <from>{referrer}</from> invited <to>{referred}</to> | <from>{referrer}</from>-এর আমন্ত্রণে এসেছেন <to>{referred}</to> |
+| `adminReferrals.list.removed` | Removed user | মুছে ফেলা ব্যবহারকারী |
+| `adminReferrals.list.pendingWorker` | Waits for {approvals} approved submissions | {approvals}টি অনুমোদিত সাবমিশনের অপেক্ষায় |
+| `adminReferrals.list.pendingBuyer` | Waits for a first paid top-up | প্রথম পেইড টপ-আপের অপেক্ষায় |
+| `adminReferrals.list.qualified` | Coins on {date}, if nothing speaks against it | সব ঠিক থাকলে {date} তারিখে কয়েন পাবেন |
+| `adminReferrals.list.paid` | Coins paid on {date} | {date} তারিখে কয়েন দেওয়া হয়েছে |
+| `adminReferrals.list.prev` | Previous page | আগের পৃষ্ঠা |
+| `adminReferrals.list.next` | Next page | পরের পৃষ্ঠা |
+| `adminReferrals.list.pageOf` | Page {page} of {pages} | পৃষ্ঠা {page} / {pages} |
 
 ## adminAiSpend
 
