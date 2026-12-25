@@ -1,4 +1,5 @@
 import { notifyOverdueDisputes } from "@/lib/dispute-sla";
+import { sealAuditDays } from "@/lib/audit-digest";
 import { sweepUnhashedProofs } from "@/lib/fraud/duplicate-proof";
 import { refreshGamification } from "@/lib/gamification/badges";
 import { awardWeeklyPrizes } from "@/lib/gamification/prizes";
@@ -146,6 +147,17 @@ const reconcile: JobStep = {
   run: () => runNightlyReconcile(),
 };
 
+const auditDigest: JobStep = {
+  name: "audit-digest",
+  // Fingerprints of the audit log, one per ended day.
+  mayFail: true,
+  async run({ outOfTime }) {
+    const res = await sealAuditDays(undefined, outOfTime);
+    if (res.sealed) log.info(res, "audit log days sealed");
+    return res;
+  },
+};
+
 const unconfirmedWithdrawals: JobStep = {
   name: "unconfirmed-withdrawals",
   async run({ outOfTime }) {
@@ -228,6 +240,7 @@ export const SWEEP_STEPS: readonly JobStep[] = [
   expiredTasks,
   demoTasks,
   reconcile,
+  auditDigest,
   unconfirmedWithdrawals,
   overdueDisputes,
   dueSubmissions,

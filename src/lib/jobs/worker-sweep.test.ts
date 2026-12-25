@@ -36,7 +36,7 @@ describe("the worker's sweep job", () => {
   it("runs its steps in this order, and returns what the approvals did", async () => {
     expect(SWEEP_STEPS.map((s) => s.name)).toEqual([
       "trust", "embeddings", "profiles", "gamification", "referrals", "rejected-documents", "demo-keys", "proof-hashes",
-      "rejection-holds", "expired-tasks", "demo-tasks", "reconcile", "unconfirmed-withdrawals", "overdue-disputes", "due-submissions", "outbox",
+      "rejection-holds", "expired-tasks", "demo-tasks", "reconcile", "audit-digest", "unconfirmed-withdrawals", "overdue-disputes", "due-submissions", "outbox",
     ]);
     expect(await processAutoApproveJob(job("sweep"))).toEqual({ backfilled: 0, approved: [], blocked: [], failed: [] });
   });

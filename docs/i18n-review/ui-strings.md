@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2510 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2518 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -80,6 +80,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminUsers](#adminusers) — 44 strings
 - [adminReferrals](#adminreferrals) — 31 strings, 1 ⚠
 - [adminAiSpend](#adminaispend) — 27 strings
+- [adminAudit](#adminaudit) — 31 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
@@ -88,7 +89,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminDashboard](#admindashboard) — 13 strings
 - [adminOutbox](#adminoutbox) — 16 strings
 - [adminPaymentEvents](#adminpaymentevents) — 19 strings
-- [adminAudit](#adminaudit) — 23 strings
 - [adminProfile](#adminprofile) — 18 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
 - [adminLayout](#adminlayout) — 4 strings
@@ -2847,6 +2847,44 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminAiSpend.feature.task-policy` | Task policy check | টাস্ক নীতি যাচাই |
 | `adminAiSpend.feature.translate` | Translation | অনুবাদ |
 
+## adminAudit
+
+31 strings, 760 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminAudit.title` | Audit Log | অডিট লগ |
+| `adminAudit.subtitle` | Who did what, when and why. Entries are written with the action itself, and the app cannot edit or delete them. | কে, কখন, কী করেছেন এবং কেন। কাজটির সঙ্গেই এন্ট্রি লেখা হয়, আর অ্যাপ থেকে তা বদলানো বা মুছে ফেলা যায় না। |
+| `adminAudit.export` | Export CSV | CSV এক্সপোর্ট |
+| `adminAudit.fieldActor` | Actor ID | যিনি করেছেন (আইডি) |
+| `adminAudit.fieldAction` | Action (e.g. withdrawal) | কাজ (যেমন withdrawal) |
+| `adminAudit.fieldTarget` | Target ID | লক্ষ্যের আইডি |
+| `adminAudit.fieldFrom` | From | শুরুর তারিখ |
+| `adminAudit.fieldTo` | To | শেষ তারিখ |
+| `adminAudit.filter` | Filter | ফিল্টার |
+| `adminAudit.clear` | Clear | পরিষ্কার করুন |
+| `adminAudit.loading` | Loading… | লোড হচ্ছে… |
+| `adminAudit.empty` | No entries found | কোনো এন্ট্রি পাওয়া যায়নি |
+| `adminAudit.colTime` | Time | সময় |
+| `adminAudit.colActor` | Actor | যিনি করেছেন |
+| `adminAudit.colAction` | Action | কাজ |
+| `adminAudit.colTarget` | Target | লক্ষ্য |
+| `adminAudit.colChange` | Change | পরিবর্তন |
+| `adminAudit.before` | before: <v></v> | আগে: <v></v> |
+| `adminAudit.after` | after: <v></v> | পরে: <v></v> |
+| `adminAudit.reason` | reason: {value} | কারণ: {value} |
+| `adminAudit.previous` | Previous page | আগের পৃষ্ঠা |
+| `adminAudit.next` | Next page | পরের পৃষ্ঠা |
+| `adminAudit.pageOf` | Page {page} of {pages} | পৃষ্ঠা {page} / {pages} |
+| `adminAudit.verify.button` | Check for changes | পরিবর্তন পরীক্ষা করুন |
+| `adminAudit.verify.busy` | Checking… | পরীক্ষা হচ্ছে… |
+| `adminAudit.verify.none` | No day has been sealed yet. A day is sealed about an hour after midnight (Dhaka time). | এখনো কোনো দিন সিল করা হয়নি। মধ্যরাতের (ঢাকার সময়) প্রায় এক ঘণ্টা পরে একটি দিন সিল করা হয়। |
+| `adminAudit.verify.ok` | No changes. {days, plural, one {# day} other {# days}} compared, {from} to {to}. | কোনো পরিবর্তন নেই। {days, number}টি দিন মিলিয়ে দেখা হয়েছে, {from} থেকে {to}। |
+| `adminAudit.verify.bad` | The log no longer matches what was sealed. | সিল করার সময়কার রেকর্ডের সঙ্গে লগটি আর মিলছে না। |
+| `adminAudit.verify.changed` | {date}: the entries changed ({sealed} when sealed, {now} now). | {date}: এন্ট্রি বদলেছে (সিল করার সময় {sealed}টি, এখন {now}টি)। |
+| `adminAudit.verify.lost` | {date}: the fingerprint of this day is missing. | {date}: এই দিনের আঙুলের ছাপটি পাওয়া যাচ্ছে না। |
+| `adminAudit.verify.older` | {count, plural, one {# entry is} other {# entries are}} dated before the first sealed day. | প্রথম সিল করা দিনের আগের তারিখের {count, number}টি এন্ট্রি আছে। |
+
 ## adminTasks
 
 36 strings, 706 characters of English.
@@ -3104,36 +3142,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminPaymentEvents.prev` | Previous page | আগের পাতা |
 | `adminPaymentEvents.next` | Next page | পরের পাতা |
 | `adminPaymentEvents.pageOf` | Page {page} of {pages} | পাতা {page} / {pages} |
-
-## adminAudit
-
-23 strings, 327 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminAudit.title` | Audit Log | অডিট লগ |
-| `adminAudit.subtitle` | Who did what, when and why. Entries are written with the action itself, and the app cannot edit or delete them. | কে, কখন, কী করেছেন এবং কেন। কাজটির সঙ্গেই এন্ট্রি লেখা হয়, আর অ্যাপ থেকে তা বদলানো বা মুছে ফেলা যায় না। |
-| `adminAudit.export` | Export CSV | CSV এক্সপোর্ট |
-| `adminAudit.fieldActor` | Actor ID | যিনি করেছেন (আইডি) |
-| `adminAudit.fieldAction` | Action (e.g. withdrawal) | কাজ (যেমন withdrawal) |
-| `adminAudit.fieldTarget` | Target ID | লক্ষ্যের আইডি |
-| `adminAudit.fieldFrom` | From | শুরুর তারিখ |
-| `adminAudit.fieldTo` | To | শেষ তারিখ |
-| `adminAudit.filter` | Filter | ফিল্টার |
-| `adminAudit.clear` | Clear | পরিষ্কার করুন |
-| `adminAudit.loading` | Loading… | লোড হচ্ছে… |
-| `adminAudit.empty` | No entries found | কোনো এন্ট্রি পাওয়া যায়নি |
-| `adminAudit.colTime` | Time | সময় |
-| `adminAudit.colActor` | Actor | যিনি করেছেন |
-| `adminAudit.colAction` | Action | কাজ |
-| `adminAudit.colTarget` | Target | লক্ষ্য |
-| `adminAudit.colChange` | Change | পরিবর্তন |
-| `adminAudit.before` | before: <v></v> | আগে: <v></v> |
-| `adminAudit.after` | after: <v></v> | পরে: <v></v> |
-| `adminAudit.reason` | reason: {value} | কারণ: {value} |
-| `adminAudit.previous` | Previous page | আগের পৃষ্ঠা |
-| `adminAudit.next` | Next page | পরের পৃষ্ঠা |
-| `adminAudit.pageOf` | Page {page} of {pages} | পৃষ্ঠা {page} / {pages} |
 
 ## adminProfile
 

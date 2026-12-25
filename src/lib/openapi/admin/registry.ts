@@ -87,6 +87,7 @@ export const ADMIN_OPERATIONS: Record<string, AdminOperation> = {
   // ---- audit
   "GET /api/v1/admin/audit": { tag: "Audit", summary: "The audit log, newest first, 25 per page", access: "write", query: { ...AUDIT_QUERY, page: "Page number from 1." }, notes: "The log holds admin IP addresses, so the demo admin does not get it. Answer: `{ entries, total, page, pages }`." },
   "GET /api/v1/admin/audit/export": { tag: "Audit", summary: "Export the audit log as CSV (up to 10,000 rows, newest first)", access: "write", query: AUDIT_QUERY, contentType: "text/csv", notes: "Columns: time, actor, role, action, target_type, target_id, before, after, reason, ip, request_id." },
+  "GET /api/v1/admin/audit/verify": { tag: "Audit", summary: "Compare each ended day of the audit log with its stored fingerprint", access: "write", notes: "A fingerprint (SHA-256) is taken about an hour after each Dhaka day ends. Answer: `{ days, from, to, changed: [{ date, sealed, now }], olderThanFirst }`. Refused to the demo admin, like the log." },
 
   // ---- users
   "GET /api/v1/admin/users": { tag: "Users", summary: "List users, 15 per page", access: "read", query: { page: "Page number from 1.", role: `One of ${USER_ROLES.join(", ")}.`, status: "`active` or `suspended`.", q: "Part of a name or email address. The demo admin searches names only." } },

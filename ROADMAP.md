@@ -522,7 +522,7 @@ Per-object accounts: `escrow:task:<taskId>` and `hold:submission:<submissionId>`
 
 ## 1.5 Audit log of admin actions
 
-**Status: done** (`src/lib/audit.ts`, `src/models/AuditLog.ts`, admin page `/admin/audit`). Covers withdrawal approve and reject, user role change, suspend, unsuspend and delete, task status changes, category create, update and delete, manual payment confirmation, payment event replay, ledger opening, manual coin adjustments and the system's automatic approvals. Entries are written in the same transaction as the action wherever the action is a database change; the payment event replay and the ledger opening talk to other systems or run their own transactions, so their entry is written right after. The app also refuses to update or delete entries, and `scripts/mongo-audit-role.js` creates the database role that enforces it. Marking a withdrawal paid, dispute decisions, settings and prize changes and two-factor resets came later and are logged too. Not done: the optional nightly tamper-evidence digests. The database role itself is not covered by a test, because the in-memory test database has no authentication.
+**Status: done** (`src/lib/audit.ts`, `src/models/AuditLog.ts`, admin page `/admin/audit`). Covers withdrawal approve and reject, user role change, suspend, unsuspend and delete, task status changes, category create, update and delete, manual payment confirmation, payment event replay, ledger opening, manual coin adjustments and the system's automatic approvals. Entries are written in the same transaction as the action wherever the action is a database change; the payment event replay and the ledger opening talk to other systems or run their own transactions, so their entry is written right after. The app also refuses to update or delete entries, and `scripts/mongo-audit-role.js` creates the database role that enforces it. Marking a withdrawal paid, dispute decisions, settings and prize changes and two-factor resets came later and are logged too. The optional tamper evidence is built too: each ended Dhaka day is sealed with a SHA-256 in `audit_digests` (`src/lib/audit-digest.ts`), and "Check for changes" on `/admin/audit` compares them; it does not stop someone who can also rewrite the fingerprints. The database role itself is not covered by a test, because the in-memory test database has no authentication.
 
 **Goal:** answer "who did what, when and why" for every sensitive action.
 
@@ -1388,7 +1388,7 @@ An earlier version of this page said that nothing was left here. That was wrong:
 | Item | Step |
 |---|---|
 | The optional "Translate" button for task texts | 5.1 |
-| Optional: a nightly digest of the audit log that shows later changes, a two-factor code for workers who withdraw, passkeys | 1.5, 1.6, 1.7 |
+| Optional: a two-factor code for workers who withdraw, passkeys | 1.6, 1.7 |
 
 Items that used to be here and are now built, with what each did and did not achieve:
 
