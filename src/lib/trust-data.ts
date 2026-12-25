@@ -4,6 +4,7 @@ import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 import { getEconomySettings } from "./app-settings";
+import { dhakaDayStart } from "./dhaka-day";
 import { isEmailVerified } from "./email-verified";
 import { flagsOn } from "./fraud/counting-flags";
 import { computeTrust, type TrustInput, type TrustLevel, type TrustResult } from "./trust";
@@ -61,7 +62,8 @@ export async function recomputeTrust(userId: string, now = new Date()): Promise<
     { _id: id },
     { $set: { trust: { score: result.score, level: result.level, components: result.components, capped: result.capped, computedAt: now } } },
   );
-  const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  // Days are counted in Dhaka, like everywhere else, so the chart never shows a date twice.
+  const startOfDay = dhakaDayStart(now);
   const today = await User.updateOne(
     { _id: id, "trustHistory.at": { $gte: startOfDay } },
     { $set: { "trustHistory.$[t].score": result.score, "trustHistory.$[t].level": result.level, "trustHistory.$[t].at": now } },

@@ -1561,6 +1561,14 @@
       "phone": "Phone verification is worth 5 points, but it is not available yet.",
       "disputes": "Lost disputes in the last 90 days: {n}. They cost you {points} points and stop counting after 90 days.",
       "fraud": "A confirmed fraud flag caps your score at 20. Contact support if you think this is a mistake."
+    },
+    "history": {
+      "title": "Your score over time",
+      "empty": "A chart of your score appears here from your second day.",
+      "table": "Show as a table",
+      "date": "Date",
+      "score": "Score",
+      "level": "Level"
     }
   },
   "badgesCard": {

@@ -1,9 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatNumber } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CardPlaceholder from "@/components/shared/CardPlaceholder";
 import { earningLimitsFor, trustFor } from "@/lib/dashboard-cards";
-import type { TrustComponents } from "@/lib/trust";
+import { levelName as nameOfLevel, type TrustComponents } from "@/lib/trust";
+import TrustHistory from "./TrustHistory";
 
 const PARTS: Array<[keyof TrustComponents, number]> = [
   ["approvalRate", 40],
@@ -16,7 +17,7 @@ const PARTS: Array<[keyof TrustComponents, number]> = [
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
 export function TrustCardFallback({ label }: { label: string }) {
-  return <CardPlaceholder label={label} className="min-h-[584px] sm:min-h-[342px]" />;
+  return <CardPlaceholder label={label} className="min-h-[800px] sm:min-h-[542px]" />;
 }
 
 /** The worker's level and score, with every component, and what would move them up. Rendered on the server. */
@@ -26,6 +27,13 @@ export default async function TrustCard({ userId }: { userId: string }) {
   const n = (v: number) => formatNumber(v, locale);
   const levelName = (name: string) => (t.has(`levels.${name}`) ? t(`levels.${name}`) : name);
   if (!data) return null;
+  const history = data.history.map((h) => ({
+    t: h.at.getTime(),
+    score: h.score,
+    day: formatDate(h.at, locale, { dateStyle: undefined, day: "numeric", month: "short" }),
+    scoreText: n(h.score),
+    level: levelName(nameOfLevel(h.level as 0 | 1 | 2 | 3)),
+  }));
 
   return (
     <section className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-4" aria-label={t("label")}>
@@ -42,6 +50,15 @@ export default async function TrustCard({ userId }: { userId: string }) {
           <li key={line}>{line}</li>
         ))}
       </ul>
+      {history.length < 2 ? (
+        <p className="text-xs text-primary/70">{t("history.empty")}</p>
+      ) : (
+        <TrustHistory
+          points={history}
+          limits={data.levels.filter((l) => l.min > 0).map((l) => ({ min: l.min, label: `${levelName(l.name)} ${n(l.min)}` }))}
+          texts={{ title: t("history.title"), table: t("history.table"), date: t("history.date"), score: t("history.score"), level: t("history.level") }}
+        />
+      )}
       {limits && (
         <div>
           <div className="flex justify-between gap-3 text-sm text-primary/70">
