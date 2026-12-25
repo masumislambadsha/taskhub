@@ -11,7 +11,8 @@ import { apiError } from "@/lib/api-errors";
 
 /**
  * Lost phone: an admin who has verified and just stepped up can clear another
- * admin's second factor. That admin must set it up again at their next login.
+ * admin's second factor (they set it up again at their next login), or the one a
+ * worker switched on for withdrawals.
  * Nobody can reset their own (the fix for the only admin is the
  * `npm run mfa:reset` script on the server). Always audit-logged.
  */
@@ -33,7 +34,7 @@ async function handlePOST(
 
   await connectDB();
   const target = await User.findById(id).select("role email").lean();
-  if (!target || target.role !== "admin") {
+  if (!target || (target.role !== "admin" && target.role !== "worker")) {
     return apiError("NOT_FOUND", 404);
   }
   const removed = await resetMfa(id);

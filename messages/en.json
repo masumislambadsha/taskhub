@@ -267,7 +267,7 @@
     "USER_INSUFFICIENT_COINS": "This user doesn't have that many coins.",
     "CANNOT_DELETE_SELF": "You can't delete your own account.",
     "MFA_RESET_SELF": "Ask another admin to reset your two-factor.",
-    "MFA_NOT_SET_UP": "That admin has not set up two-factor.",
+    "MFA_NOT_SET_UP": "No two-factor is set up for that account",
     "DISPUTE_DECISION_INVALID": "Choose a winner (worker or buyer) and write a note.",
     "LINK_EXPIRED": "This link has expired. Open the application again.",
     "CATEGORY_EXISTS": "That category already exists.",
@@ -915,7 +915,9 @@
     "none": "No withdrawal requests yet",
     "coinsLabel": "Coins",
     "amount": "Amount",
-    "rejectedReason": "Reason: {reason}"
+    "rejectedReason": "Reason: {reason}",
+    "codeLabel": "Code from your authenticator app (or a recovery code)",
+    "codeMissing": "Type the code"
   },
   "withdrawalConfirm": {
     "incomplete": "This confirmation link is incomplete. Open the link from your email again.",
@@ -994,7 +996,26 @@
     "updating": "Updating…",
     "update": "Update Password",
     "notifications": "Notifications",
-    "notificationsBody": "Get a push message on this device, even when TaskHub is closed"
+    "notificationsBody": "Get a push message on this device, even when TaskHub is closed",
+    "code": {
+      "title": "Code for withdrawals",
+      "body": "Ask for a code from your phone before coins can be withdrawn",
+      "loading": "Loading…",
+      "off": "Off. Turn it on and a stolen password is not enough to withdraw your coins.",
+      "turnOn": "Turn on",
+      "scan": "Scan this with an authenticator app (for example Google Authenticator), then type the 6-digit code it shows.",
+      "qrAlt": "QR code for the authenticator app",
+      "manual": "Cannot scan? Type this key into the app:",
+      "codeFromApp": "Code from the app",
+      "confirm": "Confirm",
+      "recoveryTitle": "Save these recovery codes",
+      "recoveryBody": "Each works once, in place of a code, if you lose your phone. They are not shown again.",
+      "saved": "I have saved them",
+      "on": "On. Each withdrawal asks for a code.",
+      "codeToTurnOff": "Code, to turn it off",
+      "turnOff": "Turn off",
+      "offDone": "The code is switched off"
+    }
   },
   "push": {
     "denied": "Notifications are blocked in your browser settings.",
@@ -2665,11 +2686,11 @@
       "deleteText": "This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone.",
       "deleteConfirm": "Yes, delete",
       "mfaTitle": "Reset two-factor?",
-      "mfaText": "{name} will be signed out of every verified session and must set up two-factor again at their next sign-in. Use this when they lost their phone.",
+      "mfaText": "{name}'s authenticator is removed. Use this when they lost their phone. An admin sets it up again at the next sign-in; a worker can turn it on again in the settings.",
       "mfaConfirm": "Yes, reset"
     },
     "resetMfa": "Reset two-factor",
-    "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in",
+    "resetMfaHint": "Clears this account's authenticator, for when its owner lost the phone",
     "movements": "{coins} coins, show the movements of {name}",
     "search": "Search by name or email"
   },

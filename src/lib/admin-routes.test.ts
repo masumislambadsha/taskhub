@@ -106,18 +106,19 @@ describe("a demo admin can read", () => {
     expect(JSON.stringify(body)).not.toContain("somebody@example.com");
   });
 
-  it("GET users: only admin rows carry mfaSetUp, true only for an admin with a second factor on file", async () => {
+  it("GET users: admin and worker rows carry mfaSetUp, true only with a second factor on file", async () => {
     const { admin, demo, worker } = await setup();
     const other = await makeUser("admin", "second@example.test");
     await MfaCredential.create({ userId: String(other._id), lastUsedStep: 0 });
-    // A credential row for a non-admin never makes a flag appear on that row.
+    // A buyer has no second factor to reset, whatever is stored.
     await MfaCredential.create({ userId: String(worker._id), lastUsedStep: 0 });
     as(demo);
     const body = await (await usersGet(req("/api/v1/admin/users"))).json();
     const byEmail = Object.fromEntries(body.users.map((u: { name: string; mfaSetUp?: boolean }) => [u.name, u.mfaSetUp]));
     expect(byEmail.second).toBe(true);
     expect(byEmail.owner).toBe(false);
-    expect(byEmail.somebody).toBeUndefined();
+    expect(byEmail.somebody).toBe(true);
+    expect(byEmail["buyer.person"]).toBeUndefined();
     expect(byEmail.demo).toBeUndefined();
     expect(String(admin._id)).toBeTruthy();
   });

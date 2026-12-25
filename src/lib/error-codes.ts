@@ -236,7 +236,7 @@ export const ERROR_SENTENCES: Record<ErrorCode, string> = {
   USER_INSUFFICIENT_COINS: "The user does not have that many coins",
   CANNOT_DELETE_SELF: "You cannot delete your own account",
   MFA_RESET_SELF: "Ask another admin to reset your two-factor",
-  MFA_NOT_SET_UP: "That admin has no two-factor set up",
+  MFA_NOT_SET_UP: "No two-factor is set up for that account",
   DISPUTE_DECISION_INVALID: "winner (worker or buyer) and note are required",
   LINK_EXPIRED: "This link has expired. Open the application again.",
   CATEGORY_EXISTS: "Category already exists",

@@ -6523,7 +6523,7 @@
         "tags": [
           "Users"
         ],
-        "summary": "Remove another admin's two-factor so they can enroll again",
+        "summary": "Remove another admin's, or a worker's, two-factor so they can enroll again",
         "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up).",
         "operationId": "adminPostUsersIdMfa-reset",
         "parameters": [

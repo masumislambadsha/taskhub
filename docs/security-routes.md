@@ -18,6 +18,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/ai-spend` | GET | admin | Reads `ai_usage` only (counts, tokens, recorded cost); no personal data. |
 | `/api/v1/admin/audit/export` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/audit/verify` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/worker/mfa` | GET, POST, PUT, DELETE | worker | POST refused to the shared demo; PUT and DELETE limited like admin codes |
 | `/api/v1/admin/audit` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/categories/[id]` | DELETE,PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/categories` | GET,POST | admin (read-only demo admin refused) |  |

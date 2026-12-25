@@ -2,7 +2,7 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2518 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2537 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
@@ -17,6 +17,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [buyerDeveloper](#buyerdeveloper) — 68 strings
 - [auth](#auth) — 88 strings, 1 ⚠
 - [trustCard](#trustcard) — 30 strings
+- [settings](#settings) — 39 strings
 - [contact](#contact) — 37 strings
 - [dashboard](#dashboard) — 60 strings
 - [buyerSubmissions](#buyersubmissions) — 35 strings
@@ -26,18 +27,17 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [verification](#verification) — 24 strings
 - [taskForm](#taskform) — 24 strings
 - [navigator](#navigator) — 17 strings
+- [workerWithdrawals](#workerwithdrawals) — 28 strings
 - [publicTasks](#publictasks) — 27 strings
 - [badgesCard](#badgescard) — 18 strings
 - [buyerDisputes](#buyerdisputes) — 26 strings
 - [rejection](#rejection) — 23 strings
-- [workerWithdrawals](#workerwithdrawals) — 26 strings
 - [push](#push) — 12 strings
 - [workerTask](#workertask) — 28 strings
 - [bulkTasks](#bulktasks) — 19 strings
 - [taskSuccess](#tasksuccess) — 20 strings
 - [workerTasks](#workertasks) — 23 strings
 - [coinActivity](#coinactivity) — 30 strings
-- [settings](#settings) — 22 strings
 - [editTask](#edittask) — 20 strings
 - [blog](#blog) — 20 strings
 - [leaderboard](#leaderboard) — 17 strings
@@ -96,7 +96,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## errors
 
-137 strings, 6735 characters of English.
+137 strings, 6738 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.USER_INSUFFICIENT_COINS` | This user doesn't have that many coins. | এই ব্যবহারকারীর কাছে এত কয়েন নেই। |
 | `errors.CANNOT_DELETE_SELF` | You can't delete your own account. | আপনি নিজের অ্যাকাউন্ট মুছতে পারবেন না। |
 | `errors.MFA_RESET_SELF` | Ask another admin to reset your two-factor. | আপনার টু-ফ্যাক্টর রিসেট করতে অন্য একজন অ্যাডমিনকে বলুন। |
-| `errors.MFA_NOT_SET_UP` | That admin has not set up two-factor. | ওই অ্যাডমিন টু-ফ্যাক্টর চালু করেননি। |
+| `errors.MFA_NOT_SET_UP` | No two-factor is set up for that account | ওই অ্যাকাউন্টে টু-ফ্যাক্টর চালু করা নেই |
 | `errors.DISPUTE_DECISION_INVALID` | Choose a winner (worker or buyer) and write a note. | বিজয়ী (ওয়ার্কার বা ক্রেতা) বেছে নিন এবং একটি নোট লিখুন। |
 | `errors.LINK_EXPIRED` | This link has expired. Open the application again. | এই লিংকের মেয়াদ শেষ হয়ে গেছে। আবেদনটি আবার খুলুন। |
 | `errors.CATEGORY_EXISTS` | That category already exists. | এই ক্যাটাগরি আগে থেকেই আছে। |
@@ -971,6 +971,52 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `trustCard.history.score` | Score | স্কোর |
 | `trustCard.history.level` | Level | স্তর |
 
+## settings
+
+39 strings, 1027 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `settings.mismatch` | New passwords do not match | নতুন পাসওয়ার্ড দুটি মেলেনি |
+| `settings.tooShort` | Password must be at least 6 characters | পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে |
+| `settings.updated` | Password updated successfully | পাসওয়ার্ড সফলভাবে বদলেছে |
+| `settings.title` | Settings | সেটিংস |
+| `settings.subtitle` | Manage your account security and preferences. | আপনার অ্যাকাউন্টের নিরাপত্তা ও পছন্দ সামলান। |
+| `settings.accountInfo` | Account Info | অ্যাকাউন্টের তথ্য |
+| `settings.accountInfoBody` | Your current account details | আপনার বর্তমান অ্যাকাউন্টের বিবরণ |
+| `settings.name` | Name | নাম |
+| `settings.email` | Email | ইমেইল |
+| `settings.role` | Role | ভূমিকা |
+| `settings.profileHintBefore` | To update your name or photo, visit your | নাম বা ছবি বদলাতে আপনার |
+| `settings.profilePage` | profile page | প্রোফাইল পেজে |
+| `settings.profileHintAfter` | . |  যান। |
+| `settings.changePassword` | Change Password | পাসওয়ার্ড বদলান |
+| `settings.changePasswordBody` | Update your login password | লগইন পাসওয়ার্ড হালনাগাদ করুন |
+| `settings.current` | Current Password | বর্তমান পাসওয়ার্ড |
+| `settings.new` | New Password | নতুন পাসওয়ার্ড |
+| `settings.confirm` | Confirm Password | পাসওয়ার্ড নিশ্চিত করুন |
+| `settings.updating` | Updating… | হালনাগাদ হচ্ছে… |
+| `settings.update` | Update Password | পাসওয়ার্ড হালনাগাদ করুন |
+| `settings.notifications` | Notifications | নোটিফিকেশন |
+| `settings.notificationsBody` | Get a push message on this device, even when TaskHub is closed | TaskHub বন্ধ থাকলেও এই ডিভাইসে পুশ বার্তা পান |
+| `settings.code.title` | Code for withdrawals | টাকা তোলার কোড |
+| `settings.code.body` | Ask for a code from your phone before coins can be withdrawn | কয়েন তোলার আগে আপনার ফোনের একটি কোড চাওয়া হবে |
+| `settings.code.loading` | Loading… | লোড হচ্ছে… |
+| `settings.code.off` | Off. Turn it on and a stolen password is not enough to withdraw your coins. | বন্ধ আছে। চালু করলে শুধু পাসওয়ার্ড চুরি করে কেউ আপনার কয়েন তুলতে পারবে না। |
+| `settings.code.turnOn` | Turn on | চালু করুন |
+| `settings.code.scan` | Scan this with an authenticator app (for example Google Authenticator), then type the 6-digit code it shows. | একটি অথেন্টিকেটর অ্যাপ (যেমন Google Authenticator) দিয়ে এটি স্ক্যান করুন, তারপর অ্যাপে দেখানো ৬ সংখ্যার কোডটি লিখুন। |
+| `settings.code.qrAlt` | QR code for the authenticator app | অথেন্টিকেটর অ্যাপের জন্য QR কোড |
+| `settings.code.manual` | Cannot scan? Type this key into the app: | স্ক্যান করতে পারছেন না? অ্যাপে এই কী-টি লিখুন: |
+| `settings.code.codeFromApp` | Code from the app | অ্যাপের কোড |
+| `settings.code.confirm` | Confirm | নিশ্চিত করুন |
+| `settings.code.recoveryTitle` | Save these recovery codes | এই রিকভারি কোডগুলো সংরক্ষণ করুন |
+| `settings.code.recoveryBody` | Each works once, in place of a code, if you lose your phone. They are not shown again. | ফোন হারালে কোডের বদলে প্রতিটি একবার ব্যবহার করা যাবে। এগুলো আর দেখানো হবে না। |
+| `settings.code.saved` | I have saved them | আমি সংরক্ষণ করেছি |
+| `settings.code.on` | On. Each withdrawal asks for a code. | চালু আছে। প্রতিবার টাকা তোলার সময় কোড চাওয়া হবে। |
+| `settings.code.codeToTurnOff` | Code, to turn it off | বন্ধ করার জন্য কোড |
+| `settings.code.turnOff` | Turn off | বন্ধ করুন |
+| `settings.code.offDone` | The code is switched off | কোড বন্ধ করা হয়েছে |
+
 ## contact
 
 37 strings, 1017 characters of English.
@@ -1330,6 +1376,41 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `navigator.safe` | The navigator only moves you around. Anything that moves money or changes data stays a button you press yourself. | নেভিগেটর শুধু আপনাকে ঘুরিয়ে দেখায়। টাকা বা তথ্য বদলায় এমন কাজ আপনার নিজের চাপা বাটনেই থাকে। |
 | `navigator.close` | Close | বন্ধ করুন |
 
+## workerWithdrawals
+
+28 strings, 640 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `workerWithdrawals.insufficient` | Insufficient balance. Your balance is {coins} coins. | ব্যালেন্স যথেষ্ট নয়। আপনার ব্যালেন্স {coins} কয়েন। |
+| `workerWithdrawals.confirmTitle` | Confirm Withdrawal | উত্তোলন নিশ্চিত করুন |
+| `workerWithdrawals.confirmBody` | Withdraw {coins} coins (≈ {usd} USD) via {system}? | {system} মাধ্যমে {coins} কয়েন (≈ {usd} ডলার) উত্তোলন করবেন? |
+| `workerWithdrawals.confirmYes` | Yes, withdraw | হ্যাঁ, উত্তোলন করুন |
+| `workerWithdrawals.cancel` | Cancel | বাতিল |
+| `workerWithdrawals.submitted` | Withdrawal request submitted! | উত্তোলনের অনুরোধ জমা হয়েছে! |
+| `workerWithdrawals.title` | Withdrawals | উত্তোলন |
+| `workerWithdrawals.subtitle` | Request withdrawals and view your payout history. | উত্তোলনের অনুরোধ করুন এবং পাওনার ইতিহাস দেখুন। |
+| `workerWithdrawals.available` | Available Balance | ব্যবহারযোগ্য ব্যালেন্স |
+| `workerWithdrawals.coins` | coins | কয়েন |
+| `workerWithdrawals.needMore` | Need {n} more coins | আরও {n} কয়েন দরকার |
+| `workerWithdrawals.toRequest` | to request a withdrawal | উত্তোলনের অনুরোধ করতে |
+| `workerWithdrawals.requestTitle` | Request Withdrawal | উত্তোলনের অনুরোধ |
+| `workerWithdrawals.coinsToWithdraw` | Coins to Withdraw | উত্তোলনের কয়েন |
+| `workerWithdrawals.usdAmount` | USD Amount | ডলারের পরিমাণ |
+| `workerWithdrawals.method` | Payment Method | পেমেন্ট পদ্ধতি |
+| `workerWithdrawals.account` | Account / Number | অ্যাকাউন্ট / নম্বর |
+| `workerWithdrawals.submitting` | Submitting… | জমা হচ্ছে… |
+| `workerWithdrawals.needAtLeast` | You need at least {n} coins to withdraw. | উত্তোলনের জন্য কমপক্ষে {n} কয়েন দরকার। |
+| `workerWithdrawals.earnMore` | Complete more tasks to earn coins! | কয়েন আয় করতে আরও টাস্ক সম্পন্ন করুন! |
+| `workerWithdrawals.history` | Withdrawal History | উত্তোলনের ইতিহাস |
+| `workerWithdrawals.requests` | {count, plural, one {# request} other {# requests}} | {count, plural, one {#টি অনুরোধ} other {#টি অনুরোধ}} |
+| `workerWithdrawals.none` | No withdrawal requests yet | এখনও কোনো উত্তোলনের অনুরোধ নেই |
+| `workerWithdrawals.coinsLabel` | Coins | কয়েন |
+| `workerWithdrawals.amount` | Amount | পরিমাণ |
+| `workerWithdrawals.rejectedReason` | Reason: {reason} | কারণ: {reason} |
+| `workerWithdrawals.codeLabel` | Code from your authenticator app (or a recovery code) | আপনার অথেন্টিকেটর অ্যাপের কোড (অথবা একটি রিকভারি কোড) |
+| `workerWithdrawals.codeMissing` | Type the code | কোডটি লিখুন |
+
 ## publicTasks
 
 27 strings, 609 characters of English.
@@ -1451,39 +1532,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `rejection.addSideHint` | Tell the admin why the rejection is unfair | বাতিলটি কেন অন্যায্য তা অ্যাডমিনকে জানান |
 | `rejection.sendSide` | Send to the admin | অ্যাডমিনকে পাঠান |
 | `rejection.sideSent` | Sent. The admin will read it. | পাঠানো হয়েছে। অ্যাডমিন এটি পড়বেন। |
-
-## workerWithdrawals
-
-26 strings, 574 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `workerWithdrawals.insufficient` | Insufficient balance. Your balance is {coins} coins. | ব্যালেন্স যথেষ্ট নয়। আপনার ব্যালেন্স {coins} কয়েন। |
-| `workerWithdrawals.confirmTitle` | Confirm Withdrawal | উত্তোলন নিশ্চিত করুন |
-| `workerWithdrawals.confirmBody` | Withdraw {coins} coins (≈ {usd} USD) via {system}? | {system} মাধ্যমে {coins} কয়েন (≈ {usd} ডলার) উত্তোলন করবেন? |
-| `workerWithdrawals.confirmYes` | Yes, withdraw | হ্যাঁ, উত্তোলন করুন |
-| `workerWithdrawals.cancel` | Cancel | বাতিল |
-| `workerWithdrawals.submitted` | Withdrawal request submitted! | উত্তোলনের অনুরোধ জমা হয়েছে! |
-| `workerWithdrawals.title` | Withdrawals | উত্তোলন |
-| `workerWithdrawals.subtitle` | Request withdrawals and view your payout history. | উত্তোলনের অনুরোধ করুন এবং পাওনার ইতিহাস দেখুন। |
-| `workerWithdrawals.available` | Available Balance | ব্যবহারযোগ্য ব্যালেন্স |
-| `workerWithdrawals.coins` | coins | কয়েন |
-| `workerWithdrawals.needMore` | Need {n} more coins | আরও {n} কয়েন দরকার |
-| `workerWithdrawals.toRequest` | to request a withdrawal | উত্তোলনের অনুরোধ করতে |
-| `workerWithdrawals.requestTitle` | Request Withdrawal | উত্তোলনের অনুরোধ |
-| `workerWithdrawals.coinsToWithdraw` | Coins to Withdraw | উত্তোলনের কয়েন |
-| `workerWithdrawals.usdAmount` | USD Amount | ডলারের পরিমাণ |
-| `workerWithdrawals.method` | Payment Method | পেমেন্ট পদ্ধতি |
-| `workerWithdrawals.account` | Account / Number | অ্যাকাউন্ট / নম্বর |
-| `workerWithdrawals.submitting` | Submitting… | জমা হচ্ছে… |
-| `workerWithdrawals.needAtLeast` | You need at least {n} coins to withdraw. | উত্তোলনের জন্য কমপক্ষে {n} কয়েন দরকার। |
-| `workerWithdrawals.earnMore` | Complete more tasks to earn coins! | কয়েন আয় করতে আরও টাস্ক সম্পন্ন করুন! |
-| `workerWithdrawals.history` | Withdrawal History | উত্তোলনের ইতিহাস |
-| `workerWithdrawals.requests` | {count, plural, one {# request} other {# requests}} | {count, plural, one {#টি অনুরোধ} other {#টি অনুরোধ}} |
-| `workerWithdrawals.none` | No withdrawal requests yet | এখনও কোনো উত্তোলনের অনুরোধ নেই |
-| `workerWithdrawals.coinsLabel` | Coins | কয়েন |
-| `workerWithdrawals.amount` | Amount | পরিমাণ |
-| `workerWithdrawals.rejectedReason` | Reason: {reason} | কারণ: {reason} |
 
 ## push
 
@@ -1658,35 +1706,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `coinActivity.types.withdrawal_paid` | Withdrawal paid out | উত্তোলন পরিশোধ |
 | `coinActivity.types.opening` | Opening balance | শুরুর ব্যালেন্স |
 | `coinActivity.types.other` | Coin movement | কয়েন লেনদেন |
-
-## settings
-
-22 strings, 436 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `settings.mismatch` | New passwords do not match | নতুন পাসওয়ার্ড দুটি মেলেনি |
-| `settings.tooShort` | Password must be at least 6 characters | পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে |
-| `settings.updated` | Password updated successfully | পাসওয়ার্ড সফলভাবে বদলেছে |
-| `settings.title` | Settings | সেটিংস |
-| `settings.subtitle` | Manage your account security and preferences. | আপনার অ্যাকাউন্টের নিরাপত্তা ও পছন্দ সামলান। |
-| `settings.accountInfo` | Account Info | অ্যাকাউন্টের তথ্য |
-| `settings.accountInfoBody` | Your current account details | আপনার বর্তমান অ্যাকাউন্টের বিবরণ |
-| `settings.name` | Name | নাম |
-| `settings.email` | Email | ইমেইল |
-| `settings.role` | Role | ভূমিকা |
-| `settings.profileHintBefore` | To update your name or photo, visit your | নাম বা ছবি বদলাতে আপনার |
-| `settings.profilePage` | profile page | প্রোফাইল পেজে |
-| `settings.profileHintAfter` | . |  যান। |
-| `settings.changePassword` | Change Password | পাসওয়ার্ড বদলান |
-| `settings.changePasswordBody` | Update your login password | লগইন পাসওয়ার্ড হালনাগাদ করুন |
-| `settings.current` | Current Password | বর্তমান পাসওয়ার্ড |
-| `settings.new` | New Password | নতুন পাসওয়ার্ড |
-| `settings.confirm` | Confirm Password | পাসওয়ার্ড নিশ্চিত করুন |
-| `settings.updating` | Updating… | হালনাগাদ হচ্ছে… |
-| `settings.update` | Update Password | পাসওয়ার্ড হালনাগাদ করুন |
-| `settings.notifications` | Notifications | নোটিফিকেশন |
-| `settings.notificationsBody` | Get a push message on this device, even when TaskHub is closed | TaskHub বন্ধ থাকলেও এই ডিভাইসে পুশ বার্তা পান |
 
 ## editTask
 
@@ -2726,7 +2745,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminUsers
 
-44 strings, 1048 characters of English.
+44 strings, 1060 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2768,10 +2787,10 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminUsers.swal.deleteText` | This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone. | {name}-কে স্থায়ীভাবে মুছে ফেলা হবে এবং তাঁর হাতে থাকা কয়েন বাজেয়াপ্ত হবে। এটি আর ফেরানো যাবে না। |
 | `adminUsers.swal.deleteConfirm` | Yes, delete | হ্যাঁ, মুছে ফেলুন |
 | `adminUsers.swal.mfaTitle` | Reset two-factor? | টু-ফ্যাক্টর রিসেট করবেন? |
-| `adminUsers.swal.mfaText` | {name} will be signed out of every verified session and must set up two-factor again at their next sign-in. Use this when they lost their phone. | {name} প্রতিটি যাচাই-করা সেশন থেকে সাইন আউট হবেন এবং পরের সাইন-ইনে আবার টু-ফ্যাক্টর সেট আপ করতে হবে। ফোন হারিয়ে গেলে এটি ব্যবহার করুন। |
+| `adminUsers.swal.mfaText` | {name}'s authenticator is removed. Use this when they lost their phone. An admin sets it up again at the next sign-in; a worker can turn it on again in the settings. | {name}-এর অথেন্টিকেটর মুছে ফেলা হবে। ফোন হারালে এটি ব্যবহার করুন। অ্যাডমিনকে পরের বার সাইন ইন করার সময় আবার সেট আপ করতে হবে; কর্মী সেটিংস থেকে আবার চালু করতে পারবেন। |
 | `adminUsers.swal.mfaConfirm` | Yes, reset | হ্যাঁ, রিসেট করুন |
 | `adminUsers.resetMfa` | Reset two-factor | টু-ফ্যাক্টর রিসেট |
-| `adminUsers.resetMfaHint` | Clears this admin's authenticator so they set it up again at their next sign-in | এই অ্যাডমিনের অথেনটিকেটর মুছে দেয়, পরের সাইন-ইনে তাকে আবার সেট আপ করতে হবে |
+| `adminUsers.resetMfaHint` | Clears this account's authenticator, for when its owner lost the phone | ফোন হারালে এই অ্যাকাউন্টের অথেন্টিকেটর মুছে দেয় |
 | `adminUsers.movements` | {coins} coins, show the movements of {name} | {coins}টি কয়েন, {name}-এর লেনদেন দেখুন |
 | `adminUsers.search` | Search by name or email | নাম বা ইমেইল দিয়ে খুঁজুন |
 

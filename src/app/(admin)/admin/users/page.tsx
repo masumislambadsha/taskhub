@@ -379,7 +379,7 @@ export default function AdminUsersPage() {
                     >
                       {u.status === "active" ? t("suspend") : t("activate")}
                     </button>
-                    {u.role === "admin" && u.mfaSetUp && u._id !== userId && (
+                    {u.mfaSetUp && u._id !== userId && (
                       <button
                         onClick={() => handleResetMfa(u)}
                         disabled={readOnly || resetMfaMutation.isPending}

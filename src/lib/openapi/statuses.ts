@@ -29,6 +29,7 @@ export const REVIEWED_DYNAMIC: Record<string, { statuses: number[]; source: stri
   "POST /api/v1/disputes/{id}/withdraw": { statuses: [404, 409], source: "`buyer_missing ? 409 : 404`" },
   "POST /api/v1/submissions/{id}/accept-rejection": { statuses: [404, 409], source: "`buyer_missing ? 409 : 404`" },
   "POST /api/v1/webhooks": { statuses: [400, 409], source: "`WEBHOOK_LIMIT ? 409 : 400`" },
+  "PUT /api/v1/worker/mfa": { statuses: [400, 409], source: "the `map` in the route: 400 invalid code, 409 no setup started or already on" },
   "POST /api/v1/withdrawals": { statuses: [400, 401, 422], source: "the `map` in the route: 400 below_minimum, insufficient_coins, 422 daily_limit, weekly_limit, 401 worker_missing" },
 };
 
