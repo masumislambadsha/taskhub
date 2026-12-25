@@ -316,7 +316,8 @@
     "WEBHOOK_LIMIT": "You already have 5 webhooks. Remove one first.",
     "REQUEST_IN_PROGRESS": "We are still working on your first click. Wait a moment, then look again.",
     "IDEMPOTENCY_KEY_REUSED": "The page still remembers an earlier request. Reload the page and try again.",
-    "IDEMPOTENCY_KEY_INVALID": "The page sent a wrong request. Reload the page and try again."
+    "IDEMPOTENCY_KEY_INVALID": "The page sent a wrong request. Reload the page and try again.",
+    "TRANSLATE_TOO_LONG": "This task is too long to translate."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",
@@ -3048,7 +3049,8 @@
       "worker-prereview": "Worker pre-review",
       "help-bot": "Help bot",
       "navigator": "Navigator",
-      "task-policy": "Task policy check"
+      "task-policy": "Task policy check",
+      "translate": "Translation"
     }
   },
   "notFound": {
@@ -3147,5 +3149,12 @@
       "next": "Next page",
       "pageOf": "Page {page} of {pages}"
     }
+  },
+  "translate": {
+    "button": "Translate",
+    "busy": "Translating…",
+    "original": "Show the original",
+    "note": "Translated by AI. The buyer's own words are what counts.",
+    "failed": "Could not translate. Try again."
   }
 }

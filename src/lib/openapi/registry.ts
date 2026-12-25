@@ -90,7 +90,8 @@ export const OPERATIONS: Record<string, Operation> = {
   // ---- tasks
   "GET /api/v1/tasks": { tag: "Tasks", summary: "List open tasks", auth: "public", query: { page: "Page number, from 1", limit: "Page size (default 12)", search: "Words in the title", category: "One category", minPayout: "Smallest reward in coins", sort: "Sort field, default -createdAt", buyerOnly: "With a buyer session, list only your own tasks" } },
   "POST /api/v1/tasks": { tag: "Tasks", summary: "Post a task and fund it", auth: "buyer", body: taskSchema, idempotent: true, notes: "The reward for every slot is held in escrow. 400 when the buyer cannot afford it." },
-  "GET /api/v1/tasks/{id}": { tag: "Tasks", summary: "One task", auth: "public", notes: "The buyer's email is redacted for everyone but the buyer." },
+  "GET /api/v1/tasks/{id}": { tag: "Tasks", summary: "One task", auth: "public", notes: "The buyer's email is redacted for everyone but the buyer. `canTranslate` is true when someone is signed in and an AI model is set up." },
+  "POST /api/v1/tasks/{id}/translate": { tag: "Tasks", summary: "The text of a task in English or Bangla (AI)", auth: "session", body: z.object({ to: z.enum(["en", "bn"]) }), notes: "Kept per language until the task's text changes. 20 new translations per user per day. The buyer's own text is not changed." },
   "PUT /api/v1/tasks/{id}": { tag: "Tasks", summary: "Edit your task", auth: "buyer", body: taskSchema, notes: "A higher cost is charged, a lower one refunded. A full task opens again when slots are added. A finished task (deleted, or past its deadline) is a 409." },
   "DELETE /api/v1/tasks/{id}": { tag: "Tasks", summary: "Delete your open or blocked task and get back the coins of unfilled slots", auth: "buyer" },
   "POST /api/v1/tasks/{id}/view": { tag: "Tasks", summary: "Record that a worker opened the task (starts the minimum-time clock)", auth: "worker" },

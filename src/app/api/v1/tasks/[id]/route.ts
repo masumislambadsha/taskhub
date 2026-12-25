@@ -7,6 +7,7 @@ import Task from "@/models/Task";
 import { deleteFundedTask, updateFundedTask } from "@/lib/ledger/flows/tasks";
 import { redactEmailFields } from "@/lib/privacy";
 import { taskSchema } from "@/lib/validators/task";
+import { aiEnabled } from "@/lib/ai/client";
 import { apiError } from "@/lib/api-errors";
 
 async function handleGET(
@@ -21,7 +22,8 @@ async function handleGET(
   if (!task) return apiError("NOT_FOUND", 404);
   const session = await auth();
   const [safe] = redactEmailFields([task], ["buyerEmail"], session?.user, "buyerId");
-  return NextResponse.json(safe);
+  // The page offers "Translate" only where an AI model is set up and someone is signed in.
+  return NextResponse.json({ ...safe, canTranslate: Boolean(session) && aiEnabled() });
 }
 
 async function handlePUT(

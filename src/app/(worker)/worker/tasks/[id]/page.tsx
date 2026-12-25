@@ -24,6 +24,7 @@ import { getConversationId } from "@/lib/conversation";
 import { useSession } from "next-auth/react";
 import { useTaskText } from "@/lib/use-task-text";
 import PictureField, { NO_PICTURE, type Picture } from "@/components/ui/PictureField";
+import { useTaskTranslation } from "@/components/worker/useTaskTranslation";
 
 export default function TaskDetailPage() {
   const t = useTranslations("workerTask");
@@ -37,8 +38,9 @@ export default function TaskDetailPage() {
   const { data: session } = useSession();
   const [submitting, setSubmitting] = useState(false);
   const [proof, setProof] = useState(NO_PICTURE);
+  const tr = useTaskTranslation(id);
 
-  const { data: task, isLoading } = useQuery<ITask>({
+  const { data: task, isLoading } = useQuery<ITask & { canTranslate?: boolean }>({
     queryKey: ["task", id],
     queryFn: () => axios.get(`/api/v1/tasks/${id}`).then((r) => r.data),
   });
@@ -118,6 +120,8 @@ export default function TaskDetailPage() {
 
   const remaining = task.requiredWorkers - task.filledWorkers;
   const deadline = new Date(task.completionDate);
+  // The buyer's words, or their translation while the reader has it on.
+  const text = tr.shown ?? task;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -132,7 +136,7 @@ export default function TaskDetailPage() {
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <h1 className="font-headline text-2xl font-bold text-primary">
-            {task.title}
+            {text.title}
           </h1>
           {task.category && (
             <span className="text-xs bg-secondary/10 text-secondary px-3 py-1 rounded-full whitespace-nowrap">
@@ -169,10 +173,19 @@ export default function TaskDetailPage() {
           </div>
         </div>
 
+        {task.canTranslate && tr.offered(task) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-primary/70">
+            <button type="button" onClick={tr.toggle} disabled={tr.busy} className="font-semibold text-secondary hover:text-primary underline disabled:opacity-60">
+              {tr.busy ? tr.t("busy") : tr.shown ? tr.t("original") : tr.t("button")}
+            </button>
+            {tr.shown && <span>{tr.t("note")}</span>}
+          </div>
+        )}
+
         <div>
           <h3 className="font-bold text-primary mb-2">{t("description")}</h3>
           <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
-            {task.details}
+            {text.details}
           </p>
         </div>
 
@@ -182,7 +195,7 @@ export default function TaskDetailPage() {
           </h3>
           <div className="bg-secondary/5 border border-secondary/20 rounded-lg p-4">
             <p className="text-primary/70 text-sm leading-relaxed whitespace-pre-wrap">
-              {task.submissionInfo}
+              {text.submissionInfo}
             </p>
           </div>
         </div>

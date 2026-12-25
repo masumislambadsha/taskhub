@@ -95,6 +95,7 @@ export const ROUTE_STATUSES: Readonly<Record<string, readonly number[]>> = {
   "POST /api/v1/tasks/bulk": [400, 401, 411, 413, 422, 503],
   "POST /api/v1/tasks/draft": [400, 401, 411, 413, 429, 502, 503],
   "POST /api/v1/tasks/reco-events": [400, 401, 411, 413, 429, 503],
+  "POST /api/v1/tasks/{id}/translate": [400, 401, 404, 411, 413, 429, 502, 503],
   "POST /api/v1/tasks/{id}/view": [401, 404, 429, 503],
   "POST /api/v1/uploads/imgbb": [400, 401, 403, 411, 413, 415, 422, 429, 502, 503],
   "POST /api/v1/user/change-password": [400, 401, 403, 404, 411, 413, 503],
