@@ -36,6 +36,11 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/ledger/reconcile` | GET,POST | admin (POST: read-only demo admin refused) | GET compares, POST also stores the result. Neither changes a balance. |
 | `/api/v1/admin/ledger/transactions` | GET | admin | The journal. For the demo admin the email is masked and admins' remarks are left out. |
 | `/api/v1/admin/mfa/enable` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys` | GET, POST | admin + step-up 2FA to add (read-only demo admin refused) | Own passkeys only. |
+| `/api/v1/admin/mfa/passkeys/options` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys/[id]` | DELETE | admin + step-up 2FA (read-only demo admin refused) | Own passkeys only. |
+| `/api/v1/admin/mfa/passkeys/challenge` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys/verify` | POST | admin; sets up or proves 2FA (read-only demo admin refused) | Limited together with the codes. |
 | `/api/v1/admin/mfa/setup` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/status` | GET | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/verify` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |

@@ -2,11 +2,11 @@
 
 Every on-screen string except email templates. Groups with the most user-visible text come first. See [README](README.md) for how to review and send fixes.
 
-2537 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
+2556 strings, 2 marked ⚠ where the Bangla is identical to the English (untranslated, or a name that stays the same).
 
 ## Contents
 
-- [errors](#errors) — 137 strings
+- [errors](#errors) — 139 strings
 - [faqPage](#faqpage) — 66 strings
 - [landing](#landing) — 108 strings
 - [notifications](#notifications) — 34 strings
@@ -75,7 +75,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminLedger](#adminledger) — 61 strings
 - [adminDisputes](#admindisputes) — 63 strings
 - [adminStats](#adminstats) — 71 strings
-- [adminSecurity](#adminsecurity) — 29 strings
+- [adminSecurity](#adminsecurity) — 31 strings
 - [adminWithdrawals](#adminwithdrawals) — 40 strings
 - [adminUsers](#adminusers) — 44 strings
 - [adminReferrals](#adminreferrals) — 31 strings, 1 ⚠
@@ -83,20 +83,20 @@ Every on-screen string except email templates. Groups with the most user-visible
 - [adminAudit](#adminaudit) — 31 strings
 - [adminTasks](#admintasks) — 36 strings
 - [adminSupport](#adminsupport) — 46 strings
+- [adminProfile](#adminprofile) — 31 strings
 - [adminWorkerApplications](#adminworkerapplications) — 24 strings
 - [adminCategories](#admincategories) — 26 strings
 - [adminActivity](#adminactivity) — 22 strings
 - [adminDashboard](#admindashboard) — 13 strings
 - [adminOutbox](#adminoutbox) — 16 strings
 - [adminPaymentEvents](#adminpaymentevents) — 19 strings
-- [adminProfile](#adminprofile) — 18 strings
 - [adminSubmissions](#adminsubmissions) — 15 strings
-- [adminLayout](#adminlayout) — 4 strings
+- [adminLayout](#adminlayout) — 6 strings
 - [adminPayments](#adminpayments) — 13 strings
 
 ## errors
 
-137 strings, 6738 characters of English.
+139 strings, 6835 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -237,6 +237,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `errors.IDEMPOTENCY_KEY_REUSED` | The page still remembers an earlier request. Reload the page and try again. | পেজটি আগের একটি অনুরোধ মনে রেখেছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
 | `errors.IDEMPOTENCY_KEY_INVALID` | The page sent a wrong request. Reload the page and try again. | পেজটি ভুল অনুরোধ পাঠিয়েছে। পেজটি রিলোড করে আবার চেষ্টা করুন। |
 | `errors.TRANSLATE_TOO_LONG` | This task is too long to translate. | এই টাস্কটি অনুবাদ করার পক্ষে খুব বড়। |
+| `errors.PASSKEY_FAILED` | The passkey did not work. Try again, or use a code. | পাসকি কাজ করেনি। আবার চেষ্টা করুন, অথবা কোড ব্যবহার করুন। |
+| `errors.PASSKEY_LIMIT` | You already have 5 passkeys. Remove one first. | আপনার ইতিমধ্যে ৫টি পাসকি আছে। আগে একটি সরান। |
 
 ## faqPage
 
@@ -2662,7 +2664,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminSecurity
 
-29 strings, 1153 characters of English.
+31 strings, 1186 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -2695,6 +2697,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSecurity.startedBody` | You have already started. If TaskHub is in your authenticator app, enter its code here. | আপনি আগেই শুরু করেছেন। অথেনটিকেটর অ্যাপে TaskHub যুক্ত হয়ে থাকলে সেখানে দেখানো কোডটি এখানে লিখুন। |
 | `adminSecurity.startAgain` | Start again with a new key | নতুন কী দিয়ে আবার শুরু করুন |
 | `adminSecurity.startAgainHint` | The TaskHub entry that is in your app now will then stop working. Delete it there. | তখন অ্যাপে এখন যে TaskHub আছে সেটি আর কাজ করবে না। অ্যাপ থেকে সেটি মুছে দিন। |
+| `adminSecurity.usePasskey` | Use a passkey | পাসকি ব্যবহার করুন |
+| `adminSecurity.passkeyCancelled` | No passkey was used. | কোনো পাসকি ব্যবহার হয়নি। |
 
 ## adminWithdrawals
 
@@ -3000,6 +3004,44 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminSupport.userFollowUps` | Messages from the user | ব্যবহারকারীর বার্তা |
 | `adminSupport.userReplied` | User replied | ব্যবহারকারী উত্তর দিয়েছেন |
 
+## adminProfile
+
+31 strings, 553 characters of English.
+
+| Key | English | Bangla |
+| --- | --- | --- |
+| `adminProfile.photoAlt` | Profile | প্রোফাইল |
+| `adminProfile.fallbackName` | Admin | অ্যাডমিন |
+| `adminProfile.administrator` | Administrator | প্রশাসক |
+| `adminProfile.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
+| `adminProfile.editProfile` | Edit Profile | প্রোফাইল সম্পাদনা |
+| `adminProfile.statUsers` | Workers and Buyers | কর্মী ও ক্রেতা |
+| `adminProfile.statPending` | Pending Withdrawals | অপেক্ষমাণ উত্তোলন |
+| `adminProfile.statCoins` | Coins in User Balances | ব্যবহারকারীদের ব্যালেন্সে কয়েন |
+| `adminProfile.fullName` | Full Name | পূর্ণ নাম |
+| `adminProfile.email` | Email | ইমেইল |
+| `adminProfile.photo` | Photo | ছবি |
+| `adminProfile.uploadImage` | Upload image | ছবি আপলোড করুন |
+| `adminProfile.about` | About | পরিচিতি |
+| `adminProfile.aboutPlaceholder` | Anything you'd like your profile to reflect… | আপনার প্রোফাইলে যা দেখাতে চান, লিখুন… |
+| `adminProfile.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
+| `adminProfile.saving` | Saving... | সংরক্ষণ হচ্ছে... |
+| `adminProfile.saved` | Saved | সংরক্ষিত হয়েছে |
+| `adminProfile.cancel` | Cancel | বাতিল |
+| `adminProfile.passkeys.title` | Passkeys | পাসকি |
+| `adminProfile.passkeys.body` | Pass the two-factor step with your fingerprint, face or screen lock instead of typing a code. The authenticator app keeps working. | কোড টাইপ না করে আঙুলের ছাপ, মুখ বা স্ক্রিন লক দিয়ে টু-ফ্যাক্টর ধাপ পার হোন। অথেন্টিকেটর অ্যাপও আগের মতোই কাজ করবে। |
+| `adminProfile.passkeys.loading` | Loading… | লোড হচ্ছে… |
+| `adminProfile.passkeys.none` | No passkey added yet. | এখনো কোনো পাসকি যোগ করা হয়নি। |
+| `adminProfile.passkeys.name` | Name for this device | এই ডিভাইসের নাম |
+| `adminProfile.passkeys.namePlaceholder` | My phone | আমার ফোন |
+| `adminProfile.passkeys.add` | Add a passkey | পাসকি যোগ করুন |
+| `adminProfile.passkeys.added` | Passkey added | পাসকি যোগ হয়েছে |
+| `adminProfile.passkeys.remove` | Remove | সরান |
+| `adminProfile.passkeys.addedOn` | Added {date} | যোগ হয়েছে {date} |
+| `adminProfile.passkeys.lastUsed` | Last used {date} | শেষ ব্যবহার {date} |
+| `adminProfile.passkeys.unsupported` | This browser cannot use passkeys. | এই ব্রাউজারে পাসকি ব্যবহার করা যায় না। |
+| `adminProfile.passkeys.cancelled` | No passkey was added. | কোনো পাসকি যোগ হয়নি। |
+
 ## adminWorkerApplications
 
 24 strings, 504 characters of English.
@@ -3162,31 +3204,6 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminPaymentEvents.next` | Next page | পরের পাতা |
 | `adminPaymentEvents.pageOf` | Page {page} of {pages} | পাতা {page} / {pages} |
 
-## adminProfile
-
-18 strings, 244 characters of English.
-
-| Key | English | Bangla |
-| --- | --- | --- |
-| `adminProfile.photoAlt` | Profile | প্রোফাইল |
-| `adminProfile.fallbackName` | Admin | অ্যাডমিন |
-| `adminProfile.administrator` | Administrator | প্রশাসক |
-| `adminProfile.readOnlyTitle` | Read-only demo: changes are disabled | শুধু দেখার ডেমো: পরিবর্তন বন্ধ আছে |
-| `adminProfile.editProfile` | Edit Profile | প্রোফাইল সম্পাদনা |
-| `adminProfile.statUsers` | Workers and Buyers | কর্মী ও ক্রেতা |
-| `adminProfile.statPending` | Pending Withdrawals | অপেক্ষমাণ উত্তোলন |
-| `adminProfile.statCoins` | Coins in User Balances | ব্যবহারকারীদের ব্যালেন্সে কয়েন |
-| `adminProfile.fullName` | Full Name | পূর্ণ নাম |
-| `adminProfile.email` | Email | ইমেইল |
-| `adminProfile.photo` | Photo | ছবি |
-| `adminProfile.uploadImage` | Upload image | ছবি আপলোড করুন |
-| `adminProfile.about` | About | পরিচিতি |
-| `adminProfile.aboutPlaceholder` | Anything you'd like your profile to reflect… | আপনার প্রোফাইলে যা দেখাতে চান, লিখুন… |
-| `adminProfile.save` | Save Changes | পরিবর্তন সংরক্ষণ করুন |
-| `adminProfile.saving` | Saving... | সংরক্ষণ হচ্ছে... |
-| `adminProfile.saved` | Saved | সংরক্ষিত হয়েছে |
-| `adminProfile.cancel` | Cancel | বাতিল |
-
 ## adminSubmissions
 
 15 strings, 215 characters of English.
@@ -3211,7 +3228,7 @@ Every on-screen string except email templates. Groups with the most user-visible
 
 ## adminLayout
 
-4 strings, 156 characters of English.
+6 strings, 194 characters of English.
 
 | Key | English | Bangla |
 | --- | --- | --- |
@@ -3219,6 +3236,8 @@ Every on-screen string except email templates. Groups with the most user-visible
 | `adminLayout.stepUpTitle` | Confirm it's you | নিশ্চিত করুন যে এটি আপনি |
 | `adminLayout.stepUpText` | Enter the 6-digit code from your authenticator app, or a recovery code. | অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোড অথবা একটি রিকভারি কোড লিখুন। |
 | `adminLayout.stepUpConfirm` | Confirm | নিশ্চিত করুন |
+| `adminLayout.stepUpPasskey` | Use a passkey | পাসকি ব্যবহার করুন |
+| `adminLayout.stepUpPasskeyFailed` | The passkey was not used. | পাসকি ব্যবহার হয়নি। |
 
 ## adminPayments
 

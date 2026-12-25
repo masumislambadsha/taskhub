@@ -85,7 +85,7 @@ describe("enrollment", () => {
     expect(res.otpauthUri).toContain(`secret=${res.manualKey}`);
     expect(res.qrDataUrl).toMatch(/^data:image\/png;base64,/);
     // Started, so a page that is reloaded asks for the code instead of making a new key.
-    expect(await getMfaState(String(u._id), SID)).toEqual({ enrolled: false, setupStarted: true, verified: false, stepUpFresh: false });
+    expect(await getMfaState(String(u._id), SID)).toEqual({ enrolled: false, setupStarted: true, verified: false, stepUpFresh: false, passkeys: 0 });
 
     const wrong = await confirmEnrollment(String(u._id), SID, "000000");
     expect(wrong.ok === false && wrong.reason).toBe("invalid");
@@ -98,7 +98,7 @@ describe("enrollment", () => {
     expect(recoveryCodes).toHaveLength(RECOVERY_CODE_COUNT);
     expect(new Set(recoveryCodes).size).toBe(RECOVERY_CODE_COUNT);
     for (const c of recoveryCodes) expect(c).toMatch(/^[0-9a-f]{5}-[0-9a-f]{5}$/);
-    expect(await getMfaState(String(u._id), SID)).toEqual({ enrolled: true, setupStarted: false, verified: true, stepUpFresh: true });
+    expect(await getMfaState(String(u._id), SID)).toEqual({ enrolled: true, setupStarted: false, verified: true, stepUpFresh: true, passkeys: 0 });
     expect((await beginEnrollment(String(u._id), "x")).ok).toBe(false);
   });
 
@@ -257,7 +257,7 @@ describe("session state", () => {
     const now = Date.now();
     expect((await getMfaState(id, SID, now + STEP_UP_WINDOW_MS - MIN)).stepUpFresh).toBe(true);
     const later = await getMfaState(id, SID, now + STEP_UP_WINDOW_MS + MIN);
-    expect(later).toMatchObject({ verified: true, stepUpFresh: false });
+    expect(later).toMatchObject({ verified: true, stepUpFresh: false, passkeys: 0 });
   });
 
   it("a reset removes the second factor and every verified login", async () => {
@@ -266,7 +266,7 @@ describe("session state", () => {
     await enroll(id, "A");
     await MfaSession.create({ userId: id, sid: "B", verifiedAt: new Date(), stepUpAt: new Date() });
     expect(await resetMfa(id)).toBe(true);
-    expect(await getMfaState(id, "A")).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false });
+    expect(await getMfaState(id, "A")).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false, passkeys: 0 });
     expect(await resetMfa(id)).toBe(false);
   });
 });
@@ -397,7 +397,7 @@ describe("the two-factor endpoints", () => {
     const id = String(a._id);
     as(a, "fresh-login");
 
-    expect(await json(await statusGet())).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false });
+    expect(await json(await statusGet())).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false, passkeys: 0 });
     const setup = await json(await setupPost());
     expect(setup.qrDataUrl).toMatch(/^data:image\/png/);
 
@@ -490,7 +490,7 @@ describe("lost phone: another admin resets it", () => {
     as(a, "A-login");
     const res = await reset(b._id);
     expect(res.status).toBe(200);
-    expect(await getMfaState(String(b._id), "B-login")).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false });
+    expect(await getMfaState(String(b._id), "B-login")).toEqual({ enrolled: false, setupStarted: false, verified: false, stepUpFresh: false, passkeys: 0 });
     const log = await AuditLog.find({ action: "mfa.reset" }).lean();
     expect(log).toHaveLength(1);
     expect(log[0]).toMatchObject({ actorId: String(a._id), targetId: String(b._id) });

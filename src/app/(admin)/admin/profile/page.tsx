@@ -19,6 +19,7 @@ import { IMAGE_ACCEPT } from "@/lib/upload-limits";
 import { useApiError } from "@/lib/use-api-error";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import Passkeys from "@/components/admin/Passkeys";
 
 export default function AdminProfilePage() {
   const t = useTranslations("adminProfile");
@@ -266,6 +267,8 @@ export default function AdminProfilePage() {
           </div>
         </div>
       )}
+
+      {session?.user?.role === "admin" && <Passkeys />}
     </div>
   );
 }

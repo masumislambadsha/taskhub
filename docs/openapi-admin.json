@@ -295,6 +295,100 @@
         ]
       }
     },
+    "/api/v1/admin/mfa/passkeys/{id}": {
+      "delete": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Remove one of your passkeys",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up).",
+        "operationId": "adminDeleteMfaPasskeysId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `STEP_UP_REQUIRED`: A two-factor code is needed within the last 15 minutes. Call `POST /api/v1/admin/mfa/verify`, then repeat the request. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "STEP_UP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "always",
+        "x-audit-actions": [
+          "mfa.passkey_remove"
+        ]
+      }
+    },
     "/api/v1/admin/settings": {
       "delete": {
         "tags": [
@@ -3114,6 +3208,211 @@
         "x-audit-actions": []
       }
     },
+    "/api/v1/admin/mfa/passkeys": {
+      "get": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Your passkeys",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Answer: `{ passkeys: [{ _id, name, createdAt, lastUsedAt }] }`.",
+        "operationId": "adminGetMfaPasskeys",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      },
+      "post": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Add the passkey the browser made",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up).",
+        "operationId": "adminPostMfaPasskeys",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "response": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "name",
+                  "response"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED",
+              "PASSKEY_FAILED",
+              "PASSKEY_LIMIT"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `STEP_UP_REQUIRED`: A two-factor code is needed within the last 15 minutes. Call `POST /api/v1/admin/mfa/verify`, then repeat the request. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "STEP_UP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "always",
+        "x-audit-actions": [
+          "mfa.passkey_add"
+        ]
+      }
+    },
     "/api/v1/admin/mfa/status": {
       "get": {
         "tags": [
@@ -3147,13 +3446,17 @@
                     },
                     "stepUpFresh": {
                       "type": "boolean"
+                    },
+                    "passkeys": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "enrolled",
                     "setupStarted",
                     "verified",
-                    "stepUpFresh"
+                    "stepUpFresh",
+                    "passkeys"
                   ],
                   "additionalProperties": false
                 }
@@ -5514,6 +5817,253 @@
         "x-audit-actions": [
           "mfa.enroll"
         ]
+      }
+    },
+    "/api/v1/admin/mfa/passkeys/challenge": {
+      "post": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Start the two-factor step with a passkey",
+        "description": "Full admin (the demo admin is refused). Used to set up and prove two-factor, so it cannot need a step-up code itself. Answers the WebAuthn request options.",
+        "operationId": "adminPostMfaPasskeysChallenge",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      }
+    },
+    "/api/v1/admin/mfa/passkeys/options": {
+      "post": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Start adding a passkey",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). Answers the WebAuthn creation options.",
+        "operationId": "adminPostMfaPasskeysOptions",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `STEP_UP_REQUIRED`: A two-factor code is needed within the last 15 minutes. Call `POST /api/v1/admin/mfa/verify`, then repeat the request. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "STEP_UP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "always",
+        "x-audit-actions": []
+      }
+    },
+    "/api/v1/admin/mfa/passkeys/verify": {
+      "post": {
+        "tags": [
+          "Two-factor"
+        ],
+        "summary": "Check the passkey's answer: verifies the login and renews the step-up",
+        "description": "Full admin (the demo admin is refused). Used to set up and prove two-factor, so it cannot need a step-up code itself.",
+        "operationId": "adminPostMfaPasskeysVerify",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED",
+              "PASSKEY_FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": []
       }
     },
     "/api/v1/admin/mfa/setup": {
