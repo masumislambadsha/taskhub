@@ -236,6 +236,7 @@
     "REASON_REQUIRED": "A reason of at least 5 characters is required.",
     "REJECT_REASON_REQUIRED": "Tell the worker why: write a reason of at least 10 characters.",
     "ALREADY_DECIDED": "A decision has already been made.",
+    "WORKER_CAN_STILL_ANSWER": "The worker still has time to add their side. Until then you can only decide for the worker.",
     "APPLICATION_INCOMPLETE": "Your application is missing some details.",
     "TOO_MANY_ATTEMPTS": "You have used all 3 attempts. Please contact support.",
     "APPLICATION_NOT_SUBMITTABLE": "Your application cannot be submitted right now.",
@@ -657,14 +658,17 @@
     "taskRestored": "An admin restored your task \"{task}\".",
     "workerApproved": "Your worker application was approved. You can start earning now.",
     "weeklyPrize": "You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins.",
-    "workerRejected": "Your worker application was not approved: {reason}. You can fix it and apply again.",
+    "workerRejected": "Your worker application was not approved: {reason} You can fix it and apply again.",
     "withdrawalRejected": "Your withdrawal request was rejected and the coins were returned. Reason: {reason}",
     "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
     "taskPolicyConfirmed": "Your task \"{task}\" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.",
     "supportReply": "An admin replied to your support request: {reply}",
     "supportFollowUp": "A user added a follow-up to a support ticket: {message}",
     "coinsAdded": "An admin added {coins} coins to your balance. Reason: {reason}",
-    "coinsTaken": "An admin took {coins} coins from your balance. Reason: {reason}"
+    "coinsTaken": "An admin took {coins} coins from your balance. Reason: {reason}",
+    "rejectedChecked": "Your submission for \"{task}\" was rejected. An admin will check this rejection. You can add your side, or accept it.",
+    "rejectedCheckedWithReason": "Your submission for \"{task}\" was rejected. Reason: {reason} An admin will check this rejection. You can add your side, or accept it.",
+    "rejectionChecked": "An admin will check your rejection for \"{task}\", because many of your earlier rejections were overturned. You have 48 hours to add your side."
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
@@ -761,7 +765,13 @@
     "appealHint": "Ask an admin to review this rejection",
     "appeal": "Appeal",
     "acceptHint": "Accept this rejection now",
-    "accept": "Accept rejection"
+    "accept": "Accept rejection",
+    "adminChecks": "An admin checks this rejection",
+    "sideUntil": "Time for your side: until {when}",
+    "addSide": "Add your side",
+    "addSideHint": "Tell the admin why the rejection is unfair",
+    "sendSide": "Send to the admin",
+    "sideSent": "Sent. The admin will read it."
   },
   "workerTasks": {
     "title": "Browse Tasks",
@@ -1127,7 +1137,8 @@
     "reject": "Reject",
     "cancel": "Cancel",
     "aiUsername": "Username differs",
-    "aiUsernameHint": "The screenshot seems to show \"{visible}\", but the worker wrote \"{stated}\". The AI can misread names, so look at the screenshot yourself. You still decide."
+    "aiUsernameHint": "The screenshot seems to show \"{visible}\", but the worker wrote \"{stated}\". The AI can misread names, so look at the screenshot yourself. You still decide.",
+    "rejectedCheckedToast": "Rejected. An admin will check this rejection."
   },
   "buyerCoins": {
     "paid": "Payment successful! Coins added.",
@@ -1185,7 +1196,11 @@
     "workerSays": "Worker says:",
     "yourReply": "Your reply:",
     "adminNote": "Admin note:",
-    "add": "Add your side"
+    "add": "Add your side",
+    "sentToAdmin": "Sent to an admin automatically {when}",
+    "whyChecked": "Many of your earlier rejections were overturned, so an admin checks each new one.",
+    "workerSilent": "The worker has not added their side yet.",
+    "acceptedByWorker": "Accepted by the worker"
   },
   "buyerDeveloper": {
     "title": "API and webhooks",
@@ -2790,7 +2805,11 @@
       "notMet": "Not met:",
       "username": "The screenshot seems to show “{visible}”, but the worker wrote “{stated}”.",
       "note": "An AI read the screenshot and can be wrong. You decide."
-    }
+    },
+    "automatic": "Sent automatically",
+    "checkedLine": "Sent automatically {when}, because many earlier rejections of this buyer were overturned · {coins} coins held",
+    "workerSide": "Worker's side:",
+    "waitForWorker": "The worker has until {when} to add their side. Until then you can only decide for the worker."
   },
   "help": {
     "title": "Help",

@@ -13,7 +13,9 @@ import { useApiError } from "@/lib/use-api-error";
 interface Row {
   _id: string;
   status: string;
+  openedBy?: "worker" | "system";
   workerStatement: string;
+  workerStatementAt?: string;
   workerEvidence: string[];
   buyerStatement?: string;
   adminNote?: string;
@@ -75,18 +77,21 @@ export default function BuyerDisputesPage() {
         <div className="space-y-4">
           {rows.map((d) => {
             const active = d.status === "open" || d.status === "under_review";
-            const canReply = active && !d.buyerStatement && now - new Date(d.createdAt).getTime() < REPLY_MS;
+            const canReply = active && !d.buyerStatement && now - new Date(d.workerStatementAt ?? d.createdAt).getTime() < REPLY_MS;
+            const automatic = d.openedBy === "system";
+            const when = formatDateTime(d.createdAt, locale);
             return (
               <div key={d._id} className="bg-white rounded-xl border border-primary/5 shadow-sm p-5 space-y-2 text-sm">
                 <div className="flex justify-between gap-3">
                   <p className="font-semibold text-primary">{d.submission?.taskTitle ?? t("task")}</p>
-                  <span className="text-xs text-primary/70">{t.has(`status.${d.status}`) ? t(`status.${d.status}`) : d.status}</span>
+                  <span className="text-xs text-primary/70">{automatic && d.status === "withdrawn" ? t("acceptedByWorker") : t.has(`status.${d.status}`) ? t(`status.${d.status}`) : d.status}</span>
                 </div>
                 <p className="text-xs text-primary/70">
-                  {t("appealed", { when: formatDateTime(d.createdAt, locale) })} · {t("coins", { n: formatNumber(d.submission?.payableAmount ?? 0, locale) })}
+                  {automatic ? t("sentToAdmin", { when }) : t("appealed", { when })} · {t("coins", { n: formatNumber(d.submission?.payableAmount ?? 0, locale) })}
                 </p>
+                {automatic && active && <p className="text-xs text-primary/70">{t("whyChecked")}</p>}
                 {d.submission?.rejectionReason && <p><b>{t("yourReason")}</b> {d.submission.rejectionReason}</p>}
-                <p><b>{t("workerSays")}</b> {d.workerStatement}</p>
+                {d.workerStatement ? <p><b>{t("workerSays")}</b> {d.workerStatement}</p> : active && <p className="text-primary/70">{t("workerSilent")}</p>}
                 {d.workerEvidence.map((u) => (
                   <a key={u} href={u} target="_blank" rel="noreferrer" className="block text-secondary underline break-all">{u}</a>
                 ))}

@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import Dispute from "@/models/Dispute";
+import Dispute, { OPENED_BY_WORKER } from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
@@ -33,7 +33,7 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
     Submission.countDocuments({ workerId: id, status: "approved", decidedAt: { $gte: since }, ...counted }),
     Submission.countDocuments({ workerId: id, status: "rejected", decidedAt: { $gte: since } }),
     Submission.countDocuments({ workerId: id, status: "approved", ...counted }),
-    Dispute.countDocuments({ workerId: id, status: "resolved_buyer", resolvedAt: { $gte: since } }),
+    Dispute.countDocuments({ workerId: id, status: "resolved_buyer", resolvedAt: { $gte: since }, ...OPENED_BY_WORKER }),
     FraudFlag.countDocuments({ userId: id, status: "confirmed" }),
   ]);
 

@@ -2430,8 +2430,21 @@
                               "withdrawn"
                             ]
                           },
+                          "openedBy": {
+                            "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                            "type": "string",
+                            "enum": [
+                              "worker",
+                              "system"
+                            ]
+                          },
                           "workerStatement": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Empty while the worker has not added their side to a check that the system opened."
+                          },
+                          "workerStatementAt": {
+                            "type": "string",
+                            "format": "date-time"
                           },
                           "workerEvidence": {
                             "type": "array",
@@ -2615,8 +2628,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",
@@ -5853,6 +5879,15 @@
                                   "buyer_won",
                                   "worker_won"
                                 ]
+                              },
+                              "disputeId": {
+                                "description": "The appeal, or the check that an admin makes without one.",
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "autoReview": {
+                                "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -6148,6 +6183,15 @@
                             "buyer_won",
                             "worker_won"
                           ]
+                        },
+                        "disputeId": {
+                          "description": "The appeal, or the check that an admin makes without one.",
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "autoReview": {
+                          "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -10173,6 +10217,15 @@
                             "buyer_won",
                             "worker_won"
                           ]
+                        },
+                        "disputeId": {
+                          "description": "The appeal, or the check that an admin makes without one.",
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "autoReview": {
+                          "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -11483,8 +11536,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",
@@ -11686,8 +11752,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",

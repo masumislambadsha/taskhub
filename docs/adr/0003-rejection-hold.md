@@ -18,7 +18,7 @@ drop). The hold ends when it is **settled**, which happens exactly once:
 - the worker accepts the rejection (immediately),
 - the dispute window ends (3 days, `DISPUTE_WINDOW_MS`, enforced by a
   `dispute-window-<submissionId>` job and a 15-minute sweep as the safety net), or
-- an admin decides an appeal (next change).
+- an admin decides an appeal, or a check that started without one (see below).
 
 Settling reopens the slot and the reward stays in escrow for it. If the payout
 changed in the meantime the buyer is charged or refunded the difference. If no
@@ -40,6 +40,26 @@ Instead the escrow rule gained one term. A task's escrow must hold
 rejected submission whose `rejectionHold.settledAt` is unset. The nightly
 reconciliation, the randomized invariant test and task deletion all use the same
 `pendingSubmissionValue`, so they stay consistent.
+
+## Checks without an appeal
+
+Many workers never appeal. When at least 3 rejections of a buyer were decided and
+at least half of them were overturned, an admin checks every new rejection of that
+buyer. `rejectSubmission` then opens the dispute itself, in the same transaction
+(`openedBy: "system"`, `rejectionHold.autoReview`), so the end of the window does
+not settle the hold.
+
+- The worker can add their side, once and until the decision, or accept the
+  rejection, which ends the check. They keep the 3 days they would have had to
+  appeal: until they have written, or that time is over, an admin can decide for
+  them but not against them.
+- The buyer has 48 hours to answer, counted from the worker's side when there is
+  one.
+- The result counts for the buyer. Enough upheld rejections end the checks without
+  anyone doing anything.
+- It never counts against the worker, who did not ask for it: not for the limit of
+  3 open appeals, the trust score, the withdrawal checks or the badges.
+- With `DISPUTE_WINDOW_MS=0` nothing is held, so nothing is checked.
 
 ## Consequences
 

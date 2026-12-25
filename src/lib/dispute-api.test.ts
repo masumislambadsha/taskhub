@@ -32,6 +32,7 @@ import { GET as disputesGet, POST as disputesPost } from "@/app/api/v1/disputes/
 import { POST as replyPost } from "@/app/api/v1/disputes/[id]/buyer-statement/route";
 import { POST as withdrawPost } from "@/app/api/v1/disputes/[id]/withdraw/route";
 import { POST as acceptPost } from "@/app/api/v1/submissions/[id]/accept-rejection/route";
+import { PATCH as statusPatch } from "@/app/api/v1/submissions/[id]/status/route";
 import { GET as adminList } from "@/app/api/v1/admin/disputes/route";
 import { GET as adminDetail } from "@/app/api/v1/admin/disputes/[id]/route";
 import { POST as claimPost } from "@/app/api/v1/admin/disputes/[id]/claim/route";
@@ -165,6 +166,73 @@ describe("worker appeals", () => {
     expect(res.status).toBe(200);
     expect((await Dispute.findById(d._id))?.status).toBe("withdrawn");
     expect((await withdrawPost(req(`/api/v1/disputes/${d._id}/withdraw`, {}), ctx(d._id))).status).toBe(404);
+  });
+});
+
+describe("an admin checks a rejection without an appeal", () => {
+  /** A rejection of a buyer whose earlier ones were overturned three times. */
+  async function checked() {
+    const w = await world();
+    await Dispute.deleteMany({});
+    await Dispute.insertMany(
+      [1, 2, 3].map(() => ({ submissionId: new mongoose.Types.ObjectId(), taskId: w.task._id, workerId: new mongoose.Types.ObjectId(), buyerId: w.buyer._id, workerStatement: STATEMENT, status: "resolved_worker" })),
+    );
+    const sub = await createPendingSubmission(w.task, w.worker._id);
+    as(w.buyer, "buyer");
+    const res = await statusPatch(
+      new NextRequest(`https://app.test/api/v1/submissions/${sub._id}/status`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reject", reason: "Not what I asked for" }) }),
+      ctx(sub._id),
+    );
+    expect(res.status).toBe(200);
+    return { ...w, sub, answer: await res.json() };
+  }
+
+  it("the buyer's answer says so, and both sides find it in their list before the worker wrote anything", async () => {
+    const { buyer, worker, answer } = await checked();
+    expect(answer.rejectionHold).toMatchObject({ autoReview: true, disputeId: expect.any(String) });
+    for (const [user, role] of [[worker, "worker"], [buyer, "buyer"]] as const) {
+      as(user, role);
+      const { disputes } = await (await disputesGet()).json();
+      expect(disputes.find((d: { _id: string }) => d._id === answer.rejectionHold.disputeId)).toMatchObject({ openedBy: "system", workerStatement: "", workerEvidence: [], status: "open" });
+    }
+    expect(await Notification.countDocuments({ toUserId: buyer._id, message: /An admin will check your rejection/ })).toBe(1);
+  });
+
+  it("the appeal route takes the worker's side, once, and the admin sees it with the buyer's record", async () => {
+    const { buyer, worker, sub, answer } = await checked();
+    as(worker, "worker");
+    const res = await appealReq(sub._id);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ _id: answer.rejectionHold.disputeId, openedBy: "system", workerStatement: STATEMENT });
+    const again = await appealReq(sub._id);
+    expect([again.status, (await again.json()).code]).toEqual([409, "ALREADY_APPEALED"]);
+    expect(await Notification.countDocuments({ toUserId: buyer._id, message: /A worker appealed/ })).toBe(1);
+
+    as({ _id: "6b0000000000000000000a01" }, "admin");
+    const { disputes } = await (await adminList(req("/api/v1/admin/disputes"))).json();
+    expect(disputes).toHaveLength(1);
+    expect(disputes[0].openedBy).toBe("system");
+    const detail = await (await adminDetail(req("/x"), ctx(answer.rejectionHold.disputeId))).json();
+    expect(detail.dispute.workerStatement).toBe(STATEMENT);
+    expect(detail.buyer.history).toMatchObject({ harshReviewer: true, overturnedRate: 1 });
+  });
+
+  it("the admin cannot decide for the buyer while the worker still has time to answer", async () => {
+    const { answer } = await checked();
+    const id = answer.rejectionHold.disputeId;
+    as({ _id: "6b0000000000000000000a01" }, "admin");
+    const res = await decidePost(req("/x", { winner: "buyer", note: "The proof does not show the button." }), ctx(id));
+    expect([res.status, (await res.json()).code]).toEqual([409, "WORKER_CAN_STILL_ANSWER"]);
+    const detail = await (await adminDetail(req("/x"), ctx(id))).json();
+    expect(detail.workerCanAnswerUntil).toBe(answer.rejectionHold.windowEndsAt);
+    expect((await decidePost(req("/x", { winner: "worker", note: "The proof shows the button." }), ctx(id))).status).toBe(200);
+  });
+
+  it("the worker accepts the rejection through the withdraw route", async () => {
+    const { worker, sub, answer } = await checked();
+    as(worker, "worker");
+    expect((await withdrawPost(req("/x", {}), ctx(answer.rejectionHold.disputeId))).status).toBe(200);
+    expect((await Submission.findById(sub._id))?.rejectionHold?.settledAs).toBe("accepted");
   });
 });
 

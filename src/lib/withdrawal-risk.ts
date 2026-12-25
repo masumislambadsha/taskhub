@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { latinDigits } from "@/lib/digits";
 import { countingFlags } from "@/lib/fraud/counting-flags";
 import { mobileNumber } from "@/lib/payout-methods";
-import Dispute from "@/models/Dispute";
+import Dispute, { OPENED_BY_WORKER } from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
 import PayoutAccount from "@/models/PayoutAccount";
 import Submission from "@/models/Submission";
@@ -118,6 +118,7 @@ export async function assessWithdrawalRisk(args: {
     workerId: args.userId,
     status: "resolved_buyer",
     resolvedAt: { $gte: new Date(now.getTime() - LOST_DISPUTES_WINDOW_DAYS * DAY) },
+    ...OPENED_BY_WORKER,
   });
   if (lost >= LOST_DISPUTES_THRESHOLD) {
     flags.push({

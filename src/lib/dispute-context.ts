@@ -1,5 +1,6 @@
+import type mongoose from "mongoose";
 import { countingFlags } from "@/lib/fraud/counting-flags";
-import Dispute from "@/models/Dispute";
+import Dispute, { ACTIVE_DISPUTE_STATUSES, OPENED_BY_WORKER, type IDisputeDoc } from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
 import Submission, { type ISubmissionDoc } from "@/models/Submission";
 import Task from "@/models/Task";
@@ -9,14 +10,41 @@ import User from "@/models/User";
 export const HARSH_MIN_RESOLVED = 3;
 export const HARSH_OVERTURNED_RATE = 0.5;
 
+const isHarsh = (overturned: number, upheld: number) =>
+  overturned + upheld >= HARSH_MIN_RESOLVED && overturned / (overturned + upheld) >= HARSH_OVERTURNED_RATE;
+
+/**
+ * Does an admin check every new rejection of this buyer? The checks count too: with enough upheld rejections it ends by
+ * itself.
+ */
+export async function isHarshReviewer(buyerId: string, session?: mongoose.mongo.ClientSession): Promise<boolean> {
+  const overturned = await Dispute.countDocuments({ buyerId, status: "resolved_worker" }, { session });
+  // Most buyers have none: one question is enough for them.
+  return overturned > 0 && isHarsh(overturned, await Dispute.countDocuments({ buyerId, status: "resolved_buyer" }, { session }));
+}
+
+/**
+ * When an admin checks a rejection without an appeal, the worker keeps the days they would have had to appeal. Until
+ * then nobody can decide against them, unless they wrote their side. Null when there is nothing to wait for.
+ */
+export function workerCanAnswerUntil(
+  dispute: Pick<IDisputeDoc, "openedBy" | "workerStatement" | "status">,
+  submission: Pick<ISubmissionDoc, "rejectionHold"> | null,
+  now: Date,
+): Date | null {
+  const until = submission?.rejectionHold?.windowEndsAt;
+  const waiting = dispute.openedBy === "system" && !dispute.workerStatement && ACTIVE_DISPUTE_STATUSES.includes(dispute.status);
+  return waiting && until && until > now ? until : null;
+}
+
 export async function workerHistory(workerId: string) {
   const [total, approved, rejected, won, lost, withdrawn] = await Promise.all([
     Submission.countDocuments({ workerId }),
     Submission.countDocuments({ workerId, status: "approved" }),
     Submission.countDocuments({ workerId, status: "rejected" }),
-    Dispute.countDocuments({ workerId, status: "resolved_worker" }),
-    Dispute.countDocuments({ workerId, status: "resolved_buyer" }),
-    Dispute.countDocuments({ workerId, status: "withdrawn" }),
+    Dispute.countDocuments({ workerId, status: "resolved_worker", ...OPENED_BY_WORKER }),
+    Dispute.countDocuments({ workerId, status: "resolved_buyer", ...OPENED_BY_WORKER }),
+    Dispute.countDocuments({ workerId, status: "withdrawn", ...OPENED_BY_WORKER }),
   ]);
   const decided = approved + rejected;
   return {
@@ -38,15 +66,13 @@ export async function buyerHistory(buyerId: string) {
   ]);
   const decided = approved + rejected;
   const resolved = forWorker + forBuyer;
-  const overturnedRate = resolved ? forWorker / resolved : null;
   return {
     approved,
     rejected,
     rejectionRate: decided ? rejected / decided : null,
     disputes: { overturned: forWorker, upheld: forBuyer, withdrawn },
-    overturnedRate,
-    harshReviewer:
-      resolved >= HARSH_MIN_RESOLVED && (overturnedRate ?? 0) >= HARSH_OVERTURNED_RATE,
+    overturnedRate: resolved ? forWorker / resolved : null,
+    harshReviewer: isHarsh(forWorker, forBuyer),
   };
 }
 
@@ -80,6 +106,7 @@ export async function disputeContext(disputeId: string) {
   ]);
   return {
     dispute,
+    workerCanAnswerUntil: workerCanAnswerUntil(dispute, submission, new Date()),
     task,
     submission: submission && {
       _id: submission._id,

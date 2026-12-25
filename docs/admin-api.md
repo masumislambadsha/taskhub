@@ -30,7 +30,7 @@ Every change writes an audit entry with the admin, role, IP, request id, and for
 
 ## Errors
 
-Errors are `{ "error": "<English sentence>", "code": "<STABLE_CODE>" }`. A few older answers carry `error` text only (listed in the notes of the operation: dispute decision, group ban, 2FA enrollment). A settings validation failure (`SETTINGS_INVALID`, 400) also carries `fields`. Changes to settings are version-checked: send the `version` you read, and a stale one is `409` `SETTINGS_CONFLICT`.
+Errors are `{ "error": "<English sentence>", "code": "<STABLE_CODE>" }`. A settings validation failure (`SETTINGS_INVALID`, 400) also carries `fields`. Changes to settings are version-checked: send the `version` you read, and a stale one is `409` `SETTINGS_CONFLICT`.
 
 ## Examples
 

@@ -14,6 +14,7 @@ import {
 import { postTransaction } from "../post";
 import { inLedgerTransaction } from "../run";
 import LedgerTransaction from "@/models/LedgerTransaction";
+import { asSentence } from "@/lib/as-sentence";
 import { queueNotification, type QueuedNotification } from "@/lib/outbox";
 import { recordAudit, type AuditContext } from "@/lib/audit";
 import { isFinished } from "@/lib/task-state";
@@ -257,8 +258,7 @@ export async function setTaskStatusAsAdmin(args: {
       },
       session,
     );
-    // The reason stands in the middle of the notice, so it ends like a sentence.
-    const why = /[.!?।]$/.test(reason) ? reason : `${reason}.`;
+    const why = asSentence(reason);
     const notices: Record<typeof status, Pick<QueuedNotification, "key" | "params" | "message">> = {
       open: { key: "taskRestored", params: { task: task.title }, message: `An admin restored your task "${task.title}".` },
       blocked: {
