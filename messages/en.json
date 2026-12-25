@@ -317,7 +317,9 @@
     "REQUEST_IN_PROGRESS": "We are still working on your first click. Wait a moment, then look again.",
     "IDEMPOTENCY_KEY_REUSED": "The page still remembers an earlier request. Reload the page and try again.",
     "IDEMPOTENCY_KEY_INVALID": "The page sent a wrong request. Reload the page and try again.",
-    "TRANSLATE_TOO_LONG": "This task is too long to translate."
+    "TRANSLATE_TOO_LONG": "This task is too long to translate.",
+    "PASSKEY_FAILED": "The passkey did not work. Try again, or use a code.",
+    "PASSKEY_LIMIT": "You already have 5 passkeys. Remove one first."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",
@@ -2612,7 +2614,22 @@
     "save": "Save Changes",
     "saving": "Saving...",
     "saved": "Saved",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "passkeys": {
+      "title": "Passkeys",
+      "body": "Pass the two-factor step with your fingerprint, face or screen lock instead of typing a code. The authenticator app keeps working.",
+      "loading": "Loading…",
+      "none": "No passkey added yet.",
+      "name": "Name for this device",
+      "namePlaceholder": "My phone",
+      "add": "Add a passkey",
+      "added": "Passkey added",
+      "remove": "Remove",
+      "addedOn": "Added {date}",
+      "lastUsed": "Last used {date}",
+      "unsupported": "This browser cannot use passkeys.",
+      "cancelled": "No passkey was added."
+    }
   },
   "adminCategories": {
     "title": "Category Management",
@@ -3136,13 +3153,17 @@
     "verify": "Verify",
     "startedBody": "You have already started. If TaskHub is in your authenticator app, enter its code here.",
     "startAgain": "Start again with a new key",
-    "startAgainHint": "The TaskHub entry that is in your app now will then stop working. Delete it there."
+    "startAgainHint": "The TaskHub entry that is in your app now will then stop working. Delete it there.",
+    "usePasskey": "Use a passkey",
+    "passkeyCancelled": "No passkey was used."
   },
   "adminLayout": {
     "readOnly": "Read-only demo: you can look around, but changes are disabled.",
     "stepUpTitle": "Confirm it's you",
     "stepUpText": "Enter the 6-digit code from your authenticator app, or a recovery code.",
-    "stepUpConfirm": "Confirm"
+    "stepUpConfirm": "Confirm",
+    "stepUpPasskey": "Use a passkey",
+    "stepUpPasskeyFailed": "The passkey was not used."
   },
   "adminReferrals": {
     "title": "Referrals",

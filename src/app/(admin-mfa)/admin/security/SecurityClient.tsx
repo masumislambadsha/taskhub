@@ -3,14 +3,15 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 import toast from "react-hot-toast";
-import { MdPhoneAndroid } from "react-icons/md";
+import { MdFingerprint, MdPhoneAndroid } from "react-icons/md";
+import { verifyWithPasskey } from "@/lib/passkey-client";
 import CopyButton from "@/components/CopyButton";
 import { latinDigits } from "@/lib/digits";
 import { useApiError } from "@/lib/use-api-error";
 
-type State = { enrolled: boolean; setupStarted: boolean; verified: boolean; stepUpFresh: boolean };
+type State = { enrolled: boolean; setupStarted: boolean; verified: boolean; stepUpFresh: boolean; passkeys: number };
 type Setup = { manualKey: string; otpauthUri: string; qrDataUrl: string };
 
 const card = "w-full max-w-md bg-white rounded-2xl shadow-xl border border-primary/5 p-6 sm:p-8 space-y-5";
@@ -83,6 +84,19 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
       router.push("/admin/dashboard");
       router.refresh();
     });
+  };
+
+  const signInWithPasskey = async () => {
+    setBusy(true);
+    try {
+      await verifyWithPasskey();
+      router.push("/admin/dashboard");
+      router.refresh();
+    } catch (err) {
+      toast.error(isAxiosError(err) ? errorText(err) : t("passkeyCancelled"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (recovery) {
@@ -206,6 +220,12 @@ export default function SecurityClient({ demo }: { demo: boolean }) {
       <button className={button} disabled={busy || !code}>
         {t("verify")}
       </button>
+      {state.passkeys > 0 && (
+        <button type="button" onClick={signInWithPasskey} disabled={busy} className={`${quiet} flex items-center justify-center gap-2`}>
+          <MdFingerprint aria-hidden className="text-lg" />
+          {t("usePasskey")}
+        </button>
+      )}
     </form>
   );
 }
