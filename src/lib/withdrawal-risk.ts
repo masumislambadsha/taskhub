@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { latinDigits } from "@/lib/digits";
-import { countingFlags } from "@/lib/fraud/counting-flags";
+import { flagsOn } from "@/lib/fraud/counting-flags";
 import { mobileNumber } from "@/lib/payout-methods";
 import Dispute, { OPENED_BY_WORKER } from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
@@ -41,7 +41,7 @@ export interface RiskAssessment {
  * - The same payout number used by another account: high.
  * - Today's earnings above 5 times the 30-day daily average: review.
  * - Two or more lost disputes in the last 30 days: review.
- * - Fraud flags on the account that are still open, or that an admin confirmed (`countingFlags`): review, or hold when
+ * - Fraud flags on the account that are still open, or that an admin confirmed (`flagsOn`): review, or hold when
  *   one of them is of high severity.
  */
 export async function assessWithdrawalRisk(args: {
@@ -128,7 +128,7 @@ export async function assessWithdrawalRisk(args: {
     });
   }
 
-  const fraud = await FraudFlag.find(countingFlags({ userId: args.userId })).select("severity").lean();
+  const fraud = await FraudFlag.find(flagsOn(args.userId)).select("severity").lean();
   if (fraud.length > 0) {
     flags.push({
       code: "fraud_flags",

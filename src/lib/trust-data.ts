@@ -5,6 +5,7 @@ import Submission from "@/models/Submission";
 import User from "@/models/User";
 import { getEconomySettings } from "./app-settings";
 import { isEmailVerified } from "./email-verified";
+import { flagsOn } from "./fraud/counting-flags";
 import { computeTrust, type TrustInput, type TrustLevel, type TrustResult } from "./trust";
 
 const DAY = 24 * 3600 * 1000;
@@ -20,7 +21,7 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
   if (!user) return null;
   const since = new Date(now.getTime() - 90 * DAY);
 
-  // A self-dealing flag sits on whichever account was being checked: the worker or the buyer. Either way the pair is linked.
+  // A self-dealing flag is on the younger of the two accounts, the worker or the buyer. Either way the pair is linked.
   const linked = await FraudFlag.find({ type: "self_dealing", status: { $ne: "dismissed" }, $or: [{ userId: id }, { "evidence.otherUserId": id }] })
     .select("userId evidence.otherUserId")
     .lean();
@@ -34,7 +35,7 @@ export async function gatherTrustInput(userId: string, now = new Date()): Promis
     Submission.countDocuments({ workerId: id, status: "rejected", decidedAt: { $gte: since } }),
     Submission.countDocuments({ workerId: id, status: "approved", ...counted }),
     Dispute.countDocuments({ workerId: id, status: "resolved_buyer", resolvedAt: { $gte: since }, ...OPENED_BY_WORKER }),
-    FraudFlag.countDocuments({ userId: id, status: "confirmed" }),
+    FraudFlag.countDocuments({ ...flagsOn(id), status: "confirmed" }),
   ]);
 
   return {

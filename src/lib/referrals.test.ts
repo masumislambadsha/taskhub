@@ -200,7 +200,7 @@ describe("blocking abuse", () => {
     expect([await coins(referrer._id), await coins(referred._id), await promotions()]).toEqual([0, 5, 0]); // only the 5 coins they earned
   });
 
-  it("a shared payout number, a flagged account and a suspended account block it", async () => {
+  it("a shared payout number, a flag, a flag between the two and a suspended account block it", async () => {
     for (const make of [
       async (a: mongoose.Types.ObjectId, b: mongoose.Types.ObjectId) => {
         for (const id of [a, b]) await PayoutAccount.create({ userId: String(id), paymentSystem: "bkash", accountNumber: "01712345678", firstSeenAt: NOW });
@@ -209,6 +209,15 @@ describe("blocking abuse", () => {
       async (_a: mongoose.Types.ObjectId, b: mongoose.Types.ObjectId) => {
         await FraudFlag.create({ userId: b, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", status: "open", evidence: { otherSubmissionId: new mongoose.Types.ObjectId() } });
         return "fraud_flag";
+      },
+      async (a: mongoose.Types.ObjectId, b: mongoose.Types.ObjectId) => {
+        await FraudFlag.create({ userId: b, type: "shared_device", accountLevel: true, severity: "high", evidence: { otherUserId: a, accounts: 3 } });
+        return "linked_accounts";
+      },
+      async (a: mongoose.Types.ObjectId) => {
+        // Somebody copied a screenshot of the referrer, who did nothing wrong.
+        await FraudFlag.create({ userId: a, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), role: "original" } });
+        return null;
       },
       async (a: mongoose.Types.ObjectId) => {
         await User.updateOne({ _id: a }, { $set: { status: "suspended" } });

@@ -76,19 +76,34 @@ export async function recordSighting(userId: string, headers: Headers, context: 
   }
 }
 
-async function flagPair(userId: Types.ObjectId, otherUserId: Types.ObjectId, type: "shared_device" | "self_dealing", severity: "medium" | "high", accounts: number) {
-  const res = await FraudFlag.updateOne(
-    { userId, type, "evidence.otherUserId": otherUserId, accountLevel: true },
-    { $setOnInsert: { severity, status: "open", createdAt: new Date(), evidence: { otherUserId, accounts } } },
-    { upsert: true },
+type Pair = [Types.ObjectId, Types.ObjectId];
+
+/**
+ * One flag per pair of accounts and type, always on the younger of the two. So it does not matter which of them is seen
+ * next: the pair is not flagged again, and an admin's answer is final.
+ */
+async function flagPairs(pairs: Pair[], type: "shared_device" | "self_dealing", accounts: number): Promise<number> {
+  if (pairs.length === 0) return 0;
+  const res = await FraudFlag.bulkWrite(
+    pairs.map(([a, b]) => {
+      const [otherUserId, userId] = String(a) < String(b) ? [a, b] : [b, a];
+      return {
+        updateOne: {
+          filter: { userId, type, "evidence.otherUserId": otherUserId, accountLevel: true },
+          update: { $setOnInsert: { severity: "high", status: "open", createdAt: new Date(), evidence: { otherUserId, accounts } } },
+          upsert: true,
+        },
+      };
+    }),
+    { ordered: false },
   );
-  return res.upsertedCount ?? 0;
+  return res.upsertedCount;
 }
 
 /**
  * Looks at the user's devices and flags accounts that share them.
  *
- * - The same device on 3 or more accounts: high, one flag per other account.
+ * - The same device on 3 or more accounts: high, one flag per pair of them.
  * - A worker and a buyer on the same device where the worker did work for that buyer
  *   (self-dealing): high.
  * - The same IP alone is not a rule (carriers and offices share IPs).
@@ -97,7 +112,7 @@ async function flagPair(userId: Types.ObjectId, otherUserId: Types.ObjectId, typ
  *
  * The shared demo accounts are not counted: every visitor uses them, so sharing a device with one says nothing.
  *
- * Flags are unique per pair, so a dismissed pair never fires again. Never throws.
+ * Never throws.
  */
 export async function evaluateLinks(userId: string): Promise<{ created: number }> {
   try {
@@ -105,7 +120,7 @@ export async function evaluateLinks(userId: string): Promise<{ created: number }
     const mine = await DeviceSighting.find({ userId: me }).select("deviceId").lean();
     let created = 0;
     for (const { deviceId } of mine) {
-      const sharing = (await DeviceSighting.find({ deviceId }).select("userId").lean()).map((s) => s.userId);
+      const sharing = (await DeviceSighting.find({ deviceId }).sort({ firstSeen: 1 }).select("userId").lean()).map((s) => s.userId);
       if (sharing.length < 2) continue;
       const people = new Map((await User.find({ _id: { $in: sharing } }).select("role email").lean()).map((p) => [String(p._id), p]));
       const isDemo = (id: Types.ObjectId) => isSharedDemoEmail(people.get(String(id))?.email);
@@ -114,7 +129,8 @@ export async function evaluateLinks(userId: string): Promise<{ created: number }
       if (others.length === 0) continue;
       const accounts = others.length + 1;
       if (accounts >= SHARED_DEVICE_MIN_ACCOUNTS) {
-        for (const other of others) created += await flagPair(me, other, "shared_device", "high", accounts);
+        // The first two were not flagged while they were alone on it, so their pair comes in with the third account.
+        created += await flagPairs([...others.map((other): Pair => [me, other]), [others[0], others[1]]], "shared_device", accounts);
       }
       // Self-dealing: a worker's submissions on a task of a buyer who uses the same device.
       for (const other of others) {
@@ -123,7 +139,7 @@ export async function evaluateLinks(userId: string): Promise<{ created: number }
         const buyerId = workerId === me ? other : me;
         if (!workerId) continue;
         const dealt = await Submission.exists({ workerId, taskBuyerId: buyerId });
-        if (dealt) created += await flagPair(me, other, "self_dealing", "high", 2);
+        if (dealt) created += await flagPairs([[me, other]], "self_dealing", 2);
       }
     }
     if (created) log.info({ userId, created }, "linked accounts flagged");

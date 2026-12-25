@@ -990,7 +990,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/admin/profile`     | Admin profile                                                                                                                                  |
 | `/admin/worker-applications` | New workers waiting for approval, longest wait first                                                                                           |
 | `/admin/disputes`    | Appeals against rejected work, oldest first                                                                                                    |
-| `/admin/fraud`       | Reused screenshots and accounts that share a device                                                                                            |
+| `/admin/fraud`       | Reused screenshots and accounts that share a device: look at the accounts, then dismiss, warn or suspend all of them                          |
 | `/admin/payment-events` | Every webhook and callback of the payment gateways, with a safe replay                                                                         |
 | `/admin/support`     | Support tickets and the feedback on the help bot's answers                                                                                     |
 | `/admin/settings`    | Earning caps, withdrawal limits and trust levels                                                                                               |

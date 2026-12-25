@@ -25,7 +25,8 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/disputes/[id]/decide` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/disputes/[id]` | GET | admin |  |
 | `/api/v1/admin/disputes` | GET | admin |  |
-| `/api/v1/admin/fraud-flags/[id]/ban-group` | POST | admin + step-up 2FA (read-only demo admin refused) | Suspends the linked accounts behind an account-level flag and freezes their open withdrawals; no money moves. Audit-logged per change. Admin accounts are skipped; a group containing the acting admin or more than 25 accounts is refused. Tests: `ban-group.test.ts`. |
+| `/api/v1/admin/fraud-flags/[id]/ban-group` | POST | admin + step-up 2FA (read-only demo admin refused) | Suspends the linked accounts behind an account-level flag and freezes their open withdrawals; no money moves. Audit-logged per change. Admin accounts are skipped; a group containing the acting admin or more than 25 accounts is refused, and so is one that is no longer the group the admin was shown. Tests: `linked-group.test.ts`. |
+| `/api/v1/admin/fraud-flags/[id]/group` | GET,POST | admin (POST: read-only demo admin refused) | GET shows the accounts behind an account-level flag (email addresses masked for the demo admin). POST dismisses the flags between them, or sends each account a warning that names no other account; refused when the accounts or flags are no longer the ones the admin was shown. Tests: `linked-group.test.ts`. |
 | `/api/v1/admin/fraud-flags/[id]` | PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/fraud-flags` | GET | admin |  |
 | `/api/v1/admin/ledger/open` | POST | admin + step-up 2FA (read-only demo admin refused) |  |

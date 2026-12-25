@@ -2268,6 +2268,435 @@
         "x-audit-actions": []
       }
     },
+    "/api/v1/admin/fraud-flags/{id}/group": {
+      "get": {
+        "tags": [
+          "Fraud"
+        ],
+        "summary": "The accounts that an account-level flag links, and what links them",
+        "description": "Admin role. The read-only demo admin may call it. Follows every account-level flag that was not dismissed. More than 25 accounts are a 409.",
+        "operationId": "adminGetFraud-flagsIdGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "description": "Stands for these accounts and flags. An answer sends it back."
+                    },
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string",
+                            "description": "Masked for the demo admin."
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "coins": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "withdrawals": {
+                            "type": "object",
+                            "properties": {
+                              "count": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "coins": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "count",
+                              "coins"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Open withdrawals that are not frozen yet."
+                          },
+                          "warnedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "name",
+                          "email",
+                          "role",
+                          "status",
+                          "coins",
+                          "withdrawals"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "devices": {
+                      "type": "object",
+                      "properties": {
+                        "shared": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "lastUsed": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "shared"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "work": {
+                      "type": "object",
+                      "properties": {
+                        "sent": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "approved": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "sent",
+                        "approved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "flags": {
+                      "type": "object",
+                      "properties": {
+                        "open": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "confirmed": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "open",
+                        "confirmed"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The account-level flags between these accounts."
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "accounts",
+                    "devices",
+                    "work",
+                    "flags"
+                  ],
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "FLAG_NOT_A_GROUP"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "GROUP_TOO_LARGE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "admin or demo admin (read-only)",
+        "x-step-up": "never",
+        "x-audit-actions": []
+      },
+      "post": {
+        "tags": [
+          "Fraud"
+        ],
+        "summary": "Dismiss the flags of a group, or warn its accounts",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. `dismiss` closes the open and the confirmed flags between the accounts. `warn` sends a notice that names no other account and confirms the open flags; admin accounts and suspended accounts get none. An admin who is in the group can only dismiss it. A warning for a group with no open flag, and a dismissal with no flag left, are a 404.",
+        "operationId": "adminPostFraud-flagsIdGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The `state` that came with the group you were shown. When the group is another one by now, nothing happens (409 `GROUP_CHANGED`)."
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "dismiss",
+                      "warn"
+                    ]
+                  }
+                },
+                "required": [
+                  "state",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "x-error-codes": [
+              "VALIDATION_FAILED",
+              "FLAG_NOT_A_GROUP"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid. `UNAUTHORIZED`: Not signed in, or not an admin.",
+            "x-error-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`). `MFA_SETUP_REQUIRED`: This admin has not set up two-factor yet (see Two-factor). `MFA_REQUIRED`: Two-factor was not proved in this login. Call `POST /api/v1/admin/mfa/verify`. `DEMO_READ_ONLY`: The read-only demo admin cannot do this.",
+            "x-error-codes": [
+              "MFA_SETUP_REQUIRED",
+              "MFA_REQUIRED",
+              "DEMO_READ_ONLY"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "x-error-codes": [
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "x-error-codes": [
+              "GROUP_CHANGED",
+              "GROUP_INCLUDES_YOU",
+              "GROUP_TOO_LARGE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-admin-access": "full admin",
+        "x-step-up": "never",
+        "x-audit-actions": [
+          "fraud_flag.confirmed or fraud_flag.dismissed (per flag)",
+          "fraud_group.dismiss",
+          "fraud_group.warn"
+        ]
+      }
+    },
     "/api/v1/admin/ledger/overview": {
       "get": {
         "tags": [
@@ -4107,7 +4536,7 @@
           "Fraud"
         ],
         "summary": "Confirm or dismiss a flag",
-        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. A flag that was already reviewed is a 404.",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. An open flag can be confirmed or dismissed, a confirmed one dismissed (`from: confirmed`). A flag whose status is not `from` any more is a 404.",
         "operationId": "adminPatchFraud-flagsId",
         "parameters": [
           {
@@ -4131,6 +4560,14 @@
                     "enum": [
                       "confirmed",
                       "dismissed"
+                    ]
+                  },
+                  "from": {
+                    "description": "The status the flag had when you looked at it. Default: `open`.",
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "confirmed"
                     ]
                   }
                 },
@@ -4564,7 +5001,7 @@
           "Fraud"
         ],
         "summary": "Suspend the linked accounts behind an account-level flag and freeze their open withdrawals",
-        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). No money moves. Admin accounts are skipped. Refused (409) for a group of more than 25 accounts or one that contains the acting admin; 400 for a flag that does not link accounts.",
+        "description": "Full admin only. The read-only demo admin gets 403 `DEMO_READ_ONLY`. Needs a two-factor code entered in the last 15 minutes (step-up). No money moves. Admin accounts are skipped. Refused (409) for a group of more than 25 accounts, one that contains the acting admin, or one that is not the group you were shown; 400 for a flag that does not link accounts.",
         "operationId": "adminPostFraud-flagsIdBan-group",
         "parameters": [
           {
@@ -4576,6 +5013,27 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The `state` that came with the group you were shown. When the group is another one by now, nothing happens (409 `GROUP_CHANGED`)."
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            }
+          }
+        },
         "security": [
           {
             "sessionCookie": []
@@ -4588,6 +5046,7 @@
           "400": {
             "description": "The request was not valid (see `code` and `error`).",
             "x-error-codes": [
+              "VALIDATION_FAILED",
               "FLAG_NOT_A_GROUP"
             ],
             "content": {
@@ -4643,9 +5102,30 @@
           "409": {
             "description": "The request conflicts with the current state (see `code`).",
             "x-error-codes": [
-              "GROUP_TOO_LARGE",
-              "GROUP_INCLUDES_YOU"
+              "GROUP_CHANGED",
+              "GROUP_INCLUDES_YOU",
+              "GROUP_TOO_LARGE"
             ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4676,7 +5156,8 @@
         "x-step-up": "always",
         "x-audit-actions": [
           "user.suspend (per account)",
-          "fraud_flag.confirmed",
+          "withdrawal.freeze (per withdrawal)",
+          "fraud_flag.confirmed (per flag)",
           "fraud_group.ban"
         ]
       }

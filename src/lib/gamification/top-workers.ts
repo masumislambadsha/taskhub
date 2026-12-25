@@ -1,6 +1,6 @@
 import type { Types } from "mongoose";
 import { connectDB } from "@/lib/db";
-import FraudFlag from "@/models/FraudFlag";
+import { flaggedPeople } from "@/lib/fraud/counting-flags";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 
@@ -26,7 +26,7 @@ const MOST = 100;
  */
 export async function computeTopWorkers(): Promise<TopWorker[]> {
   await connectDB();
-  const flagged = await FraudFlag.distinct("userId", { status: { $in: ["open", "confirmed"] } });
+  const flagged = await flaggedPeople();
   const rows = await Submission.aggregate<{ _id: Types.ObjectId; tasks: number; reviewed: number; coins: number; user: { name: string; photoUrl?: string; workerStatus?: string } }>([
     { $match: { status: { $in: ["approved", "rejected"] }, workerId: { $nin: flagged } } },
     {

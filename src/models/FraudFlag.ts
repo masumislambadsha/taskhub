@@ -63,19 +63,20 @@ const FraudFlagSchema = new Schema<IFraudFlagDoc>(
   { collection: "fraud_flags", versionKey: false },
 );
 
-// One flag per submission and pair, so re-running the check never duplicates, and
-// a dismissed pair never fires again.
+// One flag per submission and pair, so re-running the check never duplicates, and a dismissed pair never fires again.
 FraudFlagSchema.index(
   { submissionId: 1, type: 1, "evidence.otherSubmissionId": 1 },
   { unique: true, partialFilterExpression: { submissionId: { $exists: true } } },
 );
 // Task policy flags: one per task, so a re-run never duplicates and a dismissed task is not flagged again.
 FraudFlagSchema.index({ taskId: 1, type: 1 }, { unique: true, partialFilterExpression: { taskId: { $exists: true } } });
-// Account-level flags: one per user, type and other account.
+// Account-level flags: one per pair and type. `userId` is the younger account (`flagPairs`), so the pair has one order.
 FraudFlagSchema.index(
   { userId: 1, type: 1, "evidence.otherUserId": 1 },
   { unique: true, partialFilterExpression: { accountLevel: true } },
 );
+// Such a flag is on both accounts (`flagsOn`), so it is also looked up by the other one.
+FraudFlagSchema.index({ "evidence.otherUserId": 1 }, { partialFilterExpression: { accountLevel: true } });
 FraudFlagSchema.index({ status: 1, createdAt: 1 });
 FraudFlagSchema.index({ userId: 1, status: 1 });
 

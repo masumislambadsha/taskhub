@@ -11,9 +11,10 @@ import { drainOutboxQuietly, queueNotification } from "@/lib/outbox";
 import { apiError } from "@/lib/api-errors";
 
 /**
- * Reviews a flag: dismiss it (it never fires again for that pair, because flags
- * are unique per pair) or confirm it. A flag can only leave "open" once, and the
- * decision and its audit entry are written together.
+ * Reviews a flag: dismiss it (it never fires again for that pair, because flags are unique per pair) or confirm it. A
+ * confirmed flag can still be dismissed, for people who could explain it. `from` is the status the admin saw (open
+ * unless it says otherwise), so of two admins at the same moment only one decides. The decision and its audit entry are
+ * written together.
  */
 async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const guard = await requireAdmin(await auth(), "write");
@@ -21,8 +22,9 @@ async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const body = await req.json().catch(() => null);
   const status = body?.status;
+  const from = body?.from ?? "open";
   if (!mongoose.isValidObjectId(id)) return apiError("NOT_FOUND", 404);
-  if (status !== "dismissed" && status !== "confirmed") {
+  if (!["open>dismissed", "open>confirmed", "confirmed>dismissed"].includes(`${from}>${status}`)) {
     return apiError("INVALID_FLAG_STATUS", 400);
   }
   await connectDB();
@@ -33,13 +35,13 @@ async function handlePATCH(req: NextRequest, { params }: { params: Promise<{ id:
     let done = false;
     await session.withTransaction(async () => {
       const res = await FraudFlag.findOneAndUpdate(
-        { _id: id, status: "open" },
+        { _id: id, status: from },
         { $set: { status, reviewedBy: guard.userId, reviewedAt: new Date() } },
         { session, returnDocument: "after" },
       );
       done = Boolean(res);
       if (res) {
-        await recordAudit(ctx, { action: `fraud_flag.${status}`, targetType: "fraud_flag", targetId: id, after: { status, type: res.type } }, session);
+        await recordAudit(ctx, { action: `fraud_flag.${status}`, targetType: "fraud_flag", targetId: id, before: { status: from }, after: { status, type: res.type } }, session);
         // The buyer hears about a confirmed task policy flag, queued with the decision. Nothing happens to the task itself.
         if (status === "confirmed" && res.type === "task_policy" && res.taskId) {
           const task = await Task.findById(res.taskId, { title: 1, buyerId: 1, buyerEmail: 1 }, { session }).lean();
