@@ -240,9 +240,12 @@ export default function WorkerSettingsPage() {
         </form>
         )}
       </Section>
-      <Section icon={MdSecurity} title={t("code.title")} subtitle={t("code.body")}>
-        {sharedDemo ? <p className="text-sm text-primary/70">{te("DEMO_ACCOUNT_SHARED")}</p> : <WithdrawalCode />}
-      </Section>
+      {/* The demo account is shared: one visitor's code would lock out the next. */}
+      {!sharedDemo && (
+        <Section icon={MdSecurity} title={t("code.title")} subtitle={t("code.body")}>
+          <WithdrawalCode />
+        </Section>
+      )}
       <Section icon={MdLock} title={t("notifications")} subtitle={t("notificationsBody")}>
         <PushSettings />
       </Section>
