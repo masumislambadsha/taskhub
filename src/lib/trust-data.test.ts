@@ -71,6 +71,13 @@ describe("gatherTrustInput and recomputeTrust", () => {
     expect((await User.findById(w._id).lean())?.trustHistory).toHaveLength(2);
   });
 
+  it("keeps one point per day in Dhaka, where the day starts at 18:00 UTC", async () => {
+    const w = await worker();
+    for (const at of ["2026-12-20T10:00:00Z", "2026-12-20T17:59:00Z", "2026-12-20T18:00:00Z"]) await recomputeTrust(String(w._id), new Date(at));
+    const stored = await User.findById(w._id).lean();
+    expect(stored?.trustHistory?.map((h) => h.at.toISOString())).toEqual(["2026-12-20T17:59:00.000Z", "2026-12-20T18:00:00.000Z"]);
+  });
+
   it("approvals from a buyer linked by a self-dealing flag do not count, until the flag is dismissed", async () => {
     const buyer = await createUser(1000);
     const honest = await createUser(1000);
