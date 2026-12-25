@@ -40,12 +40,13 @@ async function handleGET(req: NextRequest) {
     User.countDocuments(query),
   ]);
 
-  // Which admins have a second factor on file (set up or half set up), so the page can offer "Reset two-factor" only for them.
-  const adminIds = users.filter((u) => u.role === "admin").map((u) => String(u._id));
+  // Which admins and workers have a second factor on file (set up or half set up), so the page can offer "Reset two-factor" only for them.
+  const hasSecond = (role: string) => role === "admin" || role === "worker";
+  const ids = users.filter((u) => hasSecond(u.role)).map((u) => String(u._id));
   const withMfa = new Set(
-    adminIds.length ? (await MfaCredential.find({ userId: { $in: adminIds } }, { userId: 1 }).lean()).map((c) => c.userId) : [],
+    ids.length ? (await MfaCredential.find({ userId: { $in: ids } }, { userId: 1 }).lean()).map((c) => c.userId) : [],
   );
-  const rows = users.map((u) => (u.role === "admin" ? { ...u, mfaSetUp: withMfa.has(String(u._id)) } : u));
+  const rows = users.map((u) => (hasSecond(u.role) ? { ...u, mfaSetUp: withMfa.has(String(u._id)) } : u));
 
   return NextResponse.json({
     users: maskEmailFields(rows, ["email"], guard.viewer),

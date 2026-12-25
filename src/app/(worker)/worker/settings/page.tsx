@@ -1,5 +1,5 @@
 "use client";
-import { MdAccountCircle, MdLock, MdVisibility, MdVisibilityOff } from 'react-icons/md';
+import { MdAccountCircle, MdLock, MdSecurity, MdVisibility, MdVisibilityOff } from 'react-icons/md';
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -7,6 +7,7 @@ import axios from "axios";
 import { useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { useApiError } from "@/lib/use-api-error";
+import WithdrawalCode from "@/components/worker/WithdrawalCode";
 import PushSettings from "@/components/notifications/PushSettings";
 import toast from "react-hot-toast";
 import { IconType } from "react-icons";
@@ -239,6 +240,12 @@ export default function WorkerSettingsPage() {
         </form>
         )}
       </Section>
+      {/* The demo account is shared: one visitor's code would lock out the next. */}
+      {!sharedDemo && (
+        <Section icon={MdSecurity} title={t("code.title")} subtitle={t("code.body")}>
+          <WithdrawalCode />
+        </Section>
+      )}
       <Section icon={MdLock} title={t("notifications")} subtitle={t("notificationsBody")}>
         <PushSettings />
       </Section>

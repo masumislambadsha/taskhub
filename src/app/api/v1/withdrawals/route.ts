@@ -1,3 +1,4 @@
+import { MFA_CODE_HEADER, withdrawalCodeOn, workerCodeProblem } from "@/lib/worker-mfa";
 import { noteDevice } from "@/lib/fraud/signals";
 import { requireApprovedWorker } from "@/lib/worker-verification";
 import { requireVerifiedEmail } from "@/lib/email-verification";
@@ -94,6 +95,13 @@ export const POST = withRequestLogging("/api/v1/withdrawals", async function POS
   await noteDevice(session.user, req.headers, "withdraw");
 
   return withIdempotency(req, session.user.id, async () => {
+    // Asked here, so the repeat of a request that already ran needs no new code, and before the
+    // day's count, so a mistyped code does not use one of the 3.
+    if (await withdrawalCodeOn(session.user.id)) {
+      const problem = await workerCodeProblem(session.user.id, req.headers.get(MFA_CODE_HEADER));
+      if (problem) return problem;
+    }
+
     // Counted here, so a repeat of a request that already ran (a double click, a
     // retry) is answered from the stored response and does not use up the day's 3.
     const limit = await consume("withdraw", session.user.id);

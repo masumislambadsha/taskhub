@@ -49,6 +49,9 @@ export default function WorkerWithdrawalsPage() {
     queryFn: () => axios.get("/api/v1/withdrawals").then((r) => r.data),
   });
 
+  // Set in the settings: then each request needs a code from the authenticator app.
+  const codeOn: boolean = useQuery({ queryKey: ["worker-mfa"], queryFn: () => axios.get("/api/v1/worker/mfa").then((r) => r.data) }).data?.on ?? false;
+
   const withdrawals: IWithdrawal[] = data?.withdrawals ?? [];
 
   const {
@@ -86,14 +89,22 @@ export default function WorkerWithdrawalsPage() {
       confirmButtonText: t("confirmYes"),
       cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
+      ...(codeOn && {
+        input: "text" as const,
+        inputLabel: t("codeLabel"),
+        inputAttributes: { autocomplete: "one-time-code", maxlength: "32" },
+        inputValidator: (value: string) => (value.trim() ? null : t("codeMissing")),
+      }),
     }).then((result) => {
-      if (result.isConfirmed) mutation.mutate(d);
+      if (result.isConfirmed) mutation.mutate({ d, code: codeOn ? latinDigits(String(result.value)).trim() : "" });
     });
   }
 
   const mutation = useMutation({
-    mutationFn: (d: WithdrawalFormData) =>
-      axios.post("/api/v1/withdrawals", d, idem.config()),
+    mutationFn: ({ d, code }: { d: WithdrawalFormData; code: string }) => {
+      const config = idem.config();
+      return axios.post("/api/v1/withdrawals", d, code ? { headers: { ...config.headers, "X-MFA-Code": code } } : config);
+    },
     onSuccess: () => {
       idem.done();
       toast.success(t("submitted"));
