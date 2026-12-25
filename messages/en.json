@@ -914,7 +914,8 @@
     "requests": "{count, plural, one {# request} other {# requests}}",
     "none": "No withdrawal requests yet",
     "coinsLabel": "Coins",
-    "amount": "Amount"
+    "amount": "Amount",
+    "rejectedReason": "Reason: {reason}"
   },
   "withdrawalConfirm": {
     "incomplete": "This confirmation link is incomplete. Open the link from your email again.",
@@ -2659,7 +2660,8 @@
     },
     "resetMfa": "Reset two-factor",
     "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in",
-    "movements": "{coins} coins, show the movements of {name}"
+    "movements": "{coins} coins, show the movements of {name}",
+    "search": "Search by name or email"
   },
   "adminStats": {
     "overview": "Performance Overview",

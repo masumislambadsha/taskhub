@@ -4191,6 +4191,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of a name or email address. The demo admin searches names only.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "security": [

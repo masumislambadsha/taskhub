@@ -129,6 +129,19 @@ describe("a demo admin can read", () => {
     expect(body.users.map((u: { email: string }) => u.email)).toContain("somebody@example.com");
   });
 
+  it("GET users with q: an admin searches names and emails, the demo admin names only, and it is plain text", async () => {
+    const { admin, demo } = await setup();
+    const names = async (q: string) => (await (await usersGet(req(`/api/v1/admin/users?q=${encodeURIComponent(q)}`))).json()).users.map((u: { name: string }) => u.name);
+    as(admin);
+    expect(await names("SomeBody")).toEqual(["somebody"]);
+    expect(await names("example.com")).toEqual(["somebody"]);
+    expect(await names(".*")).toEqual([]);
+    as(demo);
+    expect(await names("buyer")).toEqual(["buyer.person"]);
+    // Otherwise the matches would give away the hidden part of an address.
+    expect(await names("example.com")).toEqual([]);
+  });
+
   it("GET stats, tasks, payments, withdrawals and submissions: masked", async () => {
     const { demo, worker, buyer } = await setup();
     await createPreLedgerTask(buyer._id);
