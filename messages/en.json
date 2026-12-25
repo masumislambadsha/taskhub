@@ -2441,7 +2441,17 @@
     "reason": "reason: {value}",
     "previous": "Previous page",
     "next": "Next page",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "verify": {
+      "button": "Check for changes",
+      "busy": "Checking…",
+      "none": "No day has been sealed yet. A day is sealed about an hour after midnight (Dhaka time).",
+      "ok": "No changes. {days, plural, one {# day} other {# days}} compared, {from} to {to}.",
+      "bad": "The log no longer matches what was sealed.",
+      "changed": "{date}: the entries changed ({sealed} when sealed, {now} now).",
+      "lost": "{date}: the fingerprint of this day is missing.",
+      "older": "{count, plural, one {# entry is} other {# entries are}} dated before the first sealed day."
+    }
   },
   "adminLedger": {
     "title": "Coin Ledger",

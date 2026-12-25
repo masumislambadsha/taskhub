@@ -4,7 +4,7 @@ import ScrollArea from "@/components/ui/ScrollArea";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { MdChevronLeft, MdChevronRight, MdDownload } from "react-icons/md";
+import { MdChevronLeft, MdChevronRight, MdDownload, MdVerified } from "react-icons/md";
 import { useLocale, useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -22,6 +22,14 @@ interface AuditRow {
   after?: Record<string, unknown>;
   reason?: string;
   ip?: string;
+}
+
+interface Verification {
+  days: number;
+  from: string | null;
+  to: string | null;
+  changed: Array<{ date: string; sealed: number | null; now: number }>;
+  olderThanFirst: number;
 }
 
 const EMPTY = { actor: "", action: "", target: "", from: "", to: "" };
@@ -42,6 +50,16 @@ export default function AdminAuditPage() {
       axios.get("/api/v1/admin/audit", { params: { ...params, page } }).then((r) => r.data),
     retry: false,
   });
+
+  const check = useQuery({
+    queryKey: ["admin-audit-verify"],
+    queryFn: () => axios.get<Verification>("/api/v1/admin/audit/verify").then((r) => r.data),
+    enabled: false,
+    retry: false,
+  });
+  const found = check.data;
+  const day = (date: string) => formatDate(`${date}T12:00:00+06:00`, locale);
+  const intact = found && found.days > 0 && found.changed.length === 0 && found.olderThanFirst === 0;
 
   const entries: AuditRow[] = data?.entries ?? [];
   const pages: number = data?.pages ?? 1;
@@ -66,12 +84,44 @@ export default function AdminAuditPage() {
           <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
           <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
         </div>
-        <a
-          href={exportHref}
-          className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-primary/20 text-sm text-primary hover:border-secondary"
-        >
-          <MdDownload /> {t("export")}
-        </a>
+        <div className="flex gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => check.refetch()}
+            disabled={check.isFetching}
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-primary/20 text-sm text-primary hover:border-secondary disabled:opacity-60"
+          >
+            <MdVerified /> {check.isFetching ? t("verify.busy") : t("verify.button")}
+          </button>
+          <a
+            href={exportHref}
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-primary/20 text-sm text-primary hover:border-secondary"
+          >
+            <MdDownload /> {t("export")}
+          </a>
+        </div>
+      </div>
+
+      <div role="status" className="empty:hidden">
+        {check.error ? (
+          <p className="text-sm text-red-600">{errorText(check.error)}</p>
+        ) : !found ? null : found.days === 0 ? (
+          <p className="rounded-lg bg-white border border-primary/10 px-4 py-3 text-sm text-primary/70">{t("verify.none")}</p>
+        ) : intact ? (
+          <p className="rounded-lg bg-green-50 text-green-800 px-4 py-3 text-sm">{t("verify.ok", { days: found.days, from: day(found.from!), to: day(found.to!) })}</p>
+        ) : (
+          <div className="rounded-lg bg-red-50 text-red-800 px-4 py-3 text-sm space-y-1">
+            <p className="font-semibold">{t("verify.bad")}</p>
+            <ul className="list-disc pl-5">
+              {found.changed.map((c) => (
+                <li key={c.date}>
+                  {c.sealed === null ? t("verify.lost", { date: day(c.date) }) : t("verify.changed", { date: day(c.date), sealed: n(c.sealed), now: n(c.now) })}
+                </li>
+              ))}
+              {found.olderThanFirst > 0 && <li>{t("verify.older", { count: found.olderThanFirst })}</li>}
+            </ul>
+          </div>
+        )}
       </div>
 
       <form
