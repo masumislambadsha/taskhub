@@ -111,6 +111,17 @@ describe("gatherTrustInput and recomputeTrust", () => {
     expect(res?.input).toMatchObject({ lostDisputes90: 1, confirmedFlags: 1 });
     expect(res?.result.score).toBeLessThanOrEqual(20);
   });
+
+  it("a confirmed link counts for both accounts, a copied screenshot only for the one who copied", async () => {
+    const [older, younger, copied] = [await worker(), await worker(), await worker()];
+    const link = await FraudFlag.create({ userId: younger._id, type: "shared_device", accountLevel: true, severity: "high", status: "confirmed", evidence: { otherUserId: older._id, accounts: 3 } });
+    const proof = { type: "duplicate_proof", severity: "high", status: "confirmed" } as const;
+    await FraudFlag.create({ ...proof, userId: copied._id, submissionId: new mongoose.Types.ObjectId(), evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), otherUserId: younger._id, role: "original" } });
+    const flags = async () => Promise.all([older, younger, copied].map(async (u) => (await gatherTrustInput(String(u._id)))?.confirmedFlags));
+    expect(await flags()).toEqual([1, 1, 0]);
+    await FraudFlag.updateOne({ _id: link._id }, { $set: { status: "dismissed" } }); // the admin takes it back
+    expect(await flags()).toEqual([0, 0, 0]);
+  });
 });
 
 describe("a verified email", () => {

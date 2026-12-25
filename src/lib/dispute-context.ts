@@ -1,5 +1,5 @@
 import type mongoose from "mongoose";
-import { countingFlags } from "@/lib/fraud/counting-flags";
+import { countingFlags, flagsOn } from "@/lib/fraud/counting-flags";
 import Dispute, { ACTIVE_DISPUTE_STATUSES, OPENED_BY_WORKER, type IDisputeDoc } from "@/models/Dispute";
 import FraudFlag from "@/models/FraudFlag";
 import Submission, { type ISubmissionDoc } from "@/models/Submission";
@@ -78,7 +78,7 @@ export async function buyerHistory(buyerId: string) {
 
 /** Fraud flags on this person: how many still wait for an admin, and how many an admin confirmed. */
 async function fraudFlagsOf(userId: string) {
-  const [open, confirmed] = await Promise.all((["open", "confirmed"] as const).map((status) => FraudFlag.countDocuments({ ...countingFlags({ userId }), status })));
+  const [open, confirmed] = await Promise.all((["open", "confirmed"] as const).map((status) => FraudFlag.countDocuments({ ...flagsOn(userId), status })));
   return { open, confirmed };
 }
 

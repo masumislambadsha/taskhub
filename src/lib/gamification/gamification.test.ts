@@ -102,27 +102,21 @@ describe("weekly leaderboard", () => {
     expect(board.entries.map((e) => [e.rank, e.name, e.coins])).toEqual([[1, "Bob", 50], [2, "Ann", 30]]);
   });
 
-  it("leaves out new (level 0) workers, suspended workers and workers with an open or confirmed fraud flag, and counts nothing from linked buyers", async () => {
+  it("leaves out new (level 0) workers, suspended workers and workers with an open or confirmed fraud flag, but not one whose screenshot was copied", async () => {
     const { make, buyer } = await setup();
     const task = await make(10);
-    const other = await createUser(1_000_000);
-    const otherTask = await (async () => {
-      const res = await createFundedTask({ buyerId: String(other._id), buyerName: "O", buyerEmail: "o@x.test", data: taskInput({ requiredWorkers: 50, payableAmount: 10 }) });
-      if (!res.ok) throw new Error("setup failed");
-      return res.task;
-    })();
-    const [good, newbie, suspended, flagged, dismissed, linked] = [await worker(1, "Good"), await worker(0, "Newbie"), await worker(1, "Suspended"), await worker(1, "Flagged"), await worker(1, "Dismissed"), await worker(1, "Linked")];
+    const names = ["Good", "Newbie", "Suspended", "Flagged", "Dismissed", "Linked", "Copied"];
+    const all = await Promise.all(names.map((name) => worker(name === "Newbie" ? 0 : 1, name)));
+    const [, , suspended, flagged, dismissed, linked, copied] = all;
     await User.updateOne({ _id: suspended._id }, { $set: { status: "suspended" } });
-    for (const w of [good, newbie, suspended, flagged, dismissed, linked]) await approve(task, w._id, WED);
+    for (const w of all) await approve(task, w._id, WED);
     await FraudFlag.create({ userId: flagged._id, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", status: "open", evidence: { otherSubmissionId: new mongoose.Types.ObjectId() } });
     await FraudFlag.create({ userId: dismissed._id, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", status: "dismissed", evidence: { otherSubmissionId: new mongoose.Types.ObjectId() } });
-    // "Linked" worked for two buyers; the one linked by a self-dealing flag does not count, the other does.
-    // The flag sits on the buyer's side (the buyer was the account being checked): the pair is still linked.
+    // A flag about two accounts is on both of them, here the buyer and the worker.
     await FraudFlag.create({ userId: buyer._id, type: "self_dealing", accountLevel: true, severity: "high", status: "confirmed", evidence: { otherUserId: linked._id, accounts: 2 } });
-    await approve(otherTask, linked._id, WED);
-    await approve(otherTask, linked._id, WED);
+    await FraudFlag.create({ userId: copied._id, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", status: "open", evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), otherUserId: flagged._id, role: "original" } });
     const board = await computeWeeklyLeaderboard(WED);
-    expect(board.entries.map((e) => [e.name, e.coins]).sort()).toEqual([["Dismissed", 10], ["Good", 10], ["Linked", 20]].sort());
+    expect(board.entries.map((e) => [e.name, e.coins]).sort()).toEqual([["Copied", 10], ["Dismissed", 10], ["Good", 10]]);
   });
 
   it("an empty week is an empty board", async () => {

@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Page } from "./fixtures";
-import { adminSignedIn, db, PASSWORD, signedIn, register, unique, userDoc } from "./helpers";
+import { adminSignedIn, db, notificationsOf, PASSWORD, register, signedIn, unique, userDoc } from "./helpers";
 
 /**
  * One person making several accounts in one browser (roadmap 3.2), through the real sign-up form:
  * the server gives the browser one device ID in an httpOnly cookie (page scripts cannot read it, and
  * signing out does not remove it), it stores that ID for each account, the third account is
- * flagged, and an admin bans the group from the fraud screen.
+ * flagged, and an admin looks at the group, warns it, and later suspends it.
  */
 async function signUp(page: Page, name: string, email: string): Promise<void> {
   await page.goto("/register");
@@ -19,7 +19,7 @@ async function signUp(page: Page, name: string, email: string): Promise<void> {
   await page.waitForURL(/\/worker\//, { timeout: 60_000 });
 }
 
-test("accounts made in one browser share a device ID, the third is flagged, and an admin bans the group", async ({ browser, request }) => {
+test("accounts made in one browser share a device ID, the third is flagged, and an admin warns the group and then suspends it", async ({ browser, request }) => {
   // Each simulated person gets their own IP, as in the other specs; here all three accounts come from one browser.
   const ip = `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${1 + (randomBytes(1)[0] % 250)}`;
   const context = await browser.newContext({ extraHTTPHeaders: { "x-real-ip": ip } });
@@ -70,28 +70,54 @@ test("accounts made in one browser share a device ID, the third is flagged, and 
   expect(rows[0].deviceId).toBe(cookie.value.split(".")[0]);
   expect(await page.evaluate(() => document.cookie)).not.toContain("th_device");
   expect(await page.evaluate(() => Object.keys(window.localStorage).join(","))).not.toContain("device");
-  await expect.poll(flags).toBe(2); // the third account is flagged against each of the others
+  await expect.poll(flags).toBe(3); // with the third account, each pair of the three is flagged once
 
-  // An admin bans the group from the fraud screen.
+  // An admin looks at the accounts behind the flag. Escape closes the window and puts the keyboard back.
   const a = await adminSignedIn(browser, request);
-  const adminUser = a.admin;
-  const admin = { page: a.page, context: a.context };
-  await admin.page.goto("/admin/fraud");
-  const row = admin.page.locator("tr", { hasText: people[2].name }).first();
-  await expect(row).toBeVisible();
-  admin.page.once("dialog", (d) => d.accept());
-  await row.getByRole("button", { name: "Ban group and freeze withdrawals" }).click();
-  await expect(admin.page.getByText("3 accounts suspended, 0 withdrawals frozen")).toBeVisible();
+  await a.page.goto("/admin/fraud");
+  const row = a.page.getByRole("row").filter({ hasText: people[2].name }).first();
+  const see = row.getByRole("button", { name: "See linked accounts" });
+  const group = a.page.getByRole("dialog", { name: "Linked accounts" });
+  await see.click();
+  await expect(group.getByTestId("linked-account")).toHaveCount(3);
+  for (const p of people) await expect(group).toContainText(p.email);
+  await expect(group).toContainText("1 device was used by more than one of them");
+  await a.page.keyboard.press("Escape");
+  await expect(group).toHaveCount(0);
+  await expect(see).toBeFocused();
+
+  // The mild answer first: a warning. Nobody loses access, and the notice names no other account.
+  await see.click();
+  await group.getByRole("button", { name: "Send a warning" }).click();
+  await expect(a.page.getByText("Warn 3 accounts?")).toBeVisible();
+  await a.page.getByRole("button", { name: "Yes, warn" }).click();
+  await expect(a.page.getByText("3 accounts warned")).toBeVisible();
+  await expect(a.page.getByRole("row").filter({ hasText: people[2].name })).toHaveCount(0); // no longer open
+  const w = await signedIn(browser, { ...people[0], role: "worker" });
+  const notice = (await notificationsOf(w.page)).find((n) => n.message.includes("more than one account"));
+  expect(notice?.actionRoute).toBe("/support");
+  for (const p of people.slice(1)) expect(notice!.message).not.toContain(p.name);
+
+  // It goes on, so the admin finds the group among the confirmed flags and suspends it.
+  await a.page.getByRole("combobox", { name: "Show" }).selectOption({ label: "Confirmed" });
+  await see.click();
+  await expect(group.getByText(/^Warned /)).toHaveCount(3);
+  await expect(group.getByRole("button", { name: "Send a warning" })).toHaveCount(0);
+  await group.getByRole("button", { name: "Suspend and freeze withdrawals" }).click();
+  await expect(a.page.getByText("Suspend 3 accounts?")).toBeVisible();
+  await a.page.getByRole("button", { name: "Yes, suspend" }).click();
+  await expect(a.page.getByText("3 accounts suspended, 0 withdrawals frozen")).toBeVisible();
 
   for (const p of people) expect((await userDoc(p.email))?.status).toBe("suspended");
-  expect((await userDoc(adminUser.email))?.status).not.toBe("suspended");
+  const adminUser = (await userDoc(a.admin.email))!;
+  expect(adminUser.status).not.toBe("suspended");
   const audit = (await db()).collection("audit_logs");
   expect(await audit.countDocuments({ action: "user.suspend", targetId: { $in: ids.map(String) } })).toBe(3);
-  expect(await audit.countDocuments({ action: "fraud_group.ban", actorId: String((await userDoc(adminUser.email))!._id) })).toBe(1);
-  await expect(admin.page.locator("tr", { hasText: people[2].name })).toHaveCount(0); // the flags are confirmed, no longer open
+  for (const action of ["fraud_group.warn", "fraud_group.ban"]) expect(await audit.countDocuments({ action, actorId: String(adminUser._id) })).toBe(1);
 
+  await w.context.close();
   await context.close();
-  await admin.context.close();
+  await a.context.close();
 });
 
 test("the server's device cookie wins over an x-device-id header, which only serves clients with no cookie", async ({ browser, request }) => {

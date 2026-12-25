@@ -201,6 +201,11 @@ describe("assessWithdrawalRisk", () => {
     const two = await assess(id);
     expect(codes(two)).toEqual(["fraud_flags"]);
     expect(two.flags[0]).toMatchObject({ level: "hold", message: "Fraud flags on this account, open or confirmed: 2." });
+
+    // A flag that links two accounts is on both of them.
+    const [older, younger] = [await worker(), await worker()];
+    await FraudFlag.create({ userId: younger, type: "shared_device", accountLevel: true, severity: "high", evidence: { otherUserId: older, accounts: 3 } });
+    for (const account of [older, younger]) expect(codes(await assess(account))).toEqual(["fraud_flags"]);
   });
 
   it("adds the points of every flag, so the riskiest requests sort first", async () => {

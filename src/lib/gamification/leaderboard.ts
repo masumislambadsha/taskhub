@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 import { dhakaWeekKey, dhakaWeekStart } from "@/lib/dhaka-day";
-import FraudFlag from "@/models/FraudFlag";
+import { flaggedPeople } from "@/lib/fraud/counting-flags";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 
@@ -23,8 +23,8 @@ export interface WeeklyLeaderboard {
  * Coins earned this week (Monday to Sunday, Dhaka time) from approved submissions, ranked.
  * Anti-gaming, enforced here:
  * - only workers at level Regular (L1) or above appear (new accounts cannot top the board),
- * - suspended workers and workers with an open or confirmed fraud flag do not appear,
- * - coins from a buyer linked to the worker (an open or confirmed self-dealing flag) do not count.
+ * - suspended workers and workers with an open or confirmed fraud flag do not appear, whether it is about a copied
+ *   screenshot, about accounts that share a device, or about work for a buyer on the same device.
  * It is computed from the approved submissions themselves rather than kept as a running counter,
  * because approvals happen on several paths (buyer, automatic, dispute win) and a counter updated
  * on each of them would drift; a query cannot.
@@ -33,28 +33,11 @@ export async function computeWeeklyLeaderboard(now = new Date()): Promise<Weekly
   const start = dhakaWeekStart(now);
   const end = new Date(start.getTime() + WEEK_MS);
 
-  const [rows, flags] = await Promise.all([
-    Submission.aggregate<{ _id: { w: Types.ObjectId; b: Types.ObjectId }; coins: number }>([
-      { $match: { status: "approved", decidedAt: { $gte: start, $lt: end } } },
-      { $group: { _id: { w: "$workerId", b: "$taskBuyerId" }, coins: { $sum: "$payableAmount" } } },
-    ]),
-    FraudFlag.find({ status: { $in: ["open", "confirmed"] } }).select("userId type evidence.otherUserId").lean(),
+  const rows = await Submission.aggregate<{ _id: Types.ObjectId; coins: number }>([
+    { $match: { status: "approved", decidedAt: { $gte: start, $lt: end }, workerId: { $nin: await flaggedPeople() } } },
+    { $group: { _id: "$workerId", coins: { $sum: "$payableAmount" } } },
   ]);
-
-  const flagged = new Set(flags.map((f) => String(f.userId)));
-  // A self-dealing flag sits on whichever of the two accounts was being checked, so the pair counts in both directions.
-  const linked = new Set(
-    flags
-      .filter((f) => f.type === "self_dealing" && f.evidence?.otherUserId)
-      .flatMap((f) => [`${f.userId}|${f.evidence.otherUserId}`, `${f.evidence.otherUserId}|${f.userId}`]),
-  );
-
-  const totals = new Map<string, number>();
-  for (const r of rows) {
-    const w = String(r._id.w);
-    if (flagged.has(w) || linked.has(`${w}|${r._id.b}`)) continue;
-    totals.set(w, (totals.get(w) ?? 0) + r.coins);
-  }
+  const totals = new Map(rows.map((r) => [String(r._id), r.coins]));
   if (totals.size === 0) return { weekKey: dhakaWeekKey(now), entries: [] };
 
   const users = await User.find({ _id: { $in: [...totals.keys()] }, role: "worker", status: "active", "trust.level": { $gte: 1 } })

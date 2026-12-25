@@ -81,6 +81,27 @@ describe("fraud flag routes", () => {
     expect((await (await GET(new NextRequest("http://x/api"))).json()).flags).toHaveLength(0);
   });
 
+  it("a confirmed flag can be taken back, but only by an admin who saw that it was confirmed", async () => {
+    const [f, other] = [await flag(), await flag()];
+    const id = String(f._id);
+    for (const x of [f, other]) expect((await patch(String(x._id), { status: "confirmed" })).status).toBe(200);
+    expect((await patch(id, { status: "dismissed" })).status).toBe(404); // looked at the flag while it was open
+    for (const body of [{ status: "confirmed", from: "confirmed" }, { status: "confirmed", from: "dismissed" }, { status: "open", from: "confirmed" }]) {
+      expect((await patch(id, body)).status).toBe(400);
+    }
+    expect((await patch(id, { status: "dismissed", from: "confirmed" })).status).toBe(200);
+    expect((await AuditLog.findOne({ action: "fraud_flag.dismissed", targetId: id }).lean())?.before).toEqual({ status: "confirmed" });
+    const listed = async (status: string) => (await (await GET(new NextRequest(`http://x/api?status=${status}`))).json()).flags.map((x: { _id: string }) => x._id);
+    expect([await listed("confirmed"), await listed("dismissed")]).toEqual([[String(other._id)], [id]]);
+  });
+
+  it("shows the newest decision first among the reviewed flags", async () => {
+    const [first, second] = [await flag("medium"), await flag("high")];
+    for (const f of [second, first]) await patch(String(f._id), { status: "confirmed" });
+    const { flags } = await (await GET(new NextRequest("http://x/api?status=confirmed"))).json();
+    expect(flags.map((f: { _id: string }) => f._id)).toEqual([String(first._id), String(second._id)]);
+  });
+
   it("reviewing the same flag at the same moment records one decision", async () => {
     const f = await flag();
     const results = await Promise.all([patch(String(f._id), { status: "confirmed" }), patch(String(f._id), { status: "dismissed" })]);
