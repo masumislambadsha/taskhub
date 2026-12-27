@@ -23,9 +23,9 @@ export default function MarqueeStack() {
   const names = STACK.map((s) => s.name);
   return (
     <>
-      {/* The moving row repeats the names; screen readers get them once. */}
-      <p className="sr-only">{names.join(", ")}</p>
-      <div aria-hidden="true">
+      {/* The moving row repeats the names; screen readers get them once. Product names, so English in every language. */}
+      <p lang="en" className="sr-only">{names.join(", ")}</p>
+      <div lang="en" aria-hidden="true">
         <Marquee play={!still} gradient={false} speed={50} pauseOnHover className="grayscale opacity-80">
           {[...names, ...names].map((name, i) => (
             <span key={i} className="font-black text-xl tracking-tighter text-primary mx-10">
