@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { IDEA_MAX_CHARS, writeTaskDraft } from "@/lib/ai/task-writer";
-import { rateLimitedResponse } from "@/lib/ratelimit";
+import { allowanceOf, rateLimitedResponse } from "@/lib/ratelimit";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { apiError } from "@/lib/api-errors";
 
@@ -17,10 +17,10 @@ export const POST = withRequestLogging("/api/v1/tasks/draft", async function POS
   }
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid idea" }, { status: 400 });
+    return apiError("IDEA_TOO_SHORT", 400, { error: parsed.error.issues[0]?.message ?? "Invalid idea" });
   }
   await connectDB();
-  const out = await writeTaskDraft(session.user.id, parsed.data.idea);
+  const out = await writeTaskDraft(session.user.id, parsed.data.idea, { allowance: allowanceOf(session.user, req.headers) });
   switch (out.status) {
     case "draft":
       return NextResponse.json({ draft: out.draft });

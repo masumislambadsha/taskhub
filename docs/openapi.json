@@ -659,7 +659,7 @@
         "tags": [
           "Tasks"
         ],
-        "summary": "Delete your task and get back the coins of unfilled slots",
+        "summary": "Delete your open or blocked task and get back the coins of unfilled slots",
         "description": "A signed-in buyer.",
         "operationId": "deleteV1TasksId",
         "parameters": [
@@ -745,7 +745,7 @@
           "Tasks"
         ],
         "summary": "One task",
-        "description": "No sign-in needed. The buyer's email is redacted for everyone but the buyer.",
+        "description": "No sign-in needed. The buyer's email is redacted for everyone but the buyer. `canTranslate` is true when someone is signed in and an AI model is set up.",
         "operationId": "getV1TasksId",
         "parameters": [
           {
@@ -844,6 +844,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -934,7 +935,7 @@
           "Tasks"
         ],
         "summary": "Edit your task",
-        "description": "A signed-in buyer.",
+        "description": "A signed-in buyer. A higher cost is charged, a lower one refunded. A full task opens again when slots are added. A finished task (deleted, or past its deadline) is a 409.",
         "operationId": "putV1TasksId",
         "parameters": [
           {
@@ -997,7 +998,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -1126,6 +1128,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -1297,6 +1300,345 @@
           },
           "404": {
             "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/worker/mfa": {
+      "delete": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "Switch the code off (needs a code)",
+        "description": "A signed-in worker.",
+        "operationId": "deleteV1WorkerMfa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "Whether withdrawals ask you for a two-step code",
+        "description": "A signed-in worker.",
+        "operationId": "getV1WorkerMfa",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "Start setting the code up: a QR image and the key",
+        "description": "A signed-in worker.",
+        "operationId": "postV1WorkerMfa",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in, but not allowed (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Workers"
+        ],
+        "summary": "Confirm with a code from the app; returns the recovery codes once",
+        "description": "A signed-in worker.",
+        "operationId": "putV1WorkerMfa",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state (see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1831,6 +2173,23 @@
           },
           "413": {
             "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2410,8 +2769,21 @@
                               "withdrawn"
                             ]
                           },
+                          "openedBy": {
+                            "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                            "type": "string",
+                            "enum": [
+                              "worker",
+                              "system"
+                            ]
+                          },
                           "workerStatement": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Empty while the worker has not added their side to a check that the system opened."
+                          },
+                          "workerStatementAt": {
+                            "type": "string",
+                            "format": "date-time"
                           },
                           "workerEvidence": {
                             "type": "array",
@@ -2595,8 +2967,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",
@@ -3478,7 +3863,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -5832,6 +6218,15 @@
                                   "buyer_won",
                                   "worker_won"
                                 ]
+                              },
+                              "disputeId": {
+                                "description": "The appeal, or the check that an admin makes without one.",
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "autoReview": {
+                                "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -5969,7 +6364,7 @@
           "Submissions"
         ],
         "summary": "Submit proof for a task",
-        "description": "A signed-in worker. Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit.",
+        "description": "A signed-in worker. Proof is a picture (`proofImageUrl`, uploaded through this API), at least one link, or both. Refused with 403 until the worker is approved, below the task's minimum level, or over the daily earning limit.",
         "operationId": "postV1Submissions",
         "parameters": [
           {
@@ -5995,7 +6390,6 @@
                     "maxLength": 10000
                   },
                   "proofLinks": {
-                    "minItems": 1,
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -6128,6 +6522,15 @@
                             "buyer_won",
                             "worker_won"
                           ]
+                        },
+                        "disputeId": {
+                          "description": "The appeal, or the check that an admin makes without one.",
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "autoReview": {
+                          "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -6820,6 +7223,7 @@
                             ]
                           },
                           "escrowReleasedAt": {
+                            "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                             "type": "string",
                             "format": "date-time"
                           },
@@ -6948,7 +7352,8 @@
                   },
                   "completionDate": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "description": "A plain date (YYYY-MM-DD) counts until the end of that day in Dhaka. A full timestamp is taken as it is. At most one year away."
                   },
                   "submissionInfo": {
                     "type": "string",
@@ -7077,6 +7482,7 @@
                       ]
                     },
                     "escrowReleasedAt": {
+                      "description": "Set when the coins for the open slots went back (deleted, or past the deadline). The task is finished and cannot be edited.",
                       "type": "string",
                       "format": "date-time"
                     },
@@ -7349,6 +7755,29 @@
                         "type": "string"
                       }
                     },
+                    "fileProblems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "empty",
+                              "noRows",
+                              "missingColumns",
+                              "unknownColumns",
+                              "tooManyRows"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "description": "`fileErrors` as codes, with the `columns` or the number of `rows`."
+                    },
                     "maxRows": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -7360,6 +7789,7 @@
                     "valid",
                     "totalCost",
                     "fileErrors",
+                    "fileProblems",
                     "maxRows"
                   ],
                   "additionalProperties": true
@@ -7499,13 +7929,37 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "fileProblems": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "empty",
+                                  "noRows",
+                                  "missingColumns",
+                                  "unknownColumns",
+                                  "tooManyRows"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code"
+                            ],
+                            "additionalProperties": true
+                          },
+                          "description": "`fileErrors` as codes, with the `columns` or the number of `rows`."
                         }
                       },
                       "required": [
                         "rows",
                         "valid",
                         "totalCost",
-                        "fileErrors"
+                        "fileErrors",
+                        "fileProblems"
                       ],
                       "additionalProperties": true
                     }
@@ -8749,7 +9203,7 @@
                           },
                           "type": {
                             "type": "string",
-                            "description": "The ledger entry type, for example task_fund, submission_approve, withdrawal_request."
+                            "description": "The ledger entry type, for example task_fund, submission_payout, withdrawal_request."
                           },
                           "amount": {
                             "type": "number",
@@ -8762,6 +9216,10 @@
                           "taskId": {
                             "type": "string"
                           },
+                          "taskTitle": {
+                            "description": "Missing when the task was deleted.",
+                            "type": "string"
+                          },
                           "submissionId": {
                             "type": "string"
                           },
@@ -8769,6 +9227,10 @@
                             "type": "string"
                           },
                           "withdrawalId": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "description": "Only for a correction by an admin (admin_adjustment): why.",
                             "type": "string"
                           }
                         },
@@ -9023,7 +9485,8 @@
                               "enum": [
                                 "submission.created",
                                 "submission.approved",
-                                "submission.rejected"
+                                "submission.rejected",
+                                "task.completed"
                               ]
                             }
                           },
@@ -9088,7 +9551,7 @@
           "Developers"
         ],
         "summary": "Add a webhook endpoint",
-        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints.",
+        "description": "A signed-in buyer. Public https URLs only: localhost and private or internal addresses are refused. The signing secret is in this answer only. At most 5 endpoints. Each event arrives as a POST with the JSON body { id, type, created, data } and the header TaskHub-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\" with the secret>. Compare it in constant time and refuse a time older than 5 minutes. Answer with any 2xx; anything else is tried again, 13 times in about 20 hours.",
         "operationId": "postV1Webhooks",
         "requestBody": {
           "required": true,
@@ -9230,6 +9693,23 @@
           },
           "413": {
             "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -9470,7 +9950,7 @@
           "Withdrawals"
         ],
         "summary": "Request a withdrawal",
-        "description": "A signed-in worker. Needs an approved worker. Coins are set aside at once; confirm by the emailed link within 30 minutes.",
+        "description": "A signed-in worker. Needs an approved worker. Coins are set aside at once; confirm by the emailed link within 30 minutes. A worker who switched on the two-step code sends it in the `X-MFA-Code` header.",
         "operationId": "postV1Withdrawals",
         "parameters": [
           {
@@ -9961,7 +10441,10 @@
                     ]
                   },
                   "reason": {
-                    "type": "string"
+                    "description": "Required to reject: the worker reads it.",
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -10073,6 +10556,15 @@
                             "buyer_won",
                             "worker_won"
                           ]
+                        },
+                        "disputeId": {
+                          "description": "The appeal, or the check that an admin makes without one.",
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "autoReview": {
+                          "description": "True while an admin checks the rejection without an appeal and the worker has not added their side.",
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -11383,8 +11875,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",
@@ -11586,8 +12091,21 @@
                         "withdrawn"
                       ]
                     },
+                    "openedBy": {
+                      "description": "`system`: an admin checks this rejection without an appeal, because many earlier ones of the buyer were overturned.",
+                      "type": "string",
+                      "enum": [
+                        "worker",
+                        "system"
+                      ]
+                    },
                     "workerStatement": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Empty while the worker has not added their side to a check that the system opened."
+                    },
+                    "workerStatementAt": {
+                      "type": "string",
+                      "format": "date-time"
                     },
                     "workerEvidence": {
                       "type": "array",
@@ -12023,9 +12541,14 @@
                 "properties": {
                   "reason": {
                     "type": "string",
-                    "maxLength": 500
+                    "minLength": 10,
+                    "maxLength": 500,
+                    "description": "The worker reads it."
                   }
-                }
+                },
+                "required": [
+                  "reason"
+                ]
               }
             }
           }
@@ -12296,7 +12819,7 @@
         "tags": [
           "External API"
         ],
-        "summary": "Close an open task and get back the coins of unfilled slots",
+        "summary": "Close an open or blocked task and get back the coins of unfilled slots",
         "description": "An API key as `Authorization: Bearer th_live_...`, with the scope named in the notes. Errors use the RFC 9457 `application/problem+json` format. Scope tasks:write.",
         "operationId": "postV1ExternalTasksIdClose",
         "parameters": [
@@ -14400,6 +14923,155 @@
         }
       }
     },
+    "/api/v1/tasks/{id}/translate": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "The text of a task in English or Bangla (AI)",
+        "description": "Signed-in user (session cookie, or bearer token for the mobile app). Kept per language until the task's text changes. 20 new translations per user per day. The buyer's own text is not changed.",
+        "operationId": "postV1TasksIdTranslate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "bn"
+                    ]
+                  }
+                },
+                "required": [
+                  "to"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The body is JSON."
+          },
+          "400": {
+            "description": "The request was not valid (see `code` and `error`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "A body without a `Content-Length` header was refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than the route's limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "A service this route depends on failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tasks/{id}/view": {
       "post": {
         "tags": [
@@ -14509,7 +15181,7 @@
         "tags": [
           "Support"
         ],
-        "summary": "Upload an image (checked by content, 5 MB)",
+        "summary": "Upload a picture (JPEG, PNG, WebP or GIF, 4 MB). It is written again without its hidden data",
         "description": "Signed-in user (session cookie, or bearer token for the mobile app).",
         "operationId": "postV1UploadsImgbb",
         "requestBody": {
@@ -14616,6 +15288,16 @@
               }
             }
           },
+          "422": {
+            "description": "The request was understood but cannot be done (a repeated Idempotency-Key with a different request, or a validation failure; see `code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limited. See the Retry-After header.",
             "headers": {
@@ -14625,16 +15307,6 @@
                 }
               }
             },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "The server failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14819,7 +15491,7 @@
           "Developers"
         ],
         "summary": "Send a delivery again",
-        "description": "A signed-in buyer.",
+        "description": "A signed-in buyer. Tried at once; when that fails, again later like a new one. The answer says how the first try ended.",
         "operationId": "postV1Webhook-deliveriesIdRedeliver",
         "parameters": [
           {
@@ -14850,10 +15522,140 @@
                     "ok": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered",
+                        "failed"
+                      ]
+                    },
+                    "lastStatus": {
+                      "description": "What your server answered; left out when it did not answer",
+                      "type": "number"
                     }
                   },
                   "required": [
-                    "ok"
+                    "ok",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the credentials are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. See the Retry-After header.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A dependency is unavailable. Try again after the Retry-After delay.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{id}/test": {
+      "post": {
+        "tags": [
+          "Developers"
+        ],
+        "summary": "Send a test event (ping) to a webhook endpoint",
+        "description": "A signed-in buyer. Sent at once and only once. The answer says how your server answered.",
+        "operationId": "postV1WebhooksIdTest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "delivered",
+                        "failed"
+                      ]
+                    },
+                    "lastStatus": {
+                      "description": "What your server answered; left out when it did not answer",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "status"
                   ],
                   "additionalProperties": false
                 }
@@ -15689,7 +16491,7 @@
           "Workers"
         ],
         "summary": "Upload the ID document or selfie to private storage",
-        "description": "A signed-in worker. JPG, PNG, WebP (or PDF for the ID), at most 5 MB, checked by content.",
+        "description": "A signed-in worker. JPG, PNG, WebP (or PDF for the ID), at most 4 MB, checked by content.",
         "operationId": "postV1WorkerApplicationDocument",
         "parameters": [
           {

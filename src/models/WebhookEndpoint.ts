@@ -1,8 +1,5 @@
 import mongoose, { Schema, Model } from "mongoose";
-
-/** The events that are sent. `task.completed` is sent once, when every slot of a task is taken and every submission on it has been decided. */
-export const WEBHOOK_EVENTS = ["submission.created", "submission.approved", "submission.rejected", "task.completed"] as const;
-export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
+import { WEBHOOK_EVENTS, type WebhookEvent } from "@/lib/developer-options";
 
 export interface IWebhookEndpointDoc {
   _id: mongoose.Types.ObjectId;

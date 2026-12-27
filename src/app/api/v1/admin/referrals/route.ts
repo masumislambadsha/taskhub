@@ -1,25 +1,27 @@
-import { withAuthGuard } from "@/lib/auth-unavailable";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { auth } from "@/lib/auth";
 import { requireAdmin } from "@/lib/admin-guard";
 import { connectDB } from "@/lib/db";
-import Referral from "@/models/Referral";
+import { listReferrals, referralReport } from "@/lib/referral-report";
+import { REFERRAL_STATUSES } from "@/models/Referral";
+import { withRequestLogging } from "@/lib/with-request-logging";
 
-/** Admin view of the referral programme: counts by status, why referrals were blocked, and the total cost in coins. */
-async function handleGET() {
+/**
+ * Admin and demo admin. The referral programme: counts by status, why rewards were refused, what it costs in coins, and
+ * the invited people, newest first. Query: `status`, `page`. Names only, no email addresses.
+ */
+export const GET = withRequestLogging("/api/v1/admin/referrals", async function GET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
-  await connectDB();
-  const [byStatus, blocked, cost] = await Promise.all([
-    Referral.aggregate<{ _id: string; n: number }>([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
-    Referral.aggregate<{ _id: string; n: number }>([{ $match: { status: "blocked" } }, { $group: { _id: "$blockReason", n: { $sum: 1 } } }]),
-    Referral.aggregate<{ _id: null; coins: number }>([{ $match: { status: "paid" } }, { $group: { _id: null, coins: { $sum: { $multiply: ["$rewardCoins", 2] } } } }]),
-  ]);
-  return NextResponse.json({
-    byStatus: Object.fromEntries(byStatus.map((r) => [r._id, r.n])),
-    blockedReasons: Object.fromEntries(blocked.map((r) => [r._id ?? "unknown", r.n])),
-    totalCostCoins: cost[0]?.coins ?? 0,
-  });
-}
 
-export const GET = withAuthGuard(handleGET);
+  const params = new URL(req.url).searchParams;
+  const wanted = params.get("status");
+  const status = REFERRAL_STATUSES.find((s) => s === wanted);
+  const page = Number(params.get("page") ?? 1);
+  if ((wanted && !status) || !Number.isSafeInteger(page) || page < 1) return apiError("VALIDATION_FAILED", 400);
+
+  await connectDB();
+  const [report, list] = await Promise.all([referralReport(), listReferrals({ status, page })]);
+  return NextResponse.json({ ...report, ...list });
+});

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import LedgerTransaction from "@/models/LedgerTransaction";
+import Task from "@/models/Task";
 import Withdrawal from "@/models/Withdrawal";
 import {
   createPayment,
@@ -62,6 +63,26 @@ describe("getWalletHistory", () => {
     // Nothing from another user's activity leaks into this list.
     const stranger = await createUser(0);
     expect((await getWalletHistory(String(stranger._id))).items).toEqual([]);
+  });
+
+  it("carries the task's title while the task exists, and an admin's reason only for a correction", async () => {
+    const buyer = await createUser(100);
+    const t = await createFundedTask({
+      buyerId: String(buyer._id), buyerName: "B", buyerEmail: "b@example.test",
+      data: taskInput({ requiredWorkers: 2, payableAmount: 25 }),
+    });
+    if (!t.ok) throw new Error("setup failed");
+    await adjustUserCoins({ userId: String(buyer._id), delta: 5, adminId: "adm", requestId: "r1", reason: "Goodwill" });
+
+    const [change, funding] = (await getWalletHistory(String(buyer._id))).items;
+    expect(change).toMatchObject({ type: "admin_adjustment", amount: 5, reason: "Goodwill" });
+    expect(funding).toMatchObject({ type: "task_fund", taskTitle: "A task title" });
+    expect(funding.reason).toBeUndefined();
+
+    await Task.deleteOne({ _id: t.task._id });
+    const after = (await getWalletHistory(String(buyer._id))).items[1];
+    expect(after.taskId).toBe(String(t.task._id));
+    expect(after.taskTitle).toBeUndefined();
   });
 
   it("hides opening entries but shows everything after them", async () => {

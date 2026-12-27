@@ -1,7 +1,5 @@
 import mongoose, { Schema, Model } from "mongoose";
-
-export const API_SCOPES = ["tasks:read", "tasks:write", "submissions:read", "submissions:review"] as const;
-export type ApiScope = (typeof API_SCOPES)[number];
+import { API_SCOPES, type ApiScope } from "@/lib/developer-options";
 
 export interface IApiKeyDoc {
   _id: mongoose.Types.ObjectId;

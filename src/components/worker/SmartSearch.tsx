@@ -3,8 +3,11 @@
 import { useState } from "react";
 import axios from "axios";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
+import { useTaskText } from "@/lib/use-task-text";
+import { formatNumber } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 
 interface Hit {
   _id: string;
@@ -24,6 +27,8 @@ interface Answer {
  */
 export default function SmartSearch() {
   const t = useTranslations("workerTasks.smart");
+  const locale = useLocale() as Locale;
+  const taskText = useTaskText();
   const errorText = useApiError();
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,8 +98,8 @@ export default function SmartSearch() {
                     {r.title}
                   </Link>
                   <span className="text-xs text-primary/70 whitespace-nowrap">
-                    {r.category ? `${r.category} · ` : ""}
-                    {t("coins", { n: r.payableAmount })}
+                    {r.category ? `${taskText.category(r.category)} · ` : ""}
+                    {t("coins", { n: formatNumber(r.payableAmount, locale) })}
                   </span>
                 </li>
               ))}

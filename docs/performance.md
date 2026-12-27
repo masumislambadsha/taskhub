@@ -44,6 +44,26 @@ The wallet history query already had a good index from the ledger work, and the 
 
 In-memory MongoDB on a 4-core VM, not production hardware, with data that fits in memory. Absolute times will differ; the documents-examined column is the stable evidence. Unused indexes were not audited (that needs a few days of real traffic and `$indexStats`).
 
+## What a server start costs
+
+Mongoose creates every collection and index of a model when it connects. For a server that starts once that is convenient. On Vercel a quiet site starts a new server for almost every first visitor, and each start sent these commands together with the page's own:
+
+| First page after a start | Commands before | Of these, start-up work | Commands now | Connections before | Connections now |
+|---|---|---|---|---|---|
+| Home page | 42 | 39 | 4 | 9 | 3 |
+| Task list | 41 | 39 | 2 | 8 | 2 |
+| Worker dashboard, signed in | 108 | 62 | 47 | 14 | 10 |
+
+Counted with `serverStatus` on a production build with an in-memory MongoDB. On the live site such commands were about 44% of everything the database was asked in the week before 24 December 2026 (an estimate from the traces Sentry samples), and they compete with the page: in the trace of one start, three reads of a single account took 400 ms each, next to a `create` that took 460 ms. Such a read normally takes about 3 ms.
+
+So the web app creates nothing at its start on Vercel (`src/lib/db.ts`). Every production deployment runs `npm run db:indexes` before the build instead (`buildCommand` in `vercel.json`). A preview of a branch does not, because it uses the same database.
+
+- **What is missing is created.** If that is not possible, the deployment fails and the old version stays online, because the unique indexes are what keeps one payment from counting twice.
+- **An old unique index can do harm.** Mongoose never removes one, so after a field is renamed its index stays, every new document has the same empty value there, and only one fits in. While the collection is empty the deployment drops such an index. With data in it, the deployment stops and says what to look at.
+- **Everywhere else nothing changed.** In Docker, in development and in the tests a server still prepares an empty database by itself.
+
+Not measured yet: how much faster a first visit to the live site is.
+
 ## Load test on a sandbox VM (k6, through Nginx)
 
 The "count" row above (every list request also counts the open tasks) turned out to be the main cost under load. Measured with k6 on the Docker stack (2 web containers of 1 CPU, 10,000 open tasks, MongoDB 9.0.8, all on one shared 4-CPU, 15.7 GB sandbox VM, not production hardware; one run per level, 60 s each, p95 threshold 300 ms):

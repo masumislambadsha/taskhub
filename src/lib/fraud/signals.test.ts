@@ -91,23 +91,32 @@ describe("device IDs and IP hashes", () => {
 });
 
 describe("evaluateLinks", () => {
-  it("two accounts on one device are not flagged; three are, once, and a dismissed pair stays dismissed", async () => {
+  it("two accounts on one device are not flagged; three are, every pair once, and a dismissed pair stays dismissed", async () => {
     const [a, b, c] = [await createUser(0), await createUser(0), await createUser(0)];
     await recordSighting(String(a._id), headers("shared-device-1"), "register");
     await recordSighting(String(b._id), headers("shared-device-1"), "register");
     expect(await evaluateLinks(String(b._id))).toEqual({ created: 0 });
 
     await recordSighting(String(c._id), headers("shared-device-1"), "register");
-    expect((await evaluateLinks(String(c._id))).created).toBe(2);
-    const flags = await FraudFlag.find({ userId: c._id }).lean();
-    expect(flags.map((f) => f.type)).toEqual(["shared_device", "shared_device"]);
-    expect(flags.every((f) => f.severity === "high" && f.evidence.accounts === 3 && f.submissionId === undefined)).toBe(true);
+    expect((await evaluateLinks(String(c._id))).created).toBe(3);
+    const flags = await FraudFlag.find().lean();
+    // Each pair once, on the younger account. The first two were alone on the device before, so their pair is new too.
+    const pairs = flags.map((f) => `${f.userId}>${f.evidence.otherUserId}`).sort();
+    expect(pairs).toEqual([`${b._id}>${a._id}`, `${c._id}>${a._id}`, `${c._id}>${b._id}`].sort());
+    expect(flags.every((f) => f.type === "shared_device" && f.severity === "high" && f.evidence.accounts === 3 && f.submissionId === undefined)).toBe(true);
 
-    // Evaluating again creates nothing; dismissing keeps it quiet.
-    expect((await evaluateLinks(String(c._id))).created).toBe(0);
-    await FraudFlag.updateMany({ userId: c._id }, { $set: { status: "dismissed" } });
-    expect((await evaluateLinks(String(c._id))).created).toBe(0);
-    expect(await FraudFlag.countDocuments({ userId: c._id, status: "open" })).toBe(0);
+    // Whoever signs in next, nothing new is created, and dismissing keeps it quiet.
+    for (const status of ["open", "dismissed"]) {
+      await FraudFlag.updateMany({}, { $set: { status } });
+      for (const u of [a, b, c]) expect((await evaluateLinks(String(u._id))).created).toBe(0);
+    }
+    expect(await FraudFlag.countDocuments({ status: "dismissed" })).toBe(3);
+
+    // A fourth account is new to all three of them.
+    const d = await createUser(0);
+    await recordSighting(String(d._id), headers("shared-device-1"), "register");
+    expect((await evaluateLinks(String(d._id))).created).toBe(3);
+    expect(await FraudFlag.countDocuments({ status: "open", userId: d._id, "evidence.accounts": 4 })).toBe(3);
   });
 
   it("different devices are never linked, whatever the IP", async () => {
@@ -136,6 +145,7 @@ describe("evaluateLinks", () => {
     if (!res.ok) throw new Error("setup failed");
     await createPendingSubmission(res.task, worker._id);
     expect((await evaluateLinks(String(worker._id))).created).toBe(1);
+    expect((await evaluateLinks(String(buyer._id))).created).toBe(0); // the same pair, seen from the other side
     const flag = await FraudFlag.findOne({ type: "self_dealing" }).lean();
     expect(String(flag?.userId)).toBe(String(worker._id));
     expect(String(flag?.evidence.otherUserId)).toBe(String(buyer._id));

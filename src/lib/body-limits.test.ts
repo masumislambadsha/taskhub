@@ -11,6 +11,7 @@ import {
   checkBodyHeaders,
   rejectOversizedBody,
 } from "./body-limits";
+import { MAX_UPLOAD_BYTES } from "./upload-limits";
 
 const h = (o: Record<string, string>) => new Headers(o);
 
@@ -24,8 +25,10 @@ describe("body limits", () => {
     expect(DEFAULT_BODY_LIMIT).toBe(1024 * 1024);
   });
 
-  it("an upload limit leaves room for a 5 MiB file plus the multipart envelope, and stays under Nginx's 10m", () => {
-    expect(UPLOAD_BODY_LIMIT).toBeGreaterThan(5 * 1024 * 1024);
+  it("an upload limit leaves room for the file plus the multipart envelope, and stays under what the host in front accepts", () => {
+    expect(UPLOAD_BODY_LIMIT).toBeGreaterThan(MAX_UPLOAD_BYTES + 10 * 1024);
+    // Vercel refuses more than 4.5 MB before our code runs, and then the person would not learn why.
+    expect(UPLOAD_BODY_LIMIT).toBeLessThan(4_500_000);
     expect(Math.max(...Object.values(ROUTE_BODY_LIMITS))).toBeLessThanOrEqual(10 * 1024 * 1024);
   });
 
@@ -34,6 +37,11 @@ describe("body limits", () => {
     const mb = Number(conf.match(/client_max_body_size (\d+)m;/)![1]);
     expect(mb * 1024 * 1024).toBeGreaterThan(Math.max(...Object.values(ROUTE_BODY_LIMITS)));
     expect(mb).toBeLessThanOrEqual(10);
+  });
+
+  it("Next.js buffers a little more than the largest route limit, so it never cuts a body that a route accepts", () => {
+    const mb = Number(readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8").match(/proxyClientMaxBodySize: "(\d+)mb"/)![1]);
+    expect(mb * 1024 * 1024).toBeGreaterThan(Math.max(...Object.values(ROUTE_BODY_LIMITS)));
   });
 
   it("accepts a body at the limit and refuses one byte over with 413", () => {

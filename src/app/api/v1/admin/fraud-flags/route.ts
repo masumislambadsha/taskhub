@@ -8,17 +8,24 @@ import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
 
-/** The fraud queue, highest severity first, then oldest. `?status=all|dismissed|confirmed` shows reviewed ones. */
+/**
+ * The fraud queue, highest severity first, then oldest. `?status=all` shows every flag, `?status=dismissed|confirmed`
+ * reviewed ones, the newest decision first.
+ */
 async function handleGET(req: NextRequest) {
   const guard = await requireAdmin(await auth(), "read");
   if (!guard.ok) return guard.response;
   await connectDB();
 
   const status = new URL(req.url).searchParams.get("status");
-  const filter = status === "all" ? {} : { status: (["dismissed", "confirmed"].includes(status ?? "") ? status : "open") as "open" | "dismissed" | "confirmed" };
-  const flags = await FraudFlag.find(filter).sort({ createdAt: 1 }).limit(300).lean();
-  const severityRank = { high: 0, medium: 1, low: 2 } as const;
-  flags.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.createdAt.getTime() - b.createdAt.getTime());
+  const shown: "open" | "dismissed" | "confirmed" = status === "dismissed" || status === "confirmed" ? status : "open";
+  const reviewed = shown !== "open";
+  const filter = status === "all" ? {} : { status: shown };
+  const flags = await FraudFlag.find(filter).sort(reviewed ? { reviewedAt: -1 } : { createdAt: 1 }).limit(300).lean();
+  if (!reviewed) {
+    const severityRank = { high: 0, medium: 1, low: 2 } as const;
+    flags.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.createdAt.getTime() - b.createdAt.getTime());
+  }
 
   const subIds = flags.flatMap((f) => [f.submissionId, f.evidence.otherSubmissionId].filter((id): id is NonNullable<typeof id> => Boolean(id)));
   const userIds = flags.flatMap((f) => (f.evidence.otherUserId ? [f.userId, f.evidence.otherUserId] : [f.userId]));

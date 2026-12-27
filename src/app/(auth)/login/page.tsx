@@ -187,7 +187,7 @@ function LoginForm() {
             <div className="w-full border-t border-primary/10" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-white px-3 text-xs text-primary/70">or</span>
+            <span className="bg-white px-3 text-xs text-primary/70">{t("or")}</span>
           </div>
         </div>
 

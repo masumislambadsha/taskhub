@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { logger } from "@/lib/logger";
 import FraudFlag from "@/models/FraudFlag";
 import Submission from "@/models/Submission";
+import { MAX_STORED_IMAGE_BYTES } from "@/lib/upload-limits";
 import { hammingDistance, hashImage, type ImageHashes } from "./image-hash";
 import { applyUsernameEvidence } from "./username-evidence";
 
@@ -17,7 +18,6 @@ const log = logger.child({ module: "duplicate-proof" });
 export const NEAR_DUPLICATE_MAX_DISTANCE = 6;
 /** How far back a new screenshot is compared. */
 export const LOOKBACK_MS = 90 * 24 * 3600 * 1000;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
 /** Hosts a proof screenshot may be fetched from (uploads go to imgbb). Extend with PROOF_IMAGE_HOSTS=a.com,b.com. */
@@ -53,9 +53,9 @@ export async function fetchProofImage(url: string): Promise<Buffer> {
   const res = await fetch(parsed, { redirect: "error", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`proof download failed: ${res.status}`);
   const declared = Number(res.headers.get("content-length") ?? 0);
-  if (declared > MAX_IMAGE_BYTES) throw new Error("proof image too large");
+  if (declared > MAX_STORED_IMAGE_BYTES) throw new Error("proof image too large");
   const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX_IMAGE_BYTES) throw new Error("proof image too large");
+  if (buf.length > MAX_STORED_IMAGE_BYTES) throw new Error("proof image too large");
   return buf;
 }
 

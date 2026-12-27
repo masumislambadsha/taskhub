@@ -1,3 +1,5 @@
+import { latinDigits } from "./digits";
+
 /** How a worker can be paid. An admin sends the money by hand and enters the transaction ID. */
 export const PAYOUT_METHODS = ["bkash", "nagad", "bank"] as const;
 
@@ -6,9 +8,9 @@ export const OLD_PAYOUT_METHODS = ["stripe", "sslcommerz"] as const;
 
 const MOBILE = /^(?:88)?(01[3-9]\d{8})$/;
 
-/** The 11-digit Bangladeshi mobile number in `raw` ("+880 1712-345678" is 01712345678), or null. */
+/** The 11-digit Bangladeshi mobile number in `raw` ("+880 1712-345678" and "০১৭১২৩৪৫৬৭৮" are 01712345678), or null. */
 export function mobileNumber(raw: string): string | null {
-  return MOBILE.exec(raw.replace(/\D/g, ""))?.[1] ?? null;
+  return MOBILE.exec(latinDigits(raw).replace(/\D/g, ""))?.[1] ?? null;
 }
 
 /** bKash and Nagad accounts are mobile numbers. */

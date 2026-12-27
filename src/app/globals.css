@@ -353,3 +353,7 @@ html[lang="bn"] .font-headline {
   font-family: "Noto Sans Bengali Variable", "Manrope", sans-serif;
   line-height: 1.5;
 }
+/* Letter spacing is made for Latin capitals. Bangla letters are joined by the line above them, and spacing tears them apart. */
+[class*="tracking-"]:lang(bn) {
+  letter-spacing: normal;
+}

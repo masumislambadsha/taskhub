@@ -102,6 +102,7 @@ flowchart LR
 | `restore-mongo.sh` restored 0 documents and exited 0 when `RESTORE_URI` named a database, so the documented restore drill checked an empty database. | The script maps the archive's database onto the one in `RESTORE_URI` and fails if nothing was restored. | The restore drill (353,702 documents restored, reconcile ok, counts equal) and `src/lib/backup-scripts.test.ts`. | [#114](https://github.com/masumislambadsha/taskhub/pull/114) |
 | A realtime instance going down left its clients waiting about 21 s for a reconnect (Nginx waited 60 s for the dead instance, clients give up after 20 s); 20% of the messages sent meanwhile were not saved. | `proxy_connect_timeout 2s` on `/socket.io/`. | 40 chat clients, instance stopped: median reconnect 21.6 s to 3.6 s, messages saved 1,888 to 2,320 of 2,360 ([docs/chaos.md](docs/chaos.md)). | [#114](https://github.com/masumislambadsha/taskhub/pull/114) |
 | Every task list, filter and leaderboard query read the whole collection (the tasks collection had no indexes). | Six indexes chosen from `explain` output. | `npm run perf:explain`: for example the task list from 34.8 ms and 100,000 documents examined to 1.3 ms and 12, on 100,000 tasks. See [docs/performance.md](docs/performance.md). | [#31](https://github.com/masumislambadsha/taskhub/pull/31) |
+| On Vercel every new server created all collections and indexes again while the first visitor waited (39 to 62 extra database commands). | The deployment does it once, before the new version goes live (`npm run db:indexes`). It also removes old unique indexes that refuse new data. | `src/lib/db-indexes.test.ts`. Counted before and after in [docs/performance.md](docs/performance.md#what-a-server-start-costs). | [#213](https://github.com/masumislambadsha/taskhub/pull/213) |
 
 ### Testing
 
@@ -120,6 +121,7 @@ E2E_BUILD=1 npm run test:e2e  # browser tests against a production build (npx pl
 npm run typecheck && npm run lint
 npm run audit:gate            # dependency advisories (CI runs this)
 npm run perf:explain          # query timings on a large seeded dataset
+npm run db:indexes            # give the database in MONGODB_URI the indexes the code needs (every Vercel deployment runs it)
 ```
 
 ### Numbers, and what has not been measured
@@ -182,7 +184,7 @@ npm run demo:video
 - **Metrics and alerts:** web, realtime and worker expose Prometheus metrics (request rates and latency, sockets, queue depth and age, ledger transactions); `compose.monitoring.yml` adds Prometheus, Alertmanager and Grafana with a committed dashboard and alert rules. The monitoring stack was started and the dashboard screenshotted under load on a sandbox VM ([docs/local-measurements.md](docs/local-measurements.md)); traces are not done.
 - **Errors:** Sentry is set up for the web app, the background worker and the chat server. It does nothing when no DSN is set.
 - **CI** (`.github/workflows/ci.yml`): lint (errors fail the build), typecheck, a dependency audit gate and a secret scan, web tests (with Redis), web build, worker bundle, realtime server tests, a separate job that runs the Playwright browser tests against a production build, and Docker builds of the web, worker and realtime images. On `main`, an optional job pushes the images to Docker Hub and deploys over SSH; it stays off until the repository secrets are set. Dependabot opens weekly update PRs.
-- **Ledger reconcile:** `npm run ledger:reconcile`, or the admin route `GET /api/v1/admin/ledger/reconcile`, recomputes every balance from the journal and compares it with the stored balance. It also checks that the journal adds up to zero and that no user or task escrow is negative. It returns IDs and amounts only.
+- **Ledger reconcile:** `npm run ledger:reconcile`, or the admin route `GET /api/v1/admin/ledger/reconcile`, recomputes every balance from the journal and compares it with the stored balance. It also checks that the journal adds up to zero and that no user or task escrow is negative. It returns IDs and amounts only. The same check runs once a day; the admin page `/admin/ledger` shows its result, and the admin dashboard warns when the books do not match or when no check ran for two days.
 
 ### Design docs
 
@@ -197,9 +199,10 @@ npm run demo:video
 - [Semantic search and the help bot](docs/vector-search.md)
 - [Streaming the help answer](docs/help-streaming.md)
 - [End-to-end tests](docs/e2e.md)
-- [API reference](docs/openapi.json): an OpenAPI 3.1 description of the 56 public operations, generated from the routes' Zod schemas and served at `/api/docs` (page) and `/api/openapi` (JSON); a test fails when a route is added without being documented
+- [API reference](docs/openapi.json): an OpenAPI 3.1 description of every operation outside the admin routes, generated from the routes' Zod schemas and served at `/api/docs` (page) and `/api/openapi` (JSON); a test fails when a route is added without being documented
+- [Public API and webhooks](docs/public-api.md), and the [MCP server](docs/mcp.md): a buyer's own programs and AI assistants post tasks and review work with an API key
 - [Admin API guide](docs/admin-api.md): how the internal `/api/v1/admin/*` routes are authenticated (admin role, two-factor, 15-minute step-up, read-only demo admin) and audited, with curl examples; the full reference is `docs/openapi-admin.json` (not served by the app), and a test fails when a route, its guard or `docs/security-routes.md` disagrees with it
-- [Security](docs/security.md): threat model, a review of all 93 routes ([checklist](docs/security-routes.md)), what was found and fixed with tests, and what is still open
+- [Security](docs/security.md): threat model, a review of every API route ([checklist](docs/security-routes.md)), what was found and fixed with tests, and what is still open
 - [Query performance](docs/performance.md): explain results before and after adding indexes (task list 34.8 ms to 1.3 ms, review queues about 85 ms to under 1 ms, on 100,000 tasks and 300,000 submissions)
 - [Measurements on a sandbox VM](docs/local-measurements.md): load tests (k6, Artillery), the dashboard under load, the backup and restore drill, and how to reproduce them with registry mirrors
 - [Failure tests and the rolling restart](docs/chaos.md): what was stopped, killed, paused and restarted, and what was observed
@@ -212,8 +215,9 @@ npm run demo:video
 ### For Workers:
 
 - 🔍 Browse and filter tasks by keyword, payout amount, category, and deadline
-- 📝 Submit proof with text details, multiple proof links, and optional image upload via imgBB
+- 📝 Submit proof: a description with a picture, links or both
 - 📊 Track all submissions by status — pending, approved, rejected — with paginated history
+- ⚖️ Appeal a rejection within 3 days: the reward stays held until an admin has decided
 - 💰 View available coin balance, pending clearance coins, and lifetime earnings in USD
 - 🏧 Request withdrawals once balance hits 200 coins minimum (≈ $10 USD)
 - 📈 Personal earnings portal with full transaction history (earnings + withdrawals combined)
@@ -229,19 +233,22 @@ npm run demo:video
 - 💡 Automatic coin deduction on task creation — total cost = requiredWorkers × payableAmount
 - 👀 Review worker submissions one by one — view full proof details, links, and images
 - ✅ Approve submissions to credit worker coins instantly
-- ❌ Reject submissions to free up the worker slot for re-submission
+- ❌ Reject submissions with a reason: the reward stays held while the worker can appeal, then the slot opens again
 - 📊 Dashboard with task activity chart (7-day bar chart), approval rate, and submission breakdown
 - 🪙 Purchase coins via Stripe, bKash, or SSLCommerz with 4 package tiers
 - 📜 Full payment history with gateway, coins, amount, and transaction ID
 - 💬 Direct real-time messaging with Workers, linked to task context
 - 🔔 Notifications for new submissions and platform events
-- ✏️ Edit task title, description, and instructions after creation
-- 🗑️ Delete open tasks with automatic coin refund for unfilled slots
+- ✏️ Edit a task after posting it: texts, reward, number of workers and deadline. The difference in cost is charged or refunded
+- 📦 Create many tasks at once from a CSV file
+- 🗑️ Delete a task early with automatic coin refund for unfilled slots
+- 🔑 API keys and signed webhooks on a page of their own, so a buyer's own programs can post tasks and review work; the same key connects an AI assistant through the MCP server
 
 ### For Admins:
 
 - 👥 Manage all users — view, update roles, suspend/activate, delete accounts
 - 📋 Manage all tasks — view details, block fraudulent or inappropriate tasks
+- ⚖️ Decide appeals with the task, the proof, the AI check and both sides on one screen. New rejections of a buyer who is often overturned arrive there without an appeal
 - 📬 Process withdrawal requests — approve (deducts worker coins) or reject with notification
 - 💵 View all platform payments with gateway breakdown and transaction details
 - 📊 Advanced analytics dashboard with date range filtering (7d, 30d, 90d, custom)
@@ -304,7 +311,6 @@ The VPS setup runs from prebuilt Docker Hub images on a VPS with Nginx on the ho
 - **Charts**: Recharts (revenue line chart in admin analytics)
 - **Real-time**: Socket.io client (`socket.io-client`)
 - **Notifications**: React Hot Toast + SweetAlert2 (confirmation dialogs)
-- **Date utilities**: date-fns
 - **Marquee**: react-fast-marquee (trusted brands section on homepage)
 - **HTTP client**: Axios
 
@@ -314,8 +320,8 @@ The VPS setup runs from prebuilt Docker Hub images on a VPS with Nginx on the ho
 - **Authentication**: NextAuth.js v5 beta — Credentials provider (email/password) + Google OAuth
 - **Session**: JWT sessions with custom callbacks to embed `id`, `role`, `coins` into session
 - **Payment**: Stripe Checkout Sessions + Stripe Webhooks, bKash and SSLCommerz. Every gateway credits coins through one function (see Payment Flow)
-- **Coin ledger**: double-entry journal in MongoDB transactions (see Coin Economy)
-- **File Upload**: imgBB API (proxied through Next.js route handler)
+- **Coin ledger**: double-entry journal in MongoDB transactions, with an admin page for the balances, every movement, and corrections with a reason (see Coin Economy)
+- **File Upload**: imgBB API through our own server, which checks every picture and drops its hidden data (`sharp`)
 - **Email**: Resend
 - **Real-time server**: Separate Express + Socket.io server (deployed on Render), authenticated with short-lived signed tokens
 - **Logging and errors**: pino structured logs, Sentry
@@ -392,6 +398,7 @@ taskhub/
 │   │   │   ├── admin/stats/page.tsx            # Advanced analytics
 │   │   │   ├── admin/categories/page.tsx       # Category management
 │   │   │   ├── admin/activity/page.tsx         # Activity log
+│   │   │   ├── admin/ledger/page.tsx           # Balances, coin movements, corrections
 │   │   │   └── layout.tsx                      # Admin shell + auth guard
 │   │   ├── api/
 │   │   │   ├── auth/[...nextauth]/route.ts
@@ -411,7 +418,7 @@ taskhub/
 │   │       ├── messages/                       # conversation list and history
 │   │       ├── socket-token/route.ts           # Signed token for the chat server
 │   │       ├── admin/                          # stats, users, tasks, categories,
-│   │       │                                   #   ledger/open, ledger/reconcile
+│   │       │                                   #   ledger (overview, transactions, open, reconcile)
 │   │       └── uploads/imgbb/route.ts
 │   ├── components/
 │   │   ├── layout/
@@ -526,7 +533,7 @@ Notifications are created server-side whenever key events occur and delivered to
 
 - Worker submits proof → Buyer receives "New submission on [task]"
 - Buyer approves submission → Worker receives "Your submission was approved, +X coins"
-- Buyer rejects submission → Worker receives "Your submission was rejected"
+- Buyer rejects submission → Worker receives "Your submission was rejected", with the reason and what they can do
 - Admin approves withdrawal → Worker receives "Your withdrawal of X coins has been approved"
 - Admin rejects withdrawal → Worker receives "Your withdrawal request was rejected"
 
@@ -567,7 +574,7 @@ The spread between the buy rate and the withdrawal rate is the platform fee. Exa
 | Elite   | 1000  | $35   |
 
 **Coin ledger:**
-Every coin movement is a double-entry journal entry in `ledger_transactions`. The entries of each transaction add up to zero, so coins only move between accounts and never appear or vanish. There are three kinds of account: a user account (its balance is `User.coins`), a task escrow account that holds the coins for a task's open slots and pending submissions, and a few system accounts (for example issuance and promotions). One function, `postTransaction`, is the only code that changes a balance. It writes the journal entry and the balance change in the same MongoDB transaction, and each entry has a unique key, so a retried request never posts twice. Journal entries are never edited or deleted. A debit that would overdraw an account fails and rolls back the whole transaction. Users see their history on the coin pages (`GET /api/v1/wallet/transactions`), and admins can check the books with `npm run ledger:reconcile`. Design and trade-offs: [ADR 0002](docs/adr/0002-coin-ledger.md).
+Every coin movement is a double-entry journal entry in `ledger_transactions`. The entries of each transaction add up to zero, so coins only move between accounts and never appear or vanish. There are three kinds of account: a user account (its balance is `User.coins`), a task escrow account that holds the coins for a task's open slots and pending submissions, and a few system accounts (for example issuance and promotions). One function, `postTransaction`, is the only code that changes a balance. It writes the journal entry and the balance change in the same MongoDB transaction, and each entry has a unique key, so a retried request never posts twice. Journal entries are never edited or deleted. A debit that would overdraw an account fails and rolls back the whole transaction. Users see their history on the coin pages (`GET /api/v1/wallet/transactions`), and admins see all balances and movements on `/admin/ledger`, where they can also check the books and correct a balance: with a fresh two-factor code and a reason the user reads, as a new journal entry, never as an edit. Design and trade-offs: [ADR 0002](docs/adr/0002-coin-ledger.md).
 
 - Creating a task moves the cost from the buyer to the task's escrow. Raising or lowering the payout or worker count charges or refunds the difference. Task payouts must be whole coins.
 - Deleting a task refunds the unfilled slots from escrow.
@@ -787,6 +794,31 @@ POST   /api/v1/submissions                   Create submission (worker only)
 PATCH  /api/v1/submissions/[id]/status       Approve or reject (buyer only)
 ```
 
+### Public API, webhooks and MCP
+
+For a buyer's own programs ([docs/public-api.md](docs/public-api.md), [docs/mcp.md](docs/mcp.md)). The page `/buyer/developer` uses the first nine; the others take an API key.
+
+```
+GET    /api/v1/api-keys                              List my keys (never the key itself)
+POST   /api/v1/api-keys                              Make a key with the scopes it needs (shown once)
+DELETE /api/v1/api-keys/[id]                         Revoke a key
+GET    /api/v1/webhooks                              List my webhooks
+POST   /api/v1/webhooks                              Add a webhook (signing secret shown once)
+DELETE /api/v1/webhooks/[id]                         Remove a webhook
+POST   /api/v1/webhooks/[id]/test                    Send one signed test message now
+GET    /api/v1/webhook-deliveries                    What was sent, and how the server answered
+POST   /api/v1/webhook-deliveries/[id]/redeliver     Send a message again
+GET    /api/v1/external/tasks                        List my tasks
+POST   /api/v1/external/tasks                        Create a task (idempotent)
+GET    /api/v1/external/tasks/[id]                   Get one of my tasks
+POST   /api/v1/external/tasks/[id]/close             Close a task and get the unused coins back
+GET    /api/v1/external/submissions                  List the work sent to my tasks
+GET    /api/v1/external/submissions/[id]             Get one submission
+POST   /api/v1/external/submissions/[id]/approve     Approve it
+POST   /api/v1/external/submissions/[id]/reject      Reject it with a reason
+POST   /api/mcp                                      MCP server (Streamable HTTP)
+```
+
 ### Payments
 
 ```
@@ -841,10 +873,16 @@ GET    /api/v1/admin/stats                   Platform analytics (date-range filt
 GET    /api/v1/admin/users                   List all users
 PATCH  /api/v1/admin/users/[id]              Update user role or status
 DELETE /api/v1/admin/users/[id]              Delete user
+POST   /api/v1/admin/users/[id]/coins        Add coins to a balance or take some away, with a reason
+POST   /api/v1/admin/users/lookup            Find a user by email address
 GET    /api/v1/admin/tasks                   List all tasks
-PATCH  /api/v1/admin/tasks                   Update a task's status
+PATCH  /api/v1/admin/tasks                   Block, unblock or end a task, with a reason for its buyer
 POST   /api/v1/admin/ledger/open             Open ledger accounts ahead of time (dry run by default)
 GET    /api/v1/admin/ledger/reconcile        Check every balance against the journal
+POST   /api/v1/admin/ledger/reconcile        The same check, stored for the dashboard's warning
+GET    /api/v1/admin/ledger/overview         Balance of every kind of account and the last check
+GET    /api/v1/admin/ledger/transactions     The journal, by account, kind and day
+GET    /api/v1/admin/referrals               The referral programme: its cost, and who invited whom
 ```
 
 ### Health
@@ -857,7 +895,7 @@ GET   /api/health/ready                      Readiness (MongoDB, and Redis when 
 ### Uploads
 
 ```
-POST  /api/v1/uploads/imgbb                  Proxy image upload to imgBB API
+POST  /api/v1/uploads/imgbb                  Upload a picture (checked and cleaned, then stored at imgBB)
 ```
 
 Other routes exist for categories, contact, the leaderboard, profile, password changes and auth (login, register, password reset, mobile sign-in). Each one is in `src/app/api`.
@@ -884,6 +922,11 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/blog/[slug]`  | A single blog post                                                                      |
 | `/tasks/[id]`   | Public task detail page                                                                 |
 | `/payment-return` | Landing page after a gateway payment (SSLCommerz redirects here)                      |
+| `/help`         | Help articles, and a help bot that answers only from them                               |
+| `/help/[slug]`  | A single help article                                                                   |
+| `/support/tickets/[id]` | One support request with its answers (for the person who sent it)                       |
+| `/api/docs`     | The API described for programmers, generated from the code                              |
+| `/offline`      | Shown by the installed app when there is no connection                                  |
 
 ### Auth:
 
@@ -894,6 +937,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/forgot-password` | Request password reset email                         |
 | `/reset-password`  | Set new password via token                           |
 | `/auth/mobile-google` | Hands a Google sign-in back to the mobile app through a `taskhub://` link (not for direct use) |
+| `/verify-email`    | Confirms an email address from the link in the message |
 
 ### Worker Dashboard:
 
@@ -908,6 +952,8 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/worker/messages`    | Real-time chat — conversation list + chat panel                                           |
 | `/worker/profile`     | Profile with stats and badges                                                             |
 | `/worker/settings`    | Account settings                                                                          |
+| `/worker/verification` | Documents and payout details, sent once and checked by an admin                           |
+| `/worker/withdrawals/confirm` | Confirms a withdrawal from the link in the email                                          |
 
 ### Buyer Dashboard:
 
@@ -924,6 +970,9 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/buyer/payments`           | Payment history table                                                                         |
 | `/buyer/messages`           | Real-time chat — conversation list + chat panel                                               |
 | `/buyer/profile`            | Profile page                                                                                  |
+| `/buyer/tasks/bulk`         | Create many tasks from a CSV file, checked row by row first                                   |
+| `/buyer/disputes`           | Appeals against rejected work, and the buyer's answer                                         |
+| `/buyer/developer`          | API keys, webhooks and the log of what was sent                                               |
 
 ### Admin Dashboard:
 
@@ -931,7 +980,7 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/admin/dashboard`   | Platform overview — user counts, task counts, revenue, recent activity                                                                         |
 | `/admin/users`       | Manage all users — filter by role/status, update role, suspend, delete                                                                         |
-| `/admin/tasks`       | Manage all tasks — filter, view, block                                                                                                         |
+| `/admin/tasks`       | Manage all tasks — filter, view, block with a reason, or end (the coins of unfilled slots go back)                                             |
 | `/admin/submissions` | All platform submissions                                                                                                                       |
 | `/admin/withdrawals` | Pending withdrawal requests — approve or reject                                                                                                |
 | `/admin/payments`    | All platform payments                                                                                                                          |
@@ -939,6 +988,18 @@ Other routes exist for categories, contact, the leaderboard, profile, password c
 | `/admin/categories`  | Category management                                                                                                                            |
 | `/admin/activity`    | Platform activity log                                                                                                                          |
 | `/admin/profile`     | Admin profile                                                                                                                                  |
+| `/admin/worker-applications` | New workers waiting for approval, longest wait first                                                                                           |
+| `/admin/disputes`    | Appeals against rejected work, oldest first                                                                                                    |
+| `/admin/fraud`       | Reused screenshots and accounts that share a device: look at the accounts, then dismiss, warn or suspend all of them                          |
+| `/admin/payment-events` | Every webhook and callback of the payment gateways, with a safe replay                                                                         |
+| `/admin/support`     | Support tickets and the feedback on the help bot's answers                                                                                     |
+| `/admin/settings`    | Earning caps, withdrawal limits and trust levels                                                                                               |
+| `/admin/ledger`      | Whether the coin ledger balances, every coin movement to search, and corrections of a balance                                                  |
+| `/admin/referrals`   | What the referral programme costs, why rewards were blocked, and who invited whom                                                              |
+| `/admin/ai-spend`    | What the AI features cost, per feature and per day                                                                                             |
+| `/admin/outbox`      | Queued notices, emails and webhooks, with a retry for failed ones                                                                              |
+| `/admin/audit`       | Who did what, when and why, with a CSV export                                                                                                  |
+| `/admin/security`    | Two-factor sign-in and recovery codes                                                                                                          |
 
 ## Assignment Submission Notes
 

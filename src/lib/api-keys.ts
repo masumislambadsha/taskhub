@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
-import ApiKey, { API_SCOPES, type ApiScope } from "@/models/ApiKey";
+import { API_SCOPES, type ApiScope } from "@/lib/developer-options";
+import ApiKey from "@/models/ApiKey";
 import User from "@/models/User";
 import { consumeApiKey } from "@/lib/ratelimit";
 import { problem } from "@/lib/problem";
@@ -18,15 +19,15 @@ export function generateKey(): string {
 
 export type CreateKeyResult =
   | { ok: true; id: string; key: string; prefix: string; scopes: ApiScope[] }
-  | { ok: false; reason: "too_many_keys" | "bad_scopes" | "bad_name" };
+  | { ok: false; code: "API_KEY_LIMIT" | "API_KEY_SCOPES" | "API_KEY_NAME" };
 
 /** Makes a key for a buyer. The full key is returned here and nowhere else: only its hash is stored. */
 export async function createApiKey(userId: string, name: string, scopes: string[]): Promise<CreateKeyResult> {
   const trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > 60) return { ok: false, reason: "bad_name" };
+  if (trimmed.length < 1 || trimmed.length > 60) return { ok: false, code: "API_KEY_NAME" };
   const uniq = [...new Set(scopes)];
-  if (uniq.length === 0 || !uniq.every((s): s is ApiScope => (API_SCOPES as readonly string[]).includes(s))) return { ok: false, reason: "bad_scopes" };
-  if ((await ApiKey.countDocuments({ userId, revokedAt: { $exists: false } })) >= MAX_ACTIVE_KEYS) return { ok: false, reason: "too_many_keys" };
+  if (uniq.length === 0 || !uniq.every((s): s is ApiScope => (API_SCOPES as readonly string[]).includes(s))) return { ok: false, code: "API_KEY_SCOPES" };
+  if ((await ApiKey.countDocuments({ userId, revokedAt: { $exists: false } })) >= MAX_ACTIVE_KEYS) return { ok: false, code: "API_KEY_LIMIT" };
   const key = generateKey();
   const prefix = key.slice(0, KEY_PREFIX.length + 4);
   const doc = await ApiKey.create({ userId, name: trimmed, prefix, keyHash: hashKey(key), scopes: uniq });

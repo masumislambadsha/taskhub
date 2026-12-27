@@ -9,6 +9,7 @@ import { describeApiError } from "@/lib/error-codes";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
+import { useTaskText } from "@/lib/use-task-text";
 
 interface Category {
   _id: string;
@@ -42,6 +43,7 @@ const ICON_OPTIONS = [
 
 export default function AdminCategoriesPage() {
   const t = useTranslations("adminCategories");
+  const taskText = useTaskText();
   const tErr = useTranslations("errors");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
@@ -128,7 +130,7 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(cat: Category) {
-    if (!confirm(t("confirmDelete", { name: cat.name })))
+    if (!confirm(t("confirmDelete", { name: taskText.category(cat.name) })))
       return;
     const res = await fetch(`/api/v1/admin/categories/${cat._id}`, {
       method: "DELETE",
@@ -140,6 +142,8 @@ export default function AdminCategoriesPage() {
     }
     loadCategories();
   }
+
+  const top = Object.values(stats).sort((x, y) => y.count - x.count)[0];
 
   return (
     <div className="space-y-8">
@@ -173,7 +177,7 @@ export default function AdminCategoriesPage() {
           <div className="text-sm text-primary/70 mt-1">{t("statCategories")}</div>
         </div>
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
-          <MdTaskAlt className="text-sm" />
+          <MdTaskAlt className="text-secondary text-2xl" />
           <div className="text-2xl sm:text-3xl font-bold font-headline text-primary">
             {n(totalTasks)}
           </div>
@@ -182,8 +186,7 @@ export default function AdminCategoriesPage() {
         <div className="bg-white rounded-xl p-4 sm:p-6 border border-primary/5 shadow-sm">
           <MdTrendingUp className="text-secondary text-2xl" />
           <div className="text-lg sm:text-2xl font-bold font-headline text-primary truncate">
-            {Object.values(stats).sort((a, b) => b.count - a.count)[0]?._id ??
-              "—"}
+            {top ? taskText.category(top._id) : "—"}
           </div>
           <div className="text-sm text-primary/70 mt-1">{t("statTop")}</div>
         </div>
@@ -227,7 +230,7 @@ export default function AdminCategoriesPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1.5 gap-2">
                       <p className="font-bold text-primary truncate">
-                        {cat.name}
+                        {taskText.category(cat.name)}
                       </p>
                       <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm shrink-0">
                         <span className="text-primary/70">{t("tasks", { count })}</span>
@@ -249,7 +252,7 @@ export default function AdminCategoriesPage() {
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => openEdit(cat)}
-                      aria-label={t("editAria", { name: cat.name })}
+                      aria-label={t("editAria", { name: taskText.category(cat.name) })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
                       className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-primary/5 text-primary/70 hover:text-primary transition-colors"
@@ -258,7 +261,7 @@ export default function AdminCategoriesPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(cat)}
-                      aria-label={t("deleteAria", { name: cat.name })}
+                      aria-label={t("deleteAria", { name: taskText.category(cat.name) })}
                       disabled={readOnly}
                       title={readOnly ? readOnlyTitle : undefined}
                       className="disabled:opacity-40 disabled:cursor-not-allowed p-2 rounded-lg hover:bg-red-50 text-primary/70 hover:text-red-500 transition-colors"

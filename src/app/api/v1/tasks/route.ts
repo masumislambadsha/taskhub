@@ -10,6 +10,7 @@ import { deviceFromUserAgent } from "@/lib/device-type";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { taskSchema } from "@/lib/validators/task";
 import { redactEmailFields } from "@/lib/privacy";
+import { doableTasks } from "@/lib/targeting";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { apiError } from "@/lib/api-errors";
@@ -43,10 +44,7 @@ export async function GET(req: NextRequest) {
   if (session?.user?.role === "worker" && !buyerOnly) {
     const device = deviceFromUserAgent(req.headers.get("user-agent"));
     const me = await User.findById(session.user.id).select("trust.level").lean();
-    query.$and = [
-      { $or: [{ devices: { $exists: false } }, { devices: { $size: 0 } }, { devices: device }] },
-      { $or: [{ minLevel: { $exists: false } }, { minLevel: { $lte: me?.trust?.level ?? 0 } }] },
-    ];
+    query.$and = doableTasks(me?.trust?.level ?? 0, device);
   }
   if (search) query.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" }; // literal text, not a pattern
   if (category) query.category = category;
@@ -93,10 +91,7 @@ export const POST = withRequestLogging("/api/v1/tasks", async function POST(req:
     const body = await req.json();
     const parsed = taskSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.flatten() },
-        { status: 400 },
-      );
+      return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
     }
 
     await connectDB();

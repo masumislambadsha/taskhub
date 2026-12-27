@@ -49,6 +49,8 @@ export interface ISubmissionDoc extends Document {
     settledAs?: "accepted" | "window" | "buyer_won" | "worker_won";
     /** The worker's appeal. While it is open the hold is not settled by the window or by accepting. */
     disputeId?: mongoose.Types.ObjectId;
+    /** An admin checks the rejection without an appeal; gone once the worker has added their side. */
+    autoReview?: boolean;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -92,6 +94,7 @@ const SubmissionSchema = new Schema<ISubmissionDoc>(
           settledAt: { type: Date },
           settledAs: { type: String, enum: ["accepted", "window", "buyer_won", "worker_won"] },
           disputeId: { type: Schema.Types.ObjectId, ref: "Dispute" },
+          autoReview: { type: Boolean },
         },
         { _id: false },
       ),

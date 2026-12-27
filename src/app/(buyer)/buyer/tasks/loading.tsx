@@ -4,7 +4,6 @@ export default function Loading() {
     <SkeletonTablePage
       rows={5}
       cols={6}
-      headers={["Title", "Status", "Workers", "Payout", "Deadline", "Actions"]}
       filterCount={1}
     />
   );

@@ -187,7 +187,7 @@ export function taskInput(
     details: "Details that are long enough to pass validation.",
     requiredWorkers: overrides.requiredWorkers ?? 5,
     payableAmount: overrides.payableAmount ?? 10,
-    completionDate: "2030-01-01",
+    completionDate: new Date(Date.now() + 30 * 86_400_000).toISOString(),
     submissionInfo: "Send a screenshot of it",
   };
 }

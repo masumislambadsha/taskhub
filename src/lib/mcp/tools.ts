@@ -8,8 +8,9 @@ import { IDEMPOTENCY_HEADER, withIdempotency } from "@/lib/idempotency";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { scheduleAiTaskPolicy, scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 import { decideSubmission } from "@/lib/submission-actions";
+import { REJECT_REASON_MAX, REJECT_REASON_MIN } from "@/lib/validators/submission";
 import { taskSchema } from "@/lib/validators/task";
-import type { ApiScope } from "@/models/ApiKey";
+import type { ApiScope } from "@/lib/developer-options";
 import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import TaskTemplate from "@/models/TaskTemplate";
@@ -94,7 +95,7 @@ export const MCP_TOOLS: McpTool[] = [
     scope: "tasks:write",
     title: "Post a task",
     description: "Posts a task and holds the reward for every worker slot (payableAmount x requiredWorkers coins) in escrow, exactly like the website. Fails if the balance is too low. Pass idempotencyKey (8 to 128 letters, digits, _ : . -) to make a retry safe: the same key with the same arguments returns the first result and posts nothing twice.",
-    input: { idempotencyKey: z.string().optional(), title: z.string(), details: z.string(), submissionInfo: z.string(), payableAmount: z.number().int(), requiredWorkers: z.number().int(), completionDate: z.string().describe("YYYY-MM-DD"), category: z.string().optional(), minLevel: z.number().int().min(0).max(3).optional() },
+    input: { idempotencyKey: z.string().optional(), title: z.string(), details: z.string(), submissionInfo: z.string(), payableAmount: z.number().int(), requiredWorkers: z.number().int(), completionDate: z.string().describe("The last day to send work, YYYY-MM-DD (until midnight in Dhaka)"), category: z.string().optional(), minLevel: z.number().int().min(0).max(3).optional() },
     writes: true,
     async run(ctx, a) {
       const { idempotencyKey, ...rest } = a;
@@ -145,7 +146,7 @@ export const MCP_TOOLS: McpTool[] = [
     scope: "submissions:review",
     title: "Reject a submission",
     description: "Rejects a pending submission on your task with a reason the worker will see. The worker can dispute it.",
-    input: { submissionId: id, reason: z.string().min(5).max(500) },
+    input: { submissionId: id, reason: z.string().min(REJECT_REASON_MIN).max(REJECT_REASON_MAX) },
     writes: true,
     async run(ctx, a) {
       const r = await decideSubmission({ submissionId: String(a.submissionId), buyerId: ctx.userId, action: "reject", reason: String(a.reason) });

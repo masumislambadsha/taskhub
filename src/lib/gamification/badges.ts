@@ -1,4 +1,4 @@
-import Dispute from "@/models/Dispute";
+import Dispute, { OPENED_BY_WORKER } from "@/models/Dispute";
 import Submission from "@/models/Submission";
 import UserBadge from "@/models/UserBadge";
 import { gatherTrustInput } from "@/lib/trust-data";
@@ -46,7 +46,7 @@ export async function badgeContext(workerId: string, now = new Date()): Promise<
   if (!input) return null;
   const [streak, disputesOpened90, board] = await Promise.all([
     recomputeStreak(workerId, now),
-    Dispute.countDocuments({ workerId, createdAt: { $gte: new Date(now.getTime() - 90 * 86_400_000) } }),
+    Dispute.countDocuments({ workerId, createdAt: { $gte: new Date(now.getTime() - 90 * 86_400_000) }, ...OPENED_BY_WORKER }),
     weeklyLeaderboard(now),
   ]);
   const rank = board.entries.find((e) => e.userId === workerId)?.rank ?? null;

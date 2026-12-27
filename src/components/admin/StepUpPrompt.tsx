@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
+import axios, { isAxiosError, type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
+import { latinDigits } from "@/lib/digits";
 import { useApiError } from "@/lib/use-api-error";
+import { verifyWithPasskey } from "@/lib/passkey-client";
 
 type Retryable = InternalAxiosRequestConfig & { _stepUpRetried?: boolean };
 
@@ -17,6 +20,8 @@ type Retryable = InternalAxiosRequestConfig & { _stepUpRetried?: boolean };
  */
 export default function StepUpPrompt() {
   const errorText = useApiError();
+  const t = useTranslations("adminLayout");
+  const tc = useTranslations("common");
   useEffect(() => {
     const id = axios.interceptors.response.use(
       (response) => response,
@@ -31,21 +36,28 @@ export default function StepUpPrompt() {
         }
         if (code !== "STEP_UP_REQUIRED" || config._stepUpRetried) return Promise.reject(error);
 
-        const { value, isConfirmed } = await Swal.fire({
-          title: "Confirm it's you",
-          text: "Enter the 6-digit code from your authenticator app, or a recovery code.",
+        // Only offered when this admin added one.
+        const passkeys: number = await axios.get("/api/v1/admin/mfa/status").then((r) => r.data.passkeys ?? 0, () => 0);
+        const { value, isConfirmed, isDenied } = await Swal.fire({
+          showDenyButton: passkeys > 0,
+          denyButtonText: t("stepUpPasskey"),
+          denyButtonColor: "#33705f",
+          title: t("stepUpTitle"),
+          text: t("stepUpText"),
           input: "text",
-          inputAttributes: { autocomplete: "one-time-code", inputmode: "text" },
+          inputAttributes: { autocomplete: "one-time-code", inputmode: "text", "aria-label": t("stepUpText") },
           showCancelButton: true,
-          confirmButtonText: "Confirm",
+          confirmButtonText: t("stepUpConfirm"),
+          cancelButtonText: tc("cancel"),
           confirmButtonColor: "#1a4731",
         });
-        if (!isConfirmed || !value) return Promise.reject(error);
+        if (!isDenied && (!isConfirmed || !value)) return Promise.reject(error);
 
         try {
-          await axios.post("/api/v1/admin/mfa/verify", { code: value });
+          if (isDenied) await verifyWithPasskey();
+          else await axios.post("/api/v1/admin/mfa/verify", { code: latinDigits(value.trim()) });
         } catch (verifyError) {
-          toast.error(errorText(verifyError));
+          toast.error(isAxiosError(verifyError) ? errorText(verifyError) : t("stepUpPasskeyFailed"));
           return Promise.reject(error);
         }
         config._stepUpRetried = true;

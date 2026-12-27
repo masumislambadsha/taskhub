@@ -1,8 +1,8 @@
 # TaskHub MCP server
 
 Lets Claude (or any MCP client) post and review tasks for a buyer. Endpoint: `POST /api/mcp`
-(Streamable HTTP, stateless). Authenticate with a buyer API key (`th_live_...`, made in the
-buyer settings or `POST /api/v1/api-keys`) as `Authorization: Bearer <key>`.
+(Streamable HTTP, stateless). Authenticate with a buyer API key (`th_live_...`, made on the page
+**API and webhooks**, `/buyer/developer`, or with `POST /api/v1/api-keys`) as `Authorization: Bearer <key>`.
 
 ## Scopes and tools
 
@@ -17,7 +17,7 @@ The key's scopes decide which tools the server lists, and a call to any other to
 | `list_pending_submissions` | `submissions:read` | Submissions waiting for you, with the AI check |
 | `get_submission` | `submissions:read` | One submission, with the AI check (verdict, confidence, what was checked, problems) |
 | `approve_submission` | `submissions:review` | Approves and pays the worker from escrow, once |
-| `reject_submission` | `submissions:review` | Rejects with a reason (5 to 500 characters); the worker can dispute |
+| `reject_submission` | `submissions:review` | Rejects with a reason (10 to 500 characters); the worker can dispute |
 
 The tools call the same functions as the website and the REST API (`createFundedTask`,
 `decideSubmission`), so escrow, the ledger, notices and webhooks behave the same. Each key is
@@ -29,7 +29,7 @@ the check passed.
 
 ## Connect Claude
 
-Claude Desktop / Claude Code, as a remote server:
+Claude Desktop / Claude Code, as a remote server (the page **API and webhooks** shows this command, ready to copy, when you make a key):
 
 ```bash
 claude mcp add --transport http taskhub https://YOUR-HOST/api/mcp --header "Authorization: Bearer th_live_..."

@@ -118,6 +118,7 @@ export default function AdminWithdrawalsPage() {
         (v ?? "").trim().length < 3 ? t("payValidation") : undefined,
       showCancelButton: true,
       confirmButtonText: t("payConfirm"),
+      cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
     });
     if (isConfirmed && value) payMutation.mutate({ id: w._id, transactionId: value });

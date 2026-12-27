@@ -25,6 +25,7 @@ import LedgerTransaction from "@/models/LedgerTransaction";
 import Message from "@/models/Message";
 import MfaCredential from "@/models/MfaCredential";
 import MfaSession from "@/models/MfaSession";
+import Passkey from "@/models/Passkey";
 import Notification from "@/models/Notification";
 import Outbox from "@/models/Outbox";
 import PasswordResetToken from "@/models/PasswordResetToken";
@@ -45,6 +46,7 @@ import WebhookDelivery from "@/models/WebhookDelivery";
 import WebhookEndpoint from "@/models/WebhookEndpoint";
 import Withdrawal from "@/models/Withdrawal";
 import WorkerApplication from "@/models/WorkerApplication";
+import { deadlineEnd, dhakaDateKey } from "@/lib/dhaka-day";
 import { BUYER_INITIAL_COINS, WORKER_INITIAL_COINS } from "@/lib/constants";
 import { DEMO_EMAIL_DOMAIN } from "@/lib/demo-accounts";
 import { creditPayment } from "@/lib/payments/credit";
@@ -195,7 +197,7 @@ export async function seedDemo(passwords: DemoPasswords = demoPasswordsFromEnv()
     if (!res.credited) throw new Error(`Demo top-up was refused: ${res.reason}`);
   }
 
-  const completionDate = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
+  const completionDate = deadlineEnd(dhakaDateKey(new Date(Date.now() + 14 * 86_400_000)));
   const taskIds: string[] = [];
   for (const t of DEMO_TASKS) {
     const found = await Task.findOne({ buyerId: buyer.id, title: t.title }).select("_id").lean();
@@ -327,7 +329,7 @@ export async function resetDemo(): Promise<ResetSummary> {
     await del(Outbox, { $or: [{ "payload.toUserId": { $in: anyId } }, { "payload.toEmail": DEMO_EMAIL_PATTERN }] });
     for (const [model, field] of [
       [ApiKey, "userId"], [DeviceSighting, "userId"], [FraudFlag, "userId"], [HelpFeedback, "userId"],
-      [IdempotencyKey, "userId"], [MfaCredential, "userId"], [MfaSession, "userId"], [PayoutAccount, "userId"],
+      [IdempotencyKey, "userId"], [MfaCredential, "userId"], [MfaSession, "userId"], [Passkey, "userId"], [PayoutAccount, "userId"],
       [PushSubscription, "userId"], [RecoEvent, "userId"], [SupportTicket, "userId"], [TaskTemplate, "ownerId"],
       [TaskView, "workerId"], [UserBadge, "userId"], [WebhookEndpoint, "userId"], [WebhookDelivery, "userId"],
       [WorkerApplication, "userId"], [Referral, "referrerId"], [Referral, "referredId"],

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DEMO_ACCOUNTS } from "@/lib/demo-accounts";
-import { dhakaDayStart } from "@/lib/earning-limits";
+import { dhakaDayStart } from "@/lib/dhaka-day";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { logger } from "@/lib/logger";
 import { taskSchema } from "@/lib/validators/task";

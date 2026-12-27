@@ -8,13 +8,16 @@ import { createEscrowAccount } from "@/lib/ledger/escrow";
 import { postTransaction } from "@/lib/ledger/post";
 import { inLedgerTransaction } from "@/lib/ledger/run";
 import { taskSchema } from "@/lib/validators/task";
+import { dhakaDateKey } from "@/lib/dhaka-day";
+import { latinDigits } from "@/lib/digits";
 
 export const MAX_BULK_ROWS = 500;
 
 export const CSV_COLUMNS = ["title", "details", "submissionInfo", "payableAmount", "requiredWorkers", "completionDate", "category", "minLevel", "devices"] as const;
 
-export const CSV_TEMPLATE = `${CSV_COLUMNS.join(",")}
-"Rate our checkout page","Open the page, add any item to the cart and tell us what you think of the checkout.","Write 3 sentences and paste a screenshot link.",10,25,2030-01-31,Testing,0,mobile|desktop
+/** The example file to download. Its deadline is two weeks away, so the file can be sent as it is. */
+export const csvTemplate = () => `${CSV_COLUMNS.join(",")}
+"Rate our checkout page","Open the page, add any item to the cart and tell us what you think of the checkout.","Write 3 sentences and paste a screenshot link.",10,25,${dhakaDateKey(new Date(Date.now() + 14 * 86_400_000))},App Testing,0,mobile|desktop
 `;
 
 /** A small CSV reader: quoted fields, doubled quotes, commas and line breaks inside quotes, and a leading byte-order mark. */
@@ -52,55 +55,79 @@ export interface RowResult {
   errors: string[];
   task?: TaskInput;
 }
+/** What is wrong with the file as a whole. The upload page writes its own sentence for each, in the chosen language. */
+export type FileProblem =
+  | { code: "empty" | "noRows" }
+  | { code: "missingColumns" | "unknownColumns"; columns: string[] }
+  | { code: "tooManyRows"; rows: number };
+
 export interface BulkPreview {
   rows: RowResult[];
   valid: boolean;
   totalCost: number;
+  /** `fileProblems` as English sentences. */
   fileErrors: string[];
+  fileProblems: FileProblem[];
 }
+
+function fileSentence(p: FileProblem): string {
+  switch (p.code) {
+    case "empty":
+      return "The file is empty.";
+    case "noRows":
+      return "The file has a header but no rows.";
+    case "missingColumns":
+      return `Missing columns: ${p.columns.join(", ")}.`;
+    case "unknownColumns":
+      return `Unknown columns: ${p.columns.join(", ")}.`;
+    case "tooManyRows":
+      return `Too many rows: ${p.rows}. The limit is ${MAX_BULK_ROWS}.`;
+  }
+}
+
+const refused = (fileProblems: FileProblem[]): BulkPreview => ({ rows: [], valid: false, totalCost: 0, fileErrors: fileProblems.map(fileSentence), fileProblems });
 
 /** Reads the file and checks every row against the same schema the task form uses. Nothing is saved. */
 export function previewBulk(csv: string): BulkPreview {
   const table = parseCsv(csv);
-  const fileErrors: string[] = [];
-  if (table.length === 0) return { rows: [], valid: false, totalCost: 0, fileErrors: ["The file is empty."] };
+  if (table.length === 0) return refused([{ code: "empty" }]);
+  const problems: FileProblem[] = [];
   const header = table[0].map((h) => h.trim());
   const missing = ["title", "details", "submissionInfo", "payableAmount", "requiredWorkers", "completionDate"].filter((c) => !header.includes(c));
-  if (missing.length) fileErrors.push(`Missing columns: ${missing.join(", ")}.`);
+  if (missing.length) problems.push({ code: "missingColumns", columns: missing });
   const unknown = header.filter((h) => h && !(CSV_COLUMNS as readonly string[]).includes(h));
-  if (unknown.length) fileErrors.push(`Unknown columns: ${unknown.join(", ")}.`);
+  if (unknown.length) problems.push({ code: "unknownColumns", columns: unknown });
   const body = table.slice(1);
-  if (body.length === 0) fileErrors.push("The file has a header but no rows.");
-  if (body.length > MAX_BULK_ROWS) fileErrors.push(`Too many rows: ${body.length}. The limit is ${MAX_BULK_ROWS}.`);
-  if (fileErrors.length) return { rows: [], valid: false, totalCost: 0, fileErrors };
+  if (body.length === 0) problems.push({ code: "noRows" });
+  if (body.length > MAX_BULK_ROWS) problems.push({ code: "tooManyRows", rows: body.length });
+  if (problems.length) return refused(problems);
 
   const rows: RowResult[] = body.map((cells, i) => {
     const get = (name: string) => (cells[header.indexOf(name)] ?? "").trim();
+    // A sheet filled in on a Bangla keyboard has ১২৩ in it.
+    const digits = (name: string) => latinDigits(get(name));
+    const number = (name: string) => (digits(name) === "" ? NaN : Number(digits(name)));
     const errors: string[] = [];
     const candidate: Record<string, unknown> = {
       title: get("title"),
       details: get("details"),
       submissionInfo: get("submissionInfo"),
-      payableAmount: get("payableAmount") === "" ? NaN : Number(get("payableAmount")),
-      requiredWorkers: get("requiredWorkers") === "" ? NaN : Number(get("requiredWorkers")),
-      completionDate: get("completionDate"),
+      payableAmount: number("payableAmount"),
+      requiredWorkers: number("requiredWorkers"),
+      completionDate: digits("completionDate"),
     };
     if (get("category")) candidate.category = get("category");
-    if (get("minLevel")) candidate.minLevel = Number(get("minLevel"));
+    if (get("minLevel")) candidate.minLevel = number("minLevel");
     if (get("devices")) candidate.devices = get("devices").split(/[|;]/).map((d) => d.trim().toLowerCase()).filter(Boolean);
     const parsed = taskSchema.safeParse(candidate);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) errors.push(`${issue.path.join(".") || "row"}: ${issue.message}`);
     }
-    // The date is checked even when other fields fail, so one pass shows every problem in the row.
-    const date = new Date(String(candidate.completionDate));
-    if (candidate.completionDate && Number.isNaN(date.getTime())) errors.push("completionDate: not a valid date (use YYYY-MM-DD)");
-    else if (candidate.completionDate && date.getTime() < Date.now()) errors.push("completionDate: must be in the future");
     return { line: i + 2, ok: errors.length === 0, errors, task: errors.length === 0 && parsed.success ? parsed.data : undefined };
   });
   const valid = rows.every((r) => r.ok);
   const totalCost = rows.reduce((sum, r) => sum + (r.task ? r.task.payableAmount * r.task.requiredWorkers : 0), 0);
-  return { rows, valid, totalCost, fileErrors };
+  return { rows, valid, totalCost, fileErrors: [], fileProblems: [] };
 }
 
 export type BulkResult =

@@ -5,6 +5,7 @@ import { withdrawDispute } from "@/lib/ledger/flows/disputes";
 import { refuseDemoAdmin } from "@/lib/roles";
 import { withRequestLogging } from "@/lib/with-request-logging";
 import { apiError } from "@/lib/api-errors";
+import { emitTaskCompletedIfDone } from "@/lib/webhooks";
 
 /** The worker drops their appeal; the rejection then settles as accepted. */
 export const POST = withRequestLogging(
@@ -19,6 +20,7 @@ export const POST = withRequestLogging(
     const res = await withdrawDispute({ disputeId: (await params).id, workerId: session.user.id });
     if (!res.ok)
       return apiError(res.reason === "buyer_missing" ? "BUYER_MISSING" : "NOT_FOUND", res.reason === "buyer_missing" ? 409 : 404);
+    await emitTaskCompletedIfDone(String(res.dispute.taskId));
     return NextResponse.json(res.dispute);
   },
 );

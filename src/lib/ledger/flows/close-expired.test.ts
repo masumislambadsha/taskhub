@@ -4,7 +4,9 @@ import mongoose from "mongoose";
 import Outbox from "@/models/Outbox";
 import Task from "@/models/Task";
 import { coinsOf, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
+import { dhakaDateKey, dhakaNextMidnight } from "@/lib/dhaka-day";
 import { reconcile } from "@/lib/ledger/reconcile";
+import { taskSchema } from "@/lib/validators/task";
 import { approveSubmission, submitWork } from "./submissions";
 import { closeExpiredTasks, createFundedTask } from "./tasks";
 
@@ -48,6 +50,28 @@ describe("closeExpiredTasks", () => {
     expect(await closeExpiredTasks()).toEqual({ closed: 0, refunded: 0 });
     expect(await coinsOf(buyer._id)).toBe(100);
     expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("gives back the coins of a blocked task, and of a closed one that still has a free slot", async () => {
+    const buyer = await createUser(100);
+    const [a, b] = [await task(buyer), await task(buyer)];
+    await Task.updateOne({ _id: a._id }, { $set: { status: "blocked" } });
+    await Task.updateOne({ _id: b._id }, { $set: { status: "closed" } });
+    expect(await closeExpiredTasks()).toEqual({ closed: 0, refunded: 0 }); // the deadline is still ahead
+    await Promise.all([expire(a), expire(b)]);
+    expect(await closeExpiredTasks()).toEqual({ closed: 2, refunded: 80 });
+    expect(await closeExpiredTasks()).toEqual({ closed: 0, refunded: 0 });
+    expect(await coinsOf(buyer._id)).toBe(100);
+    expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("takes work until the end of the last day in Dhaka", async () => {
+    const buyer = await createUser(100);
+    const today = await createFundedTask({ buyerId: String(buyer._id), buyerName: "Buyer", buyerEmail: "buyer@example.test", data: taskSchema.parse({ ...taskInput(), completionDate: dhakaDateKey(new Date()) }) });
+    if (!today.ok) throw new Error("setup failed");
+    expect((await submitWork({ taskId: String(today.task._id), worker: await worker(), data: { details: "done" } })).ok).toBe(true);
+    expect(await closeExpiredTasks()).toEqual({ closed: 0, refunded: 0 });
+    expect(await closeExpiredTasks({ now: dhakaNextMidnight() })).toEqual({ closed: 1, refunded: 40 });
   });
 
   it("leaves tasks before their deadline alone", async () => {

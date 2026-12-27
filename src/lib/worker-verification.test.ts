@@ -200,7 +200,7 @@ describe("deciding", () => {
     expect(await decideApplication({ applicationId, decision: "rejected", reason: "The ID photo is cut off", ctx: adminCtx })).toEqual({ ok: true });
     expect(await workerStatusOf(String(w._id))).toBe("rejected");
     expect((await User.findById(w._id).lean())?.workerRejectionReason).toBe("The ID photo is cut off");
-    expect((await Outbox.findOne({ idempotencyKey: `worker-application:${applicationId}:1:rejected` }))?.payload).toMatchObject({ key: "workerRejected", params: { reason: "The ID photo is cut off" } });
+    expect((await Outbox.findOne({ idempotencyKey: `worker-application:${applicationId}:1:rejected` }))?.payload).toMatchObject({ key: "workerRejected", params: { reason: "The ID photo is cut off." } });
     expect((await WorkerApplication.findOne({ userId: w._id }).lean())?.purgeAfter).toBeInstanceOf(Date);
     expect(await decideApplication({ applicationId: "nope", decision: "approved", ctx: adminCtx })).toEqual({ ok: false, reason: "not_found" });
   });

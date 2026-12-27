@@ -1,4 +1,4 @@
-import { dhakaDateKey } from "@/lib/earning-limits";
+import { dhakaDateKey } from "@/lib/dhaka-day";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 

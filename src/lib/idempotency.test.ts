@@ -53,6 +53,7 @@ describe("withIdempotency", () => {
     const h = counting();
     const res = await withIdempotency(request({ a: 1 }, "short"), "u1", h);
     expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("IDEMPOTENCY_KEY_INVALID");
     expect(h).not.toHaveBeenCalled();
   });
 
@@ -85,6 +86,7 @@ describe("withIdempotency", () => {
 
     const otherBody = await withIdempotency(request({ amount: 999 }), "u1", h);
     expect(otherBody.status).toBe(422);
+    expect((await otherBody.json()).code).toBe("IDEMPOTENCY_KEY_REUSED");
 
     const otherPath = await withIdempotency(request({ amount: 100 }, KEY, "/api/v1/y"), "u1", h);
     expect(otherPath.status).toBe(422);
@@ -211,6 +213,7 @@ describe("withIdempotency", () => {
     const h = counting();
     const res = await withIdempotency(request({ a: 1 }), "u1", h);
     expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe("REQUEST_IN_PROGRESS"); // the app says so in the user's language
     expect(h).not.toHaveBeenCalled();
   });
 });

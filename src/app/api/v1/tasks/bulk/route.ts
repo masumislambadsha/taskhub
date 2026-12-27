@@ -3,12 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { CSV_TEMPLATE, MAX_BULK_ROWS, createBulkTasks, previewBulk } from "@/lib/bulk-tasks";
+import { MAX_BULK_ROWS, createBulkTasks, csvTemplate, previewBulk } from "@/lib/bulk-tasks";
 import { scheduleEmbedTask } from "@/lib/queue/auto-approve-queue";
 
 /** The CSV template to fill in. */
 async function handleGET() {
-  return new NextResponse(CSV_TEMPLATE, {
+  return new NextResponse(csvTemplate(), {
     headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="taskhub-bulk-template.csv"' },
   });
 }

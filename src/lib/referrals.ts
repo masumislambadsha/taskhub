@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import { Types } from "mongoose";
 import { logger } from "@/lib/logger";
 import { isEmailVerified } from "@/lib/email-verification";
+import { flagsOn } from "@/lib/fraud/counting-flags";
 import { SYSTEM_ACCOUNTS, userAccount } from "@/lib/ledger/accounts";
 import { postTransaction } from "@/lib/ledger/post";
 import { inLedgerTransaction } from "@/lib/ledger/run";
@@ -80,10 +81,9 @@ export async function blockReason(referral: Pick<IReferralDoc, "referrerId" | "r
   if (users.length < 2) return "account_missing";
   if (users.some((u) => u.status !== "active")) return "account_suspended";
 
-  const flagged = await FraudFlag.exists({ userId: { $in: [a, b] }, type: { $ne: "task_policy" }, status: { $in: ["open", "confirmed"] } });
-  if (flagged) return "fraud_flag";
-  const linked = await FraudFlag.exists({ status: { $ne: "dismissed" }, type: { $in: ["shared_device", "self_dealing"] }, $or: [{ userId: a, "evidence.otherUserId": b }, { userId: b, "evidence.otherUserId": a }] });
+  const linked = await FraudFlag.exists({ accountLevel: true, status: { $ne: "dismissed" }, $or: [{ userId: a, "evidence.otherUserId": b }, { userId: b, "evidence.otherUserId": a }] });
   if (linked) return "linked_accounts";
+  if (await FraudFlag.exists({ ...flagsOn(a, b), type: { $ne: "task_policy" } })) return "fraud_flag";
 
   const devices = await DeviceSighting.find({ userId: a }).distinct("deviceId");
   if (devices.length && (await DeviceSighting.exists({ userId: b, deviceId: { $in: devices } }))) return "shared_device";
@@ -103,7 +103,8 @@ export async function hasQualified(referral: Pick<IReferralDoc, "referredId" | "
   return (input?.approvedTotal ?? 0) >= WORKER_QUALIFY_APPROVALS;
 }
 
-function monthStart(now: Date): Date {
+/** The first moment of the calendar month (UTC), as the monthly cap counts it. */
+export function monthStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 

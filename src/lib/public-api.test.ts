@@ -5,17 +5,19 @@ import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import ApiKey from "@/models/ApiKey";
 import Outbox from "@/models/Outbox";
+import Submission from "@/models/Submission";
 import Task from "@/models/Task";
 import User from "@/models/User";
 import WebhookDelivery from "@/models/WebhookDelivery";
 import WebhookEndpoint from "@/models/WebhookEndpoint";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { reconcile } from "@/lib/ledger/reconcile";
-import { drainOutbox, backoffMs } from "@/lib/outbox";
+import { drainOutbox } from "@/lib/outbox";
+import { backoffMs } from "@/lib/outbox-retries";
 import { createPendingSubmission, createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { resetMemoryLimits } from "@/lib/ratelimit";
 import { createApiKey, hashKey, KEY_PREFIX, MAX_ACTIVE_KEYS } from "./api-keys";
-import { createEndpoint, emitTaskCompletedIfDone, redeliver, signatureHeader, verifyWebhookSignature } from "./webhooks";
+import { createEndpoint, emitTaskCompletedIfDone, redeliver, sendTest, signatureHeader, verifyWebhookSignature } from "./webhooks";
 
 const authMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
@@ -44,6 +46,7 @@ import { POST as extApprove } from "@/app/api/v1/external/submissions/[id]/appro
 import { POST as extReject } from "@/app/api/v1/external/submissions/[id]/reject/route";
 import { GET as hooksGet, POST as hooksPost } from "@/app/api/v1/webhooks/route";
 import { DELETE as hookDelete } from "@/app/api/v1/webhooks/[id]/route";
+import { POST as hookTest } from "@/app/api/v1/webhooks/[id]/test/route";
 import { GET as deliveriesGet } from "@/app/api/v1/webhook-deliveries/route";
 import { POST as redeliverPost } from "@/app/api/v1/webhook-deliveries/[id]/redeliver/route";
 import { POST as submitPost } from "@/app/api/v1/submissions/route";
@@ -118,10 +121,10 @@ describe("API keys", () => {
     expect(JSON.stringify(stored)).not.toContain(made.key);
     expect(JSON.stringify(stored)).not.toContain(made.key.slice(16));
     for (let i = 1; i < MAX_ACTIVE_KEYS; i++) expect((await createApiKey(String(buyer._id), `k${i}`, ["tasks:read"])).ok).toBe(true);
-    expect(await createApiKey(String(buyer._id), "one too many", ["tasks:read"])).toEqual({ ok: false, reason: "too_many_keys" });
-    expect(await createApiKey(String(buyer._id), "x", [])).toEqual({ ok: false, reason: "bad_scopes" });
-    expect(await createApiKey(String(buyer._id), "x", ["tasks:read", "admin:all"])).toEqual({ ok: false, reason: "bad_scopes" });
-    expect(await createApiKey(String(buyer._id), "  ", ["tasks:read"])).toEqual({ ok: false, reason: "bad_name" });
+    expect(await createApiKey(String(buyer._id), "one too many", ["tasks:read"])).toEqual({ ok: false, code: "API_KEY_LIMIT" });
+    expect(await createApiKey(String(buyer._id), "x", [])).toEqual({ ok: false, code: "API_KEY_SCOPES" });
+    expect(await createApiKey(String(buyer._id), "x", ["tasks:read", "admin:all"])).toEqual({ ok: false, code: "API_KEY_SCOPES" });
+    expect(await createApiKey(String(buyer._id), "  ", ["tasks:read"])).toEqual({ ok: false, code: "API_KEY_NAME" });
   });
 
   it("the buyer manages keys: the full key is shown once, the list never shows it, only the owner can revoke, and a revoked key stops working at once", async () => {
@@ -323,9 +326,32 @@ describe("submissions through the API", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ status: "rejected", rejectionReason: "The screenshot is blurry" });
     expect(await coins(worker._id)).toBe(0);
-    expect((await extReject(req("/x", { method: "POST", key, body: {} }), ctx({ id: String(sub._id) }))).status).toBe(404);
+    expect((await extReject(req("/x", { method: "POST", key, body: { reason: "The screenshot is blurry" } }), ctx({ id: String(sub._id) }))).status).toBe(404);
     expect((await extApprove(req("/x", { method: "POST", key }), ctx({ id: String(sub._id) }))).status).toBe(404);
     expect((await reconcile()).ok).toBe(true);
+  });
+
+  it("a rejection needs a reason of at least 10 characters, or nothing happens", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const { sub } = await pendingSubmission(String(buyer._id));
+    for (const body of [{}, { reason: "Blurry" }, { reason: "   Blurry     " }, { reason: 1234567890123 }]) {
+      const res = await extReject(req("/x", { method: "POST", key, body }), ctx({ id: String(sub._id) }));
+      expect(res.status).toBe(422);
+      expect(res.headers.get("content-type")).toBe("application/problem+json");
+      expect(await res.json()).toMatchObject({ code: "validation_failed", errors: { reason: [expect.stringContaining("at least 10 characters")] } });
+    }
+    expect((await Submission.findById(sub._id).lean())?.status).toBe("pending");
+  });
+
+  it("answers problems for the Idempotency-Key too", async () => {
+    const { key, buyer } = await buyerWithKey();
+    const { sub } = await pendingSubmission(String(buyer._id));
+    const reject = (idem: string, reason: string) => extReject(req("/x", { method: "POST", key, body: { reason }, headers: { "idempotency-key": idem } }), ctx({ id: String(sub._id) }));
+    const bad = await reject("short", "The screenshot is blurry");
+    expect([bad.status, bad.headers.get("content-type"), (await bad.json()).code]).toEqual([400, "application/problem+json", "idempotency_key_invalid"]);
+    expect((await reject("reject-0001", "The screenshot is blurry")).status).toBe(200);
+    const reused = await reject("reject-0001", "Another reason altogether");
+    expect([reused.status, reused.headers.get("content-type"), (await reused.json()).code]).toEqual([422, "application/problem+json", "idempotency_key_reused"]);
   });
 
   it("needs the submissions:review scope to decide, and the other buyer's submission is 404", async () => {
@@ -381,8 +407,8 @@ describe("webhooks", () => {
     }
     process.env.WEBHOOK_ALLOW_PRIVATE = "1";
     const r = await receiver();
-    expect(await createEndpoint(String(buyer._id), r.url, [])).toMatchObject({ ok: false, reason: "bad_events" });
-    expect(await createEndpoint(String(buyer._id), r.url, ["task.deleted"])).toMatchObject({ ok: false, reason: "bad_events" });
+    expect(await createEndpoint(String(buyer._id), r.url, [])).toEqual({ ok: false, code: "WEBHOOK_EVENTS" });
+    expect(await createEndpoint(String(buyer._id), r.url, ["task.deleted"])).toEqual({ ok: false, code: "WEBHOOK_EVENTS" });
   });
 
   it("makes an endpoint with a secret shown once, stored encrypted, and limits them to 5", async () => {
@@ -397,7 +423,7 @@ describe("webhooks", () => {
     const listed = await WebhookEndpoint.findOne({}).lean(); // the secret is not even selected by default
     expect(listed).not.toHaveProperty("secret");
     for (let i = 1; i < 5; i++) expect((await createEndpoint(String(buyer._id), r.url, ["submission.created"])).ok).toBe(true);
-    expect(await createEndpoint(String(buyer._id), r.url, ["submission.created"])).toMatchObject({ ok: false, reason: "too_many" });
+    expect(await createEndpoint(String(buyer._id), r.url, ["submission.created"])).toEqual({ ok: false, code: "WEBHOOK_LIMIT" });
   });
 
   it("the whole story: create a task by API, a worker submits, the buyer approves by API, and a signed webhook arrives for each step", async () => {
@@ -509,22 +535,88 @@ describe("webhooks", () => {
     expect(d).toMatchObject({ status: "failed", attempts: 1, lastStatus: 500 });
     expect(d.lastError).toContain("500");
     expect(await drainOutbox({ types: ["webhook"], now })).toMatchObject({ sent: 0, retried: 0 }); // not due yet
-    expect(await drainOutbox({ types: ["webhook"], now: new Date(now.getTime() + backoffMs(1) + 1000) })).toMatchObject({ sent: 1 });
+    expect(await drainOutbox({ types: ["webhook"], now: new Date(now.getTime() + backoffMs("webhook", 1) + 1000) })).toMatchObject({ sent: 1 });
     d = (await WebhookDelivery.findOne({}).lean())!;
     expect(d).toMatchObject({ status: "delivered", attempts: 2, lastStatus: 200 });
     expect(r.seen).toHaveLength(2);
 
-    // Redeliver: the same event is sent again, owner only.
+    // Redeliver: the same event is sent again at once, owner only.
     authMock.mockResolvedValue({ user: { id: String(buyer._id), role: "buyer" } });
     const stranger = await createUser(0);
     authMock.mockResolvedValue({ user: { id: String(stranger._id), role: "buyer" } });
     expect((await redeliverPost(req("/x", { method: "POST" }), ctx({ id: String(d._id) }))).status).toBe(404);
     authMock.mockResolvedValue({ user: { id: String(buyer._id), role: "buyer" } });
-    expect((await redeliverPost(req("/x", { method: "POST" }), ctx({ id: String(d._id) }))).status).toBe(200);
-    expect(await drainOutbox({ types: ["webhook"] })).toMatchObject({ sent: 1 });
+    const again = await redeliverPost(req("/x", { method: "POST" }), ctx({ id: String(d._id) }));
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual({ ok: true, status: "delivered", lastStatus: 200 });
     expect(r.seen).toHaveLength(3);
+    expect(await drainOutbox({ types: ["webhook"] })).toMatchObject({ sent: 0, retried: 0 }); // nothing is left to send
     expect((await WebhookDelivery.findById(d._id).lean())?.redeliveries).toBe(1);
-    expect(await redeliver(String(buyer._id), String(new mongoose.Types.ObjectId()))).toBe(false);
+    expect(await redeliver(String(buyer._id), String(new mongoose.Types.ObjectId()))).toBeNull();
+  });
+
+  it("a repeated delivery that fails again stays in the queue, and its log shows the newest answer", async () => {
+    const buyer = await createUser(0);
+    const r = await receiver([503, 200]);
+    const ep = await createEndpoint(String(buyer._id), r.url, ["submission.approved"]);
+    if (!ep.ok) throw new Error("setup");
+    const log = { endpointId: ep.id, userId: buyer._id, event: "submission.approved", payload: { n: 1 }, status: "failed" as const, attempts: 8, lastStatus: 500, lastError: "the endpoint answered 500" };
+    const d = await WebhookDelivery.create({ ...log, eventKey: "a" });
+    const other = await WebhookDelivery.create({ ...log, eventKey: "b" });
+    // Another delivery that is due is not sent on the way: the person waits for this one only.
+    await Outbox.create({ type: "webhook", payload: { deliveryId: String(other._id) }, idempotencyKey: `webhook:${other._id}:0` });
+    expect(await redeliver(String(buyer._id), String(d._id))).toEqual({ status: "failed", lastStatus: 503 });
+    expect(r.seen).toHaveLength(1);
+    expect(await drainOutbox({ types: ["webhook"], now: new Date(Date.now() + backoffMs("webhook", 1) + 1000) })).toMatchObject({ sent: 2 });
+    expect(await WebhookDelivery.findById(d._id).lean()).toMatchObject({ status: "delivered", attempts: 10, redeliveries: 1, lastStatus: 200 });
+  });
+
+  it("sends one signed test at once, logs it and never repeats it", async () => {
+    const buyer = await createUser(0);
+    const stranger = await createUser(0);
+    const r = await receiver([200, 500]);
+    const ep = await createEndpoint(String(buyer._id), r.url, ["task.completed"]);
+    if (!ep.ok) throw new Error("setup");
+    const test = (as: { _id: unknown }, id = ep.id) => {
+      authMock.mockResolvedValue({ user: { id: String(as._id), role: "buyer" } });
+      return hookTest(req("/x", { method: "POST" }), ctx({ id }));
+    };
+    expect(await (await test(buyer)).json()).toEqual({ ok: true, status: "delivered", lastStatus: 200 });
+    expect(r.seen[0].headers["taskhub-event"]).toBe("ping");
+    expect(verifyWebhookSignature(ep.secret, String(r.seen[0].headers["taskhub-signature"]), r.seen[0].body)).toBe(true);
+    expect(JSON.parse(r.seen[0].body)).toMatchObject({ type: "ping", data: { message: expect.any(String) } });
+
+    expect(await (await test(buyer)).json()).toEqual({ ok: true, status: "failed", lastStatus: 500 });
+    expect(await Outbox.countDocuments()).toBe(0);
+    expect((await WebhookDelivery.find().sort({ createdAt: 1 }).lean()).map((d) => [d.event, d.status, d.attempts])).toEqual([["ping", "delivered", 1], ["ping", "failed", 1]]);
+
+    expect((await test(stranger)).status).toBe(404);
+    expect((await test(buyer, "nonsense")).status).toBe(404);
+    authMock.mockResolvedValue({ user: { id: String(buyer._id), role: "worker" } });
+    expect((await hookTest(req("/x", { method: "POST" }), ctx({ id: ep.id }))).status).toBe(401);
+    expect(r.seen).toHaveLength(2);
+  });
+
+  it("says that a server gave no answer, also when it had answered an earlier attempt", async () => {
+    const buyer = await createUser(0);
+    const ep = await createEndpoint(String(buyer._id), "http://127.0.0.1:9/hook", ["submission.approved"]);
+    if (!ep.ok) throw new Error("setup");
+    expect(await sendTest(String(buyer._id), ep.id)).toEqual({ status: "failed" });
+    const d = await WebhookDelivery.create({ endpointId: ep.id, userId: buyer._id, event: "submission.approved", eventKey: "k", payload: {}, status: "failed", attempts: 1, lastStatus: 500, lastError: "the endpoint answered 500" });
+    await drainOutbox({ types: ["webhook"] });
+    expect(await redeliver(String(buyer._id), String(d._id))).toEqual({ status: "failed" });
+    expect((await WebhookDelivery.findById(d._id).lean())?.lastError).toMatch(/ECONNREFUSED/);
+  });
+
+  it("logs a message it cannot sign as failed, without the reason of the server", async () => {
+    const buyer = await createUser(0);
+    const r = await receiver();
+    const ep = await createEndpoint(String(buyer._id), r.url, ["submission.approved"]);
+    if (!ep.ok) throw new Error("setup");
+    await WebhookEndpoint.collection.updateOne({}, { $set: { "secret.data": "AAAA" } });
+    expect(await sendTest(String(buyer._id), ep.id)).toEqual({ status: "failed" });
+    expect((await WebhookDelivery.findOne().lean())?.lastError).toBe("the signing secret could not be read: remove this webhook and add it again");
+    expect(r.seen).toHaveLength(0);
   });
 
   it("drops a delivery whose endpoint was removed, and never sends the same event twice for one endpoint", async () => {
@@ -564,7 +656,14 @@ describe("webhooks", () => {
     expect((await deliveriesGet(req("/api/v1/webhook-deliveries"))).status).toBe(401);
     authMock.mockResolvedValue({ user: { id: String(buyer._id), role: "buyer" } });
     process.env.WEBHOOK_ALLOW_PRIVATE = ""; // the real rules: a private address is refused
-    expect((await hooksPost(req("/api/v1/webhooks", { method: "POST", body: { url: "https://127.0.0.1/x", events: ["submission.created"] } }))).status).toBe(400);
+    const refused = async (url: string) => {
+      const res = await hooksPost(req("/api/v1/webhooks", { method: "POST", body: { url, events: ["submission.created"] } }));
+      return [res.status, (await res.json()).code];
+    };
+    expect(await refused("https://127.0.0.1/x")).toEqual([400, "WEBHOOK_URL_NOT_ALLOWED"]);
+    expect(await refused("http://example.com/x")).toEqual([400, "WEBHOOK_URL_HTTPS"]);
+    expect(await refused("https://user:pw@example.com/x")).toEqual([400, "WEBHOOK_URL_CREDENTIALS"]);
+    expect(await refused("nonsense")).toEqual([400, "WEBHOOK_URL_INVALID"]);
     process.env.WEBHOOK_ALLOW_PRIVATE = "1";
     const ok = await hooksPost(req("/api/v1/webhooks", { method: "POST", body: { url: r.url, events: ["submission.created"] } }));
     expect(ok.status).toBe(201);

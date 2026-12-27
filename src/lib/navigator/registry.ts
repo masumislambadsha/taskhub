@@ -58,6 +58,7 @@ export const ROUTES: RouteEntry[] = [
   { path: "/buyer/messages", roles: ["buyer"], title: "Messages", keywords: ["messages", "chat", "inbox", "বার্তা"] },
   { path: "/buyer/coins", roles: ["buyer"], title: "Buy coins", keywords: ["buy coins", "top up", "add coins", "recharge", "কয়েন কিনুন"] },
   { path: "/buyer/payments", roles: ["buyer"], title: "Payment history", keywords: ["payment history", "payments", "invoices", "পেমেন্টের ইতিহাস"] },
+  { path: "/buyer/developer", roles: ["buyer"], title: "API and webhooks", keywords: ["api", "api key", "api keys", "webhook", "webhooks", "developer", "connect claude", "mcp", "এপিআই", "ওয়েবহুক"] },
   { path: "/buyer/profile", roles: ["buyer"], title: "My profile", keywords: ["profile", "my profile", "প্রোফাইল"] },
 
   { path: "/admin/dashboard", roles: ["admin"], title: "Admin dashboard", keywords: ["dashboard", "admin", "ড্যাশবোর্ড"] },
@@ -68,12 +69,14 @@ export const ROUTES: RouteEntry[] = [
   { path: "/admin/disputes", roles: ["admin"], title: "Disputes", keywords: ["disputes", "বিরোধ"] },
   { path: "/admin/fraud", roles: ["admin"], title: "Fraud flags", keywords: ["fraud", "flags", "জালিয়াতি"] },
   { path: "/admin/payments", roles: ["admin"], title: "Payments", keywords: ["payments", "পেমেন্ট"] },
+  { path: "/admin/ledger", roles: ["admin"], title: "Coin ledger", keywords: ["ledger", "coin ledger", "coin movements", "adjust coins", "change balance", "trial balance", "লেজার", "কয়েন লেজার"] },
   { path: "/admin/audit", roles: ["admin"], title: "Audit log", keywords: ["audit", "audit log"] },
   { path: "/admin/stats", roles: ["admin"], title: "Analytics", keywords: ["analytics", "stats", "statistics", "বিশ্লেষণ"] },
   { path: "/admin/categories", roles: ["admin"], title: "Categories", keywords: ["categories", "ক্যাটাগরি"] },
   { path: "/admin/outbox", roles: ["admin"], title: "Outbox", keywords: ["outbox"] },
   { path: "/admin/support", roles: ["admin"], title: "Support tickets and feedback", keywords: ["support", "tickets", "help feedback", "সাপোর্ট"] },
   { path: "/admin/settings", roles: ["admin"], title: "Limits and levels", keywords: ["settings", "limits", "earning caps", "withdrawal limits", "trust levels", "সীমা", "লেভেল"] },
+  { path: "/admin/referrals", roles: ["admin"], title: "Referral programme and its cost", keywords: ["referrals", "referral", "invitations", "invited users", "রেফারেল"] },
   { path: "/admin/ai-spend", roles: ["admin"], title: "AI spend", keywords: ["ai spend", "ai cost", "ai budget", "এআই খরচ"] },
 ];
 

@@ -228,7 +228,8 @@ describe("real handler output matches the documented response schemas", () => {
     as(worker2, "worker");
     const sub2 = await (await run(subsPost, req("/api/v1/submissions", { method: "POST", body: submitBody(task._id) }))).json();
     as(buyer, "buyer");
-    expect((await run(statusPatch, req("/x", { method: "PATCH", body: { action: "reject", reason: "No" } }), CTX({ id: sub2._id }))).status).toBe(200);
+    expect((await run(statusPatch, req("/x", { method: "PATCH", body: { action: "reject", reason: "No" } }), CTX({ id: sub2._id }))).status).toBe(400);
+    expect((await run(statusPatch, req("/x", { method: "PATCH", body: { action: "reject", reason: "No proof in it" } }), CTX({ id: sub2._id }))).status).toBe(200);
     as(worker2, "worker");
     const accepted = await check("POST /api/v1/submissions/{id}/accept-rejection", await run(acceptRejection, req("/x", { method: "POST" }), CTX({ id: sub2._id })));
     expect(accepted.outcome).toBe("reopened");
@@ -308,8 +309,8 @@ describe("real handler output matches the documented response schemas", () => {
     const approved = await check("POST /api/v1/external/submissions/{id}/approve", await run(extApprove, req("/x", { method: "POST", key }), CTX({ id: String(s1._id) })));
     expect(approved.status).toBe("approved");
     await check("POST /api/v1/external/submissions/{id}/approve", await run(extApprove, req("/x", { method: "POST", key }), CTX({ id: String(s1._id) })), 404);
-    const rejected = await check("POST /api/v1/external/submissions/{id}/reject", await run(extReject, req("/x", { method: "POST", key, body: { reason: "Blurry" } }), CTX({ id: String(s2._id) })));
-    expect(rejected).toMatchObject({ status: "rejected", rejectionReason: "Blurry" });
+    const rejected = await check("POST /api/v1/external/submissions/{id}/reject", await run(extReject, req("/x", { method: "POST", key, body: { reason: "Too blurry to read" } }), CTX({ id: String(s2._id) })));
+    expect(rejected).toMatchObject({ status: "rejected", rejectionReason: "Too blurry to read" });
 
     // Problems: a bad key, a missing scope, and not enough coins.
     await checkError(await run(extTasksGet, req("/api/v1/external/tasks", { key: `th_live_${"0".repeat(64)}` }), CTX({})), 401, problemBody, "application/problem+json");

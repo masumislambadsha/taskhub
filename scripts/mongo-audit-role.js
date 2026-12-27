@@ -13,6 +13,8 @@ appDb.createRole({
   name: "auditLogAppendOnly",
   privileges: [
     { resource: { db: dbName, collection: "audit_logs" }, actions: ["insert", "find", "createIndex"] },
+    // The daily fingerprints of the log: written once, never changed.
+    { resource: { db: dbName, collection: "audit_digests" }, actions: ["insert", "update", "find", "createIndex"] },
   ],
   roles: [],
 });
@@ -20,7 +22,7 @@ appDb.createRole({
 // Everything except audit_logs: read and write on the other collections.
 const others = appDb
   .getCollectionNames()
-  .filter((c) => c !== "audit_logs" && !c.startsWith("system."))
+  .filter((c) => c !== "audit_logs" && c !== "audit_digests" && !c.startsWith("system."))
   .map((c) => ({
     resource: { db: dbName, collection: c },
     actions: ["find", "insert", "update", "remove", "createIndex", "collStats"],

@@ -64,6 +64,8 @@ export interface HelpDeps {
   client?: Pick<Anthropic, "messages">;
   retrieveFn?: typeof retrieve;
   now?: Date;
+  /** Whose daily allowance counts (`allowanceOf`); the user's own unless given. */
+  allowance?: string;
 }
 
 export type HelpUsage = { inputTokens: number; outputTokens: number; cacheReadTokens: number };
@@ -154,7 +156,7 @@ export async function prepareHelp(userId: string, questionRaw: string, deps: Hel
   const question = questionRaw.trim().slice(0, QUESTION_MAX_CHARS);
   if (!question) return { status: "early", outcome: { status: "failed", reason: "empty question" } };
   if (await budgetExhausted(deps.now)) return { status: "early", outcome: { status: "budget" } };
-  const limit = await consumeAi("help", userId);
+  const limit = await consumeAi("help", deps.allowance ?? userId);
   if (!limit.ok) return { status: "early", outcome: { status: "rate_limited", retryAfterSeconds: limit.retryAfterSeconds } };
 
   const chunks = await (deps.retrieveFn ?? retrieve)(question, 5);

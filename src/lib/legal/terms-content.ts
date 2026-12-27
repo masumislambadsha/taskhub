@@ -1,5 +1,6 @@
 // Content of the Terms of Service page, per language.
-// The Bangla version was reviewed and approved by the project owner, a native Bangla speaker, on 23 December 2026.
+// The Bangla version was reviewed and approved by the project owner, a native Bangla speaker, on 23 December 2026;
+// two sentences of section 06 were corrected on 24 December 2026 to say what the product does, and wait for their review.
 // It has had no lawyer's review; the English text is the source of truth. `draft: true` would show a draft banner again.
 import type { Locale } from "@/i18n/config";
 
@@ -62,7 +63,7 @@ const EN_SECTIONS = [
     number: "06",
     title: "Payments & Disputes",
     content:
-      "Coins are held in escrow when a task is accepted by a worker. They are released to the worker only upon buyer approval. If a buyer does not respond within 3 days of submission, the coins are automatically released. Disputes must be raised within 24 hours of a rejection. TaskHub's admin team will review disputed submissions and issue a final, binding decision.",
+      "Coins are held in escrow from the moment a buyer posts a task. They are released to a worker when the buyer approves the work, or when our admin team decides for the worker. If a buyer does not respond within 3 days of submission, the coins are automatically released. Disputes must be raised within 3 days of a rejection. TaskHub's admin team will review disputed submissions and issue a final, binding decision.",
   },
   {
     icon: "block",
@@ -108,7 +109,7 @@ const en: TermsContent = {
   titleBottom: "Service",
   intro:
     "These terms govern your use of TaskHub. Please read them carefully — they explain your rights, responsibilities, and how our coin economy works.",
-  lastUpdated: "Last updated: December 11, 2026",
+  lastUpdated: "Last updated: December 24, 2026",
   summaryTitle: "Plain-language summary",
   summary:
     "TaskHub connects buyers and workers through a coin-based economy. Buyers fund tasks; workers complete them and earn coins they can cash out. We charge a spread between buy and sell rates as our fee. Play fair, submit real work, and everyone wins.",
@@ -128,7 +129,7 @@ const bn: TermsContent = {
   titleBottom: "শর্তাবলি",
   intro:
     "এই শর্তাবলি টাস্কহাবে আপনার ব্যবহার নিয়ন্ত্রণ করে। অনুগ্রহ করে মনোযোগ দিয়ে পড়ুন — এখানে আপনার অধিকার, দায়িত্ব এবং আমাদের কয়েন ব্যবস্থা কীভাবে কাজ করে তা ব্যাখ্যা করা হয়েছে।",
-  lastUpdated: "সর্বশেষ হালনাগাদ: ১১ ডিসেম্বর, ২০২৬",
+  lastUpdated: "সর্বশেষ হালনাগাদ: ২৪ ডিসেম্বর, ২০২৬",
   summaryTitle: "সহজ ভাষায় সারকথা",
   summary:
     "টাস্কহাব কয়েনভিত্তিক ব্যবস্থার মাধ্যমে ক্রেতা ও কর্মীকে যুক্ত করে। ক্রেতা টাস্কের জন্য অর্থ দেন; কর্মী কাজ সম্পন্ন করে কয়েন আয় করেন, যা নগদে তুলে নেওয়া যায়। কয়েন কেনা ও বিক্রির হারের পার্থক্যই আমাদের ফি। সৎভাবে কাজ করুন, আসল কাজ জমা দিন — তাতে সবার লাভ।",
@@ -178,7 +179,7 @@ const bn: TermsContent = {
       number: "০৬",
       title: "পেমেন্ট ও বিরোধ",
       content:
-        "কোনো কর্মী টাস্ক গ্রহণ করলে কয়েন এসক্রোতে (জামানত হিসেবে) রাখা হয়। ক্রেতা অনুমোদন দিলেই কেবল তা কর্মীকে ছাড়া হয়। জমা দেওয়ার ৩ দিনের মধ্যে ক্রেতা সাড়া না দিলে কয়েন স্বয়ংক্রিয়ভাবে ছাড়া হয়ে যায়। প্রত্যাখ্যানের ২৪ ঘণ্টার মধ্যে বিরোধ তুলতে হবে। টাস্কহাবের অ্যাডমিন টিম বিরোধপূর্ণ জমা পর্যালোচনা করে চূড়ান্ত ও বাধ্যতামূলক সিদ্ধান্ত দেবে।",
+        "ক্রেতা টাস্ক পোস্ট করার সঙ্গে সঙ্গেই কয়েন এসক্রোতে (জামানত হিসেবে) রাখা হয়। ক্রেতা কাজ অনুমোদন করলে, অথবা আমাদের অ্যাডমিন টিম কর্মীর পক্ষে সিদ্ধান্ত দিলে তা কর্মীকে ছাড়া হয়। জমা দেওয়ার ৩ দিনের মধ্যে ক্রেতা সাড়া না দিলে কয়েন স্বয়ংক্রিয়ভাবে ছাড়া হয়ে যায়। প্রত্যাখ্যানের ৩ দিনের মধ্যে বিরোধ তুলতে হবে। টাস্কহাবের অ্যাডমিন টিম বিরোধপূর্ণ জমা পর্যালোচনা করে চূড়ান্ত ও বাধ্যতামূলক সিদ্ধান্ত দেবে।",
     },
     {
       icon: "block",

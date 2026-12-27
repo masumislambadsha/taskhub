@@ -4,8 +4,27 @@
     "loading": "Loading…",
     "save": "Save",
     "cancel": "Cancel",
+    "close": "Close",
     "toggleTheme": "Switch between light and dark",
-    "accountMenu": "Account menu"
+    "accountMenu": "Account menu",
+    "readOnlyDemo": "Read-only demo: changes are disabled",
+    "openCalendar": "Open the calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "datePart": {
+      "day": "dd",
+      "month": "mm",
+      "year": "yyyy"
+    },
+    "picture": {
+      "choose": "Choose a picture",
+      "help": "JPEG, PNG, WebP or GIF. Hidden data, such as where a photo was taken, is removed.",
+      "uploading": "Uploading…",
+      "uploaded": "Picture uploaded",
+      "wait": "Waiting for the picture…",
+      "change": "Change",
+      "remove": "Remove"
+    }
   },
   "nav": {
     "howItWorks": "How it Works",
@@ -26,6 +45,7 @@
     "activityLog": "Activity Log",
     "analytics": "Analytics",
     "auditLog": "Audit Log",
+    "ledger": "Coin Ledger",
     "browseTasks": "Browse Tasks",
     "buyCoins": "Buy Coins",
     "categories": "Categories",
@@ -52,7 +72,11 @@
     "workerApplications": "Worker applications",
     "support": "Support",
     "aiSpend": "AI Spend",
-    "economySettings": "Limits and levels"
+    "economySettings": "Limits and levels",
+    "home": "Home",
+    "signOut": "Sign out",
+    "developer": "API and Webhooks",
+    "referrals": "Referrals"
   },
   "auth": {
     "login": {
@@ -77,7 +101,8 @@
       "signUp": "Sign up",
       "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "invalid": "Invalid credentials or account suspended",
-      "generic": "Something went wrong"
+      "generic": "Something went wrong",
+      "or": "or"
     },
     "register": {
       "welcome": "Welcome to TaskHub!",
@@ -147,6 +172,12 @@
       "invalidTitle": "This link did not work",
       "invalidBody": "The link is invalid, was already used, or has expired. Sign in and ask for a new one from the banner at the top of the page.",
       "signIn": "Go to sign in"
+    },
+    "mobile": {
+      "subtitle": "Sign in to continue to the app",
+      "redirecting": "Going back to the TaskHub app…",
+      "failed": "Sign-in did not work",
+      "again": "Try again"
     }
   },
   "errors": {
@@ -177,6 +208,7 @@
     "ESCROW_OUT_OF_BALANCE": "This task's escrow does not add up. Please contact support.",
     "REWARD_LOCKED": "A worker has already opened this task, so you can no longer lower its reward.",
     "TASK_NOT_DELETABLE": "This task cannot be deleted, or it no longer exists.",
+    "TASK_FINISHED": "This task has ended and its coins went back, so it can no longer be changed.",
     "SEARCH_TOO_SHORT": "Type at least 2 characters to search.",
     "AI_UNAVAILABLE": "The AI assistant is not available right now. Please try again later.",
     "AI_FAILED": "The AI could not answer this time. Please try again.",
@@ -203,14 +235,17 @@
     "CANNOT_CANCEL": "This request can no longer be cancelled.",
     "WORKER_INSUFFICIENT_COINS": "The worker no longer has enough coins for this.",
     "REASON_REQUIRED": "A reason of at least 5 characters is required.",
+    "REJECT_REASON_REQUIRED": "Tell the worker why: write a reason of at least 10 characters.",
     "ALREADY_DECIDED": "A decision has already been made.",
+    "WORKER_CAN_STILL_ANSWER": "The worker still has time to add their side. Until then you can only decide for the worker.",
     "APPLICATION_INCOMPLETE": "Your application is missing some details.",
     "TOO_MANY_ATTEMPTS": "You have used all 3 attempts. Please contact support.",
     "APPLICATION_NOT_SUBMITTABLE": "Your application cannot be submitted right now.",
     "APPLICATION_NOT_EDITABLE": "Your application cannot be edited right now.",
     "FILE_REQUIRED": "Please attach a file.",
-    "IMAGE_TOO_LARGE": "The image must be under 5 MB.",
+    "IMAGE_TOO_LARGE": "The picture is too big. It can have up to 4 MB and 50 megapixels.",
     "IMAGE_TYPE_NOT_ALLOWED": "Only JPEG, PNG, GIF or WebP images are allowed.",
+    "IMAGE_UNREADABLE": "This picture cannot be opened. It may be damaged. Please choose another one.",
     "UPLOAD_FAILED": "The upload failed. Please try again.",
     "DEMO_READ_ONLY": "The demo admin account is read-only.",
     "DEMO_ACCOUNT_SHARED": "This is a shared demo account, so its name, photo and password cannot be changed.",
@@ -228,9 +263,11 @@
     "INVALID_STATUS": "Choose a valid status.",
     "NOTHING_TO_UPDATE": "There is nothing to change.",
     "CANNOT_CHANGE_SELF": "You can't change your own role or status.",
+    "CANNOT_ADJUST_SELF": "You can't change your own balance. Ask another admin.",
+    "USER_INSUFFICIENT_COINS": "This user doesn't have that many coins.",
     "CANNOT_DELETE_SELF": "You can't delete your own account.",
     "MFA_RESET_SELF": "Ask another admin to reset your two-factor.",
-    "MFA_NOT_SET_UP": "That admin has not set up two-factor.",
+    "MFA_NOT_SET_UP": "No two-factor is set up for that account",
     "DISPUTE_DECISION_INVALID": "Choose a winner (worker or buyer) and write a note.",
     "LINK_EXPIRED": "This link has expired. Open the application again.",
     "CATEGORY_EXISTS": "That category already exists.",
@@ -248,7 +285,41 @@
     "TOKEN_FAILED": "Could not start the live connection. Try again.",
     "INVALID_SIGNATURE": "The signature is not valid.",
     "PAYMENT_NOT_FOUND": "Payment not found, or it is already confirmed.",
-    "WITHDRAWAL_FROZEN": "This withdrawal is frozen because the account was banned together with a linked group."
+    "WITHDRAWAL_FROZEN": "This withdrawal is frozen because the account was banned together with a linked group.",
+    "NOTE_TOO_SHORT": "Write a note of at least 10 characters",
+    "FLAG_NOT_A_GROUP": "Only a shared-device or self-dealing flag links accounts",
+    "GROUP_TOO_LARGE": "This group has too many accounts for one step. Review the flags one by one.",
+    "GROUP_INCLUDES_YOU": "One of these accounts is yours, so you can only dismiss the group",
+    "GROUP_CHANGED": "This group has changed since you opened it. Look at the accounts again.",
+    "MFA_SETUP_NOT_STARTED": "Start the setup first",
+    "MFA_SETUP_REQUIRED": "Set up two-factor authentication to use the admin area",
+    "MFA_REQUIRED": "Enter your two-factor code to continue",
+    "STEP_UP_REQUIRED": "Enter your two-factor code to confirm this action",
+    "MFA_NOT_CONFIGURED": "Two-factor is not configured on the server (MFA_ENCRYPTION_KEY is missing or invalid)",
+    "MFA_NOT_NEEDED": "Two-factor is not required for this account",
+    "WITHDRAWAL_ALREADY_CONFIRMED": "Not found, or already confirmed",
+    "CONFIRM_LINK_INVALID": "This confirmation link is not valid",
+    "CONFIRM_LINK_EXPIRED": "This link has expired. Ask for a new one.",
+    "FILE_TOO_LARGE": "The file is larger than 4 MB.",
+    "DOCUMENT_TYPE_NOT_ALLOWED": "Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document).",
+    "PAYMENT_START_FAILED": "The payment could not be started. Try again, or choose another way to pay.",
+    "IDEA_TOO_SHORT": "Describe the idea in a few words",
+    "TOO_MANY_TEMPLATES": "You cannot keep more templates. Delete one first.",
+    "API_KEY_LIMIT": "You already have 5 active keys. Revoke one first.",
+    "API_KEY_SCOPES": "Choose at least one thing the key may do.",
+    "API_KEY_NAME": "Give the key a name of up to 60 characters.",
+    "WEBHOOK_URL_INVALID": "That is not a valid web address.",
+    "WEBHOOK_URL_HTTPS": "The address must start with https://.",
+    "WEBHOOK_URL_CREDENTIALS": "The address must not contain a username or password.",
+    "WEBHOOK_URL_NOT_ALLOWED": "That address cannot be used. It must be one that can be reached from the internet.",
+    "WEBHOOK_EVENTS": "Choose at least one event.",
+    "WEBHOOK_LIMIT": "You already have 5 webhooks. Remove one first.",
+    "REQUEST_IN_PROGRESS": "We are still working on your first click. Wait a moment, then look again.",
+    "IDEMPOTENCY_KEY_REUSED": "The page still remembers an earlier request. Reload the page and try again.",
+    "IDEMPOTENCY_KEY_INVALID": "The page sent a wrong request. Reload the page and try again.",
+    "TRANSLATE_TOO_LONG": "This task is too long to translate.",
+    "PASSKEY_FAILED": "The passkey did not work. Try again, or use a code.",
+    "PASSKEY_LIMIT": "You already have 5 passkeys. Remove one first."
   },
   "validation": {
     "invalidEmail": "Enter a valid email address",
@@ -344,7 +415,8 @@
       "pendingCount": "{n} pending",
       "purchaseCoins": "Purchase Coins",
       "topUp": "Top up your balance",
-      "byWorker": "by {name}"
+      "byWorker": "by {name}",
+      "tasksTotal": "{n, plural, one {#<small> task</small>} other {#<small> tasks</small>}}"
     },
     "worker": {
       "welcome": "Welcome back, {name}",
@@ -373,9 +445,11 @@
       "mySubmissions": "My Submissions",
       "pendingCount": "{n} pending review",
       "earningsPortal": "Earnings Portal",
-      "totalEarned": "${usd} total earned",
+      "totalEarned": "{usd} total earned",
       "myProfile": "My Profile",
-      "badgesStats": "View badges & stats"
+      "badgesStats": "View badges & stats",
+      "perDay": "Coins earned per day (approved)",
+      "coinsTotal": "{n, plural, one {#<small> coin</small>} other {#<small> coins</small>}}"
     }
   },
   "landing": {
@@ -609,14 +683,23 @@
     "disputeDecided_buyer_won": "An admin decided the dispute in your favour. Note: {note}",
     "disputeDecided_buyer_lost": "An admin decided the dispute in the worker's favour. Note: {note}",
     "taskClosed": "Your task \"{task}\" reached its deadline and was closed. {coins} coins for unfilled slots were returned to your balance.",
+    "taskBlocked": "An admin blocked your task \"{task}\", so workers cannot see it. Reason: {reason} You can edit it and write to support, or delete it to get the coins for unfilled slots back.",
+    "taskRemoved": "An admin removed your task \"{task}\". Reason: {reason} {coins} coins for unfilled slots were returned to your balance.",
+    "taskRestored": "An admin restored your task \"{task}\".",
     "workerApproved": "Your worker application was approved. You can start earning now.",
     "weeklyPrize": "You finished number {rank} on last week's leaderboard ({week}) and won {coins} coins.",
-    "workerRejected": "Your worker application was not approved: {reason}. You can fix it and apply again.",
+    "workerRejected": "Your worker application was not approved: {reason} You can fix it and apply again.",
     "withdrawalRejected": "Your withdrawal request was rejected and the coins were returned. Reason: {reason}",
     "withdrawalExpired": "Your withdrawal was cancelled because it was not confirmed within 24 hours. The coins were returned.",
     "taskPolicyConfirmed": "Your task \"{task}\" was flagged by an automatic check and an admin confirmed it breaks the posting rules. Please edit it or contact support.",
+    "linkedAccounts": "It looks like you use more than one account. Only one account per person is allowed, and extra accounts can be suspended. If this is a mistake, please write to support.",
     "supportReply": "An admin replied to your support request: {reply}",
-    "supportFollowUp": "A user added a follow-up to a support ticket: {message}"
+    "supportFollowUp": "A user added a follow-up to a support ticket: {message}",
+    "coinsAdded": "An admin added {coins} coins to your balance. Reason: {reason}",
+    "coinsTaken": "An admin took {coins} coins from your balance. Reason: {reason}",
+    "rejectedChecked": "Your submission for \"{task}\" was rejected. An admin will check this rejection. You can add your side, or accept it.",
+    "rejectedCheckedWithReason": "Your submission for \"{task}\" was rejected. Reason: {reason} An admin will check this rejection. You can add your side, or accept it.",
+    "rejectionChecked": "An admin will check your rejection for \"{task}\", because many of your earlier rejections were overturned. You have 48 hours to add your side."
   },
   "emails": {
     "footer": "TaskHub · The premium micro-task marketplace",
@@ -679,7 +762,8 @@
     "worker": "Worker",
     "buyer": "Buyer",
     "admin": "Admin",
-    "demo_admin": "Demo Admin"
+    "demo_admin": "Demo Admin",
+    "qualified": "On hold"
   },
   "workerSubmissions": {
     "title": "My Submissions",
@@ -712,7 +796,13 @@
     "appealHint": "Ask an admin to review this rejection",
     "appeal": "Appeal",
     "acceptHint": "Accept this rejection now",
-    "accept": "Accept rejection"
+    "accept": "Accept rejection",
+    "adminChecks": "An admin checks this rejection",
+    "sideUntil": "Time for your side: until {when}",
+    "addSide": "Add your side",
+    "addSideHint": "Tell the admin why the rejection is unfair",
+    "sendSide": "Send to the admin",
+    "sideSent": "Sent. The admin will read it."
   },
   "workerTasks": {
     "title": "Browse Tasks",
@@ -744,9 +834,6 @@
     }
   },
   "workerTask": {
-    "uploading": "Uploading image…",
-    "uploaded": "Image uploaded",
-    "uploadFailed": "Image upload failed",
     "sent": "Submission sent! Waiting for buyer review.",
     "failed": "Submission failed",
     "notFound": "Task not found",
@@ -754,6 +841,7 @@
     "slotsLeft": "Slots Left",
     "deadline": "Deadline",
     "timeLeft": "Time Left",
+    "ended": "Ended",
     "description": "Description",
     "instructions": "Submission Instructions",
     "postedBy": "Posted by {name}",
@@ -762,21 +850,18 @@
     "submitTitle": "Submit Your Work",
     "details": "Submission Details",
     "detailsPlaceholder": "Describe what you did and provide any relevant details…",
+    "proofHelp": "Add a picture, a link, or both.",
     "proofLinks": "Proof Links",
     "addLink": "Add another link",
+    "removeLink": "Remove this link",
     "badLinks": "Invalid or missing links",
     "proofImage": "Proof Image",
-    "optional": "(optional)",
     "previewAlt": "Proof preview",
-    "change": "Change",
-    "remove": "Remove",
-    "uploadingShort": "Uploading…",
-    "clickUpload": "Click to upload proof image",
     "submitting": "Submitting…",
     "submit": "Submit Work",
     "validation": {
       "needDetails": "Please provide submission details",
-      "needLink": "At least one proof link is required",
+      "needProof": "Add a picture or a link as proof.",
       "badUrl": "Invalid URL"
     }
   },
@@ -806,6 +891,8 @@
     "refWithdrawal": "WDR #{id}",
     "refPayment": "PAY #{id}",
     "refTask": "Task #{id}",
+    "showMore": "Show more",
+    "reason": "Reason: {reason}",
     "types": {
       "topup": "Coins purchased",
       "signup_bonus": "Welcome bonus",
@@ -821,6 +908,11 @@
       "admin_adjustment": "Balance adjustment",
       "forfeit": "Balance removed",
       "reversal": "Correction",
+      "dispute_won": "Payout after an appeal",
+      "withdrawal_request": "Withdrawal",
+      "withdrawal_return": "Withdrawal returned",
+      "withdrawal_paid": "Withdrawal paid out",
+      "opening": "Opening balance",
       "other": "Coin movement"
     }
   },
@@ -849,7 +941,10 @@
     "requests": "{count, plural, one {# request} other {# requests}}",
     "none": "No withdrawal requests yet",
     "coinsLabel": "Coins",
-    "amount": "Amount"
+    "amount": "Amount",
+    "rejectedReason": "Reason: {reason}",
+    "codeLabel": "Code from your authenticator app (or a recovery code)",
+    "codeMissing": "Type the code"
   },
   "withdrawalConfirm": {
     "incomplete": "This confirmation link is incomplete. Open the link from your email again.",
@@ -900,7 +995,7 @@
     "fullName": "Full name, as on your ID",
     "country": "Country",
     "birthYear": "Birth year (optional)",
-    "idHelp": "A photo or scan of a government ID (JPG, PNG, WebP or PDF, up to 5 MB).",
+    "idHelp": "A photo or scan of a government ID: JPG, PNG or WebP, or a PDF of up to 4 MB.",
     "accountNumber": "Account number",
     "skillsPlaceholder": "What kind of tasks are you good at?",
     "save": "Save",
@@ -928,7 +1023,26 @@
     "updating": "Updating…",
     "update": "Update Password",
     "notifications": "Notifications",
-    "notificationsBody": "Get a push message on this device, even when TaskHub is closed"
+    "notificationsBody": "Get a push message on this device, even when TaskHub is closed",
+    "code": {
+      "title": "Code for withdrawals",
+      "body": "Ask for a code from your phone before coins can be withdrawn",
+      "loading": "Loading…",
+      "off": "Off. Turn it on and a stolen password is not enough to withdraw your coins.",
+      "turnOn": "Turn on",
+      "scan": "Scan this with an authenticator app (for example Google Authenticator), then type the 6-digit code it shows.",
+      "qrAlt": "QR code for the authenticator app",
+      "manual": "Cannot scan? Type this key into the app:",
+      "codeFromApp": "Code from the app",
+      "confirm": "Confirm",
+      "recoveryTitle": "Save these recovery codes",
+      "recoveryBody": "Each works once, in place of a code, if you lose your phone. They are not shown again.",
+      "saved": "I have saved them",
+      "on": "On. Each withdrawal asks for a code.",
+      "codeToTurnOff": "Code, to turn it off",
+      "turnOff": "Turn off",
+      "offDone": "The code is switched off"
+    }
   },
   "push": {
     "denied": "Notifications are blocked in your browser settings.",
@@ -957,9 +1071,6 @@
     "noApproved": "No approved tasks yet",
     "by": "by {name}",
     "approved": "Approved",
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile",
-    "wrong": "Something went wrong",
     "photoAlt": "Profile",
     "edit": "Edit Profile",
     "fullName": "Full Name",
@@ -1074,12 +1185,13 @@
     "proofAlt": "proof",
     "approve": "Approve",
     "rejectTitle": "Reject Submission",
-    "reasonLabel": "Reason for rejection (optional)",
-    "reasonPlaceholder": "Tell the worker why their submission was rejected…",
+    "reasonLabel": "Reason (the worker reads it)",
+    "reasonPlaceholder": "What is missing or wrong? For example: the screenshot does not show your username.",
     "reject": "Reject",
     "cancel": "Cancel",
     "aiUsername": "Username differs",
-    "aiUsernameHint": "The screenshot seems to show \"{visible}\", but the worker wrote \"{stated}\". The AI can misread names, so look at the screenshot yourself. You still decide."
+    "aiUsernameHint": "The screenshot seems to show \"{visible}\", but the worker wrote \"{stated}\". The AI can misread names, so look at the screenshot yourself. You still decide.",
+    "rejectedCheckedToast": "Rejected. An admin will check this rejection."
   },
   "buyerCoins": {
     "paid": "Payment successful! Coins added.",
@@ -1137,12 +1249,97 @@
     "workerSays": "Worker says:",
     "yourReply": "Your reply:",
     "adminNote": "Admin note:",
-    "add": "Add your side"
+    "add": "Add your side",
+    "sentToAdmin": "Sent to an admin automatically {when}",
+    "whyChecked": "Many of your earlier rejections were overturned, so an admin checks each new one.",
+    "workerSilent": "The worker has not added their side yet.",
+    "acceptedByWorker": "Accepted by the worker"
+  },
+  "buyerDeveloper": {
+    "title": "API and webhooks",
+    "subtitle": "Post tasks and review submissions from your own programs, or let an AI assistant such as Claude do it for you.",
+    "reference": "Open the API reference",
+    "demo": "Everybody shares this demo account. Others can see and remove what you make here, and it is deleted after a day.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saved": "I have saved it",
+    "sending": "Sending…",
+    "scopes": {
+      "tasks:read": "See your tasks",
+      "tasks:write": "Post and close tasks (this spends coins)",
+      "submissions:read": "See what workers sent",
+      "submissions:review": "Approve and reject submissions (this pays workers)"
+    },
+    "events": {
+      "submission_created": "New submission",
+      "submission_approved": "Submission approved",
+      "submission_rejected": "Submission rejected",
+      "task_completed": "Task completed",
+      "ping": "Test"
+    },
+    "keys": {
+      "title": "API keys",
+      "body": "A key works like a password for one program. Give each program its own key, with only the rights it needs.",
+      "none": "You have no keys yet.",
+      "name": "Name",
+      "nameExample": "e.g. My website",
+      "may": "This key may",
+      "create": "Make a key",
+      "made": "Made {when}",
+      "used": "last used {when}",
+      "unused": "never used",
+      "madeTitle": "Your new key",
+      "madeBody": "You see this key only now. Copy it and keep it in a safe place: anybody who has it can do what you allowed.",
+      "try": {
+        "tasks": "Try it: list your tasks",
+        "submissions": "Try it: list the submissions on your tasks"
+      },
+      "mcp": "Connect Claude Code, so that Claude can work with your tasks (MCP)",
+      "revoke": "Revoke",
+      "revokeNamed": "Revoke the key {name}",
+      "revokeTitle": "Revoke this key?",
+      "revokeBody": "Programs that use “{name}” stop working at once. This cannot be undone.",
+      "revoked": "The key no longer works",
+      "old": "Revoked keys ({count})",
+      "revokedAt": "revoked {when}"
+    },
+    "hooks": {
+      "title": "Webhooks",
+      "body": "TaskHub sends a signed message to your server when something happens, so your program does not have to keep asking.",
+      "none": "You have no webhooks yet.",
+      "url": "Address of your server",
+      "when": "Send a message for",
+      "create": "Add webhook",
+      "test": "Send a test",
+      "testNamed": "Send a test to {url}",
+      "remove": "Remove",
+      "removeNamed": "Remove {url}",
+      "removeTitle": "Remove this webhook?",
+      "removeBody": "TaskHub stops sending messages to {url}. Messages that are still waiting are not sent either.",
+      "removed": "The webhook is removed",
+      "madeTitle": "The signing secret of your webhook",
+      "madeBody": "You see this secret only now. Your server uses it to check that a message really comes from TaskHub. The API reference says how."
+    },
+    "log": {
+      "title": "Sent messages",
+      "body": "The last 20 messages of the past 30 days. If one does not arrive, TaskHub tries again, up to {tries, number} times within a day (a test only once).",
+      "none": "Nothing has been sent yet.",
+      "status": {
+        "pending": "Waiting",
+        "delivered": "Arrived",
+        "failed": "Not arrived"
+      },
+      "tries": "{count, plural, one {# try} other {# tries}}",
+      "again": "Send again",
+      "againNamed": "Send again: {event}, {when}",
+      "gone": "To a webhook that was removed",
+      "arrived": "It arrived. Your server answered {code}.",
+      "refused": "It did not arrive: your server answered {code}.",
+      "noAnswer": "It did not arrive: no answer from your server.",
+      "onTheWay": "The message is on its way."
+    }
   },
   "buyerProfile": {
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile",
-    "wrong": "Something went wrong",
     "photoAlt": "Profile",
     "buyer": "Buyer",
     "edit": "Edit Profile",
@@ -1201,7 +1398,14 @@
     "working": "Working…",
     "post": "Post {count} tasks for {cost} coins",
     "fix": "Fix the errors and upload again",
-    "file": "CSV file"
+    "file": "CSV file",
+    "fileProblems": {
+      "empty": "The file is empty.",
+      "noRows": "The file has a header but no rows.",
+      "missingColumns": "Missing columns: <c>{columns}</c>",
+      "unknownColumns": "Unknown columns: <c>{columns}</c>",
+      "tooManyRows": "Too many rows: {rows}. The limit is {max}."
+    }
   },
   "taskForm": {
     "validation": {
@@ -1211,6 +1415,16 @@
       "wholeCoins": "Payout must be a whole number of coins",
       "minPayout": "Minimum payout is 1 coin",
       "date": "Completion date is required",
+      "datePassed": "This day has passed. Choose today or a later day.",
+      "dateFar": "The deadline can be at most one year away.",
+      "dateFormat": "Write the deadline as year-month-day: YYYY-MM-DD",
+      "workersNumber": "Enter the number of workers",
+      "wholeWorkers": "The number of workers must be a whole number",
+      "payoutNumber": "Enter the payout in coins",
+      "level": "The level must be 0, 1, 2 or 3",
+      "devices": "Write mobile, desktop or both (mobile|desktop) as the devices",
+      "seconds": "The minimum time must be 0 to 3600 seconds",
+      "link": "This link is not valid",
       "instructions": "Submission instructions required"
     },
     "categories": {
@@ -1246,9 +1460,6 @@
     "back": "Back to my tasks"
   },
   "newTask": {
-    "uploading": "Uploading image…",
-    "uploaded": "Image uploaded",
-    "uploadFailed": "Image upload failed",
     "notEnough": "Not enough coins. Please purchase more.",
     "postTitle": "Post this task?",
     "postText": "This will deduct {coins} coins from your balance.",
@@ -1303,16 +1514,42 @@
     "image": "Task Image",
     "optional": "(optional)",
     "previewAlt": "Task preview",
-    "change": "Change",
-    "remove": "Remove",
-    "uploadingShort": "Uploading…",
-    "clickUpload": "Click to upload image",
     "totalCost": "Total Cost",
     "insufficient": "Insufficient coins.",
     "purchase": "Purchase more",
     "creating": "Creating…",
     "post": "Post Task ({coins} coins)",
-    "back": "Back to my tasks"
+    "back": "Back to my tasks",
+    "templates": {
+      "app-testing": {
+        "name": "App testing feedback",
+        "title": "Try our app and report what is confusing",
+        "details": "Install the app, create an account and finish the main flow once. Tell us where you got stuck, what was unclear and one thing you would change. Use your own honest opinion; do not create more than one account.",
+        "submissionInfo": "Send 3 to 5 sentences of feedback and one screenshot of the screen where you got stuck."
+      },
+      "survey": {
+        "name": "Short survey",
+        "title": "Answer a 10-question survey about your shopping habits",
+        "details": "Open the survey link and answer every question honestly. It takes about 5 minutes. There are no right or wrong answers.",
+        "submissionInfo": "Paste the completion code shown on the last page of the survey."
+      },
+      "data-labelling": {
+        "name": "Data labelling",
+        "title": "Label 30 photos as 'with person' or 'without person'",
+        "details": "Open the sheet we share and write 'with' or 'without' next to each photo link. If you are unsure, write 'unsure' instead of guessing.",
+        "submissionInfo": "Share the link to your finished sheet (set to 'anyone with the link can view')."
+      },
+      "usability-test": {
+        "name": "Website usability test",
+        "title": "Find a product on our website and tell us how it went",
+        "details": "Visit the website and try to find the item we describe, as you would in real life. Note how long it took and anything that slowed you down.",
+        "submissionInfo": "Write how long it took (in minutes), the steps you took, and one screenshot of the product page you ended on."
+      }
+    },
+    "tplDelete": "Delete this template",
+    "tplDeleteTitle": "Delete the template “{name}”?",
+    "tplDeleteBody": "What you have typed in the form stays.",
+    "tplDeleted": "Template deleted"
   },
   "bell": {
     "title": "Notifications",
@@ -1374,6 +1611,14 @@
       "phone": "Phone verification is worth 5 points, but it is not available yet.",
       "disputes": "Lost disputes in the last 90 days: {n}. They cost you {points} points and stop counting after 90 days.",
       "fraud": "A confirmed fraud flag caps your score at 20. Contact support if you think this is a mistake."
+    },
+    "history": {
+      "title": "Your score over time",
+      "empty": "A chart of your score appears here from your second day.",
+      "table": "Show as a table",
+      "date": "Date",
+      "score": "Score",
+      "level": "Level"
     }
   },
   "badgesCard": {
@@ -1453,6 +1698,7 @@
     "slotsLeft": "Slots Left",
     "deadline": "Deadline",
     "timeLeft": "Time Left",
+    "ended": "Ended",
     "description": "Description / Overview",
     "instructions": "Submission Instructions",
     "question": "Have a question about this task?",
@@ -1617,7 +1863,7 @@
       },
       "rejected": {
         "q": "What happens if my submission is rejected?",
-        "a": "You will not earn coins for rejected submissions. The buyer may leave feedback — read it carefully and apply those learnings to future tasks."
+        "a": "You will not earn coins for rejected submissions. The buyer has to tell you why: read the reason carefully and use it for your next tasks."
       },
       "minimum": {
         "q": "Is there a minimum withdrawal amount?",
@@ -1749,7 +1995,7 @@
         },
         "rejected": {
           "q": "What happens if my submission is rejected?",
-          "a": "You will not earn coins for rejected submissions. The buyer may leave feedback explaining why. Review it carefully and apply those learnings to future tasks. Repeated rejections lower your approval rate, which is part of your level."
+          "a": "You will not earn coins for rejected submissions. The buyer has to tell you why, and you can appeal when the reason is unfair. Read the reason carefully and use it for your next tasks. Repeated rejections lower your approval rate, which is part of your level."
         },
         "earn": {
           "q": "Is there a limit to how much I can earn?",
@@ -1779,7 +2025,7 @@
         },
         "review": {
           "q": "How do I review and approve submissions?",
-          "a": "Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve or reject it with optional feedback. By default you have {days} days to respond before the coins are released automatically."
+          "a": "Go to Buyer → Review Submissions. You will see all pending submissions for your tasks. Click any submission to view the worker's proof, then approve it, or reject it with a reason. The worker reads the reason. By default you have {days} days to respond before the coins are released automatically."
         },
         "reject": {
           "q": "What happens to my coins if I reject a submission?",
@@ -1787,7 +2033,7 @@
         },
         "edit": {
           "q": "Can I edit or close a task after posting?",
-          "a": "Yes. Go to Buyer → My Tasks and click Edit on any active task. You can update the description, deadline, or status. Set the status to Closed to stop accepting new submissions while keeping existing ones for review. A task also closes by itself after its deadline, and the coins for slots nobody took return to your balance."
+          "a": "Yes. Go to Buyer → My Tasks and click Edit. You can change the title, the description, the reward, the number of workers and the deadline. The reward cannot go down once a worker has opened the task. To stop a task early, click Delete: the coins for slots nobody took return at once, and work that was already sent is still reviewed and paid. A task also closes by itself after its deadline."
         }
       },
       "payments": {
@@ -1998,12 +2244,14 @@
     "viewAll": "View all",
     "pending": "Pending Withdrawals",
     "none": "No pending withdrawals",
-    "withdrawal": "{coins} coins · ${amount}"
+    "withdrawal": "{coins} coins · ${amount}",
+    "booksMismatch": "The coin ledger does not balance: {count, plural, one {# difference} other {# differences}}. Open the ledger to see where.",
+    "booksStale": "The coin ledger was last checked on {date}, so the daily check is not running. Open the ledger to check it now."
   },
   "adminOutbox": {
     "queued": "Queued again",
     "title": "Outbox",
-    "subtitle": "Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A row that fails 8 times stops here until you retry it.",
+    "subtitle": "Notifications, emails and webhooks are queued with the change that causes them and sent by the worker. A notification or an email that fails {tries, number} times stops here until you retry it, a webhook after {webhookTries, number} times.",
     "filterAll": "Failed and waiting",
     "state": {
       "failed": "Failed",
@@ -2056,11 +2304,19 @@
     "riskScore": "Risk score {score}",
     "noRiskFlags": "No risk flags",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "risk": {
+      "new_account": "The account is less than {a} days old.",
+      "number_changed": "The payout number was first used in the last {a} hours, and the worker used a different one before.",
+      "number_shared": "The same payout number is used by other accounts too ({a}).",
+      "earnings_spike": "Earned {a} coins in the last {b} hours, more than {c} times the daily average of {d} over the past month.",
+      "lost_disputes": "Lost {a} disputes in the last {b} days.",
+      "fraud_flags": "Fraud flags on this account, open or confirmed: {a}."
+    }
   },
   "adminTasks": {
     "title": "Manage Tasks",
-    "subtitle": "Review every task on the platform, and block, archive or restore them.",
+    "subtitle": "Review every task on the platform, and block or end the ones that break the rules.",
     "allStatus": "All Status",
     "clear": "Clear",
     "empty": "No tasks found",
@@ -2070,19 +2326,18 @@
     "block": "Block",
     "unblock": "Unblock",
     "archive": "Archive",
-    "unarchive": "Unarchive",
     "blockTitle": "Block task?",
     "unblockTitle": "Unblock task?",
-    "blockText": "Workers won't be able to see this task.",
-    "unblockText": "This will restore the task to open.",
+    "blockText": "Workers will no longer see this task until you unblock it. The buyer can still edit or delete it.",
+    "unblockText": "Workers will see this task again.",
     "archiveTitle": "Archive task?",
-    "unarchiveTitle": "Unarchive task?",
-    "archiveText": "This will archive the task.",
-    "unarchiveText": "This will restore the task to open.",
+    "archiveText": "This ends the task for good. The coins for unfilled slots go back to the buyer.",
+    "reason": "Reason (the buyer will see it)",
+    "reasonExample": "For example: it asks workers for a password",
+    "reasonShort": "Write at least {min} characters",
     "yesBlock": "Yes, block",
     "yesUnblock": "Yes, unblock",
     "yesArchive": "Yes, archive",
-    "yesUnarchive": "Yes, unarchive",
     "cancel": "Cancel",
     "buyer": "Buyer",
     "reward": "Reward",
@@ -2131,7 +2386,7 @@
     "saved": "Saved",
     "colSeverity": "Severity",
     "colType": "Type",
-    "colWorker": "Worker",
+    "colAccount": "Account",
     "colTask": "Task",
     "colMatches": "Matches",
     "colScreenshots": "Screenshots",
@@ -2151,16 +2406,56 @@
     "later": "later submission",
     "ownEarlier": "their own earlier proof",
     "accounts": "{count, plural, one {# account} other {# accounts}} on one device",
-    "selfDealing": "worked for a buyer on the same device",
+    "selfDealing": "worker and buyer on one device",
     "identical": "identical file",
     "bitsDiffer": "{distance} of {bits} bits differ",
     "this": "this",
     "other": "other",
     "dismiss": "Dismiss",
     "confirm": "Confirm",
-    "banGroup": "Ban group and freeze withdrawals",
-    "banGroupConfirm": "Suspend every account linked to {name} through these flags and freeze their open withdrawals? No money moves: the coins stay reserved until a withdrawal is rejected. Admin accounts are skipped. This is recorded in the audit log.",
-    "banned": "{suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen",
+    "filter": "Show",
+    "status": {
+      "open": "Open",
+      "confirmed": "Confirmed",
+      "dismissed": "Dismissed"
+    },
+    "none": "No flags here",
+    "reviewed": "Reviewed {when}",
+    "group": {
+      "open": "See linked accounts",
+      "title": "Linked accounts",
+      "subtitle": "Fraud flags link these accounts. That is a lead, not a proof: a family or a shop can share one device.",
+      "devices": "{count, plural, one {# device was} other {# devices were}} used by more than one of them, last on {when}.",
+      "noDevice": "No shared device is on record now. Device records are deleted after 90 days.",
+      "work": "Work between them: {sent, plural, one {# submission} other {# submissions}}, {approved, number} approved.",
+      "joined": "Joined {when}",
+      "coins": "{count, plural, one {# coin} other {# coins}}",
+      "withdrawals": "{count, plural, one {# open withdrawal} other {# open withdrawals}} ({coins} coins)",
+      "warnedOn": "Warned {when}",
+      "admin": "Admin accounts are never warned or suspended here",
+      "yours": "One of these accounts is yours, so you can only dismiss the group. Another admin can warn or suspend it.",
+      "dismiss": {
+        "button": "Dismiss all",
+        "title": "Dismiss these flags?",
+        "text": "The flags between these accounts no longer count, and they do not come back for the same accounts.",
+        "yes": "Yes, dismiss",
+        "done": "Dismissed"
+      },
+      "warn": {
+        "button": "Send a warning",
+        "title": "{count, plural, one {Warn # account} other {Warn # accounts}}?",
+        "text": "Each one gets a notice: only one account per person is allowed, and extra accounts can be suspended. It does not name the other accounts. The flags are confirmed: until you dismiss them, a trust score is 20 at most.",
+        "yes": "Yes, warn",
+        "done": "{count, plural, one {# account} other {# accounts}} warned"
+      },
+      "ban": {
+        "button": "Suspend and freeze withdrawals",
+        "title": "{count, plural, one {Suspend # account} other {Suspend # accounts}}?",
+        "text": "They can no longer sign in, and their open withdrawals are frozen. No coins move: they stay reserved until an admin rejects the withdrawal. This is recorded in the audit log.",
+        "yes": "Yes, suspend",
+        "done": "{suspended, plural, one {# account} other {# accounts}} suspended, {frozen, plural, one {# withdrawal} other {# withdrawals}} frozen"
+      }
+    },
     "usernamesDiffer": "The two screenshots show different usernames, so this may be an honest look-alike (severity lowered)",
     "policyCategory": {
       "fake_reviews": "Fake reviews or ratings",
@@ -2189,12 +2484,97 @@
     "colAction": "Action",
     "colTarget": "Target",
     "colChange": "Change",
-    "before": "before: {value}",
-    "after": "after: {value}",
+    "before": "before: <v></v>",
+    "after": "after: <v></v>",
     "reason": "reason: {value}",
     "previous": "Previous page",
     "next": "Next page",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "verify": {
+      "button": "Check for changes",
+      "busy": "Checking…",
+      "none": "No day has been sealed yet. A day is sealed about an hour after midnight (Dhaka time).",
+      "ok": "No changes. {days, plural, one {# day} other {# days}} compared, {from} to {to}.",
+      "bad": "The log no longer matches what was sealed.",
+      "changed": "{date}: the entries changed ({sealed} when sealed, {now} now).",
+      "lost": "{date}: the fingerprint of this day is missing.",
+      "older": "{count, plural, one {# entry is} other {# entries are}} dated before the first sealed day."
+    }
+  },
+  "adminLedger": {
+    "title": "Coin Ledger",
+    "subtitle": "Every coin movement. Coins only move between accounts, so all balances together are always 0.",
+    "loading": "Loading…",
+    "books": {
+      "title": "Do the books balance?",
+      "balanced": "Yes, every balance matches the movements",
+      "mismatch": "No, {count, plural, one {# difference was found} other {# differences were found}}",
+      "never": "Not checked yet",
+      "lastCheck": "Last check: {date}",
+      "lookAt": "Look at these accounts first:",
+      "checkNow": "Check now",
+      "checking": "Checking…",
+      "hint": "A check runs every day. It only compares and never changes a balance.",
+      "balances": "Balance of every account",
+      "colAccount": "Account",
+      "colCoins": "Coins",
+      "total": "Together",
+      "minus": "A minus means that the platform gave out these coins.",
+      "waiting": "{users, plural, one {# older user} other {# older users}} with {coins, number} coins in all join the ledger with their next movement."
+    },
+    "accounts": {
+      "users": "Coins of all users",
+      "escrow": "Held for open tasks",
+      "payouts_pending": "Withdrawals not paid out yet",
+      "issuance": "Sold coins, less paid withdrawals",
+      "promotions": "Bonuses and prizes",
+      "adjustments": "Corrections by admins",
+      "forfeited": "Coins of removed users",
+      "migration": "Coins from before the ledger",
+      "removedUser": "Removed user",
+      "task": "Held for “{title}”",
+      "removedTask": "Held for a removed task"
+    },
+    "search": {
+      "who": "Email address or user ID",
+      "kind": "Kind",
+      "allKinds": "All kinds",
+      "from": "From",
+      "to": "To",
+      "submit": "Search",
+      "clear": "Clear",
+      "invalid": "Enter the whole email address or the user ID.",
+      "unknown": "Nobody has an account with this email address."
+    },
+    "list": {
+      "title": "Movements",
+      "of": "Movements: {name}",
+      "empty": "No movements found",
+      "older": "Show older",
+      "by": "by {name}"
+    },
+    "user": {
+      "balance": "{coins} coins",
+      "change": "Change balance",
+      "own": "You cannot change your own balance."
+    },
+    "adjust": {
+      "direction": "What should happen?",
+      "add": "Add coins",
+      "take": "Take coins away",
+      "amount": "Coins",
+      "reason": "Reason",
+      "reasonHint": "{name} gets a message with this reason.",
+      "after": "New balance: {coins}",
+      "confirmAdd": "Add {coins} coins to the balance of {name}?",
+      "confirmTake": "Take {coins} coins from the balance of {name}?",
+      "confirmText": "The new balance will be {coins}. The change stays in the ledger and can only be corrected with another one.",
+      "confirmYes": "Yes, change it",
+      "done": "{name} now has {coins} coins",
+      "amountInvalid": "Enter a whole number from 1 to {max}.",
+      "tooMany": "{name} has only {coins} coins.",
+      "reasonShort": "Write a reason of at least {min} characters."
+    }
   },
   "adminSubmissions": {
     "title": "All Submissions",
@@ -2260,8 +2640,21 @@
     "saving": "Saving...",
     "saved": "Saved",
     "cancel": "Cancel",
-    "uploadFailed": "Image upload failed",
-    "saveFailed": "Failed to save profile"
+    "passkeys": {
+      "title": "Passkeys",
+      "body": "Pass the two-factor step with your fingerprint, face or screen lock instead of typing a code. The authenticator app keeps working.",
+      "loading": "Loading…",
+      "none": "No passkey added yet.",
+      "name": "Name for this device",
+      "namePlaceholder": "My phone",
+      "add": "Add a passkey",
+      "added": "Passkey added",
+      "remove": "Remove",
+      "addedOn": "Added {date}",
+      "lastUsed": "Last used {date}",
+      "unsupported": "This browser cannot use passkeys.",
+      "cancelled": "No passkey was added."
+    }
   },
   "adminCategories": {
     "title": "Category Management",
@@ -2335,11 +2728,13 @@
       "deleteText": "This will permanently delete {name}, and any coins they still hold are forfeited. This cannot be undone.",
       "deleteConfirm": "Yes, delete",
       "mfaTitle": "Reset two-factor?",
-      "mfaText": "{name} will be signed out of every verified session and must set up two-factor again at their next sign-in. Use this when they lost their phone.",
+      "mfaText": "{name}'s authenticator is removed. Use this when they lost their phone. An admin sets it up again at the next sign-in; a worker can turn it on again in the settings.",
       "mfaConfirm": "Yes, reset"
     },
     "resetMfa": "Reset two-factor",
-    "resetMfaHint": "Clears this admin's authenticator so they set it up again at their next sign-in"
+    "resetMfaHint": "Clears this account's authenticator, for when its owner lost the phone",
+    "movements": "{coins} coins, show the movements of {name}",
+    "search": "Search by name or email"
   },
   "adminStats": {
     "overview": "Performance Overview",
@@ -2523,7 +2918,25 @@
     "noteTooShort": "Write at least {min} characters",
     "saveDecision": "Save decision",
     "cancel": "Cancel",
-    "decided": "Decision saved"
+    "decided": "Decision saved",
+    "flags": "Fraud flags: {open, number} open, {confirmed, number} confirmed",
+    "copied": "Possible copy of another screenshot",
+    "copiedLink": "See the fraud flags",
+    "ai": {
+      "title": "AI check:",
+      "pass": "looks good ({sure} sure)",
+      "fail": "possible problem ({sure} sure)",
+      "unsure": "could not decide",
+      "none": "The AI did not check this proof.",
+      "met": "Met:",
+      "notMet": "Not met:",
+      "username": "The screenshot seems to show “{visible}”, but the worker wrote “{stated}”.",
+      "note": "An AI read the screenshot and can be wrong. You decide."
+    },
+    "automatic": "Sent automatically",
+    "checkedLine": "Sent automatically {when}, because many earlier rejections of this buyer were overturned · {coins} coins held",
+    "workerSide": "Worker's side:",
+    "waitForWorker": "The worker has until {when} to add their side. Until then you can only decide for the worker."
   },
   "help": {
     "title": "Help",
@@ -2711,7 +3124,116 @@
       "worker-prereview": "Worker pre-review",
       "help-bot": "Help bot",
       "navigator": "Navigator",
-      "task-policy": "Task policy check"
+      "task-policy": "Task policy check",
+      "translate": "Translation"
     }
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "body": "There may be a typing mistake in the address, or the page has been moved or deleted.",
+    "home": "Go to the home page",
+    "tasks": "See the open tasks",
+    "support": "Write to support"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "The page could not be shown. Please try again.",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "reference": "If it keeps happening, send us this number: {id}"
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "TaskHub needs a connection to show your tasks and balance. For your safety, money information is never kept on the device. Reconnect and try again."
+  },
+  "paymentReturn": {
+    "wait": "One moment, we are checking your payment…"
+  },
+  "adminSecurity": {
+    "title": "Two-factor sign-in",
+    "demoBody": "The read-only demo admin does not use two-factor.",
+    "continue": "Continue",
+    "setupTitle": "Set up two-factor",
+    "setupBody": "Admins must use an authenticator app (Google Authenticator, Authy, 1Password…) before using the admin area.",
+    "start": "Start setup",
+    "openApp": "Open in my authenticator app",
+    "openAppHint": "This adds TaskHub to the app on this phone. Then come back here and enter the code. If nothing opens, install an authenticator app first.",
+    "scan": "Scan this code with the app on your phone:",
+    "scanOther": "Or scan this code with another phone:",
+    "qrAlt": "QR code for your authenticator app",
+    "manual": "Cannot scan it? Enter this key by hand:",
+    "copyKey": "Copy the key",
+    "copied": "Copied",
+    "codeLabel": "6-digit code from the app",
+    "confirm": "Confirm and turn on",
+    "recoveryTitle": "Save your recovery codes",
+    "recoveryBody": "Each code works once if you lose your phone. They are shown only now: write them down or keep them in a password manager.",
+    "copyCodes": "Copy all codes",
+    "download": "Save as a file",
+    "fileHeader": "TaskHub recovery codes. Each code works once.",
+    "saved": "I saved them, continue",
+    "verifyTitle": "Enter your code",
+    "verifyBody": "Open your authenticator app and enter the 6-digit code, or use a recovery code.",
+    "verifyLabel": "6-digit code or recovery code",
+    "verify": "Verify",
+    "startedBody": "You have already started. If TaskHub is in your authenticator app, enter its code here.",
+    "startAgain": "Start again with a new key",
+    "startAgainHint": "The TaskHub entry that is in your app now will then stop working. Delete it there.",
+    "usePasskey": "Use a passkey",
+    "passkeyCancelled": "No passkey was used."
+  },
+  "adminLayout": {
+    "readOnly": "Read-only demo: you can look around, but changes are disabled.",
+    "stepUpTitle": "Confirm it's you",
+    "stepUpText": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+    "stepUpConfirm": "Confirm",
+    "stepUpPasskey": "Use a passkey",
+    "stepUpPasskeyFailed": "The passkey was not used."
+  },
+  "adminReferrals": {
+    "title": "Referrals",
+    "subtitle": "People who signed up with a friend's link, and what the programme costs.",
+    "loading": "Loading…",
+    "rules": "Both people get {coins} coins once the invited one has {approvals} approved submissions (a worker) or a first paid top-up (a buyer). The coins are on hold for {days} days first. At most {cap} rewards per inviter and month.",
+    "tiles": {
+      "invited": "People invited",
+      "paid": "Coins paid in all",
+      "month": "Coins paid this month",
+      "onHold": "Coins on hold"
+    },
+    "reasons": {
+      "title": "Why rewards were blocked",
+      "none": "No reward was blocked",
+      "account_missing": "One of the accounts was deleted",
+      "account_suspended": "One of the accounts is suspended",
+      "fraud_flag": "Open or confirmed fraud flag",
+      "linked_accounts": "A flag links the two accounts",
+      "shared_device": "Both accounts used the same device",
+      "shared_payout": "Both accounts use the same payout number",
+      "monthly_cap": "The inviter reached the monthly limit",
+      "unknown": "No reason stored"
+    },
+    "list": {
+      "title": "Invitations",
+      "filter": "Show",
+      "option": "{status} ({count})",
+      "empty": "No invitations found",
+      "invited": "<from>{referrer}</from> invited <to>{referred}</to>",
+      "removed": "Removed user",
+      "pendingWorker": "Waits for {approvals} approved submissions",
+      "pendingBuyer": "Waits for a first paid top-up",
+      "qualified": "Coins on {date}, if nothing speaks against it",
+      "paid": "Coins paid on {date}",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}"
+    }
+  },
+  "translate": {
+    "button": "Translate",
+    "busy": "Translating…",
+    "original": "Show the original",
+    "note": "Translated by AI. The buyer's own words are what counts.",
+    "failed": "Could not translate. Try again."
   }
 }

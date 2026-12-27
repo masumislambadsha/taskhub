@@ -12,8 +12,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { INotification } from "@/types";
 import { useSocket } from "@/hooks/useSocket";
-import { formatDistanceToNow } from "date-fns";
-import { bn as dateFnsBn } from "date-fns/locale";
+import { timeAgo } from "@/lib/time-ago";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
@@ -113,10 +112,7 @@ export default function NotificationBell() {
                     {n.message}
                   </p>
                   <p className="text-xs text-primary/70 mt-1">
-                    {formatDistanceToNow(new Date(n.createdAt), {
-                      addSuffix: true,
-                      ...(locale === "bn" ? { locale: dateFnsBn } : {}),
-                    })}
+                    {timeAgo(n.createdAt, locale)}
                   </p>
                 </div>
               ))

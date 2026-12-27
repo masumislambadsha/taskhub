@@ -12,9 +12,8 @@ import { useSession } from "next-auth/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import axios from "axios";
-import { formatDistanceToNow } from "date-fns";
-import { bn as dateFnsBn } from "date-fns/locale";
-import { formatTime } from "@/lib/format";
+import { timeAgo } from "@/lib/time-ago";
+import { formatNumber, formatTime } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { IConversation, IMessage, PresenceState } from "@/types";
 import { useSocket } from "@/hooks/useSocket";
@@ -67,7 +66,7 @@ function presenceLabel(p: PresenceState | undefined, t: (k: string, v?: Record<s
   if (!p) return null;
   if (p.online) return t("online");
   return p.lastSeen
-    ? t("lastSeen", { when: formatDistanceToNow(new Date(p.lastSeen), { addSuffix: true, ...(locale === "bn" ? { locale: dateFnsBn } : {}) }) })
+    ? t("lastSeen", { when: timeAgo(p.lastSeen, locale) })
     : null;
 }
 
@@ -416,11 +415,7 @@ export default function MessagesUI({
                       {conv.otherUserName}
                     </span>
                     <span className="text-[10px] text-primary/70 shrink-0">
-                      {conv.lastMessageAt
-                        ? formatDistanceToNow(new Date(conv.lastMessageAt), {
-                            addSuffix: true,
-                          })
-                        : ""}
+                      {conv.lastMessageAt && timeAgo(conv.lastMessageAt, locale)}
                     </span>
                   </div>
                   <p className="text-xs text-secondary font-medium truncate mt-0.5">
@@ -432,7 +427,7 @@ export default function MessagesUI({
                 </div>
                 {conv.unreadCount > 0 && (
                   <span className="w-5 h-5 rounded-full bg-secondary text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                    {conv.unreadCount}
+                    {formatNumber(conv.unreadCount, locale)}
                   </span>
                 )}
               </div>

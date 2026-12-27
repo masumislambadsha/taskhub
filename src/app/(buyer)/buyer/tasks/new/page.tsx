@@ -2,12 +2,7 @@
 
 import "@/app/heroui-components.css";
 
-import {
-  MdAddPhotoAlternate,
-  MdArrowBack,
-  MdCalendarToday,
-  MdExpandMore,
-} from "react-icons/md";
+import { MdArrowBack, MdExpandMore } from "react-icons/md";
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -18,7 +13,7 @@ import axios from "axios";
 import { useApiError } from "@/lib/use-api-error";
 import { useIdempotencyKeys } from "@/lib/use-idempotency-keys";
 import toast from "react-hot-toast";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { TASK_CATEGORIES } from "@/lib/constants";
 import Link from "next/link";
 import Swal from "sweetalert2";
@@ -30,15 +25,14 @@ import {
   DropdownSection,
   DropdownItem,
   Button,
-  DatePicker,
-  DateField,
-  Calendar,
 } from "@heroui/react";
-import { parseDate } from "@internationalized/date";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useTaskText } from "@/lib/use-task-text";
+import { dhakaDateKey, lastDeadline } from "@/lib/dhaka-day";
+import DateInput from "@/components/ui/DateInput";
+import PictureField, { NO_PICTURE } from "@/components/ui/PictureField";
 
 const confirmTheme = {
   confirmButtonColor: "#4a9782",
@@ -51,10 +45,9 @@ interface TemplateItem {
   data: { title: string; details: string; submissionInfo: string; category?: string; payableAmount?: number; requiredWorkers?: number; minLevel?: number; devices?: Array<"mobile" | "desktop"> };
 }
 
-const IMGBB_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY!;
-
 export default function NewTaskPage() {
   const t = useTranslations("newTask");
+  const tc = useTranslations("common");
   const tx = useTaskText();
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
@@ -63,10 +56,7 @@ export default function NewTaskPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageUploading, setImageUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState<string>("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [picture, setPicture] = useState(NO_PICTURE);
 
   const {
     register,
@@ -90,29 +80,6 @@ export default function NewTaskPage() {
   const totalCost = Number(requiredWorkers) * Number(payableAmount);
 
   const hasEnough = (session?.user?.coins ?? 0) >= totalCost;
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImagePreview(URL.createObjectURL(file));
-    setImageUploading(true);
-    const fd = new FormData();
-    fd.append("image", file);
-    try {
-      const res = await toast.promise(
-        axios.post(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, fd),
-        {
-          loading: t("uploading"),
-          success: t("uploaded"),
-          error: t("uploadFailed"),
-        },
-      );
-      setUploadedUrl(res.data.data.url);
-    } catch {
-      setImagePreview(null);
-    } finally {
-      setImageUploading(false);
-    }
-  }
 
   async function onSubmit(data: TaskFormData) {
     if (!hasEnough) {
@@ -134,7 +101,7 @@ export default function NewTaskPage() {
     try {
       const res = await axios.post(
         "/api/v1/tasks",
-        { ...data, imageUrl: uploadedUrl },
+        { ...data, imageUrl: picture.url },
         idem.config(),
       );
       idem.done();
@@ -180,13 +147,24 @@ export default function NewTaskPage() {
   }
 
   const [templates, setTemplates] = useState<{ platform: TemplateItem[]; own: TemplateItem[] }>({ platform: [], own: [] });
+  /** The buyer's own template that was used last: the one the delete button is about. */
+  const [lastOwn, setLastOwn] = useState<TemplateItem | null>(null);
   useEffect(() => {
     axios.get("/api/v1/task-templates").then((r) => setTemplates(r.data)).catch(() => undefined);
   }, []);
 
+  /** The site's own templates come from the server in English; their names and texts are translated here. */
+  function inMyLanguage(tpl: TemplateItem): TemplateItem {
+    const key = `templates.${tpl.id.replace("platform:", "")}`;
+    if (!tpl.id.startsWith("platform:") || !t.has(`${key}.name`)) return tpl;
+    return { ...tpl, name: t(`${key}.name`), data: { ...tpl.data, title: t(`${key}.title`), details: t(`${key}.details`), submissionInfo: t(`${key}.submissionInfo`) } };
+  }
+
   function applyTemplate(id: string) {
-    const tpl = [...templates.platform, ...templates.own].find((x) => x.id === id);
-    if (!tpl) return;
+    const found = [...templates.platform, ...templates.own].find((x) => x.id === id);
+    if (!found) return;
+    const tpl = inMyLanguage(found);
+    setLastOwn(templates.own.includes(found) ? found : null);
     const opts = { shouldValidate: true, shouldDirty: true } as const;
     setValue("title", tpl.data.title, opts);
     setValue("details", tpl.data.details, opts);
@@ -200,7 +178,7 @@ export default function NewTaskPage() {
 
   async function saveAsTemplate() {
     const v = getValues();
-    const ask = await Swal.fire({ title: t("tplTitle"), input: "text", inputLabel: t("tplName"), cancelButtonText: t("cancel"), inputValue: v.title?.slice(0, 60) ?? "", showCancelButton: true, ...confirmTheme });
+    const ask = await Swal.fire({ title: t("tplTitle"), input: "text", inputLabel: t("tplName"), confirmButtonText: tc("save"), cancelButtonText: t("cancel"), inputValue: v.title?.slice(0, 60) ?? "", showCancelButton: true, ...confirmTheme });
     if (!ask.isConfirmed || !ask.value) return;
     try {
       const { data } = await axios.post("/api/v1/task-templates", {
@@ -209,8 +187,22 @@ export default function NewTaskPage() {
       });
       setTemplates((prev) => ({ ...prev, own: [data, ...prev.own] }));
       toast.success(t("tplSaved"));
-    } catch {
-      toast.error(t("tplFill"));
+    } catch (err) {
+      const full = axios.isAxiosError(err) && err.response?.data?.code === "TOO_MANY_TEMPLATES";
+      toast.error(full ? errorText(err) : t("tplFill"));
+    }
+  }
+
+  async function deleteTemplate(tpl: TemplateItem) {
+    const ask = await Swal.fire({ title: t("tplDeleteTitle", { name: tpl.name }), text: t("tplDeleteBody"), confirmButtonText: t("tplDelete"), cancelButtonText: t("cancel"), showCancelButton: true, ...confirmTheme });
+    if (!ask.isConfirmed) return;
+    try {
+      await axios.delete(`/api/v1/task-templates/${tpl.id}`);
+      setTemplates((prev) => ({ ...prev, own: prev.own.filter((x) => x.id !== tpl.id) }));
+      setLastOwn(null);
+      toast.success(t("tplDeleted"));
+    } catch (err) {
+      toast.error(errorText(err));
     }
   }
 
@@ -265,7 +257,7 @@ export default function NewTaskPage() {
           {aiNote && <p className="text-xs text-primary/70">{aiNote}</p>}
         </section>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/10 bg-white p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/10 bg-white p-3 mb-5">
         <label className="text-sm font-medium text-primary" htmlFor="template-picker">{t("tplStart")}</label>
         <select
           id="template-picker"
@@ -276,7 +268,7 @@ export default function NewTaskPage() {
           <option value="">{t("tplChoose")}</option>
           {templates.platform.length > 0 && (
             <optgroup label={t("tplPlatform")}>
-              {templates.platform.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              {templates.platform.map((x) => <option key={x.id} value={x.id}>{inMyLanguage(x).name}</option>)}
             </optgroup>
           )}
           {templates.own.length > 0 && (
@@ -286,6 +278,11 @@ export default function NewTaskPage() {
           )}
         </select>
         <button type="button" onClick={saveAsTemplate} className="text-sm font-semibold text-secondary hover:underline">{t("tplSave")}</button>
+        {lastOwn && (
+          <button type="button" onClick={() => deleteTemplate(lastOwn)} className="text-sm font-semibold text-red-600 hover:underline">
+            {t("tplDelete")}
+          </button>
+        )}
         <Link href="/buyer/tasks/bulk" className="text-sm font-semibold text-secondary hover:underline">{t("bulk")}</Link>
       </div>
 
@@ -363,7 +360,7 @@ export default function NewTaskPage() {
                   {category ? tx.category(category) : t("selectCategory")}
                   <MdExpandMore className="text-lg opacity-40" />
                 </Button>
-                <DropdownPopover className="min-w-[240px] bg-transparent backdrop-blur-sm border border-primary/10 shadow-xl rounded-xl">
+                <DropdownPopover className="min-w-[240px] bg-white border border-primary/10 shadow-xl rounded-xl">
                   <DropdownMenu
                     selectedKeys={new Set([category])}
                     selectionMode="single"
@@ -398,84 +395,13 @@ export default function NewTaskPage() {
               <span className="block text-sm font-medium text-primary mb-1.5">
                 {t("deadline")}
               </span>
-              <DatePicker
-                aria-label={t("deadline")}
-                className="w-full"
-                placeholderValue={parseDate(
-                  new Date().toISOString().split("T")[0],
-                )}
-                minValue={parseDate(new Date().toISOString().split("T")[0])}
-                onChange={(date) => {
-                  if (date) {
-                    setValue("completionDate", date.toString(), {
-                      shouldValidate: true,
-                    });
-                  }
-                }}
-              >
-                <DateField.Group className="h-11 border border-primary/20 bg-background rounded-lg  flex items-center gap-2 focus-within:ring-2 focus-within:ring-secondary transition-all">
-                  <DateField.Input className="flex-1 text-sm text-primary">
-                    {(segment) => (
-                      <DateField.Segment
-                        segment={segment}
-                        className="focus:bg-secondary/20 focus:text-secondary rounded px-0.5 outline-none"
-                      />
-                    )}
-                  </DateField.Input>
-                  <DateField.Suffix>
-                    <DatePicker.Trigger className="p-1.5 -mr-1 rounded-md hover:bg-primary/5 text-primary/70 transition-colors">
-                      <MdCalendarToday className="text-lg" />
-                    </DatePicker.Trigger>
-                  </DateField.Suffix>
-                </DateField.Group>
-                <DatePicker.Popover className="bg-transparent backdrop-blur-sm border border-primary/10 shadow-2xl rounded-2xl p-6 min-w-[290px] md:min-w-[320px]">
-                  <Calendar aria-label={t("deadline")} className="w-full">
-                    <Calendar.Header className="flex items-center justify-between gap-2 mb-2">
-                      <Calendar.YearPickerTrigger className="flex-1 flex justify-start text-base font-extrabold text-primary px-3 py-2 rounded-xl hover:bg-primary/5 transition-colors group">
-                        <Calendar.YearPickerTriggerHeading />
-                        <MdExpandMore className="ml-1 text-primary/30 group-hover:text-primary transition-colors" />
-                      </Calendar.YearPickerTrigger>
-                      <div className="flex gap-1.5 shrink-0">
-                        <Calendar.NavButton
-                          slot="previous"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
-                        />
-                        <Calendar.NavButton
-                          slot="next"
-                          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/5 text-primary/70 transition-colors border border-primary/5"
-                        />
-                      </div>
-                    </Calendar.Header>
-                    <Calendar.Grid className="w-full border-separate border-spacing-y-1">
-                      <Calendar.GridHeader>
-                        {(day) => (
-                          <Calendar.HeaderCell className="text-[11px] font-black text-primary/70 uppercase tracking-widest pb-4">
-                            {day}
-                          </Calendar.HeaderCell>
-                        )}
-                      </Calendar.GridHeader>
-                      <Calendar.GridBody>
-                        {(date) => (
-                          <Calendar.Cell
-                            date={date}
-                            className="w-9 h-9 text-sm rounded-xl font-bold transition-all data-[selected=true]:bg-primary data-[selected=true]:text-white data-[outside-month=true]:opacity-20 hover:bg-secondary/10 hover:text-secondary cursor-pointer flex items-center justify-center data-[disabled=true]:opacity-10 data-[disabled=true]:cursor-not-allowed data-[today=true]:border data-[today=true]:border-secondary/30"
-                          />
-                        )}
-                      </Calendar.GridBody>
-                    </Calendar.Grid>
-                    <Calendar.YearPickerGrid className="w-full">
-                      <Calendar.YearPickerGridBody>
-                        {({ year }) => (
-                          <Calendar.YearPickerCell
-                            year={year}
-                            className="p-2 text-sm font-semibold rounded-lg hover:bg-primary/5 text-primary data-[selected=true]:bg-primary data-[selected=true]:text-white transition-colors"
-                          />
-                        )}
-                      </Calendar.YearPickerGridBody>
-                    </Calendar.YearPickerGrid>
-                  </Calendar>
-                </DatePicker.Popover>
-              </DatePicker>
+              <DateInput
+                label={t("deadline")}
+                value={watch("completionDate")}
+                min={dhakaDateKey(new Date())}
+                max={lastDeadline()}
+                onChange={(date) => setValue("completionDate", date, { shouldValidate: true })}
+              />
               {errors.completionDate && (
                 <p className="text-red-700 text-xs mt-1">
                   {tx.validation(errors.completionDate.message)}
@@ -564,68 +490,14 @@ export default function NewTaskPage() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="new-task-image" className="block text-sm font-medium text-primary mb-1.5">
-              {t("image")} <span className="text-primary/70">{t("optional")}</span>
-            </label>
-            <input
-              id="new-task-image"
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleImageChange}
-            />
-            {imagePreview ? (
-              <div className="relative rounded-lg overflow-hidden border border-primary/20 bg-background">
-                
-                <img
-                  src={imagePreview}
-                  alt={t("previewAlt")}
-                  className="w-full h-40 object-cover"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="bg-white text-primary text-xs font-semibold px-3 py-1.5 rounded-lg"
-                  >
-                    {t("change")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImagePreview(null);
-                      setUploadedUrl("");
-                    }}
-                    className="bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
-                  >
-                    {t("remove")}
-                  </button>
-                </div>
-                {imageUploading && (
-                  <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                    <span className="text-sm text-primary/70 font-medium animate-pulse">
-                      {t("uploadingShort")}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full h-32 rounded-lg border-2 border-dashed border-primary/20 bg-background hover:border-secondary/40 hover:bg-secondary/5 transition-colors flex flex-col items-center justify-center gap-2 text-primary/70 hover:text-secondary"
-              >
-                <MdAddPhotoAlternate className="text-3xl" />
-                <span className="text-sm font-medium">
-                  {t("clickUpload")}
-                </span>
-              </button>
-            )}
-          </div>
+          <PictureField
+            id="new-task-image"
+            label={<>{t("image")} <span className="text-primary/70">{t("optional")}</span></>}
+            alt={t("previewAlt")}
+            value={picture}
+            onChange={setPicture}
+          />
 
-          
           <div
             className={`rounded-lg p-4 border ${hasEnough ? "bg-secondary/5 border-secondary/20" : "bg-red-50 border-red-200"}`}
           >
@@ -651,10 +523,10 @@ export default function NewTaskPage() {
 
           <button
             type="submit"
-            disabled={loading || !hasEnough}
+            disabled={loading || !hasEnough || picture.busy}
             className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition-colors disabled:opacity-60"
           >
-            {loading ? t("creating") : t("post", { coins: n(totalCost) })}
+            {loading ? t("creating") : picture.busy ? tc("picture.wait") : t("post", { coins: n(totalCost) })}
           </button>
         </form>
       </div>

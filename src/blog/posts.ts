@@ -72,7 +72,7 @@ export const posts: BlogPost[] = [
     gradientAccent: "from-primary to-accent",
     body: [
       "Every minute you spend making a task precise saves time you would spend re-reviewing weak submissions. Good buyers describe the output, not only the intention of the work.",
-      "Start with the outcome, not the instruction. \"Write a short review\" is far weaker than \"Write a 3-line review praising battery life and value, and attach a screenshot of the posted review.\" The second version removes doubt and tells workers exactly what proof to give.",
+      "Start with the outcome, not the instruction. \"Test our app\" is far weaker than \"Create an account on an Android phone, list every step that was unclear, and attach a screenshot of the last page.\" The second version removes doubt and tells workers exactly what proof to give.",
       "Next, price for the time the task really takes. A task that needs real attention deserves a fair reward. The full cost (workers times reward) is held in escrow when you post, so check the numbers before you publish.",
       "Finally, decide promptly. Pending submissions are approved automatically after 72 hours, so review them before then. Quick, fair decisions also make workers more willing to take your next task.",
     ],
@@ -109,7 +109,7 @@ export const posts: BlogPost[] = [
     gradientAccent: "from-secondary to-accent",
     body: [
       "The buyer asks one question: does the proof show the task was done as requested? If your submission describes your answer instead of showing it, the buyer has no evidence and may reject it.",
-      "Think in three parts. Every submission should carry the concrete result, proof of it (a link or a screenshot), and one short line tying them together. \"Posted the 5-star review, the attached screenshot shows it live\" is clear in seconds.",
+      "Think in three parts. Every submission should carry the concrete result, proof of it (a link or a screenshot), and one short line tying them together. \"Created the account on Android 14, the attached screenshot shows the last page\" is clear in seconds.",
       "Trim the noise. A long wall of text can hide the evidence you want the buyer to see. Put the decisive proof first, then any context that supports it.",
       "Then re-read: compare your submission with the buyer's instructions one last time before sending. That two-minute habit removes many avoidable rejections. If you are still rejected unfairly, you can appeal within 3 days.",
     ],

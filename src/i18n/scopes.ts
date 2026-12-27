@@ -7,12 +7,16 @@
  */
 export const MESSAGE_SCOPES = {
   admin: {
-    folders: ["src/app/(admin)/", "src/app/(admin-mfa)/", "src/components/admin/"],
+    folders: ["src/app/(admin)/", "src/components/admin/"],
     namespaces: [
-      "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit",
+      "adminDashboard", "adminOutbox", "adminTasks", "adminWorkerApplications", "adminFraud", "adminAudit", "adminLedger",
       "adminSubmissions", "adminActivity", "adminProfile", "adminCategories", "adminUsers", "adminStats",
-      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend",
+      "adminPaymentEvents", "adminPayments", "adminDisputes", "adminSupport", "adminSettings", "adminAiSpend", "adminReferrals", "adminLayout",
     ],
+  },
+  adminMfa: {
+    folders: ["src/app/(admin-mfa)/"],
+    namespaces: ["adminSecurity"],
   },
   public: {
     folders: ["src/app/(public)/"],
@@ -25,7 +29,7 @@ export const MESSAGE_SCOPES = {
     folders: ["src/app/(buyer)/"],
     namespaces: [
       "buyerTasks", "buyerTask", "countdown", "buyerSubmissions", "buyerCoins", "buyerPayments", "buyerDisputes",
-      "buyerProfile", "taskSuccess", "bulkTasks", "editTask", "newTask",
+      "buyerProfile", "buyerDeveloper", "taskSuccess", "bulkTasks", "editTask", "newTask",
     ],
   },
 } as const;

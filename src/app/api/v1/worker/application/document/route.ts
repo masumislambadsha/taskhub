@@ -25,12 +25,11 @@ async function handlePOST(req: NextRequest) {
   await connectDB();
   const res = await uploadDocument(session.user.id, kind, Buffer.from(await file.arrayBuffer()));
   if (res.ok) return NextResponse.json({ ok: true });
-  const [status, error] = {
-    not_editable: [409, "Your application cannot be edited right now."],
-    too_large: [413, "The file is larger than 5 MB."],
-    bad_type: [400, "Upload a JPG, PNG or WebP image (a PDF is also fine for the ID document)."],
-  }[res.reason] as [number, string];
-  return NextResponse.json({ error }, { status });
+  return {
+    not_editable: apiError("APPLICATION_NOT_EDITABLE", 409),
+    too_large: apiError("FILE_TOO_LARGE", 413),
+    bad_type: apiError("DOCUMENT_TYPE_NOT_ALLOWED", 400),
+  }[res.reason];
 }
 
 export const POST = withAuthGuard(handlePOST);

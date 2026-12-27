@@ -8,7 +8,8 @@ import User from "@/models/User";
 import { createFundedTask } from "@/lib/ledger/flows/tasks";
 import { submitWork } from "@/lib/ledger/flows/submissions";
 import { createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
-import { dailyCapFor, dhakaDayStart, dhakaNextMidnight } from "./earning-limits";
+import { dhakaDayStart, dhakaNextMidnight } from "./dhaka-day";
+import { dailyCapFor } from "./earning-limits";
 import { DAILY_EARNING_CAP } from "./trust";
 
 let db: Awaited<ReturnType<typeof startTestDb>>;

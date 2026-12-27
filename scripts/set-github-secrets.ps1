@@ -123,7 +123,7 @@ Set-GhSecret "REALTIME_ENV_PRODUCTION" ((Get-Content -LiteralPath $RealtimeEnv -
 
 # Variables
 foreach ($v in "DOCKERHUB_USERNAME", "VPS_APP_DIR", "NEXT_PUBLIC_SOCKET_URL", "NEXT_PUBLIC_APP_URL",
-               "NEXT_PUBLIC_SENTRY_DSN", "NEXT_PUBLIC_IMGBB_API_KEY", "SENTRY_ENVIRONMENT") {
+               "NEXT_PUBLIC_SENTRY_DSN", "SENTRY_ENVIRONMENT") {
     Set-GhVariable $v
 }
 

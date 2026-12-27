@@ -30,12 +30,11 @@ export const POST = withRequestLogging(
     });
     if (!res.ok) {
       const map = {
-        not_found: ["Not found, or already confirmed", 404],
-        invalid_token: ["This confirmation link is not valid", 400],
-        expired: ["This link has expired. Ask for a new one.", 410],
-      } as const;
-      const [error, status] = map[res.reason];
-      return NextResponse.json({ error }, { status });
+        not_found: apiError("WITHDRAWAL_ALREADY_CONFIRMED", 404),
+        invalid_token: apiError("CONFIRM_LINK_INVALID", 400),
+        expired: apiError("CONFIRM_LINK_EXPIRED", 410),
+      };
+      return map[res.reason];
     }
     await drainOutboxQuietly();
     return NextResponse.json(workerWithdrawalView(res.withdrawal));

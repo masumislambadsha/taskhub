@@ -1,4 +1,5 @@
 import { notifyOverdueDisputes } from "@/lib/dispute-sla";
+import { sealAuditDays } from "@/lib/audit-digest";
 import { sweepUnhashedProofs } from "@/lib/fraud/duplicate-proof";
 import { refreshGamification } from "@/lib/gamification/badges";
 import { awardWeeklyPrizes } from "@/lib/gamification/prizes";
@@ -19,6 +20,7 @@ import { recomputeStaleTrust } from "@/lib/trust-data";
 import { purgeRejectedDocuments } from "@/lib/worker-verification";
 import { sweepAi } from "./ai";
 import { autoApproveAndNotify, settleAndNotify } from "./decisions";
+import { clearDemoKeys } from "./demo-keys";
 import { keepDemoTasks } from "./demo-tasks";
 
 /**
@@ -129,11 +131,31 @@ const demoTasks: JobStep = {
   },
 };
 
+const demoKeys: JobStep = {
+  name: "demo-keys",
+  async run() {
+    const deleted = await clearDemoKeys();
+    if (deleted.keys || deleted.webhooks) log.info(deleted, "API keys and webhooks of the demo accounts deleted");
+    return deleted;
+  },
+};
+
 const reconcile: JobStep = {
   name: "reconcile",
   // The ledger check runs about once a day; a failure here must not stop the rest of the sweep.
   mayFail: true,
   run: () => runNightlyReconcile(),
+};
+
+const auditDigest: JobStep = {
+  name: "audit-digest",
+  // Fingerprints of the audit log, one per ended day.
+  mayFail: true,
+  async run({ outOfTime }) {
+    const res = await sealAuditDays(undefined, outOfTime);
+    if (res.sealed) log.info(res, "audit log days sealed");
+    return res;
+  },
 };
 
 const unconfirmedWithdrawals: JobStep = {
@@ -212,11 +234,13 @@ export const SWEEP_STEPS: readonly JobStep[] = [
   gamification,
   referrals,
   rejectedDocuments,
+  demoKeys,
   proofHashes,
   rejectionHolds,
   expiredTasks,
   demoTasks,
   reconcile,
+  auditDigest,
   unconfirmedWithdrawals,
   overdueDisputes,
   dueSubmissions,

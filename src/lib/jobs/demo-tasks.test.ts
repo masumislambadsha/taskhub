@@ -247,7 +247,7 @@ describe("in a background run", () => {
 
 describe("the list of tasks", () => {
   it.each(DEMO_TASKS.map((t) => [t.title, t] as const))("%s: passes the form's rules and costs little", (_title, t) => {
-    const parsed = taskSchema.safeParse({ ...t, payableAmount: t.reward, requiredWorkers: t.workers, completionDate: "2030-01-01" });
+    const parsed = taskSchema.safeParse({ ...t, payableAmount: t.reward, requiredWorkers: t.workers, completionDate: new Date(Date.now() + 14 * 86_400_000).toISOString() });
     expect(parsed.error?.issues ?? []).toEqual([]);
     expect(TASK_CATEGORIES).toContain(t.category);
     expect(t.title.length).toBeLessThanOrEqual(80);

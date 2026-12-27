@@ -13,7 +13,7 @@ test("three accounts on one device are flagged, and the same Gmail inbox cannot 
   expect(await flags()).toBe(0); // two accounts on one device alone are not flagged
 
   users.push(await register(request, "worker", "dup", device));
-  await expect.poll(flags).toBe(2); // the third one is flagged against each of the others
+  await expect.poll(flags).toBe(3); // with the third one, each pair of the three is flagged once
 
   // Gmail ignores dots and +tags, so these are one inbox.
   const local = `e2e${Date.now().toString(36)}`;

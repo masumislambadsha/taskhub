@@ -18,8 +18,8 @@ import { useApiError } from "@/lib/use-api-error";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
+import { gatewayName } from "@/lib/gateway-names";
 
-const GATEWAY_NAMES: Record<string, string> = { stripe: "Stripe", bkash: "bKash", sslcommerz: "SSLCommerz" };
 
 export default function AdminPaymentsPage() {
   const t = useTranslations("adminPayments");
@@ -130,7 +130,7 @@ export default function AdminPaymentsPage() {
                         $<CountUp value={p.amount} decimals={2} locale={locale} />
                       </td>
                       <td className="px-6 py-4 text-primary/70">
-                        {GATEWAY_NAMES[p.gateway] ?? p.gateway}
+                        {gatewayName(p.gateway)}
                       </td>
                       <td className="px-6 py-4">
                         <Badge status={p.status} />
@@ -172,7 +172,7 @@ export default function AdminPaymentsPage() {
                         {p.userEmail}
                       </p>
                       <p className="text-xs text-primary/70">
-                        {GATEWAY_NAMES[p.gateway] ?? p.gateway} ·{" "}
+                        {gatewayName(p.gateway)} ·{" "}
                         {formatDate(p.createdAt, locale)}
                       </p>
                     </div>

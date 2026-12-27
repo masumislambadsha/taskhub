@@ -5,17 +5,19 @@ import mongoose, { Types } from "mongoose";
 import sharp from "sharp";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { latinDigits } from "@/lib/digits";
 import { recordAudit, type AuditContext } from "@/lib/audit";
 import { inLedgerTransaction } from "@/lib/ledger/run";
+import { asSentence } from "@/lib/as-sentence";
 import { queueNotification } from "@/lib/outbox";
 import { PAYOUT_METHODS } from "@/lib/payout-methods";
+import { MAX_IMAGE_PIXELS, MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 import User from "@/models/User";
 import WorkerApplication, { MAX_APPLICATION_ATTEMPTS, type IWorkerApplicationDoc } from "@/models/WorkerApplication";
 import { apiError } from "@/lib/api-errors";
 
 export type WorkerStatus = "unverified" | "pending" | "approved" | "rejected";
 const BUCKET = "worker_docs";
-const MAX_DOC_BYTES = 5 * 1024 * 1024;
 /** Rejected documents are deleted this many days after the decision. */
 export const REJECTED_DOC_RETENTION_DAYS = 30;
 const SIGNED_URL_TTL_MS = 5 * 60 * 1000;
@@ -53,7 +55,7 @@ export const profileSchema = z.object({
 });
 export const payoutSchema = z.object({
   paymentSystem: z.enum(PAYOUT_METHODS),
-  accountNumber: z.string().trim().min(6).max(40),
+  accountNumber: z.string().trim().min(6).max(40).overwrite(latinDigits),
 });
 export const skillsSchema = z.object({ skillsNote: z.string().trim().min(10).max(1000) });
 
@@ -108,7 +110,7 @@ export type UploadResult =
 export async function uploadDocument(userId: string, kind: "id" | "selfie", data: Buffer): Promise<UploadResult> {
   const app = await editableApplication(userId);
   if (!app) return { ok: false, reason: "not_editable" };
-  if (data.length > MAX_DOC_BYTES) return { ok: false, reason: "too_large" };
+  if (data.length > MAX_UPLOAD_BYTES) return { ok: false, reason: "too_large" };
   const type = sniff(data);
   if (!type || (type === "pdf" && kind === "selfie")) return { ok: false, reason: "bad_type" };
 
@@ -116,7 +118,7 @@ export async function uploadDocument(userId: string, kind: "id" | "selfie", data
   let contentType = "application/pdf";
   if (type !== "pdf") {
     try {
-      body = await sharp(data, { failOn: "none" }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
+      body = await sharp(data, { failOn: "none", limitInputPixels: MAX_IMAGE_PIXELS }).rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer();
     } catch {
       return { ok: false, reason: "bad_type" };
     }
@@ -256,10 +258,10 @@ export async function decideApplication(args: {
           message:
             decision === "approved"
               ? "Your worker application was approved. You can start earning now."
-              : `Your worker application was not approved: ${reason}. You can fix it and apply again.`,
+              : `Your worker application was not approved: ${asSentence(reason ?? "")} You can fix it and apply again.`,
           // The reason is what the admin typed; it is shown as written in either language.
           key: decision === "approved" ? "workerApproved" : "workerRejected",
-          ...(decision === "approved" ? {} : { params: { reason: reason ?? "" } }),
+          ...(decision === "approved" ? {} : { params: { reason: asSentence(reason ?? "") } }),
           actionRoute: decision === "approved" ? "/worker/tasks" : "/worker/verification",
           type: decision === "approved" ? "success" : "warning",
         },

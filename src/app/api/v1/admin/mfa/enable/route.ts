@@ -29,12 +29,12 @@ async function handlePOST(req: NextRequest) {
     throw err;
   }
   if (!res.ok) {
-    const message = {
-      invalid: "That code is not right. Check your authenticator app and try again.",
-      no_setup: "Start the setup first",
-      already_enrolled: "Two-factor is already set up",
-    }[res.reason];
-    return NextResponse.json({ error: message }, { status: res.reason === "invalid" ? 400 : 409 });
+    const map = {
+      invalid: apiError("MFA_CODE_WRONG", 400, { error: "That code is not right. Check your authenticator app and try again." }),
+      no_setup: apiError("MFA_SETUP_NOT_STARTED", 409),
+      already_enrolled: apiError("MFA_ALREADY_SET_UP", 409),
+    };
+    return map[res.reason];
   }
   await recordAudit(auditContextFrom(req, { userId: subject.userId, role: subject.role }), {
     action: "mfa.enroll",

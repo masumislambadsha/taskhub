@@ -13,20 +13,21 @@ import Link from "next/link";
 import { autoApproveCountdownParts, countdownMessage } from "@/lib/countdown";
 import { Suspense } from "react";
 import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
-import { format, subDays, startOfDay } from "date-fns";
+import { dayStart, lastDhakaDays } from "@/lib/dhaka-day";
 import NamedIcon from "@/components/ui/NamedIcon";
 
 export default async function BuyerDashboard() {
   const session = await auth();
   const t = await getTranslations("dashboard.buyer");
   const tc = await getTranslations("countdown");
+  const referral = await getTranslations("referral");
   const locale = (await getLocale()) as Locale;
   await connectDB();
 
   const buyerId = new mongoose.Types.ObjectId(session!.user.id);
 
   // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const days = lastDhakaDays(7);
   const stage1 = Promise.all([
       Task.countDocuments({ buyerId: session!.user.id }),
       Task.countDocuments({ buyerId: session!.user.id, status: "open" }),
@@ -66,10 +67,10 @@ export default async function BuyerDashboard() {
 
 
   const stage3 = Promise.resolve(Task.aggregate([
-    { $match: { buyerId, createdAt: { $gte: sevenDaysAgo } } },
+    { $match: { buyerId, createdAt: { $gte: dayStart(days[0]) } } },
     {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+        _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Asia/Dhaka" } },
         count: { $sum: 1 },
       },
     },
@@ -84,16 +85,9 @@ export default async function BuyerDashboard() {
       ? Math.round((approvedCount / totalSubmissions) * 100)
       : 0;
 
-  const taskMap: Record<string, number> = {};
-  for (let i = 6; i >= 0; i--) {
-    taskMap[format(subDays(new Date(), i), "yyyy-MM-dd")] = 0;
-  }
-  dailyTasks.forEach((d) => {
-    taskMap[d._id] = d.count;
-  });
-  const chartData = Object.entries(taskMap).map(([date, count]) => ({
-    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
-    count,
+  const chartData = days.map((day) => ({
+    label: formatDate(dayStart(day), locale, { dateStyle: undefined, weekday: "short" }),
+    count: (dailyTasks.find((d) => d._id === day)?.count as number | undefined) ?? 0,
   }));
   const maxCount = Math.max(...chartData.map((d) => d.count), 1);
 
@@ -119,7 +113,7 @@ export default async function BuyerDashboard() {
       </div>
 
       
-      <Suspense fallback={<ReferralCardFallback />}>
+      <Suspense fallback={<ReferralCardFallback label={referral("label")} />}>
         <ReferralCard userId={session!.user.id} />
       </Suspense>
 
@@ -155,10 +149,7 @@ export default async function BuyerDashboard() {
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
-              {chartData.reduce((s, d) => s + d.count, 0)}
-              <span className="text-sm font-normal text-primary/70 ml-1">
-                tasks
-              </span>
+              {t.rich("tasksTotal", { n: chartData.reduce((s, d) => s + d.count, 0), small: (text) => <span className="text-sm font-normal text-primary/70">{text}</span> })}
             </span>
           </div>
           <div className="flex items-end gap-2 h-32">
@@ -168,7 +159,7 @@ export default async function BuyerDashboard() {
                 className="flex-1 flex flex-col items-center gap-1"
               >
                 <span className="text-[10px] text-secondary font-bold">
-                  {d.count > 0 ? d.count : ""}
+                  {d.count > 0 ? formatNumber(d.count, locale) : ""}
                 </span>
                 <div
                   className="w-full rounded-t-md bg-secondary/10 relative overflow-hidden"
@@ -194,7 +185,7 @@ export default async function BuyerDashboard() {
           <div>
             <div className="flex justify-between text-sm mb-1.5">
               <span className="text-primary/70">{t("approvalRate")}</span>
-              <span className="font-bold text-primary">{approvalRate}%</span>
+              <span className="font-bold text-primary">{formatNumber(approvalRate, locale)}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
               <div
@@ -207,7 +198,7 @@ export default async function BuyerDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-green-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-green-700">
-                {openTasks}
+                {formatNumber(openTasks, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-green-700 font-bold mt-0.5">
                 {t("openTasks")}
@@ -215,7 +206,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-primary/5 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-primary">
-                {closedTasks}
+                {formatNumber(closedTasks, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-primary/70 font-bold mt-0.5">
                 {t("closedTasks")}
@@ -223,7 +214,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-amber-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-amber-700">
-                {approvedCount}
+                {formatNumber(approvedCount, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("approved")}
@@ -231,7 +222,7 @@ export default async function BuyerDashboard() {
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-red-700">
-                {rejectedCount}
+                {formatNumber(rejectedCount, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
@@ -287,7 +278,7 @@ export default async function BuyerDashboard() {
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="flex items-center gap-1 text-sm font-bold text-secondary">
                       <MdToll className="text-sm text-amber-500" />
-                      {s.payableAmount}
+                      {formatNumber(s.payableAmount, locale)}
                     </span>
                     <Badge status={s.status} />
                     <Link

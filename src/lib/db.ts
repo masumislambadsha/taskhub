@@ -32,6 +32,10 @@ async function connectWithRetry(
       serverSelectionTimeoutMS: 10000,
       // Command events are only emitted (and cost a little) when OpenTelemetry tracing is on.
       monitorCommands: otelEnabled(),
+      // Vercel starts a server for almost every first visitor of a quiet site. Creating collections and indexes there
+      // sends about a hundred commands ahead of the page's own, so the deployment does it (scripts/db-indexes.ts).
+      // Everywhere else a server starts once, and an empty database is ready by itself.
+      ...(process.env.VERCEL ? { autoCreate: false, autoIndex: false } : {}),
     });
     if (otelEnabled()) attachMongoTracing(connected.connection.getClient());
     return connected;

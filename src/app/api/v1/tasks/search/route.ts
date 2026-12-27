@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { hybridSearch, searchMode } from "@/lib/search/hybrid";
 import { getEmbedder } from "@/lib/search/embeddings";
+import { deviceFromUserAgent } from "@/lib/device-type";
 import { ensureTrustLevel } from "@/lib/trust-data";
 import { apiError } from "@/lib/api-errors";
 import { consume, rateLimitedResponse } from "@/lib/ratelimit";
@@ -11,7 +12,7 @@ import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 /**
  * Smart search for a signed-in worker. With a real embeddings model: meaning and words together (hybrid, the query's
  * embedding cached 24 hours in Redis). Without one (the default local setup): plain keyword search, and `mode` says
- * `keywords`. Hides tasks above the worker's level.
+ * `keywords`. Hides tasks above the worker's level and tasks for another device.
  */
 async function handleGET(req: NextRequest) {
   const session = await auth();
@@ -25,7 +26,7 @@ async function handleGET(req: NextRequest) {
   const level = await ensureTrustLevel(session.user.id);
   const embedder = getEmbedder();
   const mode = searchMode(embedder);
-  const results = await hybridSearch(q, { userId: session.user.id, level }, { embedder, keywordOnly: mode === "keywords" });
+  const results = await hybridSearch(q, { userId: session.user.id, level, device: deviceFromUserAgent(req.headers.get("user-agent")) }, { embedder, keywordOnly: mode === "keywords" });
   return NextResponse.json({ results, embeddingModel: embedder.model, mode });
 }
 

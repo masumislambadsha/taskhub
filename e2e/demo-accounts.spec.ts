@@ -47,4 +47,8 @@ test("the demo buyer keeps its name and photo", async ({ page }) => {
   await page.goto("/buyer/profile");
   await expect(page.getByText("its name, photo and password cannot be changed")).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit Profile" })).toHaveCount(0);
+  // Keys and webhooks can be tried, with a word about who else sees them.
+  await page.goto("/buyer/developer");
+  await expect(page.getByText("Everybody shares this demo account")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make a key" })).toBeEnabled();
 });

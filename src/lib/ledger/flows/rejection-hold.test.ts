@@ -97,6 +97,16 @@ describe("rejecting holds the reward", () => {
     expect(await approveSubmission({ submissionId: String(sub._id), buyerId: String(buyer._id) })).toEqual({ ok: false, reason: "not_found" });
   });
 
+  it("a blocked task stays hidden when a rejection gives its slot back, a full one opens again", async () => {
+    for (const [status, after] of [["blocked", "blocked"], ["closed", "open"]] as const) {
+      const { buyer, task, sub } = await setup(100, 1);
+      await Task.updateOne({ _id: task._id }, { status });
+      await reject(buyer, sub);
+      expect(await settleRejection({ submissionId: String(sub._id), via: "window" })).toMatchObject({ ok: true, outcome: "reopened" });
+      expect(await Task.findById(task._id)).toMatchObject({ status: after, filledWorkers: 0 });
+    }
+  });
+
   it("deleting the task during the hold refunds only the open slots, not the held reward", async () => {
     const { buyer, task, sub } = await setup(100, 3, 10); // 3 slots, 1 taken, 30 in escrow
     await reject(buyer, sub);

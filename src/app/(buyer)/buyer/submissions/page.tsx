@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useApiError } from "@/lib/use-api-error";
+import { REJECT_REASON_MAX, rejectReason } from "@/lib/validators/submission";
 import { ISubmission } from "@/types";
 import EmptyState from "@/components/shared/EmptyState";
 import toast from "react-hot-toast";
@@ -19,6 +20,7 @@ import { SkeletonTable } from "@/components/ui/Skeleton";
 export default function BuyerSubmissionsPage() {
   const t = useTranslations("buyerSubmissions");
   const tc = useTranslations("countdown");
+  const te = useTranslations("errors");
   const locale = useLocale() as Locale;
   const n = (v: number) => formatNumber(v, locale);
   const errorText = useApiError();
@@ -53,11 +55,10 @@ export default function BuyerSubmissionsPage() {
         { action, reason },
         idem.config(`${id}:${action}`),
       ),
-    onSuccess: (_, vars) => {
+    onSuccess: (res, vars) => {
       idem.done(`${vars.id}:${vars.action}`);
-      toast.success(
-        vars.action === "approve" ? t("approvedToast") : t("rejectedToast"),
-      );
+      const checked = Boolean(res.data?.rejectionHold?.autoReview);
+      toast.success(vars.action === "approve" ? t("approvedToast") : checked ? t("rejectedCheckedToast") : t("rejectedToast"));
       setSelected(null);
       qc.invalidateQueries({ queryKey: ["buyer-submissions"] });
     },
@@ -278,7 +279,8 @@ export default function BuyerSubmissionsPage() {
                     input: "textarea",
                     inputLabel: t("reasonLabel"),
                     inputPlaceholder: t("reasonPlaceholder"),
-                    inputAttributes: { rows: "3" },
+                    inputAttributes: { rows: "3", maxlength: String(REJECT_REASON_MAX) },
+                    inputValidator: (v) => (rejectReason(v) ? undefined : te("REJECT_REASON_REQUIRED")),
                     showCancelButton: true,
                     confirmButtonText: t("reject"),
                     cancelButtonText: t("cancel"),
@@ -289,7 +291,7 @@ export default function BuyerSubmissionsPage() {
                   actionMutation.mutate({
                     id: selected._id,
                     action: "reject",
-                    reason: reason || undefined,
+                    reason,
                   });
                 }}
                 disabled={actionMutation.isPending}

@@ -122,7 +122,7 @@ describe("safePost", () => {
     expect(followed).toBe(false);
 
     const silent = await listen(() => undefined);
-    await expect(safePost(silent, "{}", {}, { timeoutMs: 300 })).rejects.toThrow(/no answer/);
+    await expect(safePost(silent, "{}", {}, { timeoutMs: 300 })).rejects.toThrow("timeout after 0.3 s");
 
     const big = await listen((_req, res) => res.writeHead(200).end("x".repeat(500_000)));
     expect((await safePost(big, "{}", {}, { maxBytes: 1000 })).body.length).toBeLessThanOrEqual(65_536);

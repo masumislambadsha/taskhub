@@ -1,7 +1,7 @@
 /**
  * A small in-memory fixed-window rate limiter, keyed by any string (a user ID,
- * for example). Counts live in this process only, so with several web
- * instances each one counts on its own; roadmap item 2.3 moves it to Redis.
+ * for example). Counts live in this process only: right for a single server.
+ * With several, src/lib/ratelimit.ts counts in Redis or in the database.
  */
 const windows = new Map<string, { count: number; resetAt: number }>();
 

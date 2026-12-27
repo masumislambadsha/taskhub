@@ -19,10 +19,7 @@ export async function POST(req: NextRequest) {
 
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.flatten() },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
   }
 
   await connectDB();

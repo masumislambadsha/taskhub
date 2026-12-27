@@ -17,6 +17,8 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/sslcommerz/success` | POST | public by design | Provider redirect. Verified with SSLCommerz's validation API before crediting, once. |
 | `/api/v1/admin/ai-spend` | GET | admin | Reads `ai_usage` only (counts, tokens, recorded cost); no personal data. |
 | `/api/v1/admin/audit/export` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/audit/verify` | GET | admin (read-only demo admin refused) |  |
+| `/api/v1/worker/mfa` | GET, POST, PUT, DELETE | worker | POST refused to the shared demo; PUT and DELETE limited like admin codes |
 | `/api/v1/admin/audit` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/categories/[id]` | DELETE,PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/categories` | GET,POST | admin (read-only demo admin refused) |  |
@@ -25,12 +27,20 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/disputes/[id]/decide` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/disputes/[id]` | GET | admin |  |
 | `/api/v1/admin/disputes` | GET | admin |  |
-| `/api/v1/admin/fraud-flags/[id]/ban-group` | POST | admin + step-up 2FA (read-only demo admin refused) | Suspends the linked accounts behind an account-level flag and freezes their open withdrawals; no money moves. Audit-logged per change. Admin accounts are skipped; a group containing the acting admin or more than 25 accounts is refused. Tests: `ban-group.test.ts`. |
+| `/api/v1/admin/fraud-flags/[id]/ban-group` | POST | admin + step-up 2FA (read-only demo admin refused) | Suspends the linked accounts behind an account-level flag and freezes their open withdrawals; no money moves. Audit-logged per change. Admin accounts are skipped; a group containing the acting admin or more than 25 accounts is refused, and so is one that is no longer the group the admin was shown. Tests: `linked-group.test.ts`. |
+| `/api/v1/admin/fraud-flags/[id]/group` | GET,POST | admin (POST: read-only demo admin refused) | GET shows the accounts behind an account-level flag (email addresses masked for the demo admin). POST dismisses the flags between them, or sends each account a warning that names no other account; refused when the accounts or flags are no longer the ones the admin was shown. Tests: `linked-group.test.ts`. |
 | `/api/v1/admin/fraud-flags/[id]` | PATCH | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/fraud-flags` | GET | admin |  |
 | `/api/v1/admin/ledger/open` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
-| `/api/v1/admin/ledger/reconcile` | GET | admin |  |
+| `/api/v1/admin/ledger/overview` | GET | admin | Sums per kind of account and the last check. No personal data beyond account IDs. |
+| `/api/v1/admin/ledger/reconcile` | GET,POST | admin (POST: read-only demo admin refused) | GET compares, POST also stores the result. Neither changes a balance. |
+| `/api/v1/admin/ledger/transactions` | GET | admin | The journal. For the demo admin the email is masked and admins' remarks are left out. |
 | `/api/v1/admin/mfa/enable` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys` | GET, POST | admin + step-up 2FA to add (read-only demo admin refused) | Own passkeys only. |
+| `/api/v1/admin/mfa/passkeys/options` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys/[id]` | DELETE | admin + step-up 2FA (read-only demo admin refused) | Own passkeys only. |
+| `/api/v1/admin/mfa/passkeys/challenge` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
+| `/api/v1/admin/mfa/passkeys/verify` | POST | admin; sets up or proves 2FA (read-only demo admin refused) | Limited together with the codes. |
 | `/api/v1/admin/mfa/setup` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/status` | GET | admin; sets up or proves 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/mfa/verify` | POST | admin; sets up or proves 2FA (read-only demo admin refused) |  |
@@ -42,11 +52,13 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/support/tickets` | GET | admin | Emails masked for the demo admin. |
 | `/api/v1/admin/payment-events/[id]/replay` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/payment-events` | GET | admin |  |
-| `/api/v1/admin/referrals` | GET | admin (read-only demo admin allowed) | Counts by status, block reasons and the total cost in coins. No personal data. |
+| `/api/v1/admin/referrals` | GET | admin (read-only demo admin allowed) | Counts by status, block reasons, cost in coins, and who invited whom (names, no email addresses). |
 | `/api/v1/admin/settings` | DELETE,GET,PUT | admin; saving and resetting need step-up 2FA (read-only demo admin refused) | Daily earning caps, withdrawal limits and trust-level thresholds. Zod-validated, version-checked (409 on a stale version), reason required, audit-logged in the same transaction. |
 | `/api/v1/admin/settings/prizes` | DELETE,GET,PUT | admin; saving and resetting need step-up 2FA (read-only demo admin refused) | Weekly leaderboard prizes (on/off, coins by place, minimum coins). Zod-validated, version-checked (409 on a stale version), reason required, audit-logged in the same transaction. |
 | `/api/v1/admin/stats` | GET | admin |  |
 | `/api/v1/admin/tasks` | GET,PATCH | admin (read-only demo admin refused) |  |
+| `/api/v1/admin/users/[id]/coins` | POST | admin + step-up 2FA (read-only demo admin refused) | Corrects a balance through the ledger: never the admin's own, never below 0, at most 100,000 coins at once, once per `requestId`. Audited with the reason, and the user is told. |
+| `/api/v1/admin/users/lookup` | POST | admin (read-only demo admin refused) | The user behind an email address. A POST, so that the address stays out of URLs and logs. |
 | `/api/v1/admin/users/[id]/mfa-reset` | POST | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/users/[id]` | PATCH,DELETE | admin + step-up 2FA (read-only demo admin refused) |  |
 | `/api/v1/admin/users` | GET | admin |  |
@@ -55,10 +67,11 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/admin/worker-applications` | GET | admin (read-only demo admin refused) |  |
 | `/api/v1/admin/worker-documents/[fileId]` | GET | admin (read-only demo admin refused) |  |
 | `/api/openapi` | GET | public by design | The API description (OpenAPI 3.1), generated from the code. Describes public operations only; no data. |
-| `/api/v1/api-keys` | GET,POST | buyer session | Lists the buyer's own keys without the key or its hash; creating returns the full key once (only a SHA-256 hash is stored), at most 5 active keys. Tests: `public-api.test.ts`. |
+| `/api/v1/api-keys` | GET,POST | buyer session | Lists the buyer's own keys without the key or its hash; creating returns the full key once (only a SHA-256 hash is stored), at most 5 active keys and 20 new ones an hour (`developer_create`, shared with webhooks). Tests: `public-api.test.ts`. |
 | `/api/v1/api-keys/[id]` | DELETE | buyer session (owner) | Revokes the buyer's own key; someone else's key is a 404. A revoked key stops working at once. |
 | `/api/v1/webhooks` | GET,POST | buyer session | Lists the buyer's own endpoints without secrets. Creating refuses non-https and private or internal addresses (checked again when connecting) and returns the signing secret once, stored encrypted. |
 | `/api/v1/webhooks/[id]` | DELETE | buyer session (owner) | Removes the buyer's own endpoint; queued deliveries for it are dropped. |
+| `/api/v1/webhooks/[id]/test` | POST | buyer session (owner) | Sends one signed `ping` to the buyer's own endpoint, with the same address checks as every delivery; counts towards the 10 a minute of `webhook_redeliver`. |
 | `/api/v1/webhook-deliveries` | GET | buyer session | The buyer's own delivery log. |
 | `/api/v1/webhook-deliveries/[id]/redeliver` | POST | buyer session (owner) | Re-sends the buyer's own delivery; 10 a minute per buyer (`webhook_redeliver`, fails closed) so it cannot be looped against a third party's endpoint. |
 | `/api/v1/external/tasks` | GET,POST | API key (tasks:read / tasks:write) | Own tasks only. POST funds the task through the ledger, idempotent. Per-key rate limit of 60 a minute. Errors are RFC 9457 problems. |
@@ -108,6 +121,7 @@ Every API route, and what protects it. Generated from the route files; `src/lib/
 | `/api/v1/tasks/[id]` | GET,PUT,DELETE | GET public, PUT and DELETE owner buyer | GET redacts the buyer's email for others; PUT and DELETE filter on `buyerId: session.user.id`. |
 | `/api/v1/tasks/[id]/view` | POST | session |  |
 | `/api/v1/tasks/draft` | POST | session |  |
+| `/api/v1/tasks/[id]/translate` | POST | session |  |
 | `/api/v1/tasks/reco-events` | POST | session |  |
 | `/api/v1/tasks/recommended` | GET | session |  |
 | `/api/v1/tasks` | GET,POST | GET public, POST buyer session | GET lists open tasks to anyone (buyer emails are redacted for other users); POST needs a buyer, is idempotent and funds the task in a ledger transaction. When AI is configured it also queues an `ai-task-policy` job (roadmap 3.6) that never delays or blocks the post and shows the buyer nothing; a flagged task only gets an open `task_policy` fraud flag for admin review. Tests: `task-policy.test.ts`. |

@@ -45,6 +45,8 @@ export interface ITask {
   /** Seconds a worker must have the task open before submitting (0 or missing: no minimum). */
   minSeconds?: number;
   status: TaskStatus;
+  /** Set when the coins for the open slots went back to the buyer: the task is finished (see `isFinished`). */
+  escrowReleasedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -78,7 +80,7 @@ export interface ISubmission extends ISubmissionFlags {
   /** The buyer's user ID, or "system" for an automatic approval. */
   decidedBy?: string;
   /** For a rejection: the reward is held until this settles. */
-  rejectionHold?: { windowEndsAt: string; settledAt?: string; settledAs?: string; disputeId?: string };
+  rejectionHold?: { windowEndsAt: string; settledAt?: string; settledAs?: string; disputeId?: string; autoReview?: boolean };
   createdAt: string;
   updatedAt: string;
 }

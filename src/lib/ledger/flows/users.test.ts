@@ -83,7 +83,7 @@ describe("adjustUserCoins", () => {
   it("credits and debits against system:adjustments, createdBy the admin", async () => {
     const user = await createUser(10);
     const up = await adjustUserCoins({ userId: String(user._id), delta: 25, adminId: "adm", requestId: "r1", reason: "goodwill" });
-    expect(up).toEqual({ ok: true, replayed: false });
+    expect(up).toEqual({ ok: true, replayed: false, coins: 35 });
     expect(await coinsOf(user._id)).toBe(35);
     const down = await adjustUserCoins({ userId: String(user._id), delta: -30, adminId: "adm", requestId: "r2" });
     expect(down.ok).toBe(true);
@@ -106,7 +106,7 @@ describe("adjustUserCoins", () => {
     const args = { userId: String(user._id), delta: 10, adminId: "adm", requestId: "r4" };
     await adjustUserCoins(args);
     const again = await adjustUserCoins(args);
-    expect(again).toEqual({ ok: true, replayed: true });
+    expect(again).toEqual({ ok: true, replayed: true, coins: 10 });
     expect(await coinsOf(user._id)).toBe(10);
     const ghost = await adjustUserCoins({ ...args, userId: String(new mongoose.Types.ObjectId()), requestId: "r5" });
     expect(ghost).toEqual({ ok: false, reason: "user_not_found" });

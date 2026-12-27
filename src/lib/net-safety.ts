@@ -2,6 +2,7 @@ import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
+import { ERROR_SENTENCES } from "@/lib/error-codes";
 
 /**
  * Outgoing requests to addresses a user gave us (webhook endpoints) must not reach our own network.
@@ -92,21 +93,23 @@ function allowPrivate(): boolean {
   return process.env.NODE_ENV !== "production" && process.env.WEBHOOK_ALLOW_PRIVATE === "1";
 }
 
-/** The URL's problems as a message, or null when it may be called at all (the address itself is checked when connecting). */
-export function checkWebhookUrl(raw: string): { ok: true; url: URL } | { ok: false; reason: string } {
+export type WebhookUrlProblem = "WEBHOOK_URL_INVALID" | "WEBHOOK_URL_HTTPS" | "WEBHOOK_URL_CREDENTIALS" | "WEBHOOK_URL_NOT_ALLOWED";
+
+/** The URL when it may be called at all (the address itself is checked when connecting), or the code of what is wrong with it. */
+export function checkWebhookUrl(raw: string): { ok: true; url: URL } | { ok: false; code: WebhookUrlProblem } {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    return { ok: false, reason: "That is not a valid URL." };
+    return { ok: false, code: "WEBHOOK_URL_INVALID" };
   }
-  if (url.protocol !== "https:" && !(allowPrivate() && url.protocol === "http:")) return { ok: false, reason: "The URL must start with https://." };
-  if (url.username || url.password) return { ok: false, reason: "The URL must not contain a username or password." };
+  if (url.protocol !== "https:" && !(allowPrivate() && url.protocol === "http:")) return { ok: false, code: "WEBHOOK_URL_HTTPS" };
+  if (url.username || url.password) return { ok: false, code: "WEBHOOK_URL_CREDENTIALS" };
   if (url.hostname === "" || url.hostname === "localhost" || url.hostname.endsWith(".localhost") || url.hostname.endsWith(".internal") || url.hostname.endsWith(".local")) {
-    if (!allowPrivate()) return { ok: false, reason: "That address is not allowed." };
+    if (!allowPrivate()) return { ok: false, code: "WEBHOOK_URL_NOT_ALLOWED" };
   }
   if (net.isIP(url.hostname.replace(/^\[|\]$/g, "")) && isPrivateAddress(url.hostname.replace(/^\[|\]$/g, "")) && !allowPrivate()) {
-    return { ok: false, reason: "That address is not allowed." };
+    return { ok: false, code: "WEBHOOK_URL_NOT_ALLOWED" };
   }
   return { ok: true, url };
 }
@@ -139,7 +142,7 @@ export interface SafeResponse {
  */
 export function safePost(rawUrl: string, body: string, headers: Record<string, string>, opts: { timeoutMs?: number; maxBytes?: number } = {}): Promise<SafeResponse> {
   const checked = checkWebhookUrl(rawUrl);
-  if (!checked.ok) return Promise.reject(new UnsafeUrlError(checked.reason));
+  if (!checked.ok) return Promise.reject(new UnsafeUrlError(ERROR_SENTENCES[checked.code]));
   const { url } = checked;
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const maxBytes = opts.maxBytes ?? 64 * 1024;
@@ -160,7 +163,7 @@ export function safePost(rawUrl: string, body: string, headers: Record<string, s
         res.on("error", reject);
       },
     );
-    req.on("timeout", () => req.destroy(new Error(`no answer within ${timeoutMs} ms`)));
+    req.on("timeout", () => req.destroy(new Error(`timeout after ${timeoutMs / 1000} s`)));
     req.on("error", reject);
     req.end(body);
   });

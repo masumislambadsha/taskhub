@@ -5,7 +5,8 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useLocale, useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
+import { latinDigits } from "@/lib/digits";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
 import type { EconomySettings } from "@/lib/app-settings";
@@ -28,7 +29,7 @@ const toForm = (s: EconomySettings): Form => ({
   mult: s.withdrawalMultipliers.map(String),
   mins: s.levelMins.map(String),
 });
-const num = (v: string) => (v.trim() === "" ? NaN : Number(v));
+const num = (v: string) => (v.trim() === "" ? NaN : Number(latinDigits(v)));
 const toSettings = (f: Form) => ({
   dailyEarningCaps: f.caps.map(num),
   withdrawalDailyLimit: num(f.daily),
@@ -104,7 +105,7 @@ export default function AdminSettingsPage() {
       {hint ? <span className="mt-1 block text-xs text-primary/70">{hint}</span> : null}
     </label>
   );
-  const levelLabel = (i: number) => t("level", { n: i });
+  const levelLabel = (i: number) => t("level", { n: formatNumber(i, locale) });
   const fieldError = (key: string) => (fields[key] ? <p className="mt-2 text-sm text-red-600" role="alert" data-testid={`error-${key}`}>{fields[key]}</p> : null);
 
   return (
@@ -141,7 +142,7 @@ export default function AdminSettingsPage() {
       <section className="rounded-xl border border-primary/10 bg-white p-5">
         <h2 className="font-semibold text-primary">{t("levels.title")}</h2>
         <p className="mb-3 text-sm text-primary/70">{t("levels.help")}</p>
-        <div className="grid gap-4 sm:grid-cols-3">{form.mins.map((v, i) => input(t("levels.starts", { n: i + 1 }), v, (x) => setAt("mins", i, x), `min-${i + 1}`))}</div>
+        <div className="grid gap-4 sm:grid-cols-3">{form.mins.map((v, i) => input(t("levels.starts", { n: formatNumber(i + 1, locale) }), v, (x) => setAt("mins", i, x), `min-${i + 1}`))}</div>
         {fieldError("levelMins")}
       </section>
 

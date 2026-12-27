@@ -49,19 +49,23 @@ describe("top workers of all time", () => {
     ]);
   });
 
-  it("leaves out suspended and deleted accounts and workers with an open or confirmed fraud flag", async () => {
+  it("leaves out suspended and deleted accounts and workers with an open or confirmed fraud flag, but not one whose screenshot was copied", async () => {
     const flag = (userId: mongoose.Types.ObjectId, status: "open" | "confirmed" | "dismissed") =>
       FraudFlag.create({ userId, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", status, evidence: { otherSubmissionId: new mongoose.Types.ObjectId() } });
     const suspended = await worker("Suspended", { status: "suspended" });
     const open = await worker("Open");
     const confirmed = await worker("Confirmed");
     const cleared = await worker("Cleared");
-    for (const w of [suspended, open, confirmed, cleared]) await reviewed(w._id, 10);
+    const copied = await worker("Copied");
+    const linked = [await worker("Linked"), await worker("Other")];
+    for (const w of [suspended, open, confirmed, cleared, copied, ...linked]) await reviewed(w._id, w === copied ? 5 : 10);
     await reviewed(new mongoose.Types.ObjectId(), 99); // the account was deleted
     await flag(open._id, "open");
     await flag(confirmed._id, "confirmed");
     await flag(cleared._id, "dismissed");
-    expect((await computeTopWorkers()).map((w) => w.name)).toEqual(["Cleared"]);
+    await FraudFlag.create({ userId: copied._id, submissionId: new mongoose.Types.ObjectId(), type: "duplicate_proof", severity: "high", evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), otherUserId: cleared._id, role: "original" } });
+    await FraudFlag.create({ userId: linked[1]._id, type: "shared_device", accountLevel: true, severity: "high", evidence: { otherUserId: linked[0]._id, accounts: 3 } });
+    expect((await computeTopWorkers()).map((w) => w.name)).toEqual(["Cleared", "Copied"]);
   });
 
   it("shows the name the account has now, not the one at the time of the work", async () => {

@@ -10,6 +10,12 @@ export const DISPUTE_STATUSES = [
 export type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
 export const ACTIVE_DISPUTE_STATUSES: DisputeStatus[] = ["open", "under_review"];
 
+/**
+ * The appeals of workers, without the checks the platform started by itself. Only these count for or against a worker.
+ * (`openedBy` is missing on appeals from before it existed.)
+ */
+export const OPENED_BY_WORKER = { openedBy: { $ne: "system" as const } };
+
 export interface IDisputeDoc {
   _id: mongoose.Types.ObjectId;
   submissionId: mongoose.Types.ObjectId;
@@ -17,7 +23,12 @@ export interface IDisputeDoc {
   workerId: mongoose.Types.ObjectId;
   buyerId: mongoose.Types.ObjectId;
   status: DisputeStatus;
+  /** `system`: an admin checks the rejection without an appeal, because many earlier ones of this buyer were overturned. */
+  openedBy?: "worker" | "system";
+  /** Empty while the worker has not added their side to a check that the system opened. */
   workerStatement: string;
+  /** When the worker added their side to such a check. */
+  workerStatementAt?: Date;
   /** Extra screenshots the worker adds to the appeal (image URLs). */
   workerEvidence: string[];
   buyerStatement?: string;
@@ -38,7 +49,9 @@ const DisputeSchema = new Schema<IDisputeDoc>(
     workerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     buyerId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     status: { type: String, enum: DISPUTE_STATUSES, default: "open" },
-    workerStatement: { type: String, required: true },
+    openedBy: { type: String, enum: ["worker", "system"], default: "worker" },
+    workerStatement: { type: String, default: "", required: function (this: IDisputeDoc) { return this.openedBy !== "system"; } },
+    workerStatementAt: { type: Date },
     workerEvidence: { type: [String], default: [] },
     buyerStatement: { type: String },
     buyerStatementAt: { type: Date },

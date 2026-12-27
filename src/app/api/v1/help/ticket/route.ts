@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
-import { consume, rateLimitedResponse } from "@/lib/ratelimit";
+import { allowanceOf, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import SupportTicket from "@/models/SupportTicket";
 import { apiError } from "@/lib/api-errors";
 import { ticketForUser } from "@/lib/support-tickets";
@@ -19,7 +19,7 @@ async function handlePOST(req: NextRequest) {
   if (!session) return apiError("UNAUTHORIZED", 401);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return apiError("MESSAGE_REQUIRED", 400);
-  const limit = await consume("support_ticket", session.user.id);
+  const limit = await consume("support_ticket", allowanceOf(session.user, req.headers));
   if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   await connectDB();
   const ticket = await SupportTicket.create({ userId: session.user.id, email: session.user.email ?? "", ...parsed.data });

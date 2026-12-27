@@ -106,18 +106,19 @@ describe("a demo admin can read", () => {
     expect(JSON.stringify(body)).not.toContain("somebody@example.com");
   });
 
-  it("GET users: only admin rows carry mfaSetUp, true only for an admin with a second factor on file", async () => {
+  it("GET users: admin and worker rows carry mfaSetUp, true only with a second factor on file", async () => {
     const { admin, demo, worker } = await setup();
     const other = await makeUser("admin", "second@example.test");
     await MfaCredential.create({ userId: String(other._id), lastUsedStep: 0 });
-    // A credential row for a non-admin never makes a flag appear on that row.
+    // A buyer has no second factor to reset, whatever is stored.
     await MfaCredential.create({ userId: String(worker._id), lastUsedStep: 0 });
     as(demo);
     const body = await (await usersGet(req("/api/v1/admin/users"))).json();
     const byEmail = Object.fromEntries(body.users.map((u: { name: string; mfaSetUp?: boolean }) => [u.name, u.mfaSetUp]));
     expect(byEmail.second).toBe(true);
     expect(byEmail.owner).toBe(false);
-    expect(byEmail.somebody).toBeUndefined();
+    expect(byEmail.somebody).toBe(true);
+    expect(byEmail["buyer.person"]).toBeUndefined();
     expect(byEmail.demo).toBeUndefined();
     expect(String(admin._id)).toBeTruthy();
   });
@@ -127,6 +128,19 @@ describe("a demo admin can read", () => {
     as(admin);
     const body = await (await usersGet(req("/api/v1/admin/users"))).json();
     expect(body.users.map((u: { email: string }) => u.email)).toContain("somebody@example.com");
+  });
+
+  it("GET users with q: an admin searches names and emails, the demo admin names only, and it is plain text", async () => {
+    const { admin, demo } = await setup();
+    const names = async (q: string) => (await (await usersGet(req(`/api/v1/admin/users?q=${encodeURIComponent(q)}`))).json()).users.map((u: { name: string }) => u.name);
+    as(admin);
+    expect(await names("SomeBody")).toEqual(["somebody"]);
+    expect(await names("example.com")).toEqual(["somebody"]);
+    expect(await names(".*")).toEqual([]);
+    as(demo);
+    expect(await names("buyer")).toEqual(["buyer.person"]);
+    // Otherwise the matches would give away the hidden part of an address.
+    expect(await names("example.com")).toEqual([]);
   });
 
   it("GET stats, tasks, payments, withdrawals and submissions: masked", async () => {

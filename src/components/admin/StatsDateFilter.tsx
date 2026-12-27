@@ -1,15 +1,13 @@
 "use client";
 
-import "@/app/heroui-components.css";
 import { MdCalendarToday, MdExpandLess, MdExpandMore } from 'react-icons/md';
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
-import { Calendar, DateField, DatePicker, Label } from "@heroui/react";
-import { parseDate } from "@internationalized/date";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
+import DateInput from "@/components/ui/DateInput";
 
 const PRESETS = ["today", "yesterday", "7d", "30d", "90d", "12m", "mtd", "ytd", "custom"];
 
@@ -89,7 +87,7 @@ export default function StatsDateFilter() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-50 bg-transparent backdrop-blur-sm border border-primary/10 rounded-xl shadow-xl w-72 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-primary/10 rounded-xl shadow-xl w-72 overflow-hidden">
           <div className="p-2">
             {PRESETS.filter((p) => p !== "custom").map((p) => (
               <button
@@ -112,111 +110,27 @@ export default function StatsDateFilter() {
             </p>
             <div className="flex flex-col gap-4">
               <div className="space-y-1">
-                <DatePicker
-                  className="w-full"
-                  value={from ? parseDate(from) : null}
+                <span className="block text-sm font-medium text-primary">{t("from")}</span>
+                <DateInput
+                  label={t("startDate")}
+                  value={from}
                   onChange={(date) => {
-                    if (date) {
-                      setFrom(date.toString());
-                      setLocalPreset("custom");
-                    }
+                    setFrom(date);
+                    setLocalPreset("custom");
                   }}
-                >
-                  <Label>{t("from")}</Label>
-                  <DateField.Group>
-                    <DateField.Input>
-                      {(segment) => <DateField.Segment segment={segment} />}
-                    </DateField.Input>
-                    <DateField.Suffix>
-                      <DatePicker.Trigger>
-                        <DatePicker.TriggerIndicator />
-                      </DatePicker.Trigger>
-                    </DateField.Suffix>
-                  </DateField.Group>
-                  <DatePicker.Popover>
-                    <Calendar aria-label={t("startDate")}>
-                      <Calendar.Header>
-                        <Calendar.YearPickerTrigger>
-                          <Calendar.YearPickerTriggerHeading />
-                          <Calendar.YearPickerTriggerIndicator />
-                        </Calendar.YearPickerTrigger>
-                        <Calendar.NavButton slot="previous" />
-                        <Calendar.NavButton slot="next" />
-                      </Calendar.Header>
-                      <Calendar.Grid>
-                        <Calendar.GridHeader>
-                          {(day) => (
-                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
-                          )}
-                        </Calendar.GridHeader>
-                        <Calendar.GridBody>
-                          {(date) => <Calendar.Cell date={date} />}
-                        </Calendar.GridBody>
-                      </Calendar.Grid>
-                      <Calendar.YearPickerGrid>
-                        <Calendar.YearPickerGridBody>
-                          {({ year }) => (
-                            <Calendar.YearPickerCell year={year} />
-                          )}
-                        </Calendar.YearPickerGridBody>
-                      </Calendar.YearPickerGrid>
-                    </Calendar>
-                  </DatePicker.Popover>
-                </DatePicker>
+                />
               </div>
 
               <div className="space-y-1">
-                <DatePicker
-                  className="w-full"
-                  value={to ? parseDate(to) : null}
+                <span className="block text-sm font-medium text-primary">{t("to")}</span>
+                <DateInput
+                  label={t("endDate")}
+                  value={to}
                   onChange={(date) => {
-                    if (date) {
-                      setTo(date.toString());
-                      setLocalPreset("custom");
-                    }
+                    setTo(date);
+                    setLocalPreset("custom");
                   }}
-                >
-                  <Label>{t("to")}</Label>
-                  <DateField.Group>
-                    <DateField.Input>
-                      {(segment) => <DateField.Segment segment={segment} />}
-                    </DateField.Input>
-                    <DateField.Suffix>
-                      <DatePicker.Trigger>
-                        <DatePicker.TriggerIndicator />
-                      </DatePicker.Trigger>
-                    </DateField.Suffix>
-                  </DateField.Group>
-                  <DatePicker.Popover>
-                    <Calendar aria-label={t("endDate")}>
-                      <Calendar.Header>
-                        <Calendar.YearPickerTrigger>
-                          <Calendar.YearPickerTriggerHeading />
-                          <Calendar.YearPickerTriggerIndicator />
-                        </Calendar.YearPickerTrigger>
-                        <Calendar.NavButton slot="previous" />
-                        <Calendar.NavButton slot="next" />
-                      </Calendar.Header>
-                      <Calendar.Grid>
-                        <Calendar.GridHeader>
-                          {(day) => (
-                            <Calendar.HeaderCell>{day}</Calendar.HeaderCell>
-                          )}
-                        </Calendar.GridHeader>
-                        <Calendar.GridBody>
-                          {(date) => <Calendar.Cell date={date} />}
-                        </Calendar.GridBody>
-                      </Calendar.Grid>
-                      <Calendar.YearPickerGrid>
-                        <Calendar.YearPickerGridBody>
-                          {({ year }) => (
-                            <Calendar.YearPickerCell year={year} />
-                          )}
-                        </Calendar.YearPickerGridBody>
-                      </Calendar.YearPickerGrid>
-                    </Calendar>
-                  </DatePicker.Popover>
-                </DatePicker>
+                />
               </div>
               <button
                 onClick={() => apply("custom", from, to)}

@@ -20,6 +20,8 @@ export interface ITaskDoc extends Document {
   imageUrl?: string;
   /** The buyer started from an AI-written draft (internal; the buyer still reviewed and posted it). */
   draftedWithAI?: boolean;
+  /** Machine translations of the three texts, kept per language (`translateTask`). Not selected by default. */
+  translations?: Partial<Record<"en" | "bn", { hash: string; title: string; details: string; submissionInfo: string }>>;
   /** Semantic search (roadmap 4.1): the vector, the model that made it, and when. */
   embedding?: number[];
   embeddingModel?: string;
@@ -55,6 +57,7 @@ const TaskSchema = new Schema<ITaskDoc>(
     submissionInfo: { type: String, required: true },
     imageUrl: { type: String },
     draftedWithAI: { type: Boolean },
+    translations: { type: Schema.Types.Mixed, select: false },
     embedding: { type: [Number], select: false },
     embeddingModel: { type: String },
     embeddedAt: { type: Date },

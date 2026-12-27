@@ -8,7 +8,8 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import Logo from "@/components/ui/Logo";
 import HamburgerIcon from "@/components/ui/HamburgerIcon";
 import DarkModeToggle from "@/components/ui/DarkModeToggle";
-import { isAdminRole, roleLabel } from "@/lib/roles";
+import { isAdminRole } from "@/lib/roles";
+import { useRoleLabel } from "@/lib/use-role-label";
 import Badge from "@/components/ui/Badge";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import { useTranslations } from "next-intl";
@@ -25,6 +26,7 @@ const navLinks = [
 
 export default function Navbar() {
   const t = useTranslations("nav");
+  const roleLabel = useRoleLabel();
   const { data: session } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);

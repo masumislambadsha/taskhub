@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
+import { apiError } from "@/lib/api-errors";
 import { requireAdmin as requireAdminRole } from "@/lib/roles";
 import { mfaRequiredFor } from "@/lib/mfa";
 
@@ -17,7 +18,7 @@ export function requireMfaSubject(
   const guard = requireAdminRole(session, "write");
   if (!guard.ok) return guard;
   if (!mfaRequiredFor(guard.role)) {
-    return { ok: false, response: NextResponse.json({ error: "Two-factor is not required for this account" }, { status: 400 }) };
+    return { ok: false, response: apiError("MFA_NOT_NEEDED", 400) };
   }
   return {
     ok: true,
@@ -35,10 +36,7 @@ export function requireMfaSubject(
  */
 export function mfaConfigError(err: unknown): NextResponse | null {
   if (err instanceof Error && err.message.includes("MFA_ENCRYPTION_KEY")) {
-    return NextResponse.json(
-      { error: "Two-factor is not configured on the server (MFA_ENCRYPTION_KEY is missing or invalid)", code: "MFA_NOT_CONFIGURED" },
-      { status: 503 },
-    );
+    return apiError("MFA_NOT_CONFIGURED", 503);
   }
   return null;
 }

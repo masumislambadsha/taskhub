@@ -10,6 +10,7 @@ import { withRequestLogging } from "@/lib/with-request-logging";
 import { withIdempotency } from "@/lib/idempotency";
 import { apiError } from "@/lib/api-errors";
 import { requireVerifiedEmail } from "@/lib/email-verification";
+import { logger } from "@/lib/logger";
 
 export const POST = withRequestLogging("/api/v1/payments/create-session", async function POST(req: NextRequest) {
   const session = await auth();
@@ -88,8 +89,9 @@ export const POST = withRequestLogging("/api/v1/payments/create-session", async 
         return NextResponse.json({ url });
       } catch (err: unknown) {
         await Payment.findByIdAndDelete(payment._id);
-        const msg = err instanceof Error ? err.message : "bKash failed";
-        return NextResponse.json({ error: msg }, { status: 500 });
+        // The gateway's own words are for the log; the buyer gets something they can act on.
+        logger.error({ gateway: "bkash", err }, "payment could not be started");
+        return apiError("PAYMENT_START_FAILED", 500);
       }
     }
 
@@ -117,8 +119,9 @@ export const POST = withRequestLogging("/api/v1/payments/create-session", async 
         return NextResponse.json({ url: gatewayUrl });
       } catch (err: unknown) {
         await Payment.findByIdAndDelete(payment._id);
-        const msg = err instanceof Error ? err.message : "SSLCommerz failed";
-        return NextResponse.json({ error: msg }, { status: 500 });
+        // The gateway's own words are for the log; the buyer gets something they can act on.
+        logger.error({ gateway: "sslcommerz", err }, "payment could not be started");
+        return apiError("PAYMENT_START_FAILED", 500);
       }
     }
 

@@ -15,7 +15,7 @@ import { connectDB } from "@/lib/db";
 import Submission from "@/models/Submission";
 import mongoose from "mongoose";
 import { coinsToUsdWithdraw } from "@/lib/coins";
-import { format, subDays, startOfDay } from "date-fns";
+import { dayStart, lastDhakaDays } from "@/lib/dhaka-day";
 import Link from "next/link";
 import Badge from "@/components/ui/Badge";
 import StatCard from "@/components/shared/StatCard";
@@ -28,14 +28,20 @@ import ReferralCard, { ReferralCardFallback } from "@/components/ReferralCard";
 
 export default async function WorkerDashboard() {
   const session = await auth();
-  const t = await getTranslations("dashboard.worker");
+  const [t, trust, recommended, badges, referral] = await Promise.all([
+    getTranslations("dashboard.worker"),
+    getTranslations("trustCard"),
+    getTranslations("recommended"),
+    getTranslations("badgesCard"),
+    getTranslations("referral"),
+  ]);
   const locale = (await getLocale()) as Locale;
   await connectDB();
 
   const workerId = new mongoose.Types.ObjectId(session!.user.id);
 
   // All three groups of queries are started together (one round trip to MongoDB, not three in a row).
-  const sevenDaysAgo = startOfDay(subDays(new Date(), 6));
+  const days = lastDhakaDays(7);
   const stage1 = Promise.all([
     Submission.countDocuments({ workerId: session!.user.id }),
     Submission.countDocuments({
@@ -73,12 +79,13 @@ export default async function WorkerDashboard() {
       $match: {
         workerId,
         status: "approved",
-        updatedAt: { $gte: sevenDaysAgo },
+        updatedAt: { $gte: dayStart(days[0]) },
       },
     },
     {
       $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$updatedAt" } },
+        // A later change, such as an admin's note, is not new work. The oldest entries have no day of the decision.
+        _id: { $dateToString: { format: "%Y-%m-%d", date: { $ifNull: ["$decidedAt", "$updatedAt"] }, timezone: "Asia/Dhaka" } },
         coins: { $sum: "$payableAmount" },
       },
     },
@@ -92,18 +99,9 @@ export default async function WorkerDashboard() {
   const usd = formatUsd(coinsToUsdWithdraw(coins), locale);
   const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
 
-  
-  const earningsMap: Record<string, number> = {};
-  for (let i = 6; i >= 0; i--) {
-    const key = format(subDays(new Date(), i), "yyyy-MM-dd");
-    earningsMap[key] = 0;
-  }
-  dailyEarnings.forEach((d) => {
-    earningsMap[d._id] = d.coins;
-  });
-  const chartData = Object.entries(earningsMap).map(([date, coins]) => ({
-    label: formatDate(new Date(date + "T12:00:00+06:00"), locale, { dateStyle: undefined, weekday: "short" }),
-    coins,
+  const chartData = days.map((day) => ({
+    label: formatDate(dayStart(day), locale, { dateStyle: undefined, weekday: "short" }),
+    coins: (dailyEarnings.find((d) => d._id === day)?.coins as number | undefined) ?? 0,
   }));
   const maxCoins = Math.max(...chartData.map((d) => d.coins), 1);
 
@@ -131,16 +129,16 @@ export default async function WorkerDashboard() {
       </div>
 
       {/* Each card is read on the server and streamed in; the fallback has the loaded card's height (#131). */}
-      <Suspense fallback={<TrustCardFallback />}>
+      <Suspense fallback={<TrustCardFallback label={trust("label")} />}>
         <TrustCard userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<RecommendedTasksFallback />}>
+      <Suspense fallback={<RecommendedTasksFallback label={recommended("label")} />}>
         <RecommendedTasks userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<BadgesCardFallback />}>
+      <Suspense fallback={<BadgesCardFallback label={badges("label")} />}>
         <BadgesCard userId={session!.user.id} />
       </Suspense>
-      <Suspense fallback={<ReferralCardFallback />}>
+      <Suspense fallback={<ReferralCardFallback label={referral("label")} />}>
         <ReferralCard userId={session!.user.id} />
       </Suspense>
 
@@ -152,7 +150,7 @@ export default async function WorkerDashboard() {
           label={t("availableCoins")}
           value={coins}
           icon="toll"
-          sub={`≈ ${usd} USD`}
+          sub={`≈ ${usd}`}
           accent
         />
       </div>
@@ -165,14 +163,11 @@ export default async function WorkerDashboard() {
             <div>
               <h2 className="font-bold text-primary">{t("earningsWeek")}</h2>
               <p className="text-xs text-primary/70 mt-0.5">
-                Coins earned per day (approved)
+                {t("perDay")}
               </p>
             </div>
             <span className="text-2xl font-headline font-bold text-secondary">
-              +{chartData.reduce((s, d) => s + d.coins, 0)}
-              <span className="text-sm font-normal text-primary/70 ml-1">
-                coins
-              </span>
+              +{t.rich("coinsTotal", { n: chartData.reduce((s, d) => s + d.coins, 0), small: (text) => <span className="text-sm font-normal text-primary/70">{text}</span> })}
             </span>
           </div>
           <div className="flex items-end gap-2 h-32">
@@ -182,7 +177,7 @@ export default async function WorkerDashboard() {
                 className="flex-1 flex flex-col items-center gap-1"
               >
                 <span className="text-[10px] text-secondary font-bold">
-                  {d.coins > 0 ? d.coins : ""}
+                  {d.coins > 0 ? formatNumber(d.coins, locale) : ""}
                 </span>
                 <div
                   className="w-full rounded-t-md bg-secondary/10 relative overflow-hidden"
@@ -208,7 +203,7 @@ export default async function WorkerDashboard() {
           <div>
             <div className="flex justify-between text-sm mb-1.5">
               <span className="text-primary/70">{t("approvalRate")}</span>
-              <span className="font-bold text-primary">{approvalRate}%</span>
+              <span className="font-bold text-primary">{formatNumber(approvalRate, locale)}%</span>
             </div>
             <div className="h-2 bg-primary/5 rounded-full overflow-hidden">
               <div
@@ -221,7 +216,7 @@ export default async function WorkerDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-amber-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-amber-700">
-                {totalEarnings}
+                {formatNumber(totalEarnings, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-amber-700 font-bold mt-0.5">
                 {t("lifetimeCoins")}
@@ -229,7 +224,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-blue-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-blue-700">
-                {pendingEarnings}
+                {formatNumber(pendingEarnings, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-blue-700 font-bold mt-0.5">
                 {t("pendingCoins")}
@@ -237,7 +232,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-red-50 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-red-700">
-                {rejected}
+                {formatNumber(rejected, locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-red-700 font-bold mt-0.5">
                 {t("rejected")}
@@ -245,7 +240,7 @@ export default async function WorkerDashboard() {
             </div>
             <div className="bg-secondary/5 rounded-lg p-3 text-center">
               <p className="text-xl font-headline font-bold text-secondary">
-                ${coinsToUsdWithdraw(totalEarnings)}
+                {formatUsd(coinsToUsdWithdraw(totalEarnings), locale)}
               </p>
               <p className="text-[10px] uppercase tracking-wider text-secondary font-bold mt-0.5">
                 {t("totalUsd")}
@@ -319,7 +314,7 @@ export default async function WorkerDashboard() {
                 {t("coinsCount", { n: formatNumber(coins, locale) })}
               </p>
               <p className="text-white/90 text-xs mt-0.5">
-                ≈ {usd} USD
+                ≈ {usd}
               </p>
               <Link
                 href="/worker/withdrawals"
@@ -370,7 +365,7 @@ export default async function WorkerDashboard() {
                 href: "/worker/earnings",
                 icon: MdPayments,
                 label: t("earningsPortal"),
-                desc: t("totalEarned", { usd: String(coinsToUsdWithdraw(totalEarnings)) }),
+                desc: t("totalEarned", { usd: formatUsd(coinsToUsdWithdraw(totalEarnings), locale) }),
               },
               {
                 href: "/worker/profile",

@@ -27,9 +27,11 @@ import { useNavigatorFilters } from "@/lib/navigator/use-filters";
 import CountUp from "@/components/ui/CountUp";
 import { SkeletonTaskGrid } from "@/components/ui/Skeleton";
 import SmartSearch from "@/components/worker/SmartSearch";
+import { useTaskText } from "@/lib/use-task-text";
 
 export default function WorkerTasksPage() {
   const t = useTranslations("workerTasks");
+  const taskText = useTaskText();
   const locale = useLocale() as Locale;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -90,7 +92,7 @@ export default function WorkerTasksPage() {
           >
             {category || t("allCategories")}
           </Button>
-          <DropdownPopover className="min-w-[200px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[200px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([category || ""])}
               selectionMode="single"
@@ -106,9 +108,9 @@ export default function WorkerTasksPage() {
                   <Label>{t("allCategories")}</Label>
                 </DropdownItem>
                 {categories.map((c: { name: string }) => (
-                  <DropdownItem key={c.name} id={c.name} textValue={c.name}>
+                  <DropdownItem key={c.name} id={c.name} textValue={taskText.category(c.name)}>
                     <DropdownItemIndicator />
-                    <Label className="">{c.name}</Label>
+                    <Label className="">{taskText.category(c.name)}</Label>
                   </DropdownItem>
                 ))}
               </DropdownSection>
@@ -132,7 +134,7 @@ export default function WorkerTasksPage() {
           >
             {t(`sort.${sort}`)}
           </Button>
-          <DropdownPopover className="min-w-[180px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[180px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([sort])}
               selectionMode="single"
@@ -179,7 +181,7 @@ export default function WorkerTasksPage() {
                 </h3>
                 {task.category && (
                   <span className="text-xs bg-secondary/10 text-secondary px-2 py-0.5 rounded-full whitespace-nowrap">
-                    {task.category}
+                    {taskText.category(task.category)}
                   </span>
                 )}
               </div>

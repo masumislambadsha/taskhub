@@ -16,13 +16,19 @@ const call = () => POST(new Request("https://app.test/x", { method: "POST" }), {
 beforeEach(() => {
   resetMemoryLimits();
   authMock.mockReset();
-  redeliverMock.mockReset().mockResolvedValue(true);
+  redeliverMock.mockReset().mockResolvedValue({ status: "delivered", lastStatus: 200 });
   authMock.mockResolvedValue({ user: { id: "buyer1", role: "buyer" } });
 });
 
 describe("webhook redeliver rate limit", () => {
   it("is a fail-closed limit", () => {
     expect(LIMITS.webhook_redeliver.failMode).toBe("closed");
+  });
+
+  it("says how the first try ended", async () => {
+    expect(await (await call()).json()).toEqual({ ok: true, status: "delivered", lastStatus: 200 });
+    redeliverMock.mockResolvedValue(null);
+    expect((await call()).status).toBe(404);
   });
 
   it("answers 429 after the limit and stops sending", async () => {

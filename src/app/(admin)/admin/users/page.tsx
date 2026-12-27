@@ -9,7 +9,8 @@ import {
   MdToll,
 } from "react-icons/md";
 
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { IUser, UserRole } from "@/types";
@@ -52,6 +53,8 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const q = useDeferredValue(search.trim());
   const qc = useQueryClient();
   const t = useTranslations("adminUsers");
   const ts = useTranslations("status");
@@ -63,10 +66,10 @@ export default function AdminUsersPage() {
   const roleName = (r: string) => (ts.has(r) ? ts(r) : r);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-users", page, role, status],
+    queryKey: ["admin-users", page, role, status, q],
     queryFn: () =>
       axios
-        .get("/api/v1/admin/users", { params: { page, role, status } })
+        .get("/api/v1/admin/users", { params: { page, role, status, q: q || undefined } })
         .then((r) => r.data),
   });
 
@@ -188,6 +191,18 @@ export default function AdminUsersPage() {
 
       
       <div className="flex gap-3 flex-wrap">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          maxLength={100}
+          aria-label={t("search")}
+          placeholder={t("search")}
+          className="h-10 w-full sm:w-64 rounded-lg border border-primary/10 bg-white px-3 text-sm text-primary shadow-sm focus:outline-none focus:ring-2 focus:ring-secondary"
+        />
         <Dropdown>
            <Button
           variant="outline"
@@ -195,7 +210,7 @@ export default function AdminUsersPage() {
         >
             {role ? roleName(role) : t("allRoles")}
           </Button>
-          <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[150px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([role || ""])}
               selectionMode="single"
@@ -228,7 +243,7 @@ export default function AdminUsersPage() {
         >
             {status ? roleName(status) : t("allStatus")}
           </Button>
-          <DropdownPopover className="min-w-[150px] bg-transparent backdrop-blur-sm">
+          <DropdownPopover className="min-w-[150px] bg-white">
             <DropdownMenu
               selectedKeys={new Set([status || ""])}
               selectionMode="single"
@@ -252,11 +267,12 @@ export default function AdminUsersPage() {
             </DropdownMenu>
           </DropdownPopover>
         </Dropdown>
-        {(role || status) && (
+        {(role || status || search) && (
           <button
             onClick={() => {
               setRole("");
               setStatus("");
+              setSearch("");
               setPage(1);
             }}
             className="px-4 py-2.5 rounded-lg border border-primary/10 bg-white text-sm text-primary/70 hover:text-primary transition-colors flex items-center gap-1.5"
@@ -329,12 +345,16 @@ export default function AdminUsersPage() {
                   />
 
                   
-                  <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg">
+                  <Link
+                    href={`/admin/ledger?account=user%3A${u._id}`}
+                    aria-label={t("movements", { coins: formatNumber(u.coins, locale), name: u.name })}
+                    className="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg hover:ring-1 hover:ring-amber-300"
+                  >
                     <MdToll className="text-sm text-amber-500" />
                     <span className="text-xs font-bold text-primary">
                       {formatNumber(u.coins, locale)}
                     </span>
-                  </div>
+                  </Link>
 
                   
                   <Badge status={u.status} />
@@ -359,7 +379,7 @@ export default function AdminUsersPage() {
                     >
                       {u.status === "active" ? t("suspend") : t("activate")}
                     </button>
-                    {u.role === "admin" && u.mfaSetUp && u._id !== userId && (
+                    {u.mfaSetUp && u._id !== userId && (
                       <button
                         onClick={() => handleResetMfa(u)}
                         disabled={readOnly || resetMfaMutation.isPending}
@@ -452,7 +472,7 @@ function RoleDropdown({
         >
           {roleLabel(user.role)}
         </Button>
-        <DropdownPopover className="min-w-[120px] bg-transparent backdrop-blur-sm">
+        <DropdownPopover className="min-w-[120px] bg-white">
           <DropdownMenu
             selectedKeys={new Set([user.role])}
             selectionMode="single"

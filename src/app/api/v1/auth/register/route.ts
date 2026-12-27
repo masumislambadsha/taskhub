@@ -14,6 +14,7 @@ import { logger } from "@/lib/logger";
 import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { deviceIdFrom, normalizeEmail, noteDevice } from "@/lib/fraud/signals";
 import { attachReferral } from "@/lib/referrals";
+import { apiError } from "@/lib/api-errors";
 
 export async function POST(req: NextRequest) {
   // Per IP and device: a shared carrier IP is not blocked by one person's signups,
@@ -26,10 +27,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.flatten() },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
   }
 
   await connectDB();

@@ -333,7 +333,6 @@ jobs:
             NEXT_PUBLIC_SOCKET_URL=${{ vars.NEXT_PUBLIC_SOCKET_URL }}
             NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
             NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
-            NEXT_PUBLIC_IMGBB_API_KEY=${{ vars.NEXT_PUBLIC_IMGBB_API_KEY }}
             SENTRY_ENVIRONMENT=${{ vars.SENTRY_ENVIRONMENT || 'production-vps' }}
             GIT_SHA=${{ github.sha }}
           cache-from: type=gha,scope=publish-web

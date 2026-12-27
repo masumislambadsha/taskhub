@@ -4,6 +4,7 @@ import { MdAdd, MdGroup, MdToll } from 'react-icons/md';
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
+import { isFinished } from "@/lib/task-state";
 import { ITask } from "@/types";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/shared/EmptyState";
@@ -140,13 +141,15 @@ export default function BuyerTasksPage() {
                     </span>
                   </span>
                   <div className="flex items-center gap-2">
-                    <Link
-                      href={`/buyer/tasks/${t._id}/edit`}
-                      className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
-                    >
-                      {tt("edit")}
-                    </Link>
-                    {t.status === "open" && (
+                    {!isFinished(t) && (
+                      <Link
+                        href={`/buyer/tasks/${t._id}/edit`}
+                        className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
+                      >
+                        {tt("edit")}
+                      </Link>
+                    )}
+                    {(t.status === "open" || t.status === "blocked") && (
                       <button
                         onClick={() => handleDelete(t)}
                         className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-semibold hover:bg-red-100 transition-colors"
@@ -207,13 +210,15 @@ export default function BuyerTasksPage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <Link
-                            href={`/buyer/tasks/${t._id}/edit`}
-                            className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
-                          >
-                            {tt("edit")}
-                          </Link>
-                          {t.status === "open" && (
+                          {!isFinished(t) && (
+                            <Link
+                              href={`/buyer/tasks/${t._id}/edit`}
+                              className="text-xs px-2.5 py-1 rounded-md bg-secondary/10 text-secondary font-semibold hover:bg-secondary/20 transition-colors"
+                            >
+                              {tt("edit")}
+                            </Link>
+                          )}
+                          {(t.status === "open" || t.status === "blocked") && (
                             <button
                               onClick={() => handleDelete(t)}
                               className="text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-semibold hover:bg-red-100 transition-colors"

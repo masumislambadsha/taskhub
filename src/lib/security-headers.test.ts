@@ -14,12 +14,13 @@ describe("content security policy", () => {
     expect(dir(prod, "default-src")).toBe("default-src 'self'");
   });
 
-  it("connects only to this site, the realtime server (http and ws), the image host and Sentry", () => {
+  it("connects only to this site, the realtime server (http and ws) and Sentry", () => {
     const c = dir(prod, "connect-src");
     expect(c).toContain("'self'");
     expect(c).toContain("https://chat.example.com");
     expect(c).toContain("wss://chat.example.com");
-    expect(c).toContain("https://api.imgbb.com");
+    // Pictures go through our own server, which cleans them: the browser has no business with the picture host.
+    expect(c).not.toContain("imgbb");
     expect(c).toContain("https://*.ingest.sentry.io");
     expect(c).not.toMatch(/localhost|\*(?!\.)|http:\/\//); // no wildcard origin, no plain http in production
   });

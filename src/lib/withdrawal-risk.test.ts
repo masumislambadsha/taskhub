@@ -1,10 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import Dispute from "@/models/Dispute";
+import FraudFlag, { type IFraudFlagDoc } from "@/models/FraudFlag";
 import PayoutAccount from "@/models/PayoutAccount";
 import Submission from "@/models/Submission";
 import User from "@/models/User";
 import { createPreLedgerTask, startTestDb } from "@/lib/payments/test-utils";
+import { riskNumbers } from "@/lib/risk-numbers";
+import bn from "../../messages/bn.json";
+import en from "../../messages/en.json";
 import {
   EARNINGS_SPIKE_MIN_COINS,
   LEVEL_POINTS,
@@ -23,11 +27,19 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await db.reset();
-  await Promise.all([PayoutAccount.deleteMany({}), Dispute.deleteMany({})]);
+  await Promise.all([PayoutAccount.deleteMany({}), Dispute.deleteMany({}), FraudFlag.deleteMany({})]);
 });
 
 const DAY = 24 * 3600_000;
-const codes = (r: { flags: { code: string }[] }) => r.flags.map((f) => f.code).sort();
+const codes = (r: { flags: { code: string; message: string }[] }) => {
+  for (const f of r.flags) {
+    // The admin page says the same thing in the reader's language: the English message there must be this sentence.
+    const text = (messages: { adminWithdrawals: { risk: Record<string, string> } }) => messages.adminWithdrawals.risk[f.code].replace(/\{(\w)\}/g, (_, k) => String(riskNumbers(f.message)[k]));
+    expect(text(en).match(/\d+/g), f.message).toEqual(f.message.match(/\d+/g));
+    expect(text(bn), f.message).not.toMatch(/undefined/);
+  }
+  return r.flags.map((f) => f.code).sort();
+};
 
 /** A worker whose account is `ageDays` old. */
 async function worker(ageDays = 30) {
@@ -151,8 +163,9 @@ describe("assessWithdrawalRisk", () => {
 
   it("two lost disputes in the last 30 days are a review flag; old or won ones are not", async () => {
     const id = await worker();
-    const dispute = (status: string, daysAgo: number) =>
+    const dispute = (status: string, daysAgo: number, openedBy?: string) =>
       Dispute.collection.insertOne({
+        ...(openedBy && { openedBy }),
         submissionId: new mongoose.Types.ObjectId(), taskId: new mongoose.Types.ObjectId(),
         workerId: new mongoose.Types.ObjectId(id), buyerId: new mongoose.Types.ObjectId(),
         status, workerStatement: "s", workerEvidence: [], createdAt: new Date(), resolvedAt: new Date(Date.now() - daysAgo * DAY),
@@ -162,9 +175,37 @@ describe("assessWithdrawalRisk", () => {
     await dispute("resolved_buyer", 10);
     await dispute("resolved_worker", 1);
     await dispute("resolved_buyer", 45); // too old
+    await dispute("resolved_buyer", 1, "system"); // not the worker's appeal
     const res = await assess(id);
     expect(codes(res)).toEqual(["lost_disputes"]);
     expect(res.flags[0].message).toContain("2 disputes");
+  });
+
+  it("fraud flags that are open or confirmed count; dismissed ones and the original of a copied screenshot do not", async () => {
+    const id = await worker();
+    const flag = (over: Partial<Pick<IFraudFlagDoc, "severity" | "status">> & { userId?: string; role?: "copy" | "original" }) =>
+      FraudFlag.create({
+        userId: over.userId ?? id, type: "duplicate_proof", severity: over.severity ?? "medium", status: over.status ?? "open",
+        submissionId: new mongoose.Types.ObjectId(), evidence: { otherSubmissionId: new mongoose.Types.ObjectId(), role: over.role ?? "copy" },
+      });
+    await flag({ status: "dismissed", severity: "high" });
+    await flag({ role: "original", severity: "high" });
+    await flag({ userId: await worker() });
+    expect(await assess(id)).toEqual({ score: 0, flags: [] });
+
+    await flag({});
+    const one = await assess(id);
+    expect(codes(one)).toEqual(["fraud_flags"]);
+    expect(one.score).toBe(LEVEL_POINTS.review);
+    await flag({ status: "confirmed", severity: "high" });
+    const two = await assess(id);
+    expect(codes(two)).toEqual(["fraud_flags"]);
+    expect(two.flags[0]).toMatchObject({ level: "hold", message: "Fraud flags on this account, open or confirmed: 2." });
+
+    // A flag that links two accounts is on both of them.
+    const [older, younger] = [await worker(), await worker()];
+    await FraudFlag.create({ userId: younger, type: "shared_device", accountLevel: true, severity: "high", evidence: { otherUserId: older, accounts: 3 } });
+    for (const account of [older, younger]) expect(codes(await assess(account))).toEqual(["fraud_flags"]);
   });
 
   it("adds the points of every flag, so the riskiest requests sort first", async () => {

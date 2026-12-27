@@ -28,11 +28,16 @@ describe("message files", () => {
   it("have no empty text, and Bangla is not a copy of English", () => {
     for (const [k, v] of Object.entries(b)) {
       expect(v.trim(), k).not.toBe("");
-      if (/[A-Za-z]{4,}/.test(e[k]) && !/^(you@example\.com)$/.test(e[k]) && !/TaskHub/.test(e[k])) expect(v, `${k} is not translated`).not.toBe(e[k]);
+      if (/[A-Za-z]{4,}/.test(e[k].replace(/\{\w+\}/g, "")) && !/^(you@example\.com)$/.test(e[k]) && !/TaskHub/.test(e[k])) expect(v, `${k} is not translated`).not.toBe(e[k]);
     }
   });
   it("use the same placeholders in both languages", () => {
     for (const k of Object.keys(e)) expect(placeholders(b[k]), k).toBe(placeholders(e[k]));
+  });
+  it("write a counted number in the digits of the language", () => {
+    // `{count}` alone is written as "3" in Bangla too; `{count, number}` and `{count, plural, …}` give "৩".
+    const counted = Object.entries(e).flatMap(([k, v]) => [...v.matchAll(/\{(\w+), (?:plural|number)/g)].map((m) => [k, m[1]]));
+    expect(counted.filter(([k, name]) => b[k].includes(`{${name}}`))).toEqual([]);
   });
   it("have a message for every API error code", () => {
     for (const code of ERROR_CODES) {

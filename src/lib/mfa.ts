@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import QRCode from "qrcode";
 import MfaCredential, { type IMfaCredentialDoc } from "@/models/MfaCredential";
 import MfaSession from "@/models/MfaSession";
+import Passkey from "@/models/Passkey";
 import { decryptSecret, encryptSecret } from "@/lib/mfa-crypto";
 import { currentStep, generateTotpSecret, otpauthUri, verifyTotp } from "@/lib/totp";
 
@@ -31,8 +32,12 @@ export function mfaRequiredFor(role: string | null | undefined): boolean {
 
 export interface MfaState {
   enrolled: boolean;
+  /** A key was handed out and no code from it was entered yet, so the setup can go on after a reload. */
+  setupStarted: boolean;
   verified: boolean;
   stepUpFresh: boolean;
+  /** How many passkeys can stand in for a code. */
+  passkeys: number;
 }
 
 export async function getMfaState(
@@ -40,14 +45,17 @@ export async function getMfaState(
   sid: string | undefined,
   now: number = Date.now(),
 ): Promise<MfaState> {
-  const [cred, session] = await Promise.all([
-    MfaCredential.findOne({ userId, enabledAt: { $exists: true } }).select("_id").lean(),
+  const [cred, session, passkeys] = await Promise.all([
+    MfaCredential.findOne({ userId }).select("enabledAt pendingSecret.iv").lean(),
     sid ? MfaSession.findOne({ userId, sid }).lean() : null,
+    Passkey.countDocuments({ userId }),
   ]);
   return {
-    enrolled: Boolean(cred),
+    enrolled: Boolean(cred?.enabledAt),
+    setupStarted: Boolean(cred && !cred.enabledAt && cred.pendingSecret),
     verified: Boolean(session),
     stepUpFresh: Boolean(session && session.stepUpAt.getTime() > now - STEP_UP_WINDOW_MS),
+    passkeys,
   };
 }
 
@@ -231,6 +239,7 @@ export async function resetMfa(userId: string): Promise<boolean> {
   const [cred] = await Promise.all([
     MfaCredential.deleteOne({ userId }),
     MfaSession.deleteMany({ userId }),
+    Passkey.deleteMany({ userId }),
   ]);
   return cred.deletedCount === 1;
 }

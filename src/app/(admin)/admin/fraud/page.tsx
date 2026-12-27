@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import { useApiError } from "@/lib/use-api-error";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
+import LinkedAccounts from "./LinkedAccounts";
 
 interface SubInfo {
   taskTitle: string;
@@ -19,7 +21,9 @@ interface Flag {
   type: "duplicate_proof" | "shared_device" | "self_dealing" | "task_policy";
   accountLevel?: boolean;
   severity: "low" | "medium" | "high";
+  status: Status;
   createdAt: string;
+  reviewedAt?: string;
   userName: string | null;
   otherUserName: string | null;
   taskTitle?: string | null;
@@ -28,6 +32,8 @@ interface Flag {
   otherSubmission: SubInfo | null;
 }
 
+const STATUSES = ["open", "confirmed", "dismissed"] as const;
+type Status = (typeof STATUSES)[number];
 const SEVERITY = { high: "bg-red-100 text-red-700", medium: "bg-amber-100 text-amber-700", low: "bg-primary/10 text-primary/70" };
 
 export default function AdminFraudPage() {
@@ -37,23 +43,16 @@ export default function AdminFraudPage() {
   const n = (v: number) => formatNumber(v, locale);
   const qc = useQueryClient();
   const { readOnly, readOnlyTitle } = useReadOnly();
+  const [status, setStatus] = useState<Status>("open");
+  const [group, setGroup] = useState<string | null>(null);
   const list = useQuery({
-    queryKey: ["admin-fraud-flags"],
-    queryFn: () => axios.get("/api/v1/admin/fraud-flags").then((r) => r.data),
+    queryKey: ["admin-fraud-flags", status],
+    queryFn: () => axios.get("/api/v1/admin/fraud-flags", { params: { status } }).then((r) => r.data),
   });
   const review = useMutation({
-    mutationFn: (v: { id: string; status: "dismissed" | "confirmed" }) =>
-      axios.patch(`/api/v1/admin/fraud-flags/${v.id}`, { status: v.status }),
+    mutationFn: ({ id, ...answer }: { id: string; from: Status; status: Status }) => axios.patch(`/api/v1/admin/fraud-flags/${id}`, answer),
     onSuccess: () => {
       toast.success(t("saved"));
-      qc.invalidateQueries({ queryKey: ["admin-fraud-flags"] });
-    },
-    onError: (err) => toast.error(errorText(err)),
-  });
-  const banGroup = useMutation({
-    mutationFn: (id: string) => axios.post(`/api/v1/admin/fraud-flags/${id}/ban-group`).then((r) => r.data),
-    onSuccess: (d: { suspended: number; frozenWithdrawals: number }) => {
-      toast.success(t("banned", { suspended: d.suspended, frozen: d.frozenWithdrawals }));
       qc.invalidateQueries({ queryKey: ["admin-fraud-flags"] });
     },
     onError: (err) => toast.error(errorText(err)),
@@ -66,20 +65,34 @@ export default function AdminFraudPage() {
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
         <p className="text-primary/70 text-sm mt-1">{t("subtitle")}</p>
       </div>
+      <label className="flex items-center gap-2 text-xs text-primary/70 w-fit">
+        {t("filter")}
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as Status)}
+          className="px-3 py-2 rounded-lg border border-primary/20 bg-white text-sm text-primary"
+        >
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`status.${s}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="bg-white rounded-xl border border-primary/5 shadow-sm overflow-x-auto">
         {list.error ? (
           <p className="p-6 text-sm text-red-600">{errorText(list.error)}</p>
         ) : list.isLoading ? (
           <p className="p-6 text-sm text-primary/70">{t("loading")}</p>
         ) : flags.length === 0 ? (
-          <p className="p-6 text-sm text-primary/70">{t("empty")}</p>
+          <p className="p-6 text-sm text-primary/70">{t(status === "open" ? "empty" : "none")}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-primary/70 border-b border-primary/5">
                 <th className="px-4 py-3">{t("colSeverity")}</th>
                 <th className="px-4 py-3">{t("colType")}</th>
-                <th className="px-4 py-3">{t("colWorker")}</th>
+                <th className="px-4 py-3">{t("colAccount")}</th>
                 <th className="px-4 py-3">{t("colTask")}</th>
                 <th className="px-4 py-3">{t("colMatches")}</th>
                 <th className="px-4 py-3">{t("colScreenshots")}</th>
@@ -128,36 +141,38 @@ export default function AdminFraudPage() {
                       </a>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-primary/70">{formatDateTime(f.createdAt, locale)}</td>
-                  <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                    {f.accountLevel && (
-                      <button
-                        disabled={readOnly || banGroup.isPending}
-                        title={readOnlyTitle}
-                        onClick={() => {
-                          if (window.confirm(t("banGroupConfirm", { name: f.userName ?? "" }))) banGroup.mutate(f._id);
-                        }}
-                        className="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-40"
-                      >
-                        {t("banGroup")}
-                      </button>
-                    )}
-                    <button
-                      disabled={readOnly || review.isPending}
-                      title={readOnlyTitle}
-                      onClick={() => review.mutate({ id: f._id, status: "dismissed" })}
-                      className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary disabled:opacity-40"
-                    >
-                      {t("dismiss")}
-                    </button>
-                    <button
-                      disabled={readOnly || review.isPending}
-                      title={readOnlyTitle}
-                      onClick={() => review.mutate({ id: f._id, status: "confirmed" })}
-                      className="px-3 py-1.5 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-40"
-                    >
-                      {t("confirm")}
-                    </button>
+                  <td className="px-4 py-3 text-primary/70">
+                    {formatDateTime(f.createdAt, locale)}
+                    {f.reviewedAt && <span className="block text-xs">{t("reviewed", { when: formatDateTime(f.reviewedAt, locale) })}</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap justify-end gap-2 min-w-44 [&>button]:whitespace-nowrap">
+                      {f.accountLevel && (
+                        <button onClick={() => setGroup(f._id)} className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary">
+                          {t("group.open")}
+                        </button>
+                      )}
+                      {f.status !== "dismissed" && (
+                        <button
+                          disabled={readOnly || review.isPending}
+                          title={readOnlyTitle}
+                          onClick={() => review.mutate({ id: f._id, from: f.status, status: "dismissed" })}
+                          className="px-3 py-1.5 rounded-lg border border-primary/20 text-primary hover:border-secondary disabled:opacity-40"
+                        >
+                          {t("dismiss")}
+                        </button>
+                      )}
+                      {f.status === "open" && (
+                        <button
+                          disabled={readOnly || review.isPending}
+                          title={readOnlyTitle}
+                          onClick={() => review.mutate({ id: f._id, from: f.status, status: "confirmed" })}
+                          className="px-3 py-1.5 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-40"
+                        >
+                          {t("confirm")}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -165,6 +180,7 @@ export default function AdminFraudPage() {
           </table>
         )}
       </div>
+      {group && <LinkedAccounts flagId={group} onClose={() => setGroup(null)} />}
     </div>
   );
 }

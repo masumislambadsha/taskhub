@@ -7,8 +7,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
+import { latinDigits } from "@/lib/digits";
 import { PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useApiError } from "@/lib/use-api-error";
+import { uploadApplicationDocument } from "@/lib/upload-image";
 
 interface AppState {
   status: "unverified" | "pending" | "approved" | "rejected";
@@ -62,11 +64,7 @@ export default function VerificationPage() {
     onError: (err) => toast.error(errorText(err)),
   });
   const upload = useMutation({
-    mutationFn: (v: { kind: "id" | "selfie"; file: File }) => {
-      const fd = new FormData();
-      fd.append("file", v.file);
-      return axios.post(`/api/v1/worker/application/document?kind=${v.kind}`, fd);
-    },
+    mutationFn: (v: { kind: "id" | "selfie"; file: File }) => uploadApplicationDocument(v.kind, v.file),
     onSuccess: () => {
       toast.success(t("uploaded"));
       refresh();
@@ -108,7 +106,7 @@ export default function VerificationPage() {
           <Section saved={t("savedLabel")} title={t("s1")} done={Boolean(data.steps.profile)}>
             <input className={inputCls} placeholder={t("fullName")} defaultValue={data.steps.profile?.fullName} onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} />
             <input className={inputCls} placeholder={t("country")} defaultValue={data.steps.profile?.country ?? "Bangladesh"} onChange={(e) => setProfile({ ...profile, country: e.target.value })} />
-            <input className={inputCls} placeholder={t("birthYear")} inputMode="numeric" onChange={(e) => setProfile({ ...profile, birthYear: e.target.value })} />
+            <input className={inputCls} placeholder={t("birthYear")} inputMode="numeric" onChange={(e) => setProfile({ ...profile, birthYear: latinDigits(e.target.value) })} />
             <button
               className="px-4 py-2 rounded-lg bg-primary text-white disabled:opacity-40"
               disabled={saveStep.isPending}
@@ -138,7 +136,7 @@ export default function VerificationPage() {
                 <option key={m} value={m}>{payoutMethodName(tm, m)}</option>
               ))}
             </select>
-            <input className={inputCls} placeholder={t("accountNumber")} defaultValue={data.steps.payout?.accountNumber} onChange={(e) => setPayout({ ...payout, accountNumber: e.target.value })} />
+            <input className={inputCls} placeholder={t("accountNumber")} defaultValue={data.steps.payout?.accountNumber} onChange={(e) => setPayout({ ...payout, accountNumber: latinDigits(e.target.value) })} />
             <button className="px-4 py-2 rounded-lg bg-primary text-white disabled:opacity-40" disabled={saveStep.isPending} onClick={() => saveStep.mutate({ step: "payout", body: { paymentSystem: payout.paymentSystem, accountNumber: payout.accountNumber || data.steps.payout?.accountNumber } })}>
               {t("save")}
             </button>

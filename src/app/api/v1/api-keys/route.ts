@@ -6,6 +6,7 @@ import { createApiKey } from "@/lib/api-keys";
 import { refuseDemoAdmin } from "@/lib/roles";
 import ApiKey from "@/models/ApiKey";
 import { apiError } from "@/lib/api-errors";
+import { consume, rateLimitedResponse } from "@/lib/ratelimit";
 
 /** Your API keys (never the key itself, only its start and what it may do). */
 async function handleGET() {
@@ -24,12 +25,11 @@ async function handlePOST(req: NextRequest) {
   if (refused) return refused;
   const body = await req.json().catch(() => null);
   if (typeof body?.name !== "string" || !Array.isArray(body?.scopes)) return apiError("VALIDATION_FAILED", 400, { error: "Send a name and a list of scopes" });
+  const limit = await consume("developer_create", session.user.id);
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterSeconds);
   await connectDB();
   const res = await createApiKey(session.user.id, body.name, body.scopes.filter((s: unknown): s is string => typeof s === "string"));
-  if (!res.ok) {
-    const message = { too_many_keys: "You already have 5 active keys. Revoke one first.", bad_scopes: "Choose at least one valid scope.", bad_name: "Give the key a name of up to 60 characters." }[res.reason];
-    return NextResponse.json({ error: message }, { status: res.reason === "too_many_keys" ? 409 : 400 });
-  }
+  if (!res.ok) return apiError(res.code, res.code === "API_KEY_LIMIT" ? 409 : 400);
   return NextResponse.json({ id: res.id, key: res.key, prefix: res.prefix, scopes: res.scopes, note: "Copy the key now. It is not shown again." }, { status: 201, headers: { "cache-control": "no-store" } });
 }
 

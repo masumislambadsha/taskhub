@@ -11,6 +11,7 @@ import { useApiError } from "@/lib/use-api-error";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import { useReadOnly } from "@/hooks/useReadOnly";
+import { gatewayName } from "@/lib/gateway-names";
 
 interface PaymentEventRow {
   _id: string;
@@ -25,7 +26,6 @@ interface PaymentEventRow {
   replays: number;
 }
 
-const PROVIDER_NAMES: Record<string, string> = { stripe: "Stripe", bkash: "bKash", sslcommerz: "SSLCommerz" };
 
 export default function AdminPaymentEventsPage() {
   const t = useTranslations("adminPaymentEvents");
@@ -125,7 +125,7 @@ export default function AdminPaymentEventsPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     {formatDateTime(e.receivedAt, locale)}
                   </td>
-                  <td className="px-4 py-3">{PROVIDER_NAMES[e.provider] ?? e.provider}</td>
+                  <td className="px-4 py-3">{gatewayName(e.provider)}</td>
                   <td className="px-4 py-3" title={e.eventId}>
                     {e.type}
                   </td>

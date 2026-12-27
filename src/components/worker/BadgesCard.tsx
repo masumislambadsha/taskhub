@@ -1,13 +1,12 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatWeek } from "@/lib/format";
 import type { Locale } from "@/i18n/config";
 import CardPlaceholder from "@/components/shared/CardPlaceholder";
 import { badgesFor, weeklyFor } from "@/lib/dashboard-cards";
 
 /** Holds the space of the card while the server is still reading it (same heights as the loaded card). */
-export async function BadgesCardFallback() {
-  const t = await getTranslations("badgesCard");
-  return <CardPlaceholder label={t("label")} className="min-h-[524px] sm:min-h-[368px]" />;
+export function BadgesCardFallback({ label }: { label: string }) {
+  return <CardPlaceholder label={label} className="min-h-[524px] sm:min-h-[368px]" />;
 }
 
 /** The worker's badges and longest streak, and this week's top earners with their own rank. Rendered on the server. */
@@ -36,7 +35,7 @@ export default async function BadgesCard({ userId }: { userId: string }) {
       {weekly && (
         <div>
           <h2 className="font-headline text-lg font-bold text-primary">
-            {t("top")} <span className="text-sm font-normal text-primary/70">{weekly.weekKey}</span>
+            {t("top")} <span className="text-sm font-normal text-primary/70">{formatWeek(weekly.weekKey, locale)}</span>
           </h2>
           {weekly.top.length === 0 ? (
             <p className="text-sm text-primary/70 mt-1">{t("noOne")}</p>

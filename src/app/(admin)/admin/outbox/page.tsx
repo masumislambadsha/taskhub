@@ -9,6 +9,7 @@ import { MdReplay } from "react-icons/md";
 import { useLocale, useTranslations } from "next-intl";
 import { useApiError } from "@/lib/use-api-error";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { RETRIES } from "@/lib/outbox-retries";
 import type { Locale } from "@/i18n/config";
 
 interface Row {
@@ -51,7 +52,7 @@ export default function AdminOutboxPage() {
       <div>
         <h1 className="font-headline text-2xl font-bold text-primary">{t("title")}</h1>
         <p className="text-primary/70 text-sm mt-1">
-          {t("subtitle")}
+          {t("subtitle", { tries: RETRIES.notification.attempts, webhookTries: RETRIES.webhook.attempts })}
         </p>
       </div>
 

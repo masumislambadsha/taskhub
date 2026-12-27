@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { adminSignedIn, mailTo, register, signedIn } from "./helpers";
+import { adminSignedIn, mailTo, notificationsOf, register, signedIn } from "./helpers";
 
 /**
  * An admin answers a support ticket: the user gets the reply by email (read from the fake Resend that
@@ -42,6 +42,7 @@ test("a support reply is emailed and shown on the user's Support page", async ({
   await w.page.getByLabel("Write a reply").fill("Thank you, I can see the coins now.");
   await w.page.getByRole("button", { name: "Send reply" }).click();
   await expect(w.page.getByTestId("ticket-follow-up")).toContainText("Thank you, I can see the coins now.");
+  await expect.poll(async () => (await notificationsOf(a.page)).map((n) => n.message).join("\n")).toContain("Thank you, I can see the coins now.");
   const adminView = await a.page.request.get(`/api/v1/admin/support/tickets/${ticketId}`);
   expect((await adminView.json()).ticket.followUps[0].message).toBe("Thank you, I can see the coins now.");
   await a.page.goto("/admin/support");

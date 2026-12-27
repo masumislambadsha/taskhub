@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin-guard";
 import { auditContextFrom } from "@/lib/audit";
 import { connectDB } from "@/lib/db";
 import { decideApplication } from "@/lib/worker-verification";
+import { drainOutboxQuietly } from "@/lib/outbox";
 import { apiError } from "@/lib/api-errors";
 
 /** Approve or reject. Needs the admin's two-factor step-up and writes an audit entry in the same transaction. A rejection needs a reason. */
@@ -22,7 +23,10 @@ async function handlePOST(req: NextRequest, { params }: { params: Promise<{ id: 
     reason: typeof body.reason === "string" ? body.reason : undefined,
     ctx: auditContextFrom(req, { userId: guard.userId, role: guard.role }),
   });
-  if (res.ok) return NextResponse.json({ ok: true });
+  if (res.ok) {
+    await drainOutboxQuietly();
+    return NextResponse.json({ ok: true });
+  }
   if (res.reason === "reason_required") return apiError("REASON_REQUIRED", 400, { error: "Give a reason of at least 5 characters." });
   if (res.reason === "not_pending") return apiError("ALREADY_DECIDED", 409);
   return apiError("NOT_FOUND", 404);

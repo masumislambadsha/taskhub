@@ -20,6 +20,7 @@ import Badge from "@/components/ui/Badge";
 import WithdrawalActions from "@/components/withdrawals/WithdrawalActions";
 import { coinsToUsdWithdraw } from "@/lib/coins";
 import { MIN_WITHDRAWAL_COINS } from "@/lib/constants";
+import { latinDigits } from "@/lib/digits";
 import { isMobileWallet, PAYOUT_METHODS, payoutMethodName } from "@/lib/payout-methods";
 import { useLocale, useTranslations } from "next-intl";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
@@ -47,6 +48,9 @@ export default function WorkerWithdrawalsPage() {
     queryKey: ["withdrawals"],
     queryFn: () => axios.get("/api/v1/withdrawals").then((r) => r.data),
   });
+
+  // Set in the settings: then each request needs a code from the authenticator app.
+  const codeOn: boolean = useQuery({ queryKey: ["worker-mfa"], queryFn: () => axios.get("/api/v1/worker/mfa").then((r) => r.data) }).data?.on ?? false;
 
   const withdrawals: IWithdrawal[] = data?.withdrawals ?? [];
 
@@ -85,14 +89,22 @@ export default function WorkerWithdrawalsPage() {
       confirmButtonText: t("confirmYes"),
       cancelButtonText: t("cancel"),
       confirmButtonColor: "#1a4731",
+      ...(codeOn && {
+        input: "text" as const,
+        inputLabel: t("codeLabel"),
+        inputAttributes: { autocomplete: "one-time-code", maxlength: "32" },
+        inputValidator: (value: string) => (value.trim() ? null : t("codeMissing")),
+      }),
     }).then((result) => {
-      if (result.isConfirmed) mutation.mutate(d);
+      if (result.isConfirmed) mutation.mutate({ d, code: codeOn ? latinDigits(String(result.value)).trim() : "" });
     });
   }
 
   const mutation = useMutation({
-    mutationFn: (d: WithdrawalFormData) =>
-      axios.post("/api/v1/withdrawals", d, idem.config()),
+    mutationFn: ({ d, code }: { d: WithdrawalFormData; code: string }) => {
+      const config = idem.config();
+      return axios.post("/api/v1/withdrawals", d, code ? { headers: { ...config.headers, "X-MFA-Code": code } } : config);
+    },
     onSuccess: () => {
       idem.done();
       toast.success(t("submitted"));
@@ -124,7 +136,7 @@ export default function WorkerWithdrawalsPage() {
             <span className="text-white/70 text-sm">{t("coins")}</span>
           </div>
           <p className="text-white/90 text-sm mt-1">
-            ≈ {formatUsd(coinsToUsdWithdraw(coins), locale)} USD
+            ≈ {formatUsd(coinsToUsdWithdraw(coins), locale)}
           </p>
         </div>
         {!canWithdraw && (
@@ -200,7 +212,7 @@ export default function WorkerWithdrawalsPage() {
                   className="w-full px-4 py-3 rounded-lg border border-primary/20 bg-background focus:outline-none focus:ring-2 focus:ring-secondary text-primary tracking-widest"
                   placeholder={mobile ? "01XX XXXX XXX" : "XXXX XXXX XXXX XXXX"}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, "").slice(0, 20);
+                    const raw = latinDigits(e.target.value).replace(/\D/g, "").slice(0, 20);
                     e.target.value = raw.match(/.{1,4}/g)?.join(" ") ?? raw;
                     void account.onChange(e);
                   }}
@@ -268,6 +280,9 @@ export default function WorkerWithdrawalsPage() {
                   <p className="text-xs text-primary/70 mt-0.5">
                     {formatDate(w.createdAt, locale)}
                   </p>
+                  {w.status === "rejected" && w.rejectionReason && (
+                    <p className="text-xs text-red-700 mt-0.5 wrap-break-word">{t("rejectedReason", { reason: w.rejectionReason })}</p>
+                  )}
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">
                   <p className="text-xs text-primary/70 mb-0.5">{t("coinsLabel")}</p>

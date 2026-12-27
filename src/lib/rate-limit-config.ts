@@ -1,8 +1,9 @@
 /**
  * Every rate limit in one place. Each limit counts attempts per key in a fixed
- * window, shared by every instance through Redis.
+ * window, shared by every instance through Redis (or the database, on Vercel
+ * without Redis: `countsInDatabase` in ratelimit.ts).
  *
- * `failMode` is what happens when Redis is configured but cannot be reached:
+ * `failMode` is what happens when the counters cannot be reached:
  * - `closed`: refuse. For things that must never run unchecked (signing in,
  *   signing up, two-factor codes, withdrawals, AI spend).
  * - `open`: allow. For things where blocking is worse than the risk (chat,
@@ -46,7 +47,9 @@ export const LIMITS = {
   support_ticket: { points: 5, windowSec: 60 * 60, failMode: "closed" },
   /** 20 follow-up messages on support tickets per hour per user. */
   support_follow_up: { points: 20, windowSec: 60 * 60, failMode: "closed" },
-  /** 10 webhook redeliveries per minute per buyer. Each one is a POST from our servers to the buyer's endpoint, so the route cannot be looped against a third party. */
+  /** 20 new API keys and webhook endpoints per hour per buyer. A new endpoint makes our server look up a name. */
+  developer_create: { points: 20, windowSec: 60 * 60, failMode: "closed" },
+  /** 10 webhook redeliveries and tests per minute per buyer. Each one is a POST from our servers to the buyer's endpoint, so the routes cannot be looped against a third party. */
   webhook_redeliver: { points: 10, windowSec: 60, failMode: "closed" },
   /** 30 smart searches per minute per worker. A new query is one paid embeddings call when a real model is configured. */
   search: { points: 30, windowSec: 60, failMode: "closed" },
@@ -61,6 +64,13 @@ export const LIMITS = {
 } as const;
 
 export type LimitName = keyof typeof LIMITS;
+
+/**
+ * Without Redis these stay in the memory of each server: they only keep down
+ * noise that comes many times a minute, and a database write for every one of
+ * them would cost more than it saves.
+ */
+export const MEMORY_IS_ENOUGH: ReadonlySet<string> = new Set<LimitName>(["chat", "csp_report", "task_events"]);
 
 /** Public API limits per plan (roadmap 5.5): requests per minute for one API key. */
 export const API_PLAN_LIMITS = {

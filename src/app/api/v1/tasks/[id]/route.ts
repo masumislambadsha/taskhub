@@ -7,6 +7,7 @@ import Task from "@/models/Task";
 import { deleteFundedTask, updateFundedTask } from "@/lib/ledger/flows/tasks";
 import { redactEmailFields } from "@/lib/privacy";
 import { taskSchema } from "@/lib/validators/task";
+import { aiEnabled } from "@/lib/ai/client";
 import { apiError } from "@/lib/api-errors";
 
 async function handleGET(
@@ -21,7 +22,8 @@ async function handleGET(
   if (!task) return apiError("NOT_FOUND", 404);
   const session = await auth();
   const [safe] = redactEmailFields([task], ["buyerEmail"], session?.user, "buyerId");
-  return NextResponse.json(safe);
+  // The page offers "Translate" only where an AI model is set up and someone is signed in.
+  return NextResponse.json({ ...safe, canTranslate: Boolean(session) && aiEnabled() });
 }
 
 async function handlePUT(
@@ -40,10 +42,7 @@ async function handlePUT(
   const body = await req.json();
   const parsed = taskSchema.safeParse(body);
   if (!parsed.success)
-    return NextResponse.json(
-      { error: parsed.error.flatten() },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_FAILED", 400, { error: parsed.error.flatten() });
 
   const result = await updateFundedTask({
     taskId: id,
@@ -56,6 +55,7 @@ async function handlePUT(
     if (result.reason === "escrow_insufficient")
       return apiError("ESCROW_OUT_OF_BALANCE", 409);
     if (result.reason === "reward_locked") return apiError("REWARD_LOCKED", 409);
+    if (result.reason === "finished") return apiError("TASK_FINISHED", 409);
     return apiError("NOT_FOUND", 404);
   }
   return NextResponse.json(result.task);

@@ -6,7 +6,7 @@ import ReconcileRun from "@/models/ReconcileRun";
 import { startTestDb } from "@/lib/payments/test-utils";
 import { metrics } from "@/lib/metrics";
 import { reconcile, type ReconcileReport } from "./reconcile";
-import { countMismatches, RECONCILE_EVERY_MS, refreshReconcileMetrics, runNightlyReconcile } from "./nightly-reconcile";
+import { booksWarning, checkBooks, countMismatches, RECONCILE_EVERY_MS, refreshReconcileMetrics, runNightlyReconcile } from "./nightly-reconcile";
 
 vi.mock("@/lib/db", () => ({ connectDB: async () => mongoose }));
 
@@ -58,6 +58,27 @@ describe("nightly reconciliation", () => {
     const text = await metrics().registry.metrics();
     expect(text).toMatch(/taskhub_ledger_reconcile_mismatches\{service="web"\} 2/);
     expect(text).toMatch(/taskhub_ledger_reconcile_last_run_timestamp_seconds\{service="web"\} \d{9,}/);
+  });
+
+  it("a check that somebody asks for always runs, and the daily one then waits for its day", async () => {
+    const t0 = new Date("2026-12-03T02:00:00Z");
+    const later = new Date(t0.getTime() + 60_000);
+    expect(await runNightlyReconcile({ now: t0, reconcileFn: async () => clean })).toMatchObject({ status: "ran" });
+    expect(await checkBooks({ now: later, reconcileFn: async () => clean })).toEqual({ ok: true, mismatches: 0 });
+    expect(await ReconcileRun.countDocuments()).toBe(2);
+    expect(await runNightlyReconcile({ now: new Date(later.getTime() + 60_000), reconcileFn: async () => clean })).toEqual({ status: "skipped" });
+  });
+
+  it("the admin dashboard warns about a mismatch until a check is clean, and when no check ran for two days", async () => {
+    const t0 = new Date("2026-12-03T02:00:00Z");
+    const hours = (n: number) => new Date(t0.getTime() + n * 3_600_000);
+    expect(await booksWarning(t0)).toBeNull();
+    await checkBooks({ now: t0, reconcileFn: async () => broken });
+    expect(await booksWarning(hours(1))).toEqual({ kind: "mismatch", mismatches: 2, checkedAt: t0 });
+    await checkBooks({ now: hours(2), reconcileFn: async () => clean });
+    expect(await booksWarning(hours(3))).toBeNull();
+    expect(await booksWarning(hours(49))).toBeNull();
+    expect(await booksWarning(hours(51))).toMatchObject({ kind: "stale", checkedAt: hours(2) });
   });
 
   it("runs the real reconciliation on an empty database and reads zero before any run", async () => {

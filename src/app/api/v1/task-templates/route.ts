@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import TaskTemplate from "@/models/TaskTemplate";
 import { PLATFORM_TEMPLATES, saveTemplateSchema } from "@/lib/task-templates";
+import { apiError } from "@/lib/api-errors";
 
 const MAX_TEMPLATES = 50;
 
@@ -27,7 +28,7 @@ async function handlePOST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "VALIDATION_FAILED", details: parsed.error.flatten() }, { status: 400 });
   await connectDB();
   if ((await TaskTemplate.countDocuments({ ownerId: session.user.id })) >= MAX_TEMPLATES) {
-    return NextResponse.json({ error: "VALIDATION_FAILED", message: `You can keep ${MAX_TEMPLATES} templates.` }, { status: 400 });
+    return apiError("TOO_MANY_TEMPLATES", 400);
   }
   const t = await TaskTemplate.create({ ownerId: session.user.id, name: parsed.data.name, data: parsed.data.data });
   return NextResponse.json({ id: String(t._id), name: t.name, data: t.data }, { status: 201 });

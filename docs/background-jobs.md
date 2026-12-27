@@ -12,19 +12,19 @@ Some work belongs to no request: approving a submission nobody reviewed for 72 h
 | Work | With the worker | Without a worker |
 |---|---|---|
 | Approve a submission after 72 hours; end a rejection's 3-day window | on time (a delayed job) | next run |
-| Close tasks at their deadline and refund the unfilled slots | within 15 minutes | next run |
+| End tasks at their deadline (midnight in Dhaka), also blocked ones, and refund the unfilled slots | within 15 minutes | next run |
 | Cancel withdrawals not confirmed in 24 hours; remind admins of disputes older than 48 hours; referral rewards | within 15 minutes | next run |
 | Notifications and emails | most with the action itself; the others (such as the answer to a worker's application) and retries within 30 seconds | most with the action itself; the others and retries at the next run |
 | Webhooks to a buyer's server | within 30 seconds | next run |
 | Weekly leaderboard prizes (off by default) | Monday 00:10 in Dhaka | first run of the Dhaka week |
 | Screenshot fingerprint, task embedding, AI checks of a task, a proof or an application | a few seconds after the event | right after the response; the next run finds what was missed |
 | Help articles into the database | when the worker starts | at the next run, or on the first question if there are none |
-| Trust scores, badges, taste profiles, deleting rejected ID documents | within 15 minutes | next run |
+| Trust scores, badges, taste profiles, deleting rejected ID documents, deleting day-old API keys and webhooks of the shared demo accounts | within 15 minutes | next run |
 | Ledger reconciliation | about once a day | about once a day |
 
 **"Next run"** is at most 15 minutes away while somebody uses the site. A run can only start when a request arrives, so on a quiet site it is as late as the next visitor. The daily call is the backstop: with no visitor at all, work waits up to a day.
 
-Two more things differ from the Docker stack, and did before this: without Redis the notification bell is not pushed to open pages (they ask every 30 seconds), and rate limits are counted per server instance.
+Two more things differ from the Docker stack, and did before this: without Redis the notification bell is not pushed to open pages (they ask every 30 seconds), and rate limits are counted in the database instead of Redis ([ADR 0004](adr/0004-rate-limits.md)).
 
 ## Without a worker
 

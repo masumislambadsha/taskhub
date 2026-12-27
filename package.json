@@ -13,6 +13,7 @@
     "test:web-server": "node --test --test-force-exit scripts/web-server.test.cjs",
     "build:worker": "esbuild src/worker/index.ts --bundle --platform=node --target=node22 --packages=external --tsconfig=tsconfig.json --banner:js=\"process.env.LOG_SERVICE=process.env.LOG_SERVICE||'worker';\" --outfile=dist/worker/index.js",
     "start:worker": "node dist/worker/index.js",
+    "db:indexes": "tsx scripts/db-indexes.ts",
     "seed": "tsx scripts/seed.ts",
     "demo:seed": "tsx scripts/demo.ts seed",
     "demo:reset": "tsx scripts/demo.ts reset",
@@ -63,13 +64,14 @@
     "@sentry/core": "^11.28.0",
     "@sentry/nextjs": "^11.28.0",
     "@sentry/node": "^11.12.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@socket.io/redis-emitter": "^5.1.0",
     "@tanstack/react-query": "^5.108.9",
     "axios": "^1.13.6",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.9.0",
     "daisyui": "^5.8.3",
-    "date-fns": "^4.4.0",
     "express": "^5.3.0",
     "framer-motion": "^15.0.3",
     "gsap": "^3.15.1",
@@ -124,6 +126,14 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "ws": "8.23.0"
+    "ws": "8.23.0",
+    "@auth/core": {
+      "@simplewebauthn/browser": "$@simplewebauthn/browser",
+      "@simplewebauthn/server": "$@simplewebauthn/server"
+    },
+    "next-auth": {
+      "@simplewebauthn/browser": "$@simplewebauthn/browser",
+      "@simplewebauthn/server": "$@simplewebauthn/server"
+    }
   }
 }

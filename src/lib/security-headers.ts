@@ -16,7 +16,7 @@
  * libraries add `<style>` tags at runtime without a nonce. A style injection is a much smaller risk
  * than a script injection, and breaking the layout of every page is not worth that trade. See
  * docs/security.md. Everything else is strict: no plugins, no framing, same-origin forms,
- * connections only to this site, the realtime server, the image host and Sentry. Violations are reported
+ * connections only to this site, the realtime server and Sentry. Violations are reported
  * to `/api/v1/csp-report` (`report-to` with `Reporting-Endpoints`, and `report-uri` as the fallback).
  */
 /** Where browsers send violation reports (src/app/api/v1/csp-report/route.ts). A relative URL, so it works on any host. */
@@ -65,7 +65,6 @@ export function contentSecurityPolicy(env: CspEnv): string {
   const connect = [
     "'self'",
     ...(socket ? withWebsocket(socket) : []),
-    "https://api.imgbb.com",
     "https://*.ingest.sentry.io",
     "https://*.ingest.us.sentry.io",
     // The dev server talks to itself over a websocket for hot reload.
