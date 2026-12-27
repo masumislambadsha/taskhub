@@ -231,9 +231,9 @@ function build(): gsap.Context {
         });
 
       
-      gsap.from("[data-gsap='testimonial-quote']", {
+      gsap.from("[data-gsap='coin-rules-heading']", {
         scrollTrigger: {
-          trigger: "[data-gsap='testimonial-quote']",
+          trigger: "[data-gsap='coin-rules-heading']",
           start: "top 82%",
         },
         x: -60,
@@ -243,7 +243,7 @@ function build(): gsap.Context {
       });
 
       gsap.utils
-        .toArray<HTMLElement>("[data-gsap='testimonial-card']")
+        .toArray<HTMLElement>("[data-gsap='coin-rule']")
         .forEach((el, i) => {
           gsap.from(el, {
             scrollTrigger: { trigger: el, start: "top 88%" },

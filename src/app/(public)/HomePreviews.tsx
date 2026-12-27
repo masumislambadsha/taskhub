@@ -42,12 +42,12 @@ export async function DashboardPreview() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
+          <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-primary/5">
             <p className="text-xs text-slate-500 mb-1">{t("done")}</p>
             <p className="text-lg sm:text-xl font-bold text-primary">{n(38)}</p>
             <p className="text-xs text-green-700 mt-0.5">{t("week", { n: n(4) })}</p>
           </div>
-          <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-slate-100">
+          <div className="bg-white rounded-lg p-2 sm:p-3 shadow-sm border border-primary/5">
             <p className="text-xs text-slate-500 mb-1">{t("earned")}</p>
             <p className="text-lg sm:text-xl font-bold text-secondary">
               {n(620)} <span className="text-xs font-normal text-slate-500">{t("coins")}</span>
@@ -63,7 +63,7 @@ export async function DashboardPreview() {
               {t("reward", { n: n(20) })}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mb-3">{t("proof")}</p>
+          <p className="hidden sm:block text-xs text-slate-500 mb-3">{t("proof")}</p>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-slate-500">{t("slots", { left: n(2), all: n(50) })}</span>
             <span className="text-xs bg-secondary text-white px-4 py-1 rounded-full whitespace-nowrap">{t("start")}</span>
@@ -125,7 +125,7 @@ export async function EarningsPreview() {
           </div>
         ))}
       </div>
-      <div className="pt-4 border-t border-slate-100 flex justify-between items-center gap-2">
+      <div className="pt-4 border-t border-primary/10 flex justify-between items-center gap-2">
         <span className="text-sm font-bold text-primary">{t("earnWeek")}</span>
         <span className="text-xl sm:text-2xl font-bold text-secondary shrink-0">
           $<CountUp value={24.5} decimals={2} />

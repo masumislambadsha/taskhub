@@ -29,18 +29,18 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "TaskHub | Premium Micro-Task Marketplace",
+  title: "TaskHub | Micro-Task Marketplace",
   description:
-    "Earn from micro tasks or get work done faster. The premium marketplace for precise execution.",
+    "Post small online tasks, or earn coins by doing them. A portfolio project with held rewards, a coin ledger and three payment gateways.",
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
   },
   openGraph: {
-    title: "TaskHub | Premium Micro-Task Marketplace",
+    title: "TaskHub | Micro-Task Marketplace",
     description:
-      "Connect with thousands of workers and buyers in a curated ecosystem.",
+      "Post small online tasks, or earn coins by doing them. The reward is held until the work is approved.",
     type: "website",
     images: [{ url: "/logo.svg" }],
   },
