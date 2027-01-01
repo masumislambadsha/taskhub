@@ -126,7 +126,6 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "ws": "8.23.0",
     "@auth/core": {
       "@simplewebauthn/browser": "$@simplewebauthn/browser",
       "@simplewebauthn/server": "$@simplewebauthn/server"
