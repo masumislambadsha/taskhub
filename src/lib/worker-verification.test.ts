@@ -1,6 +1,6 @@
 // @vitest-environment node
 import sharp from "sharp";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import AuditLog from "@/models/AuditLog";
@@ -13,6 +13,7 @@ import { createUser, startTestDb, taskInput } from "@/lib/payments/test-utils";
 import { SYSTEM_AUDIT } from "@/lib/audit";
 import {
   decideApplication,
+  profileSchema,
   purgeRejectedDocuments,
   readDocument,
   requireApprovedWorker,
@@ -70,6 +71,18 @@ async function fullApplication(userId: string) {
   expect((await uploadDocument(userId, "id", await png())).ok).toBe(true);
 }
 const adminCtx = { actorId: "admin-1", actorRole: "admin" };
+
+describe("the birth year", () => {
+  afterEach(() => void vi.useRealTimers());
+  const accepts = (birthYear: number) => profileSchema.safeParse({ fullName: "Rahim Uddin", country: "Bangladesh", birthYear }).success;
+
+  it("moves with the year while the server keeps running", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-30T12:00:00Z") });
+    expect([2010, 2011].map(accepts)).toEqual([true, false]);
+    vi.setSystemTime(new Date("2027-01-02T12:00:00Z"));
+    expect([2011, 2012].map(accepts)).toEqual([true, false]);
+  });
+});
 
 describe("status and the server-side guard", () => {
   it("an account from before verification counts as approved, new workers start unverified, other roles are unaffected", async () => {

@@ -16766,7 +16766,8 @@
                       "birthYear": {
                         "type": "integer",
                         "minimum": 1930,
-                        "maximum": 2010
+                        "maximum": 9007199254740991,
+                        "description": "At most the current year minus 16."
                       }
                     },
                     "required": [

@@ -48,10 +48,18 @@ export async function requireApprovedWorker(userId: string): Promise<NextRespons
 
 // ---------------------------------------------------------------- the form steps
 
+const MIN_AGE = 16;
 export const profileSchema = z.object({
   fullName: z.string().trim().min(3).max(100),
   country: z.string().trim().min(2).max(60),
-  birthYear: z.number().int().min(1930).max(new Date().getFullYear() - 16).optional(),
+  // The year is read on every check, not when the server starts, and is no fixed number in the API document: both went wrong at New Year.
+  birthYear: z
+    .number()
+    .int()
+    .min(1930)
+    .refine((year) => year <= new Date().getFullYear() - MIN_AGE, `A worker is at least ${MIN_AGE} years old`)
+    .describe(`At most the current year minus ${MIN_AGE}.`)
+    .optional(),
 });
 export const payoutSchema = z.object({
   paymentSystem: z.enum(PAYOUT_METHODS),
