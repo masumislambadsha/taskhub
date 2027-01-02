@@ -5,7 +5,7 @@
 #   worker  background worker (health on port 4100)
 # The realtime Socket.io server has its own Dockerfile in ./server.
 
-ARG NODE_IMAGE=node:22-slim
+ARG NODE_IMAGE=node:24-slim
 
 # ── deps: install all dependencies from the lockfile ────────────────────────
 FROM ${NODE_IMAGE} AS deps

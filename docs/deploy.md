@@ -318,7 +318,7 @@ A fresh database has no users. The seed script (`npm run seed`) is for developme
 
    It must print `matchedCount: 1, modifiedCount: 1`. (With Atlas, run the same through `docker compose exec -T mongo mongosh "$ATLAS_URI" --quiet --eval ...` or use Atlas's data explorer.) The register request, the promotion and the lookup were run against the stack; signing in as the new admin was not.
 3. Sign out and in again. Admins are required to use two-factor: the app asks you to enroll an authenticator app on first admin use (`MFA_ENFORCED` is on unless set to `false`; the enrollment flow itself was not exercised). Save the recovery codes it shows.
-4. If you ever lose your phone and recovery codes and no other admin can reset you, run `npm run mfa:reset -- you@example.com` from a checkout with Node 22 and `npm ci`, with `MONGODB_URI` pointing at the database (for the bundled container: `mongodb://127.0.0.1:27017/taskhub?directConnection=true`).
+4. If you ever lose your phone and recovery codes and no other admin can reset you, run `npm run mfa:reset -- you@example.com` from a checkout with Node 24 and `npm ci`, with `MONGODB_URI` pointing at the database (for the bundled container: `mongodb://127.0.0.1:27017/taskhub?directConnection=true`).
 
 Create a second admin the same way (or from `/admin/users` once you are in) so one lost phone does not lock you out.
 
@@ -368,7 +368,7 @@ crontab -e        # add:
 
 (For Atlas, `MONGODB_URI` is the Atlas string. Leave `BACKUP_S3_ENDPOINT` out for AWS S3.) Then watch the log file's age and the newest object's date from your uptime monitor.
 
-**Restore drill.** A backup you never restored is a hope, not a backup. Do this once now and then every quarter, **on your own computer or a throw-away server, never against production**: it needs `mongorestore`, the `aws` CLI, Docker, and a checkout with Node 22 and `npm ci` (for `npm run ledger:reconcile`). Follow "Restore drill" in [deploy/README.md](../deploy/README.md#backups-and-restore-roadmap-44): start a scratch MongoDB (`docker run -d --name scratch -p 27018:27017 mongodb/mongodb-atlas-local`), run `RESTORE_URI="mongodb://127.0.0.1:27018/taskhub_restore_test?directConnection=true" ./scripts/restore-mongo.sh latest`, then `MONGODB_URI="mongodb://127.0.0.1:27018/taskhub_restore_test?directConnection=true" npm run ledger:reconcile`. The restore counts only when the reconcile says `Ledger OK`. The drill was run locally on 2026-12-09 ([local-measurements.md](local-measurements.md)); **the drill against your real bucket and your real data has not been done and is yours to do**.
+**Restore drill.** A backup you never restored is a hope, not a backup. Do this once now and then every quarter, **on your own computer or a throw-away server, never against production**: it needs `mongorestore`, the `aws` CLI, Docker, and a checkout with Node 24 and `npm ci` (for `npm run ledger:reconcile`). Follow "Restore drill" in [deploy/README.md](../deploy/README.md#backups-and-restore-roadmap-44): start a scratch MongoDB (`docker run -d --name scratch -p 27018:27017 mongodb/mongodb-atlas-local`), run `RESTORE_URI="mongodb://127.0.0.1:27018/taskhub_restore_test?directConnection=true" ./scripts/restore-mongo.sh latest`, then `MONGODB_URI="mongodb://127.0.0.1:27018/taskhub_restore_test?directConnection=true" npm run ledger:reconcile`. The restore counts only when the reconcile says `Ledger OK`. The drill was run locally on 2026-12-09 ([local-measurements.md](local-measurements.md)); **the drill against your real bucket and your real data has not been done and is yours to do**.
 
 To restore a quick manual copy into a scratch database on the server (also verified: it restored the archive's documents):
 
@@ -409,7 +409,7 @@ npm run users:backfill-email-verified -- --dry-run   # report only, writes nothi
 npm run users:backfill-email-verified                # do it
 ```
 
-It is idempotent, safe before or after the deploy, and never touches accounts made through the new sign-up. It refuses to run against a production database unless `ALLOW_PRODUCTION_MIGRATION=1` is set. Like the other scripts it needs a checkout with Node 22 and `npm ci`, with `MONGODB_URI` pointing at the database. It was not run against a real server. Verification emails go out through Resend; the shared `onboarding@resend.dev` sender only reaches the Resend account owner, so verify a sending domain in Resend before real users sign up.
+It is idempotent, safe before or after the deploy, and never touches accounts made through the new sign-up. It refuses to run against a production database unless `ALLOW_PRODUCTION_MIGRATION=1` is set. Like the other scripts it needs a checkout with Node 24 and `npm ci`, with `MONGODB_URI` pointing at the database. It was not run against a real server. Verification emails go out through Resend; the shared `onboarding@resend.dev` sender only reaches the Resend account owner, so verify a sending domain in Resend before real users sign up.
 
 **Update:**
 
