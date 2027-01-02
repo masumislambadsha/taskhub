@@ -516,18 +516,19 @@ test("the admin support and AI spend pages follow the chosen language", async ({
   await context.close();
 });
 
-test("the Terms and Privacy pages are available in Bangla without a draft banner, and stay English by default", async ({ page, context }) => {
+test("the Terms and Privacy pages are available in Bangla, where they say that the English version counts, and stay English by default", async ({ page, context }) => {
+  const note = page.getByRole("note").filter({ hasText: "ইংরেজি সংস্করণটিই প্রযোজ্য হবে" });
   await page.goto("/terms");
   await expect(page.getByRole("heading", { name: /Terms of\s+Service/ })).toBeVisible();
-  await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
+  await expect(note).toHaveCount(0);
 
   await context.addCookies([{ name: "NEXT_LOCALE", value: "bn", url: BASE_URL }]);
   await page.goto("/terms");
   await expect(page.getByRole("heading", { name: /সেবার\s+শর্তাবলি/ })).toBeVisible();
-  await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
+  await expect(note).toBeVisible();
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: /গোপনীয়তা\s+নীতি/ })).toBeVisible();
-  await expect(page.getByText("খসড়া অনুবাদ")).toHaveCount(0);
+  await expect(note).toBeVisible();
 });
 
 /** Text with three or more English words in a row (a list of names has commas), except where the page itself says that a part is English. */

@@ -31,7 +31,7 @@ Groups are ordered with the most user-visible text first (public pages, the work
 
 **Help articles:** edit the Bangla column in `help/<article>.md`, or send the corrected paragraphs with their number. Keep the same number and order of paragraphs. Prices and rates in the article (for example 10 coins = $1, minimum withdrawal 200 coins) must stay the same as in English.
 
-**Terms and Privacy:** read `legal-drafts.md`. The Bangla text was approved by the project owner on 23 December 2026 and is shown at /terms and /privacy when the site language is Bangla, without a draft banner. It has not been reviewed by a lawyer; the English text is the source of truth.
+**Terms and Privacy:** read `legal-drafts.md`. The Bangla text was approved by the project owner on 23 December 2026 and is shown at /terms and /privacy when the site language is Bangla, with a line at the top that the English version counts where the two differ. It has not been reviewed by a lawyer.
 
 ## Notes
 

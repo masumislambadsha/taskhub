@@ -10,9 +10,9 @@ export default async function PrivacyPage() {
   const c = getPrivacyContent((await getLocale()) as Locale);
   return (
     <main className="pb-24">
-      {c.draft && (
-        <div role="note" className="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2 text-center">
-          খসড়া অনুবাদ — আইনি ও ভাষাগত পর্যালোচনা বাকি। আইনগতভাবে ইংরেজি সংস্করণই প্রযোজ্য।
+      {c.translationNote && (
+        <div role="note" className="bg-secondary/5 border-b border-secondary/20 text-primary/80 text-xs sm:text-sm px-4 py-2 text-center">
+          {c.translationNote}
         </div>
       )}
       

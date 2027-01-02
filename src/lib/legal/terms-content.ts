@@ -1,12 +1,14 @@
 // Content of the Terms of Service page, per language.
 // The Bangla version was reviewed and approved by the project owner, a native Bangla speaker, on 23 December 2026;
 // two sentences of section 06 were corrected on 24 December 2026 to say what the product does, and wait for their review.
-// It has had no lawyer's review; the English text is the source of truth. `draft: true` would show a draft banner again.
+// It has had no lawyer's review; the English text is the source of truth, and the Bangla page says so at the top.
 import type { Locale } from "@/i18n/config";
+import { TRANSLATION_NOTE } from "./translation-note";
 
 export type LegalSection = { icon: string; number: string; title: string; content: string };
 export type TermsContent = {
-  draft: boolean;
+  /** Only on a translated page. */
+  translationNote?: string;
   legal: string;
   titleTop: string;
   titleBottom: string;
@@ -103,7 +105,6 @@ const EN_HIGHLIGHTS = [
 ];
 
 const en: TermsContent = {
-  draft: false,
   legal: "Legal",
   titleTop: "Terms of",
   titleBottom: "Service",
@@ -123,7 +124,7 @@ const en: TermsContent = {
 };
 
 const bn: TermsContent = {
-  draft: false,
+  translationNote: TRANSLATION_NOTE,
   legal: "আইনি",
   titleTop: "সেবার",
   titleBottom: "শর্তাবলি",
