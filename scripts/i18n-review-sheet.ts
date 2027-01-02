@@ -128,9 +128,11 @@ function legalSheet(): { terms: number; privacy: number } {
   const out = [
     "# Bangla Terms of Service and Privacy Policy",
     "",
-    "> **Approved by the project owner (a native Bangla speaker) on 23 December 2026. Not reviewed by a lawyer.** The pages are live behind the locale switch with no draft banner. The English text is the source of truth; this is a plain translation, not legal advice.",
+    "> **Approved by the project owner (a native Bangla speaker) on 23 December 2026. Not reviewed by a lawyer.** The pages are live behind the locale switch. The English text is the source of truth; this is a plain translation, not legal advice. Both Bangla pages say so in one line at the top.",
     "",
-    "Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-content.ts` (the `bn` objects).",
+    "Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-content.ts` (the `bn` objects), and `src/lib/legal/translation-note.ts` (the line at the top).",
+    "",
+    `The line at the top: ${t.translationNote}`,
     "",
     "## Terms of Service",
     "",
@@ -198,7 +200,7 @@ Groups are ordered with the most user-visible text first (public pages, the work
 
 **Help articles:** edit the Bangla column in \`help/<article>.md\`, or send the corrected paragraphs with their number. Keep the same number and order of paragraphs. Prices and rates in the article (for example 10 coins = $1, minimum withdrawal 200 coins) must stay the same as in English.
 
-**Terms and Privacy:** read \`legal-drafts.md\`. The Bangla text was approved by the project owner on 23 December 2026 and is shown at /terms and /privacy when the site language is Bangla, without a draft banner. It has not been reviewed by a lawyer; the English text is the source of truth.
+**Terms and Privacy:** read \`legal-drafts.md\`. The Bangla text was approved by the project owner on 23 December 2026 and is shown at /terms and /privacy when the site language is Bangla, with a line at the top that the English version counts where the two differ. It has not been reviewed by a lawyer.
 
 ## Notes
 

@@ -1,7 +1,8 @@
 // Content of the Privacy Policy page, per language.
 // The Bangla version was reviewed and approved by the project owner, a native Bangla speaker, on 23 December 2026.
-// It has had no lawyer's review; the English text is the source of truth. `draft: true` would show a draft banner again.
+// It has had no lawyer's review; the English text is the source of truth, and the Bangla page says so at the top.
 import type { Locale } from "@/i18n/config";
+import { TRANSLATION_NOTE } from "./translation-note";
 
 export type PrivacySection = {
   icon: string;
@@ -13,7 +14,8 @@ export type PrivacySection = {
   bullets: string[];
 };
 export type PrivacyContent = {
-  draft: boolean;
+  /** Only on a translated page. */
+  translationNote?: string;
   legal: string;
   titleTop: string;
   titleBottom: string;
@@ -210,7 +212,6 @@ const EN_PRINCIPLES = [
 ];
 
 const en: PrivacyContent = {
-  draft: false,
   legal: "Legal",
   titleTop: "Privacy",
   titleBottom: "Policy",
@@ -230,7 +231,7 @@ const en: PrivacyContent = {
 };
 
 const bn: PrivacyContent = {
-  draft: false,
+  translationNote: TRANSLATION_NOTE,
   legal: "আইনি",
   titleTop: "গোপনীয়তা",
   titleBottom: "নীতি",

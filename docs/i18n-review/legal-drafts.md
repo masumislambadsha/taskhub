@@ -1,8 +1,10 @@
 # Bangla Terms of Service and Privacy Policy
 
-> **Approved by the project owner (a native Bangla speaker) on 23 December 2026. Not reviewed by a lawyer.** The pages are live behind the locale switch with no draft banner. The English text is the source of truth; this is a plain translation, not legal advice.
+> **Approved by the project owner (a native Bangla speaker) on 23 December 2026. Not reviewed by a lawyer.** The pages are live behind the locale switch. The English text is the source of truth; this is a plain translation, not legal advice. Both Bangla pages say so in one line at the top.
 
-Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-content.ts` (the `bn` objects).
+Source files: `src/lib/legal/terms-content.ts` and `src/lib/legal/privacy-content.ts` (the `bn` objects), and `src/lib/legal/translation-note.ts` (the line at the top).
+
+The line at the top: এই অনুবাদ শুধু সুবিধার জন্য। ইংরেজি সংস্করণের সঙ্গে কোনো পার্থক্য থাকলে ইংরেজি সংস্করণটিই প্রযোজ্য হবে।
 
 ## Terms of Service
 
