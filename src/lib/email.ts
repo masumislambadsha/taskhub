@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import type { Locale } from "@/i18n/config";
 import { isSharedDemoEmail } from "@/lib/demo-accounts";
 import { emailTranslator, localeOfEmail, payoutMethodIn } from "@/lib/notification-text";
 
@@ -35,11 +36,13 @@ async function send(mail: { from: string; to: string; subject: string; html: str
   if (error) throw new Error(error.message);
 }
 
+/** `locale` is the language of the page that asked for the link. Without it, the account's saved language is used. */
 export async function sendPasswordResetEmail(
   email: string,
   resetUrl: string,
+  locale?: Locale,
 ): Promise<void> {
-  const t = emailTranslator(await localeOfEmail(email));
+  const t = emailTranslator(locale ?? (await localeOfEmail(email)));
   await send({
     from: emailFrom(),
     to: email,

@@ -8,6 +8,7 @@ import { clientIp, consume, rateLimitedResponse } from "@/lib/ratelimit";
 import { logger } from "@/lib/logger";
 import { hashResetToken } from "@/lib/reset-token";
 import { apiError } from "@/lib/api-errors";
+import { chooseLocale, isLocale, LOCALE_COOKIE } from "@/i18n/config";
 
 /**
  * Sends a reset link. The answer is the same whether or not the address has an account (and
@@ -30,8 +31,11 @@ export async function POST(req: NextRequest) {
     await PasswordResetToken.deleteMany({ email });
     const token = crypto.randomBytes(32).toString("hex");
     await PasswordResetToken.create({ email, tokenHash: hashResetToken(token), expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
+    // In the language of the page that asked, chosen as for a page: the cookie, the account's setting, the browser's.
+    const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
+    const locale = isLocale(cookie) ? cookie : chooseLocale({ user: user.locale, acceptLanguage: req.headers.get("accept-language") });
     try {
-      await sendPasswordResetEmail(email, `${process.env.NEXTAUTH_URL}/reset-password?token=${token}`);
+      await sendPasswordResetEmail(email, `${process.env.NEXTAUTH_URL}/reset-password?token=${token}`, locale);
     } catch (err) {
       // Not shown to the caller: a different answer here would reveal that the account exists.
       logger.error({ err }, "password reset email failed");
